@@ -48,6 +48,19 @@ export function slaughter(s, lotId) {
   s.herd = s.herd.filter(x => x !== h); s.money += v;
   return { amount: v, own, third, heads: h.heads };
 }
+// abate só o que cabe no SEU frigorífico este mês; o resto do lote continua no pasto
+export function slaughterOwn(s, lotId) {
+  ensure(s);
+  const h = s.herd.find(x => x.id === lotId);
+  if (!h) return { err: 'lote não encontrado.' };
+  const own = Math.min(h.heads, capLeft(s));
+  if (!own) return { err: 'seu frigorífico já abateu o limite deste mês.' };
+  const v = Math.round(own * perHead(s, h.kg, 'proprio'));
+  s.abate.used += own; h.heads -= own;
+  if (!h.heads) s.herd = s.herd.filter(x => x !== h);
+  s.money += v;
+  return { amount: v, own, heads: own, left: h.heads };
+}
 // abate no frigorífico de outro jogador (o servidor já reservou a vaga e registrou o pagamento do dono)
 export function slaughterAt(s, lotId, fee) {
   const h = s.herd.find(x => x.id === lotId); if (!h) return { err: 'lote não encontrado.' };
