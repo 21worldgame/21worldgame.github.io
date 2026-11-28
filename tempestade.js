@@ -6,8 +6,8 @@ import * as W from './world.js';
 import * as NG from './negocios.js';
 
 export const GEAR = {
-  gen: { name: 'gerador de energia', price: 30e6, icon: '🔋', does: 'Liga sozinho quando a luz cai: todas as suas empresas seguem abertas e faturando durante o apagão.' },
-  rod: { name: 'para-raios', price: 20e6, icon: '⚡', does: 'Aterramento e para-raios em todas as suas empresas: o raio não queima placa, servidor, freezer nem quadro de energia. Sem ele, a empresa atingida fica parada até você comprar a peça nova, que custa quase o preço da empresa.' },
+  gen: { name: 'gerador de energia', price: 30e6, icon: '🔋', bg: 'radial-gradient(circle at 30% 25%, #facc15 0, #92400e 35%, #0b1220 75%)', does: 'Liga sozinho quando a luz cai: todas as suas empresas seguem abertas e faturando durante o apagão.' },
+  rod: { name: 'para-raios', price: 20e6, icon: '⚡', bg: 'radial-gradient(circle at 60% 20%, #c7d2fe 0, #1e3a8a 35%, #0b1220 75%)', does: 'Aterramento e para-raios em todas as suas empresas: o raio não queima placa, servidor, freezer nem quadro de energia. Sem ele, a empresa atingida fica parada até você comprar a peça nova, que custa quase o preço da empresa.' },
 };
 export const RESALE = 0.7;   // no patrimônio: equipamento instalado vale 70% do que custou (não tem revenda)
 const H = 36e5;
@@ -83,7 +83,7 @@ export function repair(s, c, id) {
 // ---------- TV 21: boletins de hora em hora (5 h antes, durante e o balanço) ----------
 const BRT = t => new Date(t - 3 * H).getUTCHours();
 const IMG = 'assets/news/news-tempestade.svg';
-const ADVICE = 'Gerador de energia (R$ 30 milhões) mantém as empresas abertas no apagão; para-raios (R$ 20 milhões) impede que as descargas queimem o equipamento principal: a placa OLT dos provedores, os freezers e as câmaras frias de lanchonetes e supermercados, o quadro de energia e os elevadores dos hotéis, os cofres das joalherias. Empresa atingida sem para-raios fica parada, sem faturar, até o dono comprar a peça nova, que custa cerca de 75% do valor da empresa. Os dois estão na aba negócios. Imobiliárias, usinas e bancos não param: o aluguel corre sem luz, a usina gera a própria energia e o banco tem data center com energia própria.';
+const ADVICE = 'Gerador de energia (R$ 30 milhões) mantém as empresas abertas no apagão; para-raios (R$ 20 milhões) impede que as descargas queimem o equipamento principal: a placa OLT dos provedores, os freezers e as câmaras frias de lanchonetes e supermercados, o quadro de energia e os elevadores dos hotéis, os cofres das joalherias. Empresa atingida sem para-raios fica parada, sem faturar, até o dono comprar a peça nova, que custa cerca de 75% do valor da empresa. Os dois estão na loja, na nova aba Escudo 21. Imobiliárias, usinas e bancos não param: o aluguel corre sem luz, a usina gera a própria energia e o banco tem data center com energia própria.';
 const TXT = [
   // -5 h
   (st, when) => [`Meteorologia prevê chuvas intensas no 21 World ${when}`, `Boa tarde. O instituto de meteorologia da cidade emitiu aviso amarelo: uma frente fria vinda do sul encontra o ar quente do interior e deve formar a ${st.name}, com início previsto para ${when}. A previsão é de chuva forte, rajadas de vento e muitos raios por cerca de ${st.hours} horas. A Defesa Civil pede que empresários revisem a proteção dos negócios. ${ADVICE}`],

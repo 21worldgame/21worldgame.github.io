@@ -171,12 +171,22 @@ export function render() {
 
 const burnHTML = (cat, b) => (b.burnt ? `<div class="biz-burnt"><p><b class="bad">🔥 ${esc(b.burnt.part[0].toUpperCase() + b.burnt.part.slice(1))} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} pelo raio da ${esc(b.burnt.storm)}.</b> A empresa está parada e não fatura até a troca. ${TP.PART[cat]?.why || ''}</p><button class="btn btn--danger btn--sm" data-biz="repair" data-cat="${cat}" data-id="${b.id}">comprar a peça nova e reparar (${brl(b.burnt.cost)})</button></div>` : '');
 // proteção contra tempestade: gerador e para-raios valem para todas as empresas da conta
+const stormWhen = t => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+const stormHead = s => { const w = TP.soon(); return w ? `<p class="${w.live ? 'bad' : ''}"><b>⛈️ ${esc(w.st.name)} ${w.live ? `acontecendo agora, até ${stormWhen(w.end)}` : `chega às ${stormWhen(w.st.start)}`}.</b> ${TP.exposed(s) ? (Object.keys(TP.GEAR).every(k => TP.has(s, k)) ? 'Suas empresas estão protegidas.' : 'Suas empresas que dependem de energia estão sujeitas a apagão e raios.') : 'Você não tem empresa que dependa de energia: imóveis, usinas e bancos atravessam a tempestade de pé.'}</p>` : ''; };
+// aba negócios: só o resumo da proteção e o atalho para o Escudo 21
 function stormHTML(s) {
-  const w = TP.soon(), when = t => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
-  const head = w ? `<p class="${w.live ? 'bad' : ''}"><b>⛈️ ${esc(w.st.name)} ${w.live ? `acontecendo agora, até ${when(w.end)}` : `chega às ${when(w.st.start)}`}.</b> ${TP.exposed(s) ? 'Suas empresas que dependem de energia estão sujeitas a apagão e raios.' : 'Você não tem empresa que dependa de energia: imóveis, usinas e bancos atravessam a tempestade de pé.'}</p>` : '';
-  const gear = Object.entries(TP.GEAR).map(([k, g]) => `<span><small>${g.icon} ${g.name}</small><b>${TP.has(s, k) ? '<span class="good">instalado</span>' : brl(g.price)}</b><small class="muted">${g.does}</small>${TP.has(s, k) ? '' : `<button class="btn btn--gold btn--sm" data-biz="storm" data-id="${k}">instalar</button>`}</span>`).join('');
-  return `<article class="glass biz-own biz-own--storm"><div class="biz-own__b"><h4>proteção contra tempestades <small class="muted">vale para todas as suas empresas</small></h4>${head}<div class="biz-kpis">${gear}</div>
-    <p class="small muted">Equipamento instalado conta 70% do preço no patrimônio e não tem revenda. Sem proteção, apagão para provedores, supermercados e redes (custos continuam) e raio queima servidores e equipamentos. Imobiliárias, usinas e bancos não param.</p></div></article>`;
+  const got = Object.entries(TP.GEAR).map(([k, g]) => `${g.icon} ${g.name}: ${TP.has(s, k) ? '<b class="good">instalado</b>' : '<b class="bad">não tem</b>'}`).join(' · ');
+  return `<article class="glass biz-own biz-own--storm"><div class="biz-own__b"><h4>🛡️ proteção das empresas</h4>${stormHead(s)}<p class="small">${got}</p><div class="row"><button class="btn btn--gold btn--sm" data-loja-go="escudo">ver o Escudo 21 na loja</button></div></div></article>`;
+}
+// loja > Escudo 21: equipamentos para empresas (cada um vale para todas as empresas da conta)
+export function escudoHTML() {
+  const s = G.S; NG.ensure(s);
+  const cards = Object.entries(TP.GEAR).map(([k, g]) => { const own = TP.has(s, k);
+    return `<article class="shopcard${own ? ' is-own' : ''}"><div class="shopcard__photo" style="--img:${g.bg}"><span class="shopcard__icon" aria-hidden="true">${g.icon}</span>${own ? '<span class="shopcard__badge shopcard__badge--gold">instalado</span>' : ''}</div>
+      <div class="shopcard__body"><h4>${esc(g.name[0].toUpperCase() + g.name.slice(1))}</h4><p class="small muted">${g.does}</p><div class="shopcard__buy"><b>${brl(g.price)}</b>${own ? '<span class="small good">protegendo todas as suas empresas</span>' : `<button class="btn btn--gold" data-biz="storm" data-id="${k}">instalar</button>`}</div></div></article>`; }).join('');
+  return `<div class="feirao-head"><h3>🛡️ Escudo 21</h3><span class="muted small">Equipamentos para empresas. Cada um é instalado uma vez e protege todas as empresas da sua conta. Conta 70% do preço no patrimônio e não tem revenda.</span></div>
+    ${stormHead(s)}<div class="biz-grid">${cards}</div>
+    <p class="small muted">Sem gerador, o apagão para provedores, supermercados e redes (os custos continuam). Sem para-raios, o raio queima o equipamento principal da empresa (placa OLT do provedor, freezers da lanchonete, câmaras frias do supermercado, quadro de energia do hotel) e ela fica parada até você comprar a peça nova, que custa cerca de 75% do valor da empresa. Imobiliárias, usinas e bancos não param.</p>`;
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-biz]'); if (!b) return;

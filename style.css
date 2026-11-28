@@ -4023,3 +4023,4 @@ button, [data-act], [data-tab], .btn, .opt, .subtab { touch-action: manipulation
 /* tempestade (tempestade.js): empresa com equipamento queimado e cartão de proteção */
 .biz-burnt { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, .55); background: rgba(239, 68, 68, .12); } .biz-burnt p { margin: 0; }
 .biz-own--storm { grid-template-columns: 1fr; } .biz-own--storm .biz-kpis span { display: grid; gap: 4px; align-content: start; }
+.shopcard__icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 72px; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .55)); }
