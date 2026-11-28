@@ -13,6 +13,7 @@ import * as PK from './perks.js';
 import { netWorth, TROPHIES } from './logic.js';
 import { editorial } from './news.js';
 import * as TP from './tempestade.js';
+import { stormHead } from './negocios-ui.js';
 import * as CTR from './contratos.js';
 import { brl } from './store.js';
 import * as INVU from './invest-ui.js';
@@ -134,6 +135,7 @@ export function render() {
   el.innerHTML = `
   <header class="portal__mast"><div><span class="portal__brand">21 World <b>Notícias</b></span><span class="portal__date">${esc(W.monthName(m))}, ano ${year} · edição de hoje</span></div>
     <span class="portal__live"><i></i> ao vivo</span></header>
+  ${(h => h && `<div class="portal__storm">${h}<button class="btn btn--glass btn--sm" type="button" data-loja-go="escudo">🛒 ir ao Wallmarte</button></div>`)(stormHead(s))}
   ${panelHTML(s)}
   <section class="gz" id="gz" aria-label="Gazeta 21, o jornal da cidade">${gazetaHTML()}</section>
   <div class="portal__top">${card(SOON[1], 'pn--hero')}<div class="portal__side">${card(SOON[2])}${card(SOON[3])}</div></div>

@@ -175,7 +175,7 @@ const burnHTML = (cat, b) => (b.burnt ? `<div class="biz-burnt"><p><b class="bad
 // proteção contra tempestade: gerador e para-raios valem para todas as empresas da conta
 // ---------- 🏬 Wallmarte (loja): equipamentos por unidade, estoque do dia igual para todos (supabase/wallmarte.sql) ----------
 const stormWhen = t => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
-const stormHead = s => { const w = TP.soon(); if (!w) return ''; const bad = TP.unprotected(s, 'gen').length + TP.unprotected(s, 'rod').length;
+export const stormHead = s => { const w = TP.soon(); if (!w) return ''; const bad = TP.unprotected(s, 'gen').length + TP.unprotected(s, 'rod').length;
   return `<p class="wm-alert${w.live ? ' is-live' : ''}"><b>⛈️ ${esc(w.st.name)} ${w.live ? `acontecendo agora, até ${stormWhen(w.end)}` : `chega às ${stormWhen(w.st.start)}`}.</b> ${!TP.darkBiz(s).length ? 'Você não tem empresa que dependa de energia: imóveis, usinas e bancos atravessam a tempestade de pé.' : bad ? 'Há empresa sua sem gerador ou sem para-raios: veja os selos ⚠️ em cada uma.' : 'Todas as suas empresas estão com gerador e para-raios. 🛡️'}</p>`; };
 // onde cada item pode ser instalado: [chave, rótulo, objeto, preço]
 function targets(s, k) {
@@ -235,8 +235,7 @@ export function escudoHTML(refresh = true) {
     return `<article class="wm-card${owned ? ' is-own' : ''}"><div class="wm-card__ph" style="--img:${g.bg}"><span class="wm-card__ic" aria-hidden="true">${g.icon}</span>${owned ? `<span class="wm-card__badge">${g.per === 'pilha' ? `você tem ${owned}` : g.per === 'conta' ? 'instalado' : `em ${owned}`}</span>` : ''}</div>
       <div class="wm-card__b"><h4>${esc(g.name[0].toUpperCase() + g.name.slice(1))}</h4><p class="wm-price">${priceTxt(k)}</p>${stock}<p class="small muted">${g.does}</p><div class="wm-card__buy">${buy}</div></div></article>`;
   };
-  return `<div class="wm"><header class="wm-hero"><span class="wm-hero__cart" aria-hidden="true">🛒</span><div><h3 class="wm-hero__t">Wallmarte<span aria-hidden="true">✳</span></h3>
-      <p>O hipermercado que vende de tudo para a sua empresa e a sua fazenda. Estoque baixo: ${STOCK} unidades de cada item por dia para a cidade inteira, e volta à meia-noite. Equipamento instalado conta 70% do preço no patrimônio e não tem revenda.</p></div></header>
+  return `<div class="wm"><div><h3>🛒 Wallmarte</h3><p class="muted small">Equipamentos para a sua empresa e a sua fazenda. ${STOCK} de cada item por dia para a cidade inteira (volta à meia-noite). Instalado conta 70% do preço no patrimônio e não tem revenda.</p></div>
     ${stormHead(s)}
     ${Object.entries(SECS).map(([sec, label]) => `<h3 class="wm-sec">${label}</h3><div class="wm-grid">${Object.entries(GEAR).filter(([, g]) => g.sec === sec).map(card).join('')}</div>`).join('')}
     <p class="small muted">Sem gerador, o apagão para a empresa (os custos continuam). Sem para-raios, o raio queima o equipamento principal (placa OLT do provedor, freezers da lanchonete, câmaras frias do supermercado, quadro de energia do hotel) e ela fica parada até você comprar a peça nova, cerca de 75% do valor dela. Imobiliárias, usinas e bancos não param.</p></div>`;
