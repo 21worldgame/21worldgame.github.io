@@ -725,20 +725,40 @@ function renderMercado() {
 }
 
 // ---------- concessionária: fotos reais, nomes de paródia ----------
+// ficha do veículo na loja: tudo o que ele faz e custa (estilo do cartão: agro, frota pesada ou garagem)
+const vStyle = c => (c.type === 'maquina' ? 'agro' : c.type === 'trator' || c.type === 'caminhao' ? 'heavy' : 'car');
+const V_TAG = { agro: '🌱 linha agrícola', heavy: '🚜 frota pesada', car: '🏁 showroom' };
+function vInfo(id, c) {
+  const pros = [], notes = [], perk = PK.label(PK.CAR_PERKS[id]), cut = L.MACH_PLANT[id], multi = !!PM.COVER[id] || c.crop === 'ouro';
+  if (c.perk) pros.push(c.perk);
+  if (perk) pros.push(perk);
+  if (!pros.length) pros.push('carro de passeio: sem vantagem no jogo, só status e garagem');
+  if (cut) notes.push(c.type === 'trator' ? `Tratores não somam entre si: vale só o maior (John Dear ${Math.round(L.MACH_PLANT.deere * 100)}% ou Massei ${Math.round(L.MACH_PLANT.massey * 100)}%).` : 'Soma com o trator e as outras máquinas de lavoura no desconto do plantio.');
+  if (cut) notes.push(`O desconto total das suas máquinas no plantio tem teto de ${Math.round(L.MACH_MAX * 100)}%.`);
+  if (!multi && (cut || c.perk || perk)) notes.push('Comprar 2 iguais não dobra a vantagem: conta 1 por modelo.');
+  if (PM.COVER[id]) notes.push(`Cada ${id === 'pulv' ? 'um' : 'uma'} atende ${PM.COVER[id]} ha de pomar: aqui vale ter mais de um.`);
+  if (c.type === 'trator' && !/arrendada/.test(c.perk || '')) notes.push('Com trator você pode plantar em terra arrendada.');
+  if (L.breaks(id)) notes.push(`Pode quebrar: ${Math.round(L.BREAK_P * 100)}% de chance por mês. Quebrado, para de dar vantagem até ir à oficina (${Math.round(L.BREAK_FIX * 100)}% do valor). Plano de manutenção no Wallmarte: ${brl(Math.round(c.price * 0.15 / 1000) * 1000)}, e ele não quebra.`);
+  const specs = [c.hp ? ['potência', `${c.hp} cv`] : null, c.top ? ['velocidade', `${c.top} km/h`] : null, [L.upkeepTxt(id), `${brl(c.price * L.carUpkeep(id))}/mês`],
+    ['desvaloriza', `${String(L.CAR_DEPREC * 100).replace('.', ',')}% ao mês`], ['a loja recompra', `${Math.round(L.CAR_BUYBACK * 100)}% do valor`]].filter(Boolean);
+  return `<dl class="vspecs">${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <ul class="vpros">${pros.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${notes.length ? `<ul class="vnotes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`;
+}
+
 const carImg = c => `assets/${c.img}.webp`;
 function renderCarros() {
   const s = S();
   const PESADOS = ['trator', 'caminhao'], carCard = ([id, c]) => {
     const owned = s.cars.some(x => x.model === id);
-    return `<article class="glass ccard">
+    const st = vStyle(c), n = s.cars.filter(x => x.model === id).length;
+    return `<article class="glass ccard vcard vcard--${st}">
       <div class="ccard__photo"><img src="${carImg(c)}" alt="${esc(c.name)}" loading="lazy">
-        <span class="tag ${c.perk || PK.CAR_PERKS[id] ? 'tag--green' : c.price > 1e6 ? 'tag--violet' : 'tag--dark'}">${c.cat}</span>${owned ? '<span class="tag tag--gold ccard__own">na garagem</span>' : ''}</div>
+        <span class="vcard__line">${V_TAG[st]}</span><span class="tag ${c.perk || PK.CAR_PERKS[id] ? 'tag--green' : c.price > 1e6 ? 'tag--violet' : 'tag--dark'}">${c.cat}</span>${owned ? `<span class="tag tag--gold ccard__own">${n > 1 ? `${n} na garagem` : 'na garagem'}</span>` : ''}</div>
       <div class="ccard__body">
         <h4>${esc(c.name)}</h4>
         <p class="price">${brl(c.price)}</p>
-        <dl class="specs"><div><dt>potência</dt><dd>${c.hp} cv</dd></div><div><dt>máxima</dt><dd>${c.top} km/h</dd></div><div><dt>${L.upkeepTxt(id)}</dt><dd>${brl(c.price * L.carUpkeep(id))}/mês</dd></div></dl>
-        <p class="small good perk">vantagem: ${esc([c.perk, PK.label(PK.CAR_PERKS[id])].filter(Boolean).join(', '))}</p>
-        <button class="btn btn--gold" data-act="buy-car" data-id="${id}">comprar</button>
+        ${vInfo(id, c)}
+        <button class="btn btn--gold" data-act="buy-car" data-id="${id}">${owned ? 'comprar outro' : 'comprar'}</button>
       </div></article>`;
   };
   $('#showroom').innerHTML = Object.entries(L.CARS).filter(([, c]) => c.type !== 'maquina' && !PESADOS.includes(c.type)).map(carCard).join('');
@@ -772,9 +792,9 @@ function renderMaq(s) {
   const hasO = s.lands.some(l => l.orchard), hasC = s.lands.some(l => l.cane) || !!s.caneHarvester, hasG = s.lands.some(l => l.crop || (l.own && l.use !== 'pasto'));
   const card = (id, c) => { const n = s.cars.filter(x => x.model === id).length, multi = !!PM.COVER[id], owned = n > 0 && !multi;
     const cov = multi ? `<p class="small ${n >= PM.need(s, id) ? 'good' : 'bad'}">você tem ${n} · seu pomar de ${int(PM.orchardHa(s))} ha pede ${PM.need(s, id)} (cada ${id === 'pulv' ? 'um' : 'uma'} atende ${PM.COVER[id]} ha)</p>` : '';
-    return `<article class="glass ccard ccard--maq"><div class="ccard__photo"><img src="assets/${c.img}.webp" alt="${esc(c.name)}" loading="lazy"><span class="tag tag--green">${c.cat}</span>${n ? `<span class="tag tag--gold ccard__own">${multi ? `${n} na fazenda` : 'na fazenda'}</span>` : ''}</div>
+    return `<article class="glass ccard ccard--maq vcard vcard--agro"><div class="ccard__photo"><img src="assets/${c.img}.webp" alt="${esc(c.name)}" loading="lazy"><span class="vcard__line">${V_TAG.agro}</span><span class="tag tag--green">${c.cat}</span>${n ? `<span class="tag tag--gold ccard__own">${multi ? `${n} na fazenda` : 'na fazenda'}</span>` : ''}</div>
       <div class="ccard__body"><h4>${esc(c.name)}</h4><p class="price">${brl(c.price)}</p>
-        <p class="small good perk">vantagem: ${esc(c.perk)}</p>${cov}<p class="muted small">desvaloriza ${String(L.CAR_DEPREC * 100).replace('.', ',')}% e paga ${brl(c.price * L.carUpkeep(id))} de ${L.upkeepTxt(id)} por mês</p>
+        ${vInfo(id, c)}${cov}
         ${owned ? '<button class="btn btn--glass" disabled>já está na fazenda</button>' : `<button class="btn btn--gold" data-act="buy-car" data-id="${id}">${multi && n ? 'comprar mais um' : 'comprar'}</button>`}</div></article>`; };
   const list = crop => Object.entries(L.CARS).filter(([, c]) => c.crop === crop).map(([id, c]) => card(id, c)).join('');
   const hv = s.caneHarvester, colh = `<article class="glass ccard ccard--maq"><div class="ccard__photo"><img src="assets/maq-colhedora.webp" alt="colhedora de cana" loading="lazy"><span class="tag tag--green">cana</span>${hv ? '<span class="tag tag--gold ccard__own">na fazenda</span>' : ''}</div>
@@ -1840,7 +1860,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 336;
+const APP_VERSION = 337;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;

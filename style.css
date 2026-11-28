@@ -4071,3 +4071,31 @@ button, [data-act], [data-tab], .btn, .opt, .subtab { touch-action: manipulation
   .shieldchip { order: 6; flex: 1 1 100%; text-align: center; }
   .biz-own { grid-template-columns: 1fr; }
 }
+
+/* ---------- cartões de veículo na loja (game.js vInfo): agro, frota pesada e garagem ---------- */
+.vcard { position: relative; border-width: 1px; }
+.vcard .ccard__body { display: grid; gap: 10px; align-content: start; }
+.vcard .ccard__body h4 { margin: 0; }
+.vcard__line { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 8px; font: 800 .7rem/1.2 var(--font-body); letter-spacing: .04em; text-transform: uppercase; backdrop-filter: blur(6px); }
+.vspecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: 6px; margin: 0; }
+.vspecs div { padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06); }
+.vspecs dt { font: 700 .66rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .04em; opacity: .65; }
+.vspecs dd { margin: 2px 0 0; font: 800 .85rem/1.2 var(--font-body); }
+.vpros, .vnotes { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .82rem; }
+.vpros li::before { content: '✔ '; color: #4ade80; font-weight: 900; }
+.vnotes li { opacity: .82; } .vnotes li::before { content: 'ℹ️ '; }
+/* agro: verde-campo e terra */
+.vcard--agro { border-color: rgba(132, 204, 22, .35); background: linear-gradient(180deg, rgba(63, 98, 18, .22), rgba(10, 14, 8, .4)); }
+.vcard--agro .vcard__line { background: rgba(63, 98, 18, .85); color: #ecfccb; }
+.vcard--agro .price { color: #bef264; }
+.vcard--agro .vspecs div { background: rgba(132, 204, 22, .07); border-color: rgba(132, 204, 22, .18); }
+/* frota pesada: aço e laranja de sinalização */
+.vcard--heavy { border-color: rgba(249, 115, 22, .35); background: linear-gradient(180deg, rgba(71, 85, 105, .28), rgba(12, 14, 18, .5)); }
+.vcard--heavy .vcard__line { background: repeating-linear-gradient(-45deg, #f97316 0 10px, #1f2937 10px 20px); color: #fff; text-shadow: 0 1px 2px #000; }
+.vcard--heavy .price { color: #fdba74; }
+.vcard--heavy .vspecs div { background: rgba(148, 163, 184, .08); border-color: rgba(148, 163, 184, .2); }
+/* garagem: preto piano, cromado e luz de showroom */
+.vcard--car { border-color: rgba(203, 213, 225, .22); background: radial-gradient(120% 70% at 50% 0%, rgba(148, 163, 184, .18), rgba(5, 7, 12, .6) 60%); }
+.vcard--car .vcard__line { background: rgba(15, 23, 42, .8); color: #e2e8f0; border: 1px solid rgba(226, 232, 240, .25); }
+.vcard--car .price { background: linear-gradient(90deg, #f8fafc, #94a3b8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (max-width: 40rem) { .vcard .ccard__body { padding: 12px; } .vpros, .vnotes { font-size: .8rem; } .cards--cars { grid-template-columns: 1fr; } }
