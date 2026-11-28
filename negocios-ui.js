@@ -171,7 +171,7 @@ export function render() {
   $('#neg-wh').innerHTML = whHTML();
 }
 
-const burnHTML = (cat, b) => (b.burnt ? `<div class="biz-burnt"><p><b class="bad">🔥 ${esc(b.burnt.part[0].toUpperCase() + b.burnt.part.slice(1))} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} pelo raio da ${esc(b.burnt.storm)}.</b> A empresa está parada e não fatura até a troca. ${TP.PART[cat]?.why || ''}</p><button class="btn btn--danger btn--sm" data-biz="repair" data-cat="${cat}" data-id="${b.id}">comprar a peça nova e reparar (${brl(b.burnt.cost)})</button></div>` : '');
+const burnHTML = (cat, b) => (b.burnt ? `<div class="biz-burnt"><p><b class="bad">🔥 ${esc(b.burnt.part[0].toUpperCase() + b.burnt.part.slice(1))} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} pelo raio da ${esc(b.burnt.storm)}.</b> A empresa está parada e não fatura até a troca. ${TP.PART[cat]?.why || ''}</p><button class="btn btn--danger btn--sm" data-biz="repair" data-cat="${cat}" data-id="${b.id}">comprar a peça nova e reparar (${brl(TP.fixCost(G.S, cat, b))})</button></div>` : '');
 // proteção contra tempestade: gerador e para-raios valem para todas as empresas da conta
 // ---------- 🏬 Wallmarte (loja): equipamentos por unidade, estoque do dia igual para todos (supabase/wallmarte.sql) ----------
 const stormWhen = t => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
@@ -238,7 +238,7 @@ export function escudoHTML(refresh = true) {
   return `<div class="wm"><div><h3>🛒 Wallmarte</h3><p class="muted small">Equipamentos para a sua empresa e a sua fazenda. ${STOCK} de cada item por dia para a cidade inteira (volta à meia-noite). Instalado conta 70% do preço no patrimônio e não tem revenda.</p></div>
     ${stormHead(s)}
     ${Object.entries(SECS).map(([sec, label]) => `<h3 class="wm-sec">${label}</h3><div class="wm-grid">${Object.entries(GEAR).filter(([, g]) => g.sec === sec).map(card).join('')}</div>`).join('')}
-    <p class="small muted">Sem gerador, o apagão para a empresa (os custos continuam). Sem para-raios, o raio queima o equipamento principal (placa OLT do provedor, freezers da lanchonete, câmaras frias do supermercado, quadro de energia do hotel) e ela fica parada até você comprar a peça nova, cerca de 75% do valor dela. Imobiliárias, usinas e bancos não param.</p></div>`;
+    <p class="small muted">Sem gerador, o apagão para a empresa (os custos continuam). Sem para-raios, o raio queima o equipamento principal (placa OLT do provedor, freezers da lanchonete, câmaras frias do supermercado, quadro de energia do hotel) e ela fica parada até você comprar a peça nova, cerca de 20% do valor dela. Imobiliárias, usinas e bancos não param.</p></div>`;
 }
 // compra: confere tudo, tira 1 do estoque do dia no servidor e instala
 async function wmBuy(k, b) {
@@ -282,7 +282,7 @@ document.addEventListener('click', async e => {
       owners.map[id] = { brand: id, owner: Auth.account().id, owner_name: profileOf().name };
     }
     err = NG.buy(s, b.dataset.cat, id); if (err && owners.ok) Auth.sbClient().rpc('release_company', { p_brand: id }); if (!err) { note(`compra da marca ${C.name}`, -P); msg = `${C.name} agora é sua! Administre na aba negócios.`; confetti(60); } }
-  if (a === 'repair') { const x = NG.find(s, b.dataset.cat, id); if (!x?.burnt || !confirm(`Comprar ${x.burnt.part} novos por ${brl(x.burnt.cost)}?\n\nA empresa volta a faturar no próximo mês.`)) return; const part = x.burnt.part, r = TP.repair(s, b.dataset.cat, id); if (typeof r === 'string') err = r; else { note(`reparo depois do raio: ${part} da ${NG.LISTS[b.dataset.cat]?.[x.brand]?.name || 'empresa'}`, -r.value); msg = 'Peça trocada. A empresa volta a faturar no próximo mês.'; } }
+  if (a === 'repair') { const x = NG.find(s, b.dataset.cat, id); if (!x?.burnt || !confirm(`Comprar ${x.burnt.part} novos por ${brl(TP.fixCost(s, b.dataset.cat, x))}?\n\nA empresa volta a faturar no próximo mês.`)) return; const part = x.burnt.part, r = TP.repair(s, b.dataset.cat, id); if (typeof r === 'string') err = r; else { note(`reparo depois do raio: ${part} da ${NG.LISTS[b.dataset.cat]?.[x.brand]?.name || 'empresa'}`, -r.value); msg = 'Peça trocada. A empresa volta a faturar no próximo mês.'; } }
   if (a === 'wm') return wmBuy(id, b);
   if (a === 'buywh') { const p = NG.whPrice(id, s.month); if (!confirm(`Comprar ${NG.WAREHOUSES[id].label} por ${brl(p)}?`)) return; err = NG.buyWh(s, id); if (!err) { note(`compra de ${NG.WAREHOUSES[id].label}`, -p); msg = 'Galpão pronto: mais espaço no armazém.'; } }
   if (a === 'sellwh') { const v = NG.sellWh(s, id); if (v === -1) err = 'o estoque não cabe sem esse galpão: venda parte do estoque antes.'; else if (v) { note('venda de galpão', v); msg = `Galpão vendido por ${brl(v)}.`; } }

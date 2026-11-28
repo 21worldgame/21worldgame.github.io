@@ -62,20 +62,23 @@ export const PART = {
   auction: { part: 'os servidores do pregão online', why: 'Sem os servidores, não há leilão.' },
   adega: { part: 'as câmaras climatizadas das garrafas', why: 'Sem climatização, o estoque de vinho se perde e as lojas fecham.' },
 };
-export const REPAIR = 0.75;   // a peça custa 75% do valor de venda da empresa (quase o preço dela)
+export const REPAIR = 0.2;   // a peça custa 20% do valor de venda da empresa (era 75%: punia demais quem foi pego pela tempestade)
 export const repairCost = (s, c, x) => Math.max(100000, Math.round(NG.saleValue(s, c, x) * REPAIR / 1000) * 1000);
 const brlTxt = v => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
+// preço da peça agora: quem queimou antes da v340 (75%) paga o preço novo se for menor
+export const fixCost = (s, c, x) => Math.min(x.burnt.cost, repairCost(s, c, x));
 // comprar a peça: a empresa volta a faturar no próximo mês
 export function repair(s, c, id) {
   const x = NG.find(s, c, id); if (!x?.burnt) return 'nada para reparar.';
-  if (s.money < x.burnt.cost) return `dinheiro insuficiente: a peça custa ${brlTxt(x.burnt.cost)}.`;
-  s.money -= x.burnt.cost; const v = x.burnt.cost; delete x.burnt; return { value: v };
+  const v = fixCost(s, c, x);
+  if (s.money < v) return `dinheiro insuficiente: a peça custa ${brlTxt(v)}.`;
+  s.money -= v; delete x.burnt; return { value: v };
 }
 
 // ---------- TV 21: boletins de hora em hora (5 h antes, durante e o balanço) ----------
 const BRT = t => new Date(t - 3 * H).getUTCHours();
 const IMG = 'assets/news/news-tempestade.svg';
-const ADVICE = 'Gerador de energia (R$ 30 milhões) mantém as empresas abertas no apagão; para-raios (R$ 20 milhões) impede que as descargas queimem o equipamento principal: a placa OLT dos provedores, os freezers e as câmaras frias de lanchonetes e supermercados, o quadro de energia e os elevadores dos hotéis, os cofres das joalherias. Empresa atingida sem para-raios fica parada, sem faturar, até o dono comprar a peça nova, que custa cerca de 75% do valor da empresa. Os dois estão à venda no Wallmarte, a nova aba da loja. Imobiliárias, usinas e bancos não param: o aluguel corre sem luz, a usina gera a própria energia e o banco tem data center com energia própria.';
+const ADVICE = 'Gerador de energia (R$ 30 milhões) mantém as empresas abertas no apagão; para-raios (R$ 20 milhões) impede que as descargas queimem o equipamento principal: a placa OLT dos provedores, os freezers e as câmaras frias de lanchonetes e supermercados, o quadro de energia e os elevadores dos hotéis, os cofres das joalherias. Empresa atingida sem para-raios fica parada, sem faturar, até o dono comprar a peça nova, que custa cerca de 20% do valor da empresa. Os dois estão à venda no Wallmarte, a nova aba da loja. Imobiliárias, usinas e bancos não param: o aluguel corre sem luz, a usina gera a própria energia e o banco tem data center com energia própria.';
 const TXT = [
   // -5 h
   (st, when) => [`Meteorologia prevê chuvas intensas no 21 World ${when}`, `Boa tarde. O instituto de meteorologia da cidade emitiu aviso amarelo: uma frente fria vinda do sul encontra o ar quente do interior e deve formar a ${st.name}, com início previsto para ${when}. A previsão é de chuva forte, rajadas de vento e muitos raios por cerca de ${st.hours} horas. A Defesa Civil pede que empresários revisem a proteção dos negócios. ${ADVICE}`],
@@ -88,7 +91,7 @@ const TXT = [
   st => [`Pico da tempestade: ventos de furacão derrubam postes e torres`, `A ${st.name} chegou ao pico. Rajadas acima de 120 km/h derrubaram postes e torres de transmissão, e a maior parte da cidade está sem luz. A cada minuto caem dezenas de raios: servidores de provedores e equipamentos de lojas estão queimando nos bairros sem proteção. Só quem tem gerador segue funcionando. Imobiliárias, usinas e bancos seguem operando normalmente.`],
   st => [`${st.name} perde força, mas raios e apagões continuam`, `A chuva diminuiu e o vento perdeu força, mas a distribuidora ainda tem bairros inteiros sem energia e os raios seguem caindo no interior. Empresas sem gerador continuam paradas. A previsão é de que a tempestade deixe a cidade em cerca de uma hora.`],
   // fim
-  st => [`Fim da ${st.name}: cidade contabiliza os prejuízos`, `A ${st.name} deixou a cidade. A energia volta aos poucos e as empresas reabrem. O balanço é duro para quem não se protegeu: meses sem faturamento com custos correndo e empresas com o equipamento queimado. Provedor com a placa OLT queimada segue fora do ar e perde assinantes todo mês; lanchonete e supermercado sem freezer não abrem; hotel sem quadro de energia continua fechado. Nenhuma dessas volta sozinha: o dono precisa comprar a peça nova na aba negócios, a cerca de 75% do valor da empresa. Quem investiu em gerador e para-raios passou pela tempestade sem perder nada e segue protegido nas próximas. A lição dos analistas da TV 21: empresa que depende de energia precisa de proteção, e imóvel, usina e banco são os negócios que atravessam o temporal de pé. Confira no livro-caixa o que a tempestade custou para você.`],
+  st => [`Fim da ${st.name}: cidade contabiliza os prejuízos`, `A ${st.name} deixou a cidade. A energia volta aos poucos e as empresas reabrem. O balanço é duro para quem não se protegeu: meses sem faturamento com custos correndo e empresas com o equipamento queimado. Provedor com a placa OLT queimada segue fora do ar e perde assinantes todo mês; lanchonete e supermercado sem freezer não abrem; hotel sem quadro de energia continua fechado. Nenhuma dessas volta sozinha: o dono precisa comprar a peça nova na aba negócios, a cerca de 20% do valor da empresa. Quem investiu em gerador e para-raios passou pela tempestade sem perder nada e segue protegido nas próximas. A lição dos analistas da TV 21: empresa que depende de energia precisa de proteção, e imóvel, usina e banco são os negócios que atravessam o temporal de pé. Confira no livro-caixa o que a tempestade custou para você.`],
 ];
 const OFFS = [-5, -4, -3, -2, -1, 0, 1, 2, 3];
 export function news(w, now = Date.now()) {
