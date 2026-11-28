@@ -181,8 +181,8 @@ export const stormHead = s => { const w = TP.soon(); if (!w) return ''; const ba
 function targets(s, k) {
   const G = GEAR[k], out = [];
   if (G.per === 'empresa') for (const [c, x] of TP.darkBiz(s)) out.push([`${c}:${x.id}`, NG.LISTS[c][x.brand].name, x, priceOf(k, x)]);
-  if (G.per === 'mercado') for (const x of s.biz.markets) out.push([`markets:${x.id}`, NG.MARKETS[x.brand]?.name || 'supermercado', x, priceOf(k, x)]);
-  if (G.per === 'banco') for (const x of s.biz.banks) out.push([`banks:${x.id}`, NG.BANKS[x.brand]?.name || 'banco', x, priceOf(k, x)]);
+  if (G.per === 'mercado') for (const x of s.biz.markets) out.push([`markets:${x.id}`, NG.MARKETS[x.brand]?.name || 'supermercado', x, priceOf(k, x, NG.MARKETS[x.brand]?.price)]);
+  if (G.per === 'banco') for (const x of s.biz.banks) out.push([`banks:${x.id}`, NG.BANKS[x.brand]?.name || 'banco', x, priceOf(k, x, NG.BANKS[x.brand]?.price)]);
   if (G.per === 'terra') for (const l of s.lands || []) if (l.own) out.push([`land:${l.id}`, `${l.ha} ha, ${l.region}${l.cane ? ' (cana)' : l.orchard ? ' (pomar)' : l.crop ? ` (${L.CROPS[l.crop.type]?.label || 'lavoura'})` : ''}`, l, priceOf(k, l)]);
   if (G.per === 'maquina') for (const c of s.cars || []) if (L.breaks(c.model)) out.push([`car:${c.id}`, L.CARS[c.model].name, c, priceOf(k, c, L.CARS[c.model].price)]);
   return out;
