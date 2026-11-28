@@ -1,4 +1,5 @@
 import * as PK from './perks.js';
+import { has as hasGear } from './gear.js';
 import * as CY from './ciclo.js';   // ciclo do mercado: prêmios e valor dos animais
 // Canil e haras: comprar, treinar e inscrever galgos e cavalos em provas. Lógica pura, sem DOM.
 import { runRace, officialTimes } from './race.js';
@@ -121,7 +122,7 @@ export function train(s, id, stat, rng = Math.random, quality = 1) {
   const risk = a.fat >= 60 ? 0.2 : 0.02;
   a.fat = Math.min(100, a.fat + 25); a.wk--;
   const injured = rng() < risk;
-  if (injured) a.inj = 1 + Math.floor(rng() * 2);
+  if (injured) a.inj = hasGear(s, 'fisio') ? 1 : 1 + Math.floor(rng() * 2);   // fisioterapia do Wallmarte: volta em 1 mês
   return { gain: +(a[stat] - before).toFixed(1), cost, injured, stat };
 }
 
@@ -163,7 +164,7 @@ export function enter(s, id, evId, rng = Math.random) {
   a.fat = Math.min(100, a.fat + 30); a.wk--;
   const risk = a.fat - 30 >= 60 ? 0.15 : 0.03;
   const injured = rng() < risk;
-  if (injured) a.inj = 1 + Math.floor(rng() * 3);
+  if (injured) a.inj = hasGear(s, 'fisio') ? 1 : 1 + Math.floor(rng() * 3);
   return { ev, runners, order, T, pos, prize, injured, fee: ev.fee, kind: a.kind, dist: ev.dist, perLen: K.perLen };
 }
 

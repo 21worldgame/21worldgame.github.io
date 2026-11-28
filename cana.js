@@ -5,6 +5,7 @@
 // Na seca (julho a outubro) pode pegar fogo: a cana queimada é vendida com desconto.
 import { ownsUsina } from './negocios.js';
 import { mult, bonus } from './perks.js';
+import { has as hasGear } from './gear.js';
 export const CANE = {
   plant: 11000,       // R$ por hectare (mudas, preparo do solo, plantio)
   first: 9,           // meses até o primeiro corte (cana-planta)
@@ -69,7 +70,7 @@ export function monthly(s, rng = Math.random) {
       if (rng() < 0.05 * c.pest) { c.health = +(c.health * 0.85).toFixed(3); add(`canavial: broca e mato tomaram parte da cana em ${l.region} (vigor ${Math.round(c.health * 100)}%)`); }
     }
     let burnt = false;
-    if (dryMonth(s.month || 1) && rng() < (c.care ? 0.015 : 0.05)) { burnt = true; add(`canavial: fogo na cana em ${l.region} (seca)`); }
+    if (dryMonth(s.month || 1) && !hasGear(s, 'brigada') && rng() < (c.care ? 0.015 : 0.05)) { burnt = true; add(`canavial: fogo na cana em ${l.region} (seca)`); }
     if (c.health < 0.2) { delete l.cane; add(`canavial perdido em ${l.region}: a cana não rebrota mais.`); continue; }
     c.age++;
     const due = c.cuts === 0 ? c.age >= CANE.first : c.age > CANE.first && (c.age - CANE.first) % CANE.cycle === 0;

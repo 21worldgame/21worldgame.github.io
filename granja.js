@@ -2,6 +2,7 @@
 // Lógica de verdade da avicultura: lote único por galpão ("todos dentro, todos fora"), ração é o maior custo, conversão alimentar
 // (kg de ração por kg de frango) depende do galpão, mortalidade, vacina e o ponto certo de abate (~2,8 kg no 2º mês).
 import { mult, bonus } from './perks.js';
+import { has as hasGear } from './gear.js';
 export const HOUSES = {
   pequeno: { label: 'galpão pequeno', cap: 5000, price: 450000, mort: 0.03, conv: 1.85, heat: true, energy: 0.35, img: 'granja-galpao' },
   convencional: { label: 'galpão convencional', cap: 15000, price: 1300000, mort: 0.025, conv: 1.75, heat: true, energy: 0.4, img: 'granja-aviario' },
@@ -75,10 +76,10 @@ export function monthly(s, rng = Math.random) {
     const gain = kgAt(l.age + 1) - kgAt(l.age), conv = H.conv * (l.age >= 2 ? 1.45 : 1);          // passou do ponto: come muito e engorda pouco
     const feed = Math.round(l.birds * gain * conv * (s.prices.racao || PRICES.racao));
     add(`granja: ração do ${l.age + 1}º mês do lote (${l.birds.toLocaleString('pt-BR')} aves)`, -feed);
-    add('granja: energia, cama e mão de obra', -Math.round(l.birds * H.energy));
+    add(`granja: energia${hasGear(s, 'solar') ? ' (com usina solar)' : ''}, cama e mão de obra`, -Math.round(l.birds * H.energy * (hasGear(s, 'solar') ? 0.85 : 1)));   // energia ~metade da linha: solar corta 30% dela
     if (l.cost != null) l.cost += feed + Math.round(l.birds * H.energy);
     let dead = l.birds * Math.max(0, H.mort + bonus(s, 'perda'));
-    if (rng() < (l.vac ? 0.01 : 0.05)) { const d = l.birds * (l.vac ? 0.05 : 0.2); dead += d; l.events.push('doença'); add(`granja: surto de doença no lote${l.vac ? ' (a vacina segurou boa parte)' : ' sem vacina'}: ${Math.round(d).toLocaleString('pt-BR')} aves perdidas`); }
+    if (rng() < (l.vac ? 0.01 : 0.05) * (hasGear(s, 'bio') ? 1 / 3 : 1)) { const d = l.birds * (l.vac ? 0.05 : 0.2); dead += d; l.events.push('doença'); add(`granja: surto de doença no lote${l.vac ? ' (a vacina segurou boa parte)' : ' sem vacina'}: ${Math.round(d).toLocaleString('pt-BR')} aves perdidas`); }
     if (H.heat && rng() < 0.06) { const d = l.birds * 0.06; dead += d; l.events.push('calor'); add(`granja: onda de calor no galpão: ${Math.round(d).toLocaleString('pt-BR')} aves perdidas`); }
     l.birds = Math.max(0, Math.round(l.birds - dead));
     l.age++;

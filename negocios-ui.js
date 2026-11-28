@@ -1,6 +1,7 @@
 // Telas dos negócios: aba "negócios" (administrar) e as vitrines da loja (marcas e galpões à venda).
 import * as NG from './negocios.js';
 import * as TP from './tempestade.js';
+import { SECS } from './gear.js';
 import * as Auth from './auth.js';
 import { G, $, esc, brl, int, say, save, note, confetti, profileOf, every } from './store.js';
 
@@ -175,17 +176,18 @@ const stormWhen = t => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'Amer
 const stormHead = s => { const w = TP.soon(); return w ? `<p class="${w.live ? 'bad' : ''}"><b>⛈️ ${esc(w.st.name)} ${w.live ? `acontecendo agora, até ${stormWhen(w.end)}` : `chega às ${stormWhen(w.st.start)}`}.</b> ${TP.exposed(s) ? (['gen', 'rod'].every(k => TP.has(s, k)) ? 'Suas empresas estão protegidas.' : 'Suas empresas que dependem de energia estão sujeitas a apagão e raios.') : 'Você não tem empresa que dependa de energia: imóveis, usinas e bancos atravessam a tempestade de pé.'}</p>` : ''; };
 // aba negócios: só o resumo da proteção e o atalho para o Wallmarte
 function stormHTML(s) {
-  const got = Object.entries(TP.GEAR).filter(([k]) => k !== 'frota').map(([k, g]) => `${g.icon} ${g.name}: ${TP.has(s, k) ? '<b class="good">instalado</b>' : '<b class="bad">não tem</b>'}`).join(' · ');
+  const got = Object.entries(TP.GEAR).filter(([k]) => k === 'gen' || k === 'rod').map(([k, g]) => `${g.icon} ${g.name}: ${TP.has(s, k) ? '<b class="good">instalado</b>' : '<b class="bad">não tem</b>'}`).join(' · ');
   return `<article class="glass biz-own biz-own--storm"><div class="biz-own__b"><h4>🛡️ proteção das empresas</h4>${stormHead(s)}<p class="small">${got}</p><div class="row"><button class="btn btn--gold btn--sm" data-loja-go="escudo">ir ao Wallmarte</button></div></div></article>`;
 }
 // loja > Wallmarte: equipamentos para empresas (cada um vale para todas as empresas da conta)
 export function escudoHTML() {
   const s = G.S; NG.ensure(s);
-  const cards = Object.entries(TP.GEAR).map(([k, g]) => { const own = TP.has(s, k);
+  const card = ([k, g]) => { const own = TP.has(s, k);
     return `<article class="shopcard${own ? ' is-own' : ''}"><div class="shopcard__photo" style="--img:${g.bg}"><span class="shopcard__icon" aria-hidden="true">${g.icon}</span>${own ? '<span class="shopcard__badge shopcard__badge--gold">instalado</span>' : ''}</div>
-      <div class="shopcard__body"><h4>${esc(g.name[0].toUpperCase() + g.name.slice(1))}</h4><p class="small muted">${g.does}</p><div class="shopcard__buy"><b>${brl(g.price)}</b>${own ? '<span class="small good">protegendo todas as suas empresas</span>' : `<button class="btn btn--gold" data-biz="storm" data-id="${k}">instalar</button>`}</div></div></article>`; }).join('');
-  return `<div class="feirao-head"><h3>🏬 Wallmarte</h3><span class="muted small">O hipermercado que vende de tudo para a sua empresa. Cada equipamento é instalado uma vez e protege todas as empresas da sua conta. Conta 70% do preço no patrimônio e não tem revenda.</span></div>
-    ${stormHead(s)}<div class="biz-grid">${cards}</div>
+      <div class="shopcard__body"><h4>${esc(g.name[0].toUpperCase() + g.name.slice(1))}</h4><p class="small muted">${g.does}</p><div class="shopcard__buy"><b>${brl(g.price)}</b>${own ? '<span class="small good">protegendo todas as suas empresas</span>' : `<button class="btn btn--gold" data-biz="storm" data-id="${k}">instalar</button>`}</div></div></article>`; };
+  const cards = Object.entries(SECS).map(([sec, label]) => `<h3>${label}</h3><div class="biz-grid">${Object.entries(TP.GEAR).filter(([, g]) => g.sec === sec).map(card).join('')}</div>`).join('');
+  return `<div class="feirao-head"><h3>🏬 Wallmarte</h3><span class="muted small">O hipermercado que vende de tudo para a sua empresa e a sua fazenda. Cada equipamento é instalado uma vez e vale para a conta inteira. Conta 70% do preço no patrimônio e não tem revenda.</span></div>
+    ${stormHead(s)}${cards}
     <p class="small muted">Sem gerador, o apagão para provedores, supermercados e redes (os custos continuam). Sem para-raios, o raio queima o equipamento principal da empresa (placa OLT do provedor, freezers da lanchonete, câmaras frias do supermercado, quadro de energia do hotel) e ela fica parada até você comprar a peça nova, que custa cerca de 75% do valor da empresa. Imobiliárias, usinas e bancos não param.</p>`;
 }
 document.addEventListener('click', async e => {
@@ -203,7 +205,7 @@ document.addEventListener('click', async e => {
     }
     err = NG.buy(s, b.dataset.cat, id); if (err && owners.ok) Auth.sbClient().rpc('release_company', { p_brand: id }); if (!err) { note(`compra da marca ${C.name}`, -P); msg = `${C.name} agora é sua! Administre na aba negócios.`; confetti(60); } }
   if (a === 'repair') { const x = NG.find(s, b.dataset.cat, id); if (!x?.burnt || !confirm(`Comprar ${x.burnt.part} novos por ${brl(x.burnt.cost)}?\n\nA empresa volta a faturar no próximo mês.`)) return; const r = TP.repair(s, b.dataset.cat, id); if (typeof r === 'string') err = r; else { note(`reparo depois do raio: ${x.burnt?.part || 'peça nova'} da ${NG.LISTS[b.dataset.cat]?.[x.brand]?.name || 'empresa'}`, -r.value); msg = 'Peça trocada. A empresa volta a faturar no próximo mês.'; } }
-  if (a === 'storm') { const g = TP.GEAR[id]; if (!g || !confirm(`Instalar ${g.name} por ${brl(g.price)}?\n\n${g.does}`)) return; err = TP.buy(s, id); if (!err) { note(`proteção contra tempestade: ${g.name} instalado em todas as empresas`, -g.price); msg = `${g.icon} ${g.name[0].toUpperCase() + g.name.slice(1)} instalado. Suas empresas estão protegidas.`; } }
+  if (a === 'storm') { const g = TP.GEAR[id]; if (!g || !confirm(`Instalar ${g.name} por ${brl(g.price)}?\n\n${g.does}`)) return; err = TP.buy(s, id); if (!err) { note(`Wallmarte: ${g.name} instalado`, -g.price); msg = `${g.icon} ${g.name[0].toUpperCase() + g.name.slice(1)} instalado. Já está valendo.`; } }
   if (a === 'buywh') { const p = NG.whPrice(id, s.month); if (!confirm(`Comprar ${NG.WAREHOUSES[id].label} por ${brl(p)}?`)) return; err = NG.buyWh(s, id); if (!err) { note(`compra de ${NG.WAREHOUSES[id].label}`, -p); msg = 'Galpão pronto: mais espaço no armazém.'; } }
   if (a === 'sellwh') { const v = NG.sellWh(s, id); if (v === -1) err = 'o estoque não cabe sem esse galpão: venda parte do estoque antes.'; else if (v) { note('venda de galpão', v); msg = `Galpão vendido por ${brl(v)}.`; } }
   if (a === 'dep' || a === 'wd') { const v = Number($(`#bk-${id}`).value); err = a === 'dep' ? NG.deposit(s, id, v) : NG.withdraw(s, id, v); if (!err) { note(a === 'dep' ? 'banco: dinheiro colocado no caixa' : 'banco: dinheiro tirado do caixa', a === 'dep' ? -v : v); msg = 'Feito.'; } }

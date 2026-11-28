@@ -3,6 +3,7 @@
 // (paga bem mais e ainda vende o couro), com limite de abates por mês. Com o frigorífico próprio dá para comprar boi gordo
 // pronto no leilão para abater; o limite mensal e o custo fixo seguram para não virar máquina de dinheiro.
 import { arrobas } from './logic.js';
+import { has as hasGear } from './gear.js';
 export const OWN = { price: 5000000, cap: 300, premium: 0.1, hide: 60, cost: 25, fixed: 15000, deprec: 0.004 };
 export const THIRD = { premium: 0.04, cost: 45 };
 // frigorífico de outro jogador: paga melhor que o terceiro comum; o dono escolhe a taxa (FEES) e recebe taxa + couro
@@ -72,7 +73,7 @@ export function monthly(s) {
   ensure(s); const out = [];
   if (s.abate.owned) {
     s.abate.value = Math.round(s.abate.value * (1 - OWN.deprec));
-    s.money -= OWN.fixed; out.push({ txt: 'frigorífico: funcionários, energia e manutenção', val: -OWN.fixed });
+    { const f = Math.round(OWN.fixed * (hasGear(s, 'solar') ? 0.85 : 1)); s.money -= f; out.push({ txt: `frigorífico: funcionários, energia${hasGear(s, 'solar') ? ' (com usina solar)' : ''} e manutenção`, val: -f }); }
   }
   return out;
 }

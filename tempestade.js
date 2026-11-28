@@ -5,12 +5,8 @@
 import * as W from './world.js';
 import * as NG from './negocios.js';
 
-export const GEAR = {
-  gen: { name: 'gerador de energia', price: 30e6, icon: '🔋', bg: 'radial-gradient(circle at 30% 25%, #facc15 0, #92400e 35%, #0b1220 75%)', does: 'Liga sozinho quando a luz cai: todas as suas empresas seguem abertas e faturando durante o apagão.' },
-  frota: { name: 'plano de manutenção preventiva da frota', price: 1.5e6, icon: '🛠️', bg: 'radial-gradient(circle at 35% 25%, #86efac 0, #166534 35%, #0b1220 75%)', does: 'Mecânico do Wallmarte revisa todo mês tratores, caminhões, colheitadeiras e drones: nenhuma máquina da sua frota quebra. Sem o plano, cada máquina tem 3% de chance por mês de quebrar e fica parada, sem dar vantagem, até ir à oficina (15% do valor dela).' },
-  rod: { name: 'para-raios', price: 20e6, icon: '⚡', bg: 'radial-gradient(circle at 60% 20%, #c7d2fe 0, #1e3a8a 35%, #0b1220 75%)', does: 'Aterramento e para-raios em todas as suas empresas: o raio não queima placa, servidor, freezer nem quadro de energia. Sem ele, a empresa atingida fica parada até você comprar a peça nova, que custa quase o preço da empresa.' },
-};
-export const RESALE = 0.7;   // no patrimônio: equipamento instalado vale 70% do que custou (não tem revenda)
+import { GEAR, has } from './gear.js';
+export { GEAR, RESALE, has, value, buy } from './gear.js';
 const H = 36e5;
 // início em UTC; 22:00 UTC = 19h00 em Brasília (o horário do jogo)
 export const STORMS = [{ id: 'iara-2611', name: 'Tempestade Iara', start: Date.UTC(2026, 10, 28, 22, 0), hours: 3 }];
@@ -18,15 +14,6 @@ export const STORMS = [{ id: 'iara-2611', name: 'Tempestade Iara', start: Date.U
 const P_OFF = [0.5, 0.85, 0.5], P_BOLT = [0.2, 0.4, 0.2];
 // o que para no apagão (imobiliária, usina e banco não)
 export const DARK = ['isps', 'markets', ...Object.keys(NG.SECTORS).filter(c => c !== 'realty')];
-
-export const has = (s, k) => !!s.storm?.[k];
-export const value = s => Object.keys(GEAR).reduce((t, k) => t + (has(s, k) ? GEAR[k].price * RESALE : 0), 0);
-export function buy(s, k) {
-  const G = GEAR[k]; if (!G) return 'equipamento inválido.';
-  if (has(s, k)) return `você já tem ${G.name}.`;
-  if (s.money < G.price) return `dinheiro insuficiente: o ${G.name} custa ${(G.price / 1e6).toLocaleString('pt-BR')} milhões.`;
-  s.money -= G.price; (s.storm ??= {})[k] = s.month || 1; return null;
-}
 
 // a tempestade (e a hora dela) em que o mês m do mundo fecha; null fora de tempestade
 export function at(w, m) {

@@ -1,6 +1,7 @@
 import { T } from './tune.js';
 import { mult } from './perks.js';
-import * as CY from './ciclo.js';   // ciclo do mercado: movimento das empresas
+import * as CY from './ciclo.js';
+import { has as hasGear, SILO_T } from './gear.js';   // ciclo do mercado: movimento das empresas
 // Negócios (regras puras): bancos, provedores de internet, supermercados e galpões de armazenagem.
 // Você compra só a MARCA (sem caixa); todos os custos mensais saem do seu bolso. Lucro baixo de propósito,
 // mas a marca valoriza devagar com o tempo do mundo: é investimento de longo prazo.
@@ -266,7 +267,7 @@ export function monthly(s, rng = Math.random, off = null) {   // off: setores pa
     let interest = 0, lost = 0;
     for (const l of b.loans) {
       const due = Math.min(l.bal * (1 + l.rate), pmt(l.bal, l.rate, l.left)), int = l.bal * l.rate;
-      if (rng() < l.bad / TERM) { lost += l.bal; l.bal = 0; continue; }   // calote
+      if (rng() < l.bad * (hasGear(s, 'biro') ? 0.6 : 1) / TERM) { lost += l.bal; l.bal = 0; continue; }   // calote
       interest += int; b.capital += due; l.bal = Math.max(0, l.bal + int - due); l.left--;
     }
     b.loans = b.loans.filter(l => l.bal > 1 && l.left > 0);
@@ -297,7 +298,7 @@ export function monthly(s, rng = Math.random, off = null) {   // off: setores pa
     const C = MARKETS[b.brand], M = MARKUP[b.markup] || MARKUP[22];
     b.rep = Math.max(0.3, Math.min(1.2, b.rep + (M.pull - 1) * 0.04 + 0.01 + (rng() - 0.5) * 0.03));
     const dark = off?.has('markets') || !!b.burnt, clients = dark ? 0 : Math.round(C.clients * b.rep * M.pull * (0.9 + rng() * 0.2)), ticket = TICKET * grow(m, 0.0004, 2), rev = clients * ticket;
-    const cogs = rev / (1 + b.markup / 100), lossv = rev * LOSSES, staff = C.staff * MKT_SALARY, fixed = C.price * MKT_FIXED, tax = rev * TAX_MKT;
+    const cogs = rev / (1 + b.markup / 100), lossv = rev * LOSSES * (hasGear(s, 'antifurto') ? 0.5 : 1), staff = C.staff * MKT_SALARY, fixed = C.price * MKT_FIXED * (hasGear(s, 'solar') ? 0.91 : 1), tax = rev * TAX_MKT;
     if (b.burnt) out.push({ txt: `${C.name}: parada, ${b.burnt.part} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} no raio. Sem faturamento até comprar a peça nova na aba negócios`, val: 0 });
     else if (dark) out.push({ txt: `${C.name}: portas fechadas no apagão, sem vendas no mês`, val: 0 });
     else add(`${C.name}: vendas do mês (${clients.toLocaleString('pt-BR')} clientes)`, rev);
@@ -349,7 +350,7 @@ export const value = s => { const b = s.biz; if (!b) return 0; return CAT_KEYS.r
 // ---------- armazenagem ----------
 export const tons = s => Object.entries(s.stock || {}).reduce((t, [k, q]) => t + (UNIT_KG[k] ? (q || 0) * UNIT_KG[k] / 1000 : 0), 0);
 // galpão emprestado a amigo (lentTo) não guarda o seu estoque; galpão alugado de amigo (whRent) guarda
-export const capacity = s => FREE_TONS + (s.biz?.legacy || 0) + [...(s.biz?.wh || []).filter(w => !w.lentTo), ...(s.biz?.whRent || [])].reduce((t, w) => t + (WAREHOUSES[w.type]?.cap || 0), 0);
+export const capacity = s => FREE_TONS + (s.biz?.legacy || 0) + (hasGear(s, 'silo') ? SILO_T : 0) + [...(s.biz?.wh || []).filter(w => !w.lentTo), ...(s.biz?.whRent || [])].reduce((t, w) => t + (WAREHOUSES[w.type]?.cap || 0), 0);
 export function buyWh(s, type) {
   ensure(s); const W = WAREHOUSES[type]; if (!W) return 'galpão inválido.';
   const p = whPrice(type, s.month); if (s.money < p) return 'dinheiro insuficiente para o galpão.';

@@ -4,7 +4,7 @@ import { value as cardValue } from './cards.js';
 import { value as suinosValue, PRICES as SU_PRICES } from './suinos.js';
 import { value as pescaValue } from './pesca.js';
 import { value as bizValue } from './negocios.js';
-import { value as stormGearValue, has as hasGear } from './tempestade.js';
+import { value as stormGearValue, has as hasGear } from './gear.js';
 import { value as minaValue, EQUIP as MINE_EQUIP } from './mina.js';
 import * as PK from './perks.js';
 import { total as investTotal } from './invest.js';
@@ -424,7 +424,8 @@ export function tick(s, rng = Math.random) {
   // lavoura: cresce e colhe; a safra varia ±25% com o clima e, de vez em quando, quebra (seca ou geada)
   for (const l of s.lands) {
     if (!l.crop || --l.crop.left > 0) continue;
-    const c = CROPS[l.crop.type], quebra = rng() < CLIMATE.chance, ev = CROP_YIELD[c.good] ?? 1, f = (quebra ? CLIMATE.min + rng() * CLIMATE.span : 0.75 + rng() * 0.5) * ev;
+    const c = CROPS[l.crop.type], quebra = rng() < CLIMATE.chance * (c.good === 'cafe' ? (hasGear(s, 'geada') ? 0 : 1) : (hasGear(s, 'pivo') ? 0.5 : 1)),   // Wallmarte (gear.js)
+     ev = CROP_YIELD[c.good] ?? 1, f = (quebra ? CLIMATE.min + rng() * CLIMATE.span : 0.75 + rng() * 0.5) * ev;
     const bruto = Math.round(l.ha * c.yield * f), dono = l.own ? 0 : Math.round(bruto * RENT_SHARE), sacas = bruto - dono;
     s.stock[c.good] += sacas; (s.colhido ??= {})[c.good] = (s.colhido[c.good] || 0) + sacas;   // produção própria (contratos de exportação)
     if (quebra) add(`quebra de safra (${c.good === 'cafe' ? 'geada' : 'seca'}) em ${l.region}: a lavoura de ${c.label} rendeu ${Math.round(f * 100)}% do normal`);

@@ -1,4 +1,5 @@
 import { mult, bonus } from './perks.js';
+import { has as hasGear } from './gear.js';
 // Suinocultura (regras puras): compra o barracão, aloja leitões de ~23 kg, eles engordam ~24 kg/mês comendo ração
 // (conversão ~2,4–2,7 kg de ração por kg ganho) e são vendidos por kg vivo. Ponto de venda: ~4º mês (~115–120 kg).
 // Números de referência: Embrapa/FAEP (GPD ~790 g/dia, CA ~2,4) e Cepea (suíno vivo R$ 7,5–9,5/kg em 2025).
@@ -45,13 +46,13 @@ export function monthly(s, rng = Math.random) {
   ensure(s); const out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val) }); };
   for (const b of s.suinos.barns) {
     const B = BARNS[b.type], l = lotOf(s, b.id);
-    add(`suinocultura: energia, água e mão de obra (${B.label})`, -B.fixed * (l ? 1 : 0.4));
+    add(`suinocultura: energia${hasGear(s, 'solar') ? ' (com usina solar)' : ''}, água e mão de obra (${B.label})`, -B.fixed * (l ? 1 : 0.4) * (hasGear(s, 'solar') ? 0.85 : 1));
     if (!l) continue;
     const g = gainAt(l.age), conv = B.conv * (l.age >= 4 ? 1.25 : 1);       // depois do ponto, cada kg custa mais ração
     const feed = Math.round(l.pigs * g * conv * (s.prices.racaoSuino || PRICES.racaoSuino));
     add(`suinocultura: ração do lote (${l.pigs} suínos)`, -feed);
     const dead = Math.round(l.pigs * Math.max(0, B.mort + bonus(s, 'perda')) * (0.7 + rng() * 0.6)); l.pigs -= dead;
-    if (!l.vac && rng() < 0.06) { const k = Math.round(l.pigs * (0.12 + rng() * 0.18)); l.pigs -= k; out.push({ txt: `suinocultura: surto de doença no lote sem vacina, ${k} suínos perdidos`, val: 0 }); }
+    if (!l.vac && rng() < 0.06 * (hasGear(s, 'bio') ? 1 / 3 : 1)) { const k = Math.round(l.pigs * (0.12 + rng() * 0.18)); l.pigs -= k; out.push({ txt: `suinocultura: surto de doença no lote sem vacina, ${k} suínos perdidos`, val: 0 }); }
     l.age++;
     if (l.pigs <= 0) { s.suinos.lots = s.suinos.lots.filter(x => x !== l); out.push({ txt: 'suinocultura: o lote inteiro foi perdido', val: 0 }); }
   }
