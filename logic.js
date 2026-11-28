@@ -4,7 +4,7 @@ import { value as cardValue } from './cards.js';
 import { value as suinosValue, PRICES as SU_PRICES } from './suinos.js';
 import { value as pescaValue } from './pesca.js';
 import { value as bizValue } from './negocios.js';
-import { value as stormGearValue } from './tempestade.js';
+import { value as stormGearValue, has as hasGear } from './tempestade.js';
 import { value as minaValue, EQUIP as MINE_EQUIP } from './mina.js';
 import * as PK from './perks.js';
 import { total as investTotal } from './invest.js';
@@ -149,7 +149,7 @@ export const SEASON = {
 };
 export const season = (k, m) => SEASON[k]?.[monthOfYear(m)] ?? 1;
 // máquina emprestada a parceiro (lentTo) não trabalha para você; a que você pegou emprestada (amigos.tools) trabalha
-export const hasVehicle = (s, type) => (s.cars || []).some(c => !c.lentTo && CARS[c.model]?.type === type) || (s.amigos?.tools || []).some(t => t.type === type);
+export const hasVehicle = (s, type) => (s.cars || []).some(c => !c.lentTo && !c.broken && CARS[c.model]?.type === type) || (s.amigos?.tools || []).some(t => t.type === type);
 export const rentNow = l => Math.round(l.value * (l.rate ?? RENT_PAY) * (1 + RENT_RAISE * Math.floor((l.age || 0) / 12)));
 export const rentCredit = l => Math.min((l.paid || 0) * RENT_CREDIT, l.value * RENT_CREDIT_CAP);
 export const buyRentedPrice = l => Math.round(l.value - rentCredit(l));
@@ -160,7 +160,7 @@ export const buyRentedPrice = l => Math.round(l.value - rentCredit(l));
 // e a colheitadeira de R$ 2,9 mi só 5%. Colheitadeira se paga em ~3.300 ha colhidos; trator em ~1.400 ha (vida real: 3 a 5 safras numa fazenda média).
 export const MACH_PLANT = { deere: 0.04, massey: 0.03, plantadeira: 0.03, colheitadeira: 0.07, autopropelido: 0.03, drone: 0.02 }, MACH_MAX = 0.12;
 export function machDiscount(s) {
-  const own = new Set((s.cars || []).filter(c => !c.lentTo).map(c => c.model)); if ((s.amigos?.tools || []).some(t => t.type === 'trator')) own.add('deere');
+  const own = new Set((s.cars || []).filter(c => !c.lentTo && !c.broken).map(c => c.model)); if ((s.amigos?.tools || []).some(t => t.type === 'trator')) own.add('deere');
   let d = Math.max(own.has('deere') ? MACH_PLANT.deere : 0, own.has('massey') ? MACH_PLANT.massey : 0);
   for (const k of ['plantadeira', 'colheitadeira', 'autopropelido', 'drone']) if (own.has(k)) d += MACH_PLANT[k];
   return Math.min(MACH_MAX, d);
@@ -227,7 +227,18 @@ export const CARS = {
 };
 export const OLD_CARS = { vento: 'onix', bravo: 'hilux', serra: 'sw4', campeiro: 'deere', boiadeiro: 'scania', falcao: 'porsche', tempesta: 'huracan' };
 export const CAR_DEPREC = 0.01;    // desvaloriza ~12% ao ano (tabela Fipe)
-export const CAR_UPKEEP = 0.006;   // IPVA 4% + seguro ~3,5% ao ano = ~0,6% ao mês
+export const CAR_UPKEEP = 0.006;
+// quebra de máquina (v333): trator, caminhão e máquina agrícola (a frota da mina tem regra própria). 3% ao mês; oficina 15% do valor atual
+export const BREAK_P = 0.03, BREAK_FIX = 0.15;
+const BREAK_PARTS = ['a bomba injetora', 'o sistema hidráulico', 'o câmbio', 'o turbo', 'a embreagem', 'o módulo eletrônico', 'o radiador'];
+const BREAK_TRUCK = ['o motor', 'a embreagem', 'o câmbio', 'o turbo', 'o diferencial', 'a suspensão a ar'];
+export const breaks = model => ['trator', 'caminhao', 'maquina'].includes(CARS[model]?.type) && CARS[model]?.crop !== 'ouro';
+export const fixCost = c => Math.max(5000, Math.round(c.value * BREAK_FIX / 100) * 100);
+export function fixCar(s, id) {
+  const c = (s.cars || []).find(x => x.id === id); if (!c?.broken) return 'nada para consertar.';
+  if (s.money < c.broken.cost) return `dinheiro insuficiente: a oficina cobra ${Math.round(c.broken.cost).toLocaleString('pt-BR')} reais.`;
+  const v = c.broken.cost; s.money -= v; delete c.broken; return { value: v };
+}   // IPVA 4% + seguro ~3,5% ao ano = ~0,6% ao mês
 // v272: custo por tipo. Máquina agrícola, trator e caminhão de trabalho não pagam IPVA (só seguro, ~0,35%/mês);
 // luxo e superesportivo têm seguro caro (~0,85%/mês). O carro de luxo é gasto de status, a máquina é ferramenta
 export const carUpkeep = m => { const c = CARS[m] || {}; return c.type === 'maquina' || c.type === 'trator' || c.type === 'caminhao' || c.crop ? 0.0035 : /luxo|superesportivo|hiperesportivo/.test(c.cat || '') ? 0.0085 : CAR_UPKEEP; };
@@ -425,6 +436,12 @@ export function tick(s, rng = Math.random) {
   for (const c of s.cars || []) {
     add(`${upkeepTxt(c.model)}, ${CARS[c.model].name}`, -c.value * carUpkeep(c.model));
     c.value = Math.round(c.value * (1 - CAR_DEPREC));
+    // máquina de trabalho quebra de vez em quando e para até ir à oficina; o plano de manutenção do Wallmarte (tempestade.js GEAR.frota) evita
+    if (!c.broken && breaks(c.model) && !hasGear(s, 'frota') && rng() < BREAK_P) {
+      const part = CARS[c.model].type === 'caminhao' || CARS[c.model].hp >= 500 ? BREAK_TRUCK[Math.floor(rng() * BREAK_TRUCK.length)] : c.model === 'drone' ? 'a bateria e as hélices' : BREAK_PARTS[Math.floor(rng() * BREAK_PARTS.length)];
+      c.broken = { part, cost: fixCost(c), at: s.month };
+      add(`${CARS[c.model].name} quebrou: ${part}. Está parado e sem dar vantagem até ir à oficina (${Math.round(c.broken.cost).toLocaleString('pt-BR')} reais, na loja, em sua garagem)`, 0);
+    }
   }
 
   squeezeLoans(s);   // contrato do banco é pós-fixado: sobe junto com os juros

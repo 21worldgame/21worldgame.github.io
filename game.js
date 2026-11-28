@@ -743,10 +743,10 @@ function renderCarros() {
   $('#garage').innerHTML = s.cars.length ? s.cars.map(car => {
     const c = L.CARS[car.model], lost = 1 - car.value / c.price;
     return `<article class="glass ccard ccard--own">
-      <div class="ccard__photo"><img src="${carImg(c)}" alt="${esc(c.name)}" loading="lazy"><span class="tag tag--green">sua</span></div>
+      <div class="ccard__photo"><img src="${carImg(c)}" alt="${esc(c.name)}" loading="lazy"><span class="tag ${car.broken ? 'tag--red' : 'tag--green'}">${car.broken ? 'quebrado' : 'sua'}</span></div>
       <div class="ccard__body"><h4>${esc(c.name)}</h4>
         <p class="price">${brl(car.value)}</p><p class="muted small">pagou ${brl(c.price)}, desvalorizou ${(lost * 100).toFixed(1)}%. A loja recompra por ${brl(car.value * L.CAR_BUYBACK)}.</p>
-        <button class="btn btn--glass" data-act="sell-car" data-id="${car.id}">vender</button></div></article>`;
+        ${car.broken ? `<p class="small bad">🔧 Quebrado: ${esc(car.broken.part)}. Parado, sem dar vantagem.</p><button class="btn btn--danger" data-act="fix-car" data-id="${car.id}">levar à oficina (${brl(car.broken.cost)})</button>` : ''}<button class="btn btn--glass" data-act="sell-car" data-id="${car.id}">vender</button></div></article>`;
   }).join('') : '<p class="empty glass">Garagem vazia. Seu primeiro carro aparece aqui e no seu perfil.</p>';
 }
 
@@ -1398,9 +1398,15 @@ A carta vale ${brl(CD.value(c))}, mas a loja paga só ${Math.round(CD.SELL * 100
     say(`${c.name} na sua garagem.`); confetti(60); award('car');
     if (c.price >= 1e7) award('hypercar');
   },
+  'fix-car'(idv) {
+    const car = find(S().cars, idv), c = car && L.CARS[car.model]; if (!car?.broken) return;
+    if (!confirm(`Levar ${c.name} à oficina e consertar ${car.broken.part} por ${brl(car.broken.cost)}?`)) return;
+    const r = L.fixCar(S(), car.id); if (typeof r === 'string') return say(r[0].toUpperCase() + r.slice(1), true);
+    note(`oficina: conserto de ${car.broken?.part || 'peça'} do ${c.name}`, -r.value); say(`${c.name} consertado e de volta ao trabalho.`); save(); render();
+  },
   'sell-car'(idv) {
-    const car = find(S().cars, idv), c = L.CARS[car.model], v = car.value * L.CAR_BUYBACK;
-    if (!confirm(`Vender ${c.name} por ${brl(v)}?`)) return;
+    const car = find(S().cars, idv), c = L.CARS[car.model], v = Math.max(0, car.value * L.CAR_BUYBACK - (car.broken?.cost || 0));   // quebrado: a loja desconta o conserto
+    if (!confirm(`Vender ${c.name} por ${brl(v)}?${car.broken ? ' (quebrado: a loja desconta o conserto)' : ''}`)) return;
     S().cars.splice(S().cars.indexOf(car), 1); S().money += v; note(`venda do ${c.name}`, v); say('Carro vendido.');
   },
   borrow() {
@@ -1732,6 +1738,7 @@ function worldMonths0() {
     const lines = L.tick(s), rec = [...lines], N = l => { note(l.txt, l.val); rec.push(l); };
     // parcela atrasada ou terra tomada: aviso na tela (antes só ia para o livro-caixa e o jogador só via a terra sumir)
     for (const l of lines) if (/^parcela .*atrasada/.test(l.txt)) say(`Parcela ${l.txt.replace(/^parcela | atrasada$/g, '')} atrasada: faltou dinheiro na carteira. Na próxima sem dinheiro, a terra mais cara é tomada.`, true);
+      else if (/ quebrou: /.test(l.txt)) say(`🔧 ${l.txt}.`, true);
       else if (/ tomou a terra /.test(l.txt)) say(l.txt[0].toUpperCase() + l.txt.slice(1) + ': duas parcelas sem dinheiro na carteira.', true);
     for (const l of ST.monthly(s)) N(l);
     for (const l of GR.monthly(s)) N(l);
@@ -1820,7 +1827,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 332;
+const APP_VERSION = 333;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;

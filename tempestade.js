@@ -7,6 +7,7 @@ import * as NG from './negocios.js';
 
 export const GEAR = {
   gen: { name: 'gerador de energia', price: 30e6, icon: '🔋', bg: 'radial-gradient(circle at 30% 25%, #facc15 0, #92400e 35%, #0b1220 75%)', does: 'Liga sozinho quando a luz cai: todas as suas empresas seguem abertas e faturando durante o apagão.' },
+  frota: { name: 'plano de manutenção preventiva da frota', price: 1.5e6, icon: '🛠️', bg: 'radial-gradient(circle at 35% 25%, #86efac 0, #166534 35%, #0b1220 75%)', does: 'Mecânico do Wallmarte revisa todo mês tratores, caminhões, colheitadeiras e drones: nenhuma máquina da sua frota quebra. Sem o plano, cada máquina tem 3% de chance por mês de quebrar e fica parada, sem dar vantagem, até ir à oficina (15% do valor dela).' },
   rod: { name: 'para-raios', price: 20e6, icon: '⚡', bg: 'radial-gradient(circle at 60% 20%, #c7d2fe 0, #1e3a8a 35%, #0b1220 75%)', does: 'Aterramento e para-raios em todas as suas empresas: o raio não queima placa, servidor, freezer nem quadro de energia. Sem ele, a empresa atingida fica parada até você comprar a peça nova, que custa quase o preço da empresa.' },
 };
 export const RESALE = 0.7;   // no patrimônio: equipamento instalado vale 70% do que custou (não tem revenda)

@@ -119,7 +119,7 @@ export const prestigeOf = trophies => PRESTIGE.filter(p => (trophies || []).incl
 export const prestigeTop = trophies => prestigeOf(trophies).at(-1) || null;
 export function bonuses(s) {
   const out = {};
-  for (const c of new Set((s.cars || []).map(c => c.model))) add(out, CAR_PERKS[c]);        // dois carros iguais não somam
+  for (const c of new Set((s.cars || []).filter(c => !c.broken).map(c => c.model))) add(out, CAR_PERKS[c]);   // quebrada (logic.js) não dá vantagem        // dois carros iguais não somam
   add(out, landBonuses(s.lands));
   add(out, scaleBonuses(s));
   for (const tag of s.owned || []) if (tag.startsWith('acc:')) add(out, ACC_PERKS[tag.slice(4)]);
@@ -132,7 +132,7 @@ export function bonuses(s) {
 export const SOURCES = { carros: 'carros e máquinas', terras: 'terras', escala: 'escala da produção', acessorios: 'acessórios', colecoes: 'coleções de cartas', prestigio: 'troféus' };
 export function breakdown(s) {
   const src = { carros: {}, terras: landBonuses(s.lands), escala: scaleBonuses(s), acessorios: {}, colecoes: {}, prestigio: {} };
-  for (const c of new Set((s.cars || []).map(c => c.model))) add(src.carros, CAR_PERKS[c]);
+  for (const c of new Set((s.cars || []).filter(c => !c.broken).map(c => c.model))) add(src.carros, CAR_PERKS[c]);
   for (const tag of s.owned || []) if (tag.startsWith('acc:')) add(src.acessorios, ACC_PERKS[tag.slice(4)]);
   for (const r of collRewards(s)) add(src.colecoes, r);
   for (const p of prestigeOf(s.trophies)) add(src.prestigio, p.perk);
