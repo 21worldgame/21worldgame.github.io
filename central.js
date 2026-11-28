@@ -114,12 +114,12 @@ for (const id of ['#ad-logout', '#ad-logout2']) $(id).addEventListener('click', 
 // ---------- navegação ----------
 // poucos menus: cada um junta várias partes do painel, uma embaixo da outra
 // menus por categoria (v287): vigilância (alertas, Pix, atividade, pano) · jogadores · comunidade · mundo · receita
-const MENU = { alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], registro: ['log'] };
+const MENU = { alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], recuperar: ['lost'], registro: ['log'] };
 let tuneLoad = null;
 let vgAt = 0;   // vigilância lida há pouco: trocar de menu não relê tudo (cada leitura baixa vários MB); o botão atualizar relê
 const vgLoad = () => (vg && Date.now() - vgAt < 600000 ? drawVigia() : loadVigia());
 const LOAD = { vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
-  economy: () => { loadConfig(); loadEconomy(); }, rules: () => tuneLoad?.(), owners: () => loadOwners(), news: () => loadAnns(), bo: () => loadBo(), pano: () => (vg ? drawPano() : loadVigia()), sent: () => loadSent(), vip: () => loadVip(), pro: () => loadPro(), passwords: () => loadPw(), log: () => loadLog(), mesa: () => loadMesa() };
+  economy: () => { loadConfig(); loadEconomy(); }, rules: () => tuneLoad?.(), owners: () => loadOwners(), news: () => loadAnns(), bo: () => loadBo(), pano: () => (vg ? drawPano() : loadVigia()), sent: () => loadSent(), vip: () => loadVip(), pro: () => loadPro(), passwords: () => loadPw(), log: () => loadLog(), lost: () => loadLost(), mesa: () => loadMesa() };
 function show(tab) {
   const g = MENU[tab] ? tab : Object.keys(MENU).find(k => MENU[k].includes(tab)) || 'alertas';
   document.querySelectorAll('.ad-nav button').forEach(b => b.classList.toggle('is-on', b.dataset.tab === g));
@@ -277,7 +277,7 @@ document.addEventListener('click', e => { if (e.target.closest('#ad-econ-reload'
 const GRANT_TXT = { money: 'dinheiro', chips: 'fichas', xp: 'XP', message: 'mensagem', reset: 'reiniciar a conta', setmoney: 'definir o dinheiro', land: 'devolver terra', pioneer: 'selo de pioneiro' };
 const WHY_TXT = { 'cópia periódica': 'cópia automática', 'antes de mudar': 'cópia automática', 'dinheiro caiu muito': 'o dinheiro caiu muito (cópia de antes)', 'terra a menos': 'sumiu uma terra (cópia de antes)', 'save apagado ou reiniciado': 'a conta foi apagada ou reiniciada (cópia de antes)' };
 const ACTION_TXT = { grant_money: 'deu ou tirou dinheiro', grant_chips: 'deu ou tirou fichas', grant_xp: 'deu XP', grant_message: 'mandou mensagem', grant_cancel: 'cancelou uma ordem', rename: 'trocou o nome', ban: 'suspendeu', unban: 'reativou a conta',
-  reset: 'reiniciou a conta', wipe: 'apagou save e perfil', restore_save: 'voltou a conta para uma cópia', restore_land: 'devolveu terra', refund_land: 'devolveu o valor de uma terra', world: 'mudou o tempo do mundo', config: 'mudou eventos e manutenção',
+  reset: 'reiniciou a conta', wipe: 'apagou save e perfil', restore_save: 'voltou a conta para uma cópia', recover_account: 'recuperou conta apagada', restore_land: 'devolveu terra', refund_land: 'devolveu o valor de uma terra', world: 'mudou o tempo do mundo', config: 'mudou eventos e manutenção',
   gift_all: 'presente para todos', announcement: 'publicou aviso', announcement_delete: 'apagou aviso', tuning: 'mudou as regras do jogo', release_owner: 'liberou marca ou mina para a loja', take_excess: 'tirou o excesso', receita_solta: 'soltou da Receita',
   pro_decide: 'decidiu denúncia de profissional', pro_set: 'mudou um profissional', ban_farm: 'suspendeu contas da fazenda de Pix' };
 const KEY_TXT = { amount: 'valor', note: 'mensagem', reason: 'motivo', days: 'dias', name: 'nome', what: 'o quê', kind: 'tipo', count: 'jogadores', copia: 'cópia', de: 'de', marcas_devolvidas: 'marcas devolvidas', mina: 'mina', frigorifico_fechado: 'frigorífico fechado', acessorios_devolvidos: 'acessórios devolvidos', why: 'motivo', land: 'terra', from: 'de onde' };
@@ -732,6 +732,30 @@ function drawBook() {
 $('#ad-bk-load')?.addEventListener('click', () => { allSaves = null; loadBook(); });
 $('#ad-bk-cat')?.addEventListener('change', drawBook);
 $('#ad-bk-q')?.addEventListener('input', drawBook);
+
+// ---------- contas apagadas (recuperar-contas.sql) ----------
+let lost = { deleted: [], wiped: [] };
+async function loadLost() {
+  const { data, error } = await sb.rpc('admin_lost_accounts');
+  if (error) return fail(error, 'listar as contas apagadas');
+  lost = data || lost;
+  const row = a => `<tr><td>${when(a.at)}</td><td><strong>${esc(a.name || '(sem nome)')}</strong></td><td class="small">${esc(a.email || '')}</td><td class="num">${a.level ?? '—'}</td><td class="num">${a.money != null ? brl(a.money) : '—'}</td><td class="num">${a.worth != null ? brl(a.worth) : '—'}</td>
+    <td><button class="btn btn--gold btn--sm" type="button" data-recover="${esc(a.id)}">♻️ recuperar</button></td></tr>`;
+  $('#ad-lost-del').innerHTML = lost.deleted.map(row).join('') || '<tr><td colspan="7" class="muted">Nenhuma conta excluída guardada.</td></tr>';
+  $('#ad-lost-wipe').innerHTML = lost.wiped.map(row).join('') || '<tr><td colspan="7" class="muted">Ninguém apagou os próprios dados.</td></tr>';
+}
+$('#ad-lost-reload').addEventListener('click', loadLost);
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-recover]'); if (!b) return;
+  const a = [...lost.deleted, ...lost.wiped].find(x => x.id === b.dataset.recover); if (!a) return;
+  if (!confirm(`Recuperar a conta de ${a.name || a.email}?\n\nVolta como estava em ${when(a.at)}${a.money != null ? `, com ${brl(a.money)} no caixa` : ''}. Ele entra com o mesmo e-mail e a mesma senha.`)) return;
+  b.disabled = true;
+  const { data, error } = await sb.rpc('admin_recover_account', { p_user: a.id });
+  if (error || !data?.ok) { b.disabled = false; return error ? fail(error, 'recuperar a conta') : toast(`Não deu: ${data?.err || 'erro'}`, true); }
+  await log('recover_account', a.id, { who: a.name, email: a.email, kind: data.kind, hist: data.hist ?? null, conflito: data.conflict || [] });
+  toast(`Conta de ${a.name || a.email} recuperada.${data.conflict?.length ? ` Ficou com outro dono: ${data.conflict.join(', ')}.` : ''}`, !!data.conflict?.length);
+  usersAt = 0; loadLost();
+});
 
 // ---------- registro ----------
 async function loadLog() {
@@ -1391,7 +1415,7 @@ document.addEventListener('click', e => {
   d.innerHTML = `<form method="dialog"><h3>banir ou excluir</h3><p class="small"><b>${esc(who)}</b>${ids.length > 1 ? ` (${ids.length} contas)` : ''}</p>
     <label class="ad-pun__opt"><input type="radio" name="how" value="days" checked> suspender por <input class="input" type="number" name="days" min="1" max="36500" value="365" style="width:6em" autofocus> dias</label>
     <label class="ad-pun__opt"><input type="radio" name="how" value="perm"> suspender para sempre (permanente)</label>
-    <label class="ad-pun__opt ad-pun__opt--bad"><input type="radio" name="how" value="del"> excluir a conta de vez (apaga login, save, perfil e Pix; não tem volta)</label>
+    <label class="ad-pun__opt ad-pun__opt--bad"><input type="radio" name="how" value="del"> excluir a conta de vez (apaga login, save, perfil e Pix; dá para recuperar em ♻️ contas apagadas)</label>
     <label class="field"><span>motivo (o jogador vê ao tentar entrar)</span><input class="input" name="reason" maxlength="200" value="${esc(b.dataset.punWhy || '')}"></label>
     <div class="row"><button class="btn btn--glass" value="cancel">cancelar</button><button class="btn btn--danger" value="ok">aplicar</button></div></form>`;
   document.body.append(d); d.showModal();
@@ -1400,7 +1424,7 @@ document.addEventListener('click', e => {
     if (d.returnValue !== 'ok') return;
     const reason = (f.reason || 'trapaça').slice(0, 200), days = Math.max(1, Math.min(36500, Math.floor(Number(f.days) || 365)));
     if (f.how === 'del') {
-      if (!confirm(`EXCLUIR DE VEZ ${ids.length > 1 ? `${ids.length} contas` : 'a conta'} de ${who}?\n\nApaga o login, o save, o perfil, os Pix e tudo o que é dele. Não tem como desfazer.`)) return;
+      if (!confirm(`EXCLUIR DE VEZ ${ids.length > 1 ? `${ids.length} contas` : 'a conta'} de ${who}?\n\nApaga o login, o save, o perfil, os Pix e tudo o que é dele. Fica uma cópia em ♻️ contas apagadas para recuperar.`)) return;
       let ok = 0; const bad = [];
       for (const id of ids) { const { data, error } = await sb.rpc('admin_delete_account', { p_user: id }); if (data === 'ok') ok++; else bad.push(error?.message || (data === 'admin' ? 'é administrador' : data)); }
       await log('delete_account', ids[0], { ids, who, reason });
