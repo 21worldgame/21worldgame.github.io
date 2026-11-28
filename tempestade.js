@@ -5,8 +5,8 @@
 import * as W from './world.js';
 import * as NG from './negocios.js';
 
-import { GEAR, has } from './gear.js';
-export { GEAR, RESALE, has, value, buy } from './gear.js';
+import { on } from './gear.js';
+export { GEAR } from './gear.js';
 const H = 36e5;
 // início em UTC; 22:00 UTC = 19h00 em Brasília (o horário do jogo)
 export const STORMS = [{ id: 'iara-2611', name: 'Tempestade Iara', start: Date.UTC(2026, 10, 28, 22, 0), hours: 3 }];
@@ -23,18 +23,22 @@ export function at(w, m) {
   }
   return null;
 }
-export const exposed = s => DARK.some(c => (s.biz?.[c] || []).length);
+// empresas que dependem de energia (as que a tempestade atinge) e as que estão sem a proteção k
+export const darkBiz = s => DARK.flatMap(c => (s.biz?.[c] || []).filter(x => NG.LISTS[c]?.[x.brand]).map(x => [c, x]));
+export const unprotected = (s, k) => darkBiz(s).filter(([, x]) => !on(x, k));
+export const exposed = s => darkBiz(s).some(([, x]) => !on(x, 'gen') || !on(x, 'rod'));
 // fechamento do mês: decide apagão (off = setores sem faturamento para NG.monthly) e cobra o que o raio queimou
 export function month(s, w, rng = Math.random) {
   const hit = at(w, s.month); if (!hit || !exposed(s)) return null;
   const { st, h } = hit, b = s.biz, lines = [], off = new Set();
-  if (!has(s, 'gen') && rng() < P_OFF[h]) {
-    DARK.forEach(c => off.add(c));
+  const noGen = unprotected(s, 'gen');
+  if (noGen.length && rng() < P_OFF[h]) {
+    for (const [, x] of noGen) off.add(x.id);
     lines.push({ txt: `${st.name}: ${h === 1 ? 'ventos de furacão derrubaram postes e' : 'temporal derrubou a rede elétrica e'} a cidade ficou sem luz. Suas empresas sem gerador pararam e não faturaram no mês`, val: 0, dark: true });
   }
   // raio: queima o equipamento principal de UMA empresa ainda inteira; ela fica parada até o dono comprar a peça nova
-  if (!has(s, 'rod') && rng() < P_BOLT[h]) {
-    const alive = DARK.flatMap(c => (b[c] || []).filter(x => !x.burnt && NG.LISTS[c]?.[x.brand]).map(x => [c, x]));
+  const alive = unprotected(s, 'rod').filter(([, x]) => !x.burnt);
+  if (alive.length && rng() < P_BOLT[h]) {
     if (alive.length) {
       const [c, x] = alive[Math.floor(rng() * alive.length)], C = NG.LISTS[c][x.brand], P = PART[c] || PART.food;
       const cost = repairCost(s, c, x);

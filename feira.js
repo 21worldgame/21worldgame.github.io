@@ -34,7 +34,7 @@ export function refresh(s, idx = 1, rng = Math.random) {
   const accs = CATALOG.acc.opts.filter(o => o.price && !(s.owned || []).includes(`acc:${o.id}`));
   if (accs.length) { const a = pick(accs, rng); list.push({ id: `f${s.month}-acc`, kind: 'acc', acc: a.id, label: `${a.id} (usado, com vantagem)`, value: a.price, ask: Math.round(a.price * idx * (0.75 + rng() * 0.2)), bot: pick(BOT_NAMES, rng) }); }
   // um bot quer comprar algo seu
-  const mine = [...(s.cars || []).map(c => ({ kind: 'car', id: c.id, label: CARS[c.model]?.name, value: c.value })),
+  const mine = [...(s.cars || []).filter(c => !c.broken).map(c => ({ kind: 'car', id: c.id, label: CARS[c.model]?.name, value: c.value })),
     ...Object.entries(s.stock || {}).filter(([, q]) => q >= 10).map(([g, q]) => ({ kind: 'good', good: g, qty: q, label: `${q} sacas de ${GOODS[g]}`, value: q * (s.prices?.[g] || 0) }))];
   const want = mine.length ? pick(mine, rng) : null;
   const bid = want && Math.round(Math.min(want.value * 0.97, want.value * idx * (0.88 + rng() * 0.1)));

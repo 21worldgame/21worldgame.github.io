@@ -102,7 +102,7 @@ export function returnTool(s, id) { const a = ensure(s); a.tools = a.tools.filte
 // o que você tem parado e pode passar para o parceiro
 export const idleLands = s => (s.lands || []).filter(l => l.own && !l.leasedOut && !l.crop && !l.orchard && !l.cane && !L.pastureBusy(s, l));
 export const idleWh = s => (s.biz?.wh || []).filter(w => !w.lentTo && NG.tons(s) <= NG.capacity(s) - (NG.WAREHOUSES[w.type]?.cap || 0));
-export const idleTools = s => (s.cars || []).filter(c => !c.lentTo && TOOLS.includes(L.CARS[c.model]?.type));
+export const idleTools = s => (s.cars || []).filter(c => !c.lentTo && !c.broken && TOOLS.includes(L.CARS[c.model]?.type));
 const need = (s, nick) => (isFriend(s, nick) ? null : 'marque esse jogador como parceiro antes.');
 export function leaseLand(s, landId, nick) {
   const l = (s.lands || []).find(x => x.id === landId); const e = need(s, nick); if (e) return e;

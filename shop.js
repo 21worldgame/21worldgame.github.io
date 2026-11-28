@@ -52,6 +52,8 @@ export function housePrice(s, it) {
 }
 // por que não dá para vender (ou null)
 export function blocked(s, it) {
+  if (it.kind === 'car' && it.data?.broken) return 'máquina quebrada não tem comprador: leve à oficina (garagem, na loja) antes de vender.';
+  if (it.kind === 'empresa' && it.data?.burnt) return 'empresa com equipamento queimado não tem comprador: compre a peça e repare (aba negócios) antes de vender.';
   if (it.kind === 'land' && it.data.crop) return 'terra com lavoura plantada: espere a colheita.';
   if (it.kind === 'aviario' && GR.lotOf(s, it.id)) return 'venda o lote de frangos antes.';
   if ((it.kind === 'club' && FT.contractLeft(s) > 0) || (it.kind === 'player' && FT.lockedPlayer(s, it.data))) return FT.lockMsg(s);

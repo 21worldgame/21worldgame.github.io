@@ -4,7 +4,7 @@ import { value as cardValue } from './cards.js';
 import { value as suinosValue, PRICES as SU_PRICES } from './suinos.js';
 import { value as pescaValue } from './pesca.js';
 import { value as bizValue } from './negocios.js';
-import { value as stormGearValue, has as hasGear } from './gear.js';
+import { value as stormGearValue, on as gearOn } from './gear.js';
 import { value as minaValue, EQUIP as MINE_EQUIP } from './mina.js';
 import * as PK from './perks.js';
 import { total as investTotal } from './invest.js';
@@ -424,7 +424,7 @@ export function tick(s, rng = Math.random) {
   // lavoura: cresce e colhe; a safra varia ±25% com o clima e, de vez em quando, quebra (seca ou geada)
   for (const l of s.lands) {
     if (!l.crop || --l.crop.left > 0) continue;
-    const c = CROPS[l.crop.type], quebra = rng() < CLIMATE.chance * (c.good === 'cafe' ? (hasGear(s, 'geada') ? 0 : 1) : (hasGear(s, 'pivo') ? 0.5 : 1)),   // Wallmarte (gear.js)
+    const c = CROPS[l.crop.type], quebra = rng() < CLIMATE.chance * (c.good === 'cafe' ? (gearOn(l, 'geada') ? 0 : 1) : (gearOn(l, 'pivo') ? 0.5 : 1)),   // Wallmarte (gear.js)
      ev = CROP_YIELD[c.good] ?? 1, f = (quebra ? CLIMATE.min + rng() * CLIMATE.span : 0.75 + rng() * 0.5) * ev;
     const bruto = Math.round(l.ha * c.yield * f), dono = l.own ? 0 : Math.round(bruto * RENT_SHARE), sacas = bruto - dono;
     s.stock[c.good] += sacas; (s.colhido ??= {})[c.good] = (s.colhido[c.good] || 0) + sacas;   // produção própria (contratos de exportação)
@@ -438,7 +438,7 @@ export function tick(s, rng = Math.random) {
     add(`${upkeepTxt(c.model)}, ${CARS[c.model].name}`, -c.value * carUpkeep(c.model));
     c.value = Math.round(c.value * (1 - CAR_DEPREC));
     // máquina de trabalho quebra de vez em quando e para até ir à oficina; o plano de manutenção do Wallmarte (tempestade.js GEAR.frota) evita
-    if (!c.broken && breaks(c.model) && !hasGear(s, 'frota') && rng() < BREAK_P) {
+    if (!c.broken && !c.lentTo && breaks(c.model) && !gearOn(c, 'frota') && rng() < BREAK_P) {
       const part = CARS[c.model].type === 'caminhao' || CARS[c.model].hp >= 500 ? BREAK_TRUCK[Math.floor(rng() * BREAK_TRUCK.length)] : c.model === 'drone' ? 'a bateria e as hélices' : BREAK_PARTS[Math.floor(rng() * BREAK_PARTS.length)];
       c.broken = { part, cost: fixCost(c), at: s.month };
       add(`${CARS[c.model].name} quebrou: ${part}. Está parado e sem dar vantagem até ir à oficina (${Math.round(c.broken.cost).toLocaleString('pt-BR')} reais, na loja, em sua garagem)`, 0);

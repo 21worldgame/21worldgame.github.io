@@ -1,7 +1,7 @@
 // Pomar de laranja (regras puras): cultura perene na terra própria. Planta uma vez, espera a formação e colhe a cada 4 meses
 // enquanto cuidar. Sem defensivo ("veneno") todo mês a praga aumenta, a colheita cai e o greening pode matar árvores.
 import { bonus } from './perks.js';
-import { has as hasGear } from './gear.js';
+import { on as gearOn } from './gear.js';
 import { CROP_YIELD } from './logic.js';
 export const ORANGE = {
   plant: 30000,       // R$ por hectare (mudas, covas, adubação de plantio; implantação real ~R$ 30 mil)
@@ -55,7 +55,7 @@ export function monthly(s, rng = Math.random) {
     else {
       o.pest = Math.min(6, o.pest + 1);
       if (o.spray) out.push({ txt: `pomar: sem dinheiro para o defensivo (${l.region}), a praga aumentou`, val: 0 });
-      if (rng() < 0.09 * o.pest * (hasGear(s, 'greening') ? 0.25 : 1)) { o.health = +(o.health * 0.78).toFixed(3); add(`pomar: greening atingiu árvores em ${l.region} (saúde ${Math.round(o.health * 100)}%)`); }
+      if (rng() < 0.09 * o.pest * (gearOn(l, 'greening') ? 0.25 : 1)) { o.health = +(o.health * 0.78).toFixed(3); add(`pomar: greening atingiu árvores em ${l.region} (saúde ${Math.round(o.health * 100)}%)`); }
     }
     if (o.health < 0.25) { delete l.orchard; add(`pomar: as árvores de ${l.region} morreram de greening. Pomar perdido.`); continue; }
     o.age++;

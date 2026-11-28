@@ -40,6 +40,8 @@ export function canGive(s, items) {
   for (const i of items) {
     if (i.kind === 'good' && !((s.stock?.[i.good] || 0) >= i.qty && i.qty > 0)) return 'você não tem essa quantidade no armazém.';
     if (i.kind === 'car' && !(s.cars || []).some(c => c.id === i.data?.id)) return 'esse carro não está mais na sua garagem.';
+    if (i.kind === 'car' && (s.cars || []).some(c => c.id === i.data?.id && c.broken)) return 'máquina quebrada não entra em troca: conserte antes.';
+    if (i.kind === 'empresa' && (s.biz?.[i.cat] || []).some(b => b.id === i.data?.id && b.burnt)) return 'empresa com equipamento queimado não entra em troca: repare antes.';
     if (i.kind === 'animal' && !(s.stable?.animals || []).some(a => a.id === i.data?.id)) return 'esse animal não é mais seu.';
     if (i.kind === 'acc' && !(s.owned || []).includes(`acc:${i.acc}`)) return 'esse acessório não é mais seu.';
     if (i.kind === 'galpao' && !(s.biz?.wh || []).some(w => w.id === i.data?.id)) return 'esse galpão não é mais seu.';

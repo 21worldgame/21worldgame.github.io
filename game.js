@@ -39,6 +39,7 @@ import * as PK from './perks.js';
 import * as FE from './feira.js';
 import * as W from './world.js';
 import * as TP from './tempestade.js';
+import { on as gearOn, GEAR } from './gear.js';
 import * as RV from './rivals.js';
 import * as NPC from './npcs.js';
 import * as GR from './granja.js';
@@ -413,6 +414,7 @@ function landCard(l, kind) {
       <p class="price">${money}</p>
       <p class="muted small">${sub}</p>
       ${benefit}
+      ${kind === 'own' && ['pivo', 'geada', 'brigada', 'greening'].some(k => gearOn(l, k)) ? `<div class="wm-seals">${['pivo', 'geada', 'brigada', 'greening'].filter(k => gearOn(l, k)).map(k => `<span class="wm-seal is-on">🛡️ ${GEAR[k].icon} ${GEAR[k].name}</span>`).join('')}</div>` : ''}
       <div class="facts">${facts}</div>
       ${crop}
       <div class="lcard__acts">${acts}</div>
@@ -745,7 +747,7 @@ function renderCarros() {
   $('#garage').innerHTML = s.cars.length ? s.cars.map(car => {
     const c = L.CARS[car.model], lost = 1 - car.value / c.price;
     return `<article class="glass ccard ccard--own">
-      <div class="ccard__photo"><img src="${carImg(c)}" alt="${esc(c.name)}" loading="lazy"><span class="tag ${car.broken ? 'tag--red' : 'tag--green'}">${car.broken ? 'quebrado' : 'sua'}</span></div>
+      <div class="ccard__photo"><img src="${carImg(c)}" alt="${esc(c.name)}" loading="lazy"><span class="tag ${car.broken ? 'tag--red' : 'tag--green'}">${car.broken ? 'quebrado' : 'sua'}</span>${L.breaks(car.model) ? `<button type="button" class="wm-seal ccard__seal ${gearOn(car, 'frota') ? 'is-on' : 'is-off'}" ${gearOn(car, 'frota') ? 'title="plano de manutenção preventiva: não quebra"' : 'data-loja-go="escudo" title="sem plano de manutenção: pode quebrar"'}>${gearOn(car, 'frota') ? '🛡️ manutenção em dia' : '⚠️ sem manutenção'}</button>` : ''}</div>
       <div class="ccard__body"><h4>${esc(c.name)}</h4>
         <p class="price">${brl(car.value)}</p><p class="muted small">pagou ${brl(c.price)}, desvalorizou ${(lost * 100).toFixed(1)}%. A loja recompra por ${brl(car.value * L.CAR_BUYBACK)}.</p>
         ${car.broken ? `<p class="small bad">🔧 Quebrado: ${esc(car.broken.part)}. Parado, sem dar vantagem.</p><button class="btn btn--danger" data-act="fix-car" data-id="${car.id}">levar à oficina (${brl(car.broken.cost)})</button>` : ''}<button class="btn btn--glass" data-act="sell-car" data-id="${car.id}">vender</button></div></article>`;
@@ -1404,8 +1406,8 @@ A carta vale ${brl(CD.value(c))}, mas a loja paga só ${Math.round(CD.SELL * 100
   'fix-car'(idv) {
     const car = find(S().cars, idv), c = car && L.CARS[car.model]; if (!car?.broken) return;
     if (!confirm(`Levar ${c.name} à oficina e consertar ${car.broken.part} por ${brl(car.broken.cost)}?`)) return;
-    const r = L.fixCar(S(), car.id); if (typeof r === 'string') return say(r[0].toUpperCase() + r.slice(1), true);
-    note(`oficina: conserto de ${car.broken?.part || 'peça'} do ${c.name}`, -r.value); say(`${c.name} consertado e de volta ao trabalho.`); save(); render();
+    const part = car.broken.part, r = L.fixCar(S(), car.id); if (typeof r === 'string') return say(r[0].toUpperCase() + r.slice(1), true);
+    note(`oficina: conserto de ${part} do ${c.name}`, -r.value); say(`${c.name} consertado e de volta ao trabalho.`); save(); render();
   },
   'sell-car'(idv) {
     const car = find(S().cars, idv), c = L.CARS[car.model], v = Math.max(0, car.value * L.CAR_BUYBACK - (car.broken?.cost || 0));   // quebrado: a loja desconta o conserto
@@ -1796,6 +1798,14 @@ function worldClock() {
   for (const el of document.querySelectorAll('.biz-pay')) { el.querySelector('.biz-pay__t').textContent = W.fmt(W.msLeft(w, t)); el.querySelector('i').style.transform = `scaleX(${W.progress(w, t).toFixed(3)})`; }
 }
 setInterval(() => { if (!Live.worldReady) return; worldClock(); worldMonths(); SO.refresh(S()); }, 1000);
+// 🛡️ no topo: está tudo protegido (gerador e para-raios nas empresas, manutenção nas máquinas)? clique leva ao Wallmarte
+function shieldChip() {
+  const el = document.getElementById('shieldchip'); if (!el) return;
+  const { miss, total } = NGU.shieldState(S()); el.hidden = !total;
+  el.className = `shieldchip ${miss ? 'is-off' : 'is-on'}`; el.textContent = miss ? `⚠️ ${miss} sem proteção` : '🛡️ protegido';
+  el.title = miss ? `${miss} ${miss === 1 ? 'proteção faltando' : 'proteções faltando'} (gerador, para-raios nas empresas; manutenção nas máquinas). Toque para ir ao Wallmarte.` : 'Empresas com gerador e para-raios e máquinas com manutenção. Toque para ver o Wallmarte.';
+}
+setInterval(shieldChip, 5000); setTimeout(shieldChip, 1500);
 // clique no relógio do mundo: como funciona o imposto (igual para todos)
 function openTaxes() {
   $('#tx-body').innerHTML = `<p>O imposto é <b>igual para todos</b>: <b>${Math.round(T.incomeTax * 100)}% do lucro do mês</b> (o que entrou menos o que saiu no fechamento), para quem tem patrimônio a partir de <b>${brl(T.incomeMin)}</b>.</p>
