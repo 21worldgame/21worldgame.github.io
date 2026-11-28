@@ -257,7 +257,7 @@ export function build(s, id, packs = 1) {
 }
 export const pmt = (bal, r, n) => (r ? bal * r / (1 - (1 + r) ** -n) : bal / n);
 
-export function monthly(s, rng = Math.random) {
+export function monthly(s, rng = Math.random, off = null) {   // off: setores parados no apagão (tempestade.js)
   ensure(s); const out = [], m = s.month || 1, add = (txt, val = 0, parts) => { if (val > 0) val *= T.bizMult * mult(s, 'biz'); s.money += val; out.push({ txt, val: Math.round(val), ...(parts ? { parts } : {}) }); };   // bizMult: painel admin
   // bancos
   for (const b of s.biz.banks) {
@@ -284,8 +284,11 @@ export function monthly(s, rng = Math.random) {
     const free = Math.max(0, b.ports - b.subs), left = Math.max(0, C.homes * 0.32 - b.subs);
     const join = Math.min(free, Math.round(left * 0.06 * P.growth * (0.8 + rng() * 0.4))), quit = Math.round(b.subs * P.churn * (0.8 + rng() * 0.4));
     b.subs = Math.max(0, b.subs + join - quit);
-    const rev = b.subs * b.plan * (1 - TAX_ISP), cost = b.subs * (LINK + SUPPORT) + Math.ceil(b.subs / TECH_PER) * TECH + ISP_FIXED * TECH + b.net * MAINT;
-    add(`${C.name}: ${b.subs} assinantes (+${join} / −${quit}), mensalidades menos impostos`, rev);
+    if (b.burnt) b.subs = Math.round(b.subs * 0.95);   // placa queimada (tempestade.js): sem internet, 5% dos assinantes cancelam por mês
+    const dark = off?.has('isps') || !!b.burnt, rev = dark ? 0 : b.subs * b.plan * (1 - TAX_ISP), cost = b.subs * (LINK + SUPPORT) + Math.ceil(b.subs / TECH_PER) * TECH + ISP_FIXED * TECH + b.net * MAINT;
+    if (b.burnt) out.push({ txt: `${C.name}: parada, ${b.burnt.part} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} no raio. Sem faturamento até comprar a peça nova na aba negócios`, val: 0 });
+    else if (dark) out.push({ txt: `${C.name}: fora do ar no apagão, ${b.subs} assinantes sem internet e sem mensalidade no mês`, val: 0 });
+    else add(`${C.name}: ${b.subs} assinantes (+${join} / −${quit}), mensalidades menos impostos`, rev);
     add(`${C.name}: link de internet, suporte, técnicos e manutenção da rede`, -cost);
     b.last = Math.round(rev - cost);
   }
@@ -293,9 +296,11 @@ export function monthly(s, rng = Math.random) {
   for (const b of s.biz.markets) {
     const C = MARKETS[b.brand], M = MARKUP[b.markup] || MARKUP[22];
     b.rep = Math.max(0.3, Math.min(1.2, b.rep + (M.pull - 1) * 0.04 + 0.01 + (rng() - 0.5) * 0.03));
-    const clients = Math.round(C.clients * b.rep * M.pull * (0.9 + rng() * 0.2)), ticket = TICKET * grow(m, 0.0004, 2), rev = clients * ticket;
+    const dark = off?.has('markets') || !!b.burnt, clients = dark ? 0 : Math.round(C.clients * b.rep * M.pull * (0.9 + rng() * 0.2)), ticket = TICKET * grow(m, 0.0004, 2), rev = clients * ticket;
     const cogs = rev / (1 + b.markup / 100), lossv = rev * LOSSES, staff = C.staff * MKT_SALARY, fixed = C.price * MKT_FIXED, tax = rev * TAX_MKT;
-    add(`${C.name}: vendas do mês (${clients.toLocaleString('pt-BR')} clientes)`, rev);
+    if (b.burnt) out.push({ txt: `${C.name}: parada, ${b.burnt.part} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} no raio. Sem faturamento até comprar a peça nova na aba negócios`, val: 0 });
+    else if (dark) out.push({ txt: `${C.name}: portas fechadas no apagão, sem vendas no mês`, val: 0 });
+    else add(`${C.name}: vendas do mês (${clients.toLocaleString('pt-BR')} clientes)`, rev);
     add(`${C.name}: mercadoria, perdas, ${C.staff} funcionários, aluguel, energia e impostos`, -(cogs + lossv + staff + fixed + tax), { mercadoria: cogs + lossv, funcionarios: staff, aluguel: fixed * 0.6, luz: fixed * 0.3, agua: fixed * 0.1, imposto: tax });
     b.last = Math.round(rev - (cogs + lossv + staff + fixed + tax));
   }
@@ -329,7 +334,9 @@ export function monthly(s, rng = Math.random) {
   for (const cat of Object.keys(SECTORS)) for (const b of s.biz[cat]) {
     const S = SECTORS[cat], C = S.brands[b.brand]; if (!C) continue;
     const r = sectorMonth(s, cat, b, m, rng), n = (b.units || []).length;
-    if (n) add(`${C.name}: faturamento de ${n} ${n === 1 ? 'unidade' : 'unidades'} (${Math.round(r.occ * 100)}% de ocupação)`, r.rev);
+    if (n && b.burnt) { out.push({ txt: `${C.name}: parada, ${b.burnt.part} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} no raio. Sem faturamento até comprar a peça nova na aba negócios`, val: 0 }); r.rev = 0; }
+    else if (n && off?.has(cat)) { out.push({ txt: `${C.name}: ${n === 1 ? 'unidade parada' : `${n} unidades paradas`} no apagão, sem faturamento no mês`, val: 0 }); r.rev = 0; }
+    else if (n) add(`${C.name}: faturamento de ${n} ${n === 1 ? 'unidade' : 'unidades'} (${Math.round(r.occ * 100)}% de ocupação)`, r.rev);
     add(`${C.name}: ${n ? 'funcionários, aluguel, manutenção, seguro e ' : ''}sede da marca`, -r.cost);
     b.last = Math.round(r.rev * (r.rev > 0 ? T.bizMult : 1) - r.cost);
   }

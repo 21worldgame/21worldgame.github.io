@@ -4,7 +4,8 @@
 import * as N from './news.js';
 import * as NPC from './npcs.js';
 import * as Live from './live.js';
-import { G, $, esc, profileOf } from './store.js';
+import { G, $, esc, profileOf, say } from './store.js';
+import * as TP from './tempestade.js';
 import { avatarSVG } from './avatar.js';
 
 const items = [], seen = new Set();
@@ -45,6 +46,13 @@ G.fishNews = (f, sp, where) => {
   const m = { ...n, id: Math.random().toString(36).slice(2, 12), at: Date.now() };
   if (recentName(m.name, m.at)) return;
   fishAt = m.at; add({ ...m, real: true, mine: true }); send?.({ t: 'news', ...m });
+};
+
+// tempestade (tempestade.js): o raio queimou a empresa do jogador; vai para a TV de todos que estão online
+G.stormNews = (what, val) => {
+  const s = G.S, name = s?.privateProfile ? 'um empresário misterioso' : profileOf().name;
+  const m = { kind: 'alerta', storm: true, name, what, val: Math.round(val || 0), id: Math.random().toString(36).slice(2, 12), at: Date.now() };
+  add({ ...m, real: true, mine: true }); send?.({ t: 'news', ...m });
 };
 
 // notícias dos jogadores do mundo
@@ -112,6 +120,12 @@ function draw() {
 // manchete troca sozinha
 setInterval(() => { if (items.length) { cur = (cur + 1) % items.length; draw(); } }, 9000);
 setTimeout(() => npcTick(true), 1200); setInterval(npcTick, 5000);
+// tempestade (tempestade.js): boletim novo entra no ar e aparece na tela; os antigos entram quietos
+function stormTick() {
+  if (!Live.worldReady) return;
+  for (const e of TP.news(Live.world(), Live.now())) if (!seen.has(e.id)) { const fresh = Live.now() - e.at < 20 * 60000; add(e, fresh); if (fresh) { say(`⛈️ TV 21: ${e.title}`, true); boletim([e], { greet: new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite', name: 'Plantão do Tempo da TV 21', text: 'Interrompemos a programação para um alerta de tempestade.' }); } }
+}
+setTimeout(stormTick, 3000); setInterval(stormTick, 20000);
 for (const e of N.editorial()) add(e, false);   // edição especial da redação
 
 // abas da Resenha: conversa | TV 21

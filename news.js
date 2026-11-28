@@ -133,7 +133,8 @@ export function headline(n) {
   if (n.title) return n.title;   // edição especial
   if (n.text) return n.text;   // economia do mundo (econ-ui.js): manchete pronta
   const v = n.val ? ` por ${short(n.val)}` : '';
-  if (n.kind === 'pesca') return `${n.name} ${n.what}.`;   // peixe grande: só o peso, sem valor
+  if (n.kind === 'pesca') return `${n.name} ${n.what}.`;
+  if (n.kind === 'alerta' && n.storm) return `${n.name} ${n.what}${n.val ? `: conserto de ${short(n.val)}` : ''}.`;   // tempestade (tempestade.js)   // peixe grande: só o peso, sem valor
   if (n.kind === 'troca') return `${n.name} fechou uma troca ${n.what.replace(/^troca /, '')}.`;
   if (n.kind === 'venda') return `${n.name} vendeu ${n.what}${v}.`;
   if (n.kind === 'premio') return `${n.name} levou ${short(n.val)}: ${n.what}.`;
@@ -145,7 +146,7 @@ export function accept(d) {
   if (!d || !KINDS[d.kind]) return null;
   const val = Number(d.val);
   return { id: tidy(d.id).slice(0, 24), kind: d.kind, name: tidy(d.name).slice(0, 18) || 'um jogador', what: tidy(d.what).slice(0, 90),
-    val: Number.isFinite(val) ? Math.max(-1e12, Math.min(1e12, Math.round(val))) : 0, at: Math.min(Date.now(), Number(d.at) || Date.now()), real: true };
+    val: Number.isFinite(val) ? Math.max(-1e12, Math.min(1e12, Math.round(val))) : 0, at: Math.min(Date.now(), Number(d.at) || Date.now()), real: true, storm: d.storm === true };
 }
 
 // ---------- notícias dos jogadores do mundo ----------

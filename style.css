@@ -4019,3 +4019,7 @@ button, [data-act], [data-tab], .btn, .opt, .subtab { touch-action: manipulation
 .news-log time { display: block; font: 700 .72rem/1.2 var(--font-body); color: #7a1f2b; letter-spacing: .06em; }
 .news-log b { display: block; margin: 2px 0 4px; font: 700 1rem/1.3 Georgia, serif; color: #1f2430; }
 .news-log p { margin: 0; font-size: .86rem; line-height: 1.5; color: #444a57; }
+
+/* tempestade (tempestade.js): empresa com equipamento queimado e cartão de proteção */
+.biz-burnt { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, .55); background: rgba(239, 68, 68, .12); } .biz-burnt p { margin: 0; }
+.biz-own--storm { grid-template-columns: 1fr; } .biz-own--storm .biz-kpis span { display: grid; gap: 4px; align-content: start; }
