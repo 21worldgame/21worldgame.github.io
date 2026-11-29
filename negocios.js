@@ -204,6 +204,7 @@ export const whPrice = (type, month) => Math.round(WAREHOUSES[type].price * grow
 
 export const LISTS = { banks: BANKS, isps: ISPS, markets: MARKETS, usinas: USINAS, ...Object.fromEntries(Object.entries(SECTORS).map(([k, S]) => [k, S.brands])) };
 export const CAT_KEYS = Object.keys(LISTS);
+export const CAT_LABEL = { banks: 'bancos', isps: 'provedores de internet', markets: 'supermercados', usinas: 'usinas', ...Object.fromEntries(Object.entries(SECTORS).map(([k, S]) => [k, S.label])) };
 export function ensure(s) {
   s.biz ??= { banks: [], isps: [], markets: [], wh: [] };
   for (const k of [...CAT_KEYS, 'wh']) s.biz[k] = (s.biz[k] || []).filter(Boolean);
@@ -214,13 +215,18 @@ export function ensure(s) {
 const nid = s => `b${(s.nextId = (s.nextId || 1) + 1)}`;
 export const brandValue = (b, cat, month) => (SECTORS[cat] && b.vg != null ? Math.round((b.paid || LISTS[cat][b.brand].price) * b.vg * 0.85) : Math.round(LISTS[cat][b.brand].price * grow(month - (b.at || month) + 1, 0.0004, 2) * 0.85));
 // no máximo 2 empresas por jogador (galpão não conta). Quem já tinha mais fica com todas, mas só compra outra depois de vender.
+// limite de MAX_COMPANIES marcas POR RAMO (bancos, provedores, supermercados...): ramos diferentes podem ter mais. Quem tem muitas paga GROUP_TAX.
 export const MAX_COMPANIES = 2;
-export const companies = s => CAT_KEYS.reduce((t, k) => t + (s.biz?.[k] || []).length, 0);
-export const limitMsg = name => `📜 Junta Comercial 21: o seu CPF já é sócio-administrador de ${MAX_COMPANIES} empresas, o limite permitido para um mesmo empresário. Para assumir ${name ? `a ${name}` : 'outra empresa'}, venda uma das suas primeiro (na loja ou no Feirão 21).`;
+export const companies = (s, cat) => (cat ? [cat] : CAT_KEYS).reduce((t, k) => t + (s.biz?.[k] || []).length, 0);
+export const full = (s, cat) => !!cat && companies(s, cat) >= MAX_COMPANIES;
+export const limitMsg = (name, cat) => `📜 Junta Comercial 21: o seu CPF já é sócio-administrador de ${MAX_COMPANIES} empresas ${cat && CAT_LABEL[cat] ? `do ramo de ${CAT_LABEL[cat]}` : 'desse ramo'}, o limite para um mesmo empresário no mesmo ramo. Empresas de outro ramo você pode comprar. Para assumir ${name ? `a ${name}` : 'outra empresa'}, venda uma desse ramo primeiro (na loja ou no Feirão 21).`;
+// imposto do grupo econômico: a partir da 3ª empresa, a Receita cobra IRPJ adicional sobre o lucro somado das empresas (5% por empresa a mais, até 35%)
+export const GROUP_FREE = 2, GROUP_STEP = 0.05, GROUP_MAX = 0.35;
+export const groupRate = n => Math.min(GROUP_MAX, Math.max(0, n - GROUP_FREE) * GROUP_STEP);
 export function buy(s, cat, brand) {
   ensure(s);
   const C = LISTS[cat]?.[brand]; if (!C) return 'marca inválida.';
-  if (companies(s) >= MAX_COMPANIES) return limitMsg(C.name);
+  if (full(s, cat)) return limitMsg(C.name, cat);
   if (s.biz[cat].some(b => b.brand === brand)) return 'você já é dono dessa marca.';
   const price = SECTORS[cat] ? priceOf(cat, brand, s.month || 1) : C.price, deal = SECTORS[cat] && dealOf(cat, brand, s.month || 1);
   if (s.money < price) return 'dinheiro insuficiente para comprar a marca.';
@@ -383,6 +389,8 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
     const lc = labor(b, cat, C.name, r.rev * (r.rev > 0 ? T.bizMult : 1));
     b.last = Math.round(r.rev * (r.rev > 0 ? T.bizMult : 1) - r.cost - lc);
   }
+  const nG = companies(s), rG = groupRate(nG), lucro = CAT_KEYS.reduce((t, k) => t + (s.biz[k] || []).reduce((a, b) => a + (Number(b.last) || 0), 0), 0);
+  if (rG && lucro > 0) add(`Receita Federal: IRPJ adicional do grupo econômico (${nG} empresas: ${Math.round(rG * 100)}% sobre o lucro somado de ${Math.round(lucro).toLocaleString('pt-BR')})`, -lucro * rG);
   // galpões: manutenção
   for (const w of s.biz.wh) add(`${WAREHOUSES[w.type].label}: manutenção e seguro`, -w.value * WH_UPKEEP);
   return out;

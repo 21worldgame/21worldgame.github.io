@@ -97,7 +97,7 @@ export function list(s, key, price, now = Date.now()) {
   s.shop ??= [];
   if (s.shop.some(l => l.key === key)) return 'esse item já está anunciado.';
   if (s.shop.length >= MAX_LISTINGS) return `no máximo ${MAX_LISTINGS} anúncios ao mesmo tempo.`;
-  s.shop.push({ id: `a${now.toString(36)}${Math.floor(Math.random() * 1e4)}`, key, kind: it.kind, label: it.label, price, house: housePrice(s, it), at: now });
+  s.shop.push({ id: `a${now.toString(36)}${Math.floor(Math.random() * 1e4)}`, key, kind: it.kind, ...(it.cat ? { cat: it.cat } : {}), label: it.label, price, house: housePrice(s, it), at: now });
   return null;
 }
 export function unlist(s, id) { s.shop = (s.shop || []).filter(l => l.id !== id); }

@@ -136,7 +136,7 @@ export function buy(arg) {
   if (!(p > 0) || p > G.S.money) return say('Dinheiro insuficiente para essa compra.', true);
   const l = lobby.peers.get(pid)?.shop?.find(x => x.id === lid);
   if (l?.kind === 'club' && G.S.fut?.club) return say('Você já comanda um clube: venda o seu antes de comprar outro.', true);
-  if (l?.kind === 'empresa' && NG.companies(G.S) >= NG.MAX_COMPANIES) return say(NG.limitMsg(String(l.label || '').replace(/ \(.*$/, '')), true);   // antes de pagar: o vendedor nem recebe o pedido
+  if (l?.kind === 'empresa' && NG.full(G.S, l.cat)) return say(NG.limitMsg(String(l.label || '').replace(/ \(.*$/, ''), l.cat), true);   // antes de pagar: o vendedor nem recebe o pedido
   pending.add(lid);
   lobby.sendTrade({ t: 'shopbuy', lid, price: p, name: profileOf().name }, pid);
   setTimeout(() => { if (pending.delete(lid)) { say('O vendedor não respondeu. Tente de novo.', true); render(); } }, 15000);
