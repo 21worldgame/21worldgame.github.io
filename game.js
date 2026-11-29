@@ -786,7 +786,7 @@ function mineShop(s) {
         <button class="btn btn--gold" data-act="buy-car" data-id="${id}">${n ? 'comprar mais um' : 'comprar'}</button></div></article>`; };
   const status = !s.mina ? '<small class="muted">(rendem quando você for dono da mineradora)</small>'
     : lack.length ? `<span class="tag tag--red">faltam: ${esc(lack.join(', '))}</span>` : `<span class="tag tag--green">frota completa: ${int(cap.t)} t/mês (limite: ${esc(cap.limit)})</span>`;
-  return `<h4 class="maq__t">⛏️ para a mineradora ${status}</h4><p class="small muted">Para minerar você precisa de pelo menos 1 perfuratriz, 1 escavadeira, 1 pá-carregadeira e 1 caminhão. A produção segue o elo mais fraco: equipes (800 t cada), usina (8.000 t), escavação, carga, transporte e perfuração. Frota de ${int(f.n.escavar || 0)} escavadeira(s), ${int(f.n.carregar || 0)} pá(s), ${int(f.n.transportar || 0)} caminhão(ões), ${int(f.n.furar || 0)} perfuratriz(es).</p>
+  return `<h4 class="maq__t">⛏️ para a mineradora ${status}</h4><p class="small muted">Para começar a minerar (até para sondar) você precisa da frota completa: pelo menos 1 perfuratriz, 1 escavadeira, 1 pá-carregadeira e 1 caminhão. Cada máquina custa ${Math.round(MI.FLEET_PCT * 100)}% do preço por mês em operadores, manutenção pesada e pneus. A produção segue o elo mais fraco: equipes (800 t cada), usina (8.000 t), escavação, carga, transporte e perfuração. Frota de ${int(f.n.escavar || 0)} escavadeira(s), ${int(f.n.carregar || 0)} pá(s), ${int(f.n.transportar || 0)} caminhão(ões), ${int(f.n.furar || 0)} perfuratriz(es).</p>
     <div class="cards cards--cars">${Object.entries(L.CARS).filter(([, c]) => c.crop === 'ouro').map(card).join('')}</div>`;
 }
 // máquinas: só aparecem as da cultura que a pessoa tem (pomar -> laranja, canavial -> cana)
@@ -1863,7 +1863,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 350;
+const APP_VERSION = 351;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;
