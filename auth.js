@@ -379,6 +379,7 @@ export async function ranking(maxAge = 60000) {
 
 // logo depois de autenticar: escolhe qual save vale e, se trocou de conta, recarrega com o save certo
 async function afterLogin() {
+  if (!watching) { const { data } = await sb.auth.getSession(); watchAccess(sb, data.session, 'login'); }
   const previous = currentUid();
   let cloud = null, failed = false;
   try { cloud = await pull(); } catch { failed = true; say('Não foi possível ler seu save na nuvem. Jogando com o save deste aparelho.', true); }
@@ -423,10 +424,29 @@ function renderAccount() {
   if (user) el.textContent = `Conta: ${user.email}`;
 }
 
+// registro de acessos (supabase/acessos.sql, Marco Civil art. 15): entrou, saiu, voltou, login e logout. O IP o servidor tira da própria requisição.
+// keepalive: o 'saiu' ainda chega com a aba fechando. O mesmo tipo repetido no mesmo minuto é cortado no servidor.
+let tok = null, hidAt = 0, watching = false;
+export function acesso(kind) {
+  if (!tok || !SRV.url) return Promise.resolve();
+  return fetch(`${SRV.url}/rest/v1/rpc/log_acesso`, { method: 'POST', keepalive: true, headers: { apikey: SRV.anonKey, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_kind: kind, p_ua: navigator.userAgent }) }).catch(() => {});
+}
+function watchAccess(c, session, kind = 'entrou') {   // kind: 'entrou' (abriu o jogo já logado) ou 'login' (acabou de entrar com e-mail/senha ou Google)
+  if (watching) return; watching = true;
+  tok = session?.access_token || null; acesso(kind);
+  c.auth.onAuthStateChange((ev, ses) => { tok = ses?.access_token || tok; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hidAt = Date.now(); acesso('saiu'); }
+    else if (hidAt && Date.now() - hidAt > 5 * 60000) acesso('voltou');
+  });
+  addEventListener('pagehide', () => acesso('saiu'));
+}
 export async function logout() {
   let synced = false;
   try { synced = await push(); } catch {}
   if (!synced && !confirm('Não deu para enviar seu progresso para a nuvem agora. Se sair, o que você jogou desde o último envio pode se perder. Sair mesmo assim?')) return;
+  await acesso('logout');
   await sb?.auth.signOut();
   try { localStorage.removeItem(keyFor(user.id)); } catch {}   // não deixa o save desta conta num aparelho compartilhado
   forgetUser();
@@ -466,6 +486,7 @@ export async function boot() {
     forgetUser(); showGate(); return 'gate';
   }
   user = data.session.user;
+  watchAccess(c, data.session);
   if (recovering) { showRecovery(); return 'recovery'; }       // a conta só segue depois de definir a senha nova
   await afterLogin();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && user && dirty()) push().catch(() => {}); });

@@ -242,7 +242,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 
 // economia do jogador: de que é feito o patrimônio, o que ele faz, lucro/prejuízo por atividade e alertas
 const pct = v => (v == null ? '—' : `${Math.round(v * 100)}%`);
-const pnlTable = (rows, extra) => `<div class="ad-tablewrap"><table><thead><tr><th>atividade</th><th class="num">faturou</th><th class="num">gastou</th><th class="num">lucro</th><th class="num">margem</th>${extra ? '<th>quem mais lucrou</th>' : ''}</tr></thead><tbody>
+const pnlTable = (rows, extra) => `<div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>atividade</th><th class="num">faturou</th><th class="num">gastou</th><th class="num">lucro</th><th class="num">margem</th>${extra ? '<th>quem mais lucrou</th>' : ''}</tr></thead><tbody>
   ${rows.filter(x => x.in || x.out).map(x => `<tr${x.alert ? ' class="ad-alert"' : ''}><td>${esc(x.label)}${x.alert ? ' <span class="tag tag--red">fora do normal</span>' : ''}</td><td class="num">${brl(x.in)}</td><td class="num">${brl(x.out)}</td>
     <td class="num ${x.lucro < 0 ? 'bad' : 'good'}">${brl(x.lucro)}</td><td class="num">${pct(x.margin)}</td>${extra ? `<td>${esc(x.top?.name || '')} ${x.top ? brl(x.top.lucro) : ''}</td>` : ''}</tr>`).join('') || '<tr><td colspan="6" class="muted">Sem movimento ainda.</td></tr>'}</tbody></table></div>`;
 function econHTML(s) {
@@ -257,7 +257,7 @@ function econHTML(s) {
     <p class="small muted">Total: entrou ${brl(p.in)}, saiu ${brl(p.out)}, lucro ${brl(p.lucro)}. Compra e venda de bens (terras, galpões, empresas) não entram como lucro.</p>
     ${pnlTable(p.rows)}
     <h4>maiores lançamentos do livro-caixa</h4>
-    <div class="ad-tablewrap"><table><thead><tr><th>mês</th><th>o quê</th><th class="num">valor</th></tr></thead><tbody>${AE.bigMoves(s).map(l => `<tr><td>${mesW(l.m)}</td><td>${esc(l.txt)}</td><td class="num ${l.val < 0 ? 'bad' : 'good'}">${brl(l.val)}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>mês</th><th>o quê</th><th class="num">valor</th></tr></thead><tbody>${AE.bigMoves(s).map(l => `<tr><td>${mesW(l.m)}</td><td>${esc(l.txt)}</td><td class="num ${l.val < 0 ? 'bad' : 'good'}">${brl(l.val)}</td></tr>`).join('')}</tbody></table></div>`;
   } catch (e) { console.error(e); return '<p class="ad-err">Não deu para analisar a economia deste save.</p>'; }
 }
 // saúde da economia: todos os jogadores somados por atividade
@@ -384,7 +384,7 @@ Pena: prisão por tempo indeterminado, sem fiança. A soltura só acontece se vo
       <button class="btn btn--danger" id="ap-wipe">apagar save e perfil</button>
     </div></details>
     <details class="ap-sec" data-sec="ordens"><summary>📨 ordens enviadas${(grants || []).some(g => !g.applied_at) ? ' <span class="tag tag--gold">pendente</span>' : ''}</summary>
-    <div class="ad-tablewrap"><table><thead><tr><th>quando</th><th>o quê</th><th class="num">quanto</th><th>mensagem</th><th>situação</th></tr></thead><tbody>
+    <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>o quê</th><th class="num">quanto</th><th>mensagem</th><th>situação</th></tr></thead><tbody>
       ${(grants || []).map(g => `<tr><td>${when(g.created_at)}</td><td>${esc(GRANT_TXT[g.kind] || g.kind)}</td><td class="num">${int(g.amount)}</td><td>${esc(g.note || '')}</td>
         <td>${g.applied_at ? `aplicada ${when(g.applied_at)}` : `pendente <button class="btn btn--glass btn--sm" data-cancel="${g.id}">cancelar</button>`}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nenhuma ordem ainda.</td></tr>'}
     </tbody></table></div></details>
@@ -394,7 +394,7 @@ Pena: prisão por tempo indeterminado, sem fiança. A soltura só acontece se vo
     ${hist.error ? '<p class="muted small">As cópias da conta ainda não foram ligadas no banco.</p>'
       : `<form class="row" id="ap-snap"><label class="field ad-grow"><span>anotação da cópia (opcional)</span><input class="input" name="note" maxlength="80" placeholder="ex.: antes de investigar o Pix"></label><button class="btn btn--gold" type="submit">guardar cópia agora</button></form>
       <div id="ap-restored"></div>
-      <div class="ad-tablewrap ad-ledger"><table><thead><tr><th>quando</th><th>por que foi guardada</th><th class="num">dinheiro</th><th class="num">fichas</th><th class="num">patrimônio</th><th class="num">terras</th><th class="num">nível</th><th></th></tr></thead><tbody>
+      <div class="ad-tablewrap ad-ledger"><table class="ad-xl"><thead><tr><th>quando</th><th>por que foi guardada</th><th class="num">dinheiro</th><th class="num">fichas</th><th class="num">patrimônio</th><th class="num">terras</th><th class="num">nível</th><th></th></tr></thead><tbody>
       ${(hist.data || []).map(h => `<tr class="${/administrador|restaurar/.test(h.why) ? 'ad-mark' : ''}"><td>${when(h.saved_at)}</td><td>${esc(WHY_TXT[h.why] || h.why)}</td><td class="num">${brl(h.money)}</td><td class="num">${h.chips != null ? int(h.chips) : '—'}</td><td class="num">${h.worth != null ? brl(h.worth) : '—'}</td><td class="num">${int(h.lands)}</td><td class="num">${h.level ?? '—'}</td>
         <td><button class="btn btn--glass btn--sm" data-restore="${h.id}" data-when="${esc(when(h.saved_at))}" data-money="${esc(brl(h.money))}">voltar para esta cópia</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted">Nenhuma cópia guardada ainda.</td></tr>'}
       </tbody></table></div>`}</details>
@@ -628,9 +628,9 @@ function drawFull() {
   const R = fullRows(), inn = R.reduce((t, r) => t + Math.max(0, Number(r.val) || 0), 0), outv = R.reduce((t, r) => t + Math.min(0, Number(r.val) || 0), 0), by = {};
   for (const r of R) { const v = Number(r.val) || 0, c = (by[r.g] ??= { n: 0, in: 0, out: 0 }); c.n++; if (v > 0) c.in += v; else c.out += v; }
   out.innerHTML = `<div class="ad-tiles ad-tiles--sm"><div class="ad-tile"><span>lançamentos</span><strong>${int(R.length)}</strong></div><div class="ad-tile"><span>entrou</span><strong>${brl(inn)}</strong></div><div class="ad-tile"><span>saiu</span><strong>${brl(outv)}</strong></div><div class="ad-tile"><span>saldo</span><strong>${brl(inn + outv)}</strong></div></div>
-    <details><summary>por categoria</summary><div class="ad-tablewrap"><table><thead><tr><th>categoria</th><th class="num">lançamentos</th><th class="num">entrou</th><th class="num">saiu</th><th class="num">saldo</th></tr></thead><tbody>
+    <details><summary>por categoria</summary><div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>categoria</th><th class="num">lançamentos</th><th class="num">entrou</th><th class="num">saiu</th><th class="num">saldo</th></tr></thead><tbody>
     ${Object.entries(by).sort((a, b) => (b[1].in - b[1].out) - (a[1].in - a[1].out)).map(([k, v]) => `<tr><td>${esc(k === 'gap' ? '⚠️ dinheiro sem lançamento' : flName(k))}</td><td class="num">${int(v.n)}</td><td class="num">${brl(v.in)}</td><td class="num">${brl(v.out)}</td><td class="num">${brl(v.in + v.out)}</td></tr>`).join('')}</tbody></table></div></details>
-    <div class="ad-tablewrap ad-ledger"><table><thead><tr><th>quando</th><th>mês</th><th>categoria</th><th>lançamento</th><th class="num">valor</th><th class="num">caixa depois</th></tr></thead><tbody>
+    <div class="ad-tablewrap ad-ledger"><table class="ad-xl"><thead><tr><th>quando</th><th>mês</th><th>categoria</th><th>lançamento</th><th class="num">valor</th><th class="num">caixa depois</th></tr></thead><tbody>
     ${R.slice(0, FL.shown).map(r => `<tr class="${r.kind === 'gap' ? 'ad-mark' : ''}"><td>${dtm(r.at)}</td><td>${mesW(r.m)}</td><td>${esc(r.kind === 'gap' ? '⚠️ sem lançamento' : flName(r.g))}</td><td>${esc(r.txt)}</td><td class="num ${r.val < 0 ? 'neg' : ''}">${r.val ? brl(r.val) : ''}</td><td class="num">${r.money != null ? brl(r.money) : '—'}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nada com esses filtros.</td></tr>'}</tbody></table></div>
     ${R.length > FL.shown ? `<p><button type="button" class="btn btn--glass btn--sm" data-fl-more>mostrar mais (${int(R.length - FL.shown)} restantes)</button></p>` : ''}
     <p class="muted small">"caixa depois" é o caixa no momento em que o jogo enviou o lançamento (lançamentos do mesmo envio mostram o mesmo caixa).</p>`;
@@ -653,9 +653,9 @@ function ledger(s) {
   const rows = log.map(e => `<tr data-g="${esc(g(e))}"><td>${e.at ? `${dtm(e.at)}<br>` : ''}<small class="muted">${e.m ? W.dateLabel(e.m) : '—'}</small></td><td>${esc(name(g(e)))}</td><td>${esc(e.txt)}</td><td class="num ${e.val < 0 ? 'neg' : ''}">${e.val ? brl(e.val) : ''}</td></tr>`).join('');
   const sum = Object.entries(by).map(([k, v]) => `<tr><td>${esc(name(k))}</td><td class="num">${v.n}</td><td class="num">${brl(v.in)}</td><td class="num">${brl(v.out)}</td><td class="num">${brl(v.in + v.out)}</td></tr>`).join('');
   return `<h3>livro-caixa por categoria <small class="muted">(últimos ${log.length} lançamentos do save)</small></h3>
-    <div class="ad-tablewrap"><table><thead><tr><th>categoria</th><th class="num">lançamentos</th><th class="num">entrou</th><th class="num">saiu</th><th class="num">saldo</th></tr></thead><tbody>${sum || '<tr><td colspan="5" class="muted">Sem lançamentos.</td></tr>'}</tbody></table></div>
+    <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>categoria</th><th class="num">lançamentos</th><th class="num">entrou</th><th class="num">saiu</th><th class="num">saldo</th></tr></thead><tbody>${sum || '<tr><td colspan="5" class="muted">Sem lançamentos.</td></tr>'}</tbody></table></div>
     <div class="row" id="ap-ledger-f"><button type="button" class="btn btn--gold btn--sm" data-ledger="">todas</button> ${chips}</div>
-    <div class="ad-tablewrap ad-ledger"><table><thead><tr><th>quando</th><th>categoria</th><th>lançamento</th><th class="num">valor</th></tr></thead><tbody id="ap-ledger">${rows}</tbody></table></div>`;
+    <div class="ad-tablewrap ad-ledger"><table class="ad-xl"><thead><tr><th>quando</th><th>categoria</th><th>lançamento</th><th class="num">valor</th></tr></thead><tbody id="ap-ledger">${rows}</tbody></table></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ledger]'); if (!b) return;
@@ -1027,7 +1027,7 @@ async function readVigia() {
   try {
     if (!users.length) await loadUsers('');
     const ago = d => new Date(Date.now() - d * 864e5).toISOString(), soft = p => p.catch(() => []);
-    const [saves, hist, rc, gifts, pix, pix30, diary, bans, oks, takes, propay] = await Promise.all([
+    const [saves, hist, rc, gifts, pix, pix30, diary, bans, oks, takes, propay, acc] = await Promise.all([
       pageAll(() => sb.from('saves').select('user_id, data, updated_at'), 'user_id'),
       soft(pageAll(() => sb.from('save_history').select('user_id, saved_at, money').gt('saved_at', ago(1)))),
       soft(pageAll(() => sb.from('receita_casos').select('user_id'))),
@@ -1039,6 +1039,7 @@ async function readVigia() {
       soft(pageAll(() => sb.from('vigia_ok').select('*'), 'user_id')),
       soft(pageAll(() => sb.from('admin_grants').select('user_id, amount, created_at').eq('kind', 'money').lt('amount', 0).gt('created_at', ago(30)))),
       soft(pageAll(() => sb.from('pro_payments').select('payer, amount, memo, at, pro_contracts(pro_id, pro_name, client_name)').gt('at', ago(30)))),   // pagamento de contrato na Central = repasse disfarçado
+      soft(sb.rpc('admin_acessos', { p_hours: 24 }).then(r => r.data || [])),   // 🌐 IP, local e quantas vezes entrou/saiu (supabase/acessos.sql)
     ]);
     OKS = Object.fromEntries(oks.map(o => [o.user_id, o]));
     BANS = Object.fromEntries(bans.filter(b => !b.until || Date.parse(b.until) > Date.now()).map(b => [b.user_id, b]));
@@ -1055,7 +1056,7 @@ async function readVigia() {
       hist: (H[x.user_id] || []).map(h => ({ t: Date.parse(h.saved_at), money: Number(h.money) || 0 })), pixIn: Pin[x.user_id] || [], pixOut: Pout[x.user_id] || [],
       receita: (R[x.user_id] || []).length, gifts: Math.max(0, (Gf[x.user_id] || []).reduce((t, g) => (g.kind === 'reset' ? 0 : t + Number(g.amount)), 0)),   // envio desfeito (valor negativo) desconta; recomeço zera
       farm: F[x.user_id], farmSender: FS[x.user_id], gap: GP[x.user_id]?.gap || 0, gapN: GP[x.user_id]?.gapN || 0, gapPass: GP[x.user_id]?.gapPass || 0, gapOld: GP[x.user_id]?.gapOld || 0, gapOther: GP[x.user_id]?.gapOther || 0, gapList: GP[x.user_id]?.gapList || [], jump: JP[x.user_id] || 0, jumpAt: JA[x.user_id], jumpCloud: JC[x.user_id] || 0, rep: GP[x.user_id]?.rep }; });
-    vg = { ...AE.watch(players), pix, pix30, propay, saves, farm, UI, book: by(diary, 'user_id'), top: Object.fromEntries(DR.players.map(p => [p.id, p.top])) };
+    vg = { ...AE.watch(players), pix, pix30, propay, saves, farm, UI, acc: Object.fromEntries(acc.map(a => [a.user_id, a])), book: by(diary, 'user_id'), top: Object.fromEntries(DR.players.map(p => [p.id, p.top])) };
     st.textContent = `${players.length} contas analisadas às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
     await handled(takes);
     drawVigia(); loadRecursos();
@@ -1084,7 +1085,6 @@ function drawVigia() {
     ['Pix em 7 dias', `${int(vg.pix.length)} · ${AE.brlShort(pixSum)}`], ['casos da Receita', int(R.reduce((t, r) => t + r.receita, 0))],
     ['patrimônio somado', AE.brlShort(R.reduce((t, r) => t + r.worth, 0))], ['sem tempo medido', int(R.filter(r => r.playH == null).length)]];
   $('#ad-vg-tiles').innerHTML = tiles.map(([k, v]) => `<div class="ad-tile"><span>${k}</span><strong>${v}</strong></div>`).join('');
-  const b = $('#ad-vg-badge'); b.textContent = sus.length; b.hidden = !sus.length;
   drawCheats(on); drawRadar(on);
   const only = $('#ad-vg-only').checked, q = $('#ad-vg-q').value.trim().toLowerCase();
   const rows = R.filter(r => (!only || r.score > 0) && (!q || r.name.toLowerCase().includes(q)));
@@ -1096,20 +1096,43 @@ function drawVigia() {
     <td class="small">${r.why.length ? `<ul class="ad-why">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '<span class="muted">nada</span>'}</td>
     <td>${r.excess > 0 ? `<button class="btn btn--gold btn--sm" data-vg-take="${esc(r.id)}">tirar excesso ${AE.brlShort(r.excess)}</button> ` : ''}${r.score > 0 && !r.banned ? `<button class="btn btn--danger btn--sm" data-pun="${esc(r.id)}" data-pun-who="${esc(r.name)}" data-pun-why="${esc(r.why[0] || 'ganho fora do normal')}">suspender</button>` : ''}</td></tr>`).join('')
     || `<tr><td colspan="10" class="muted">${only ? 'Ninguém fora do normal agora.' : 'Nenhum jogador.'}</td></tr>`;
+  // 💸 planilha do Pix: cada transferência com o veredito em palavras (🔴 trapaça provável · 🟠 conta inicial · 🟡 observar · 🟢 normal)
   const W0 = Object.fromEntries(R.map(r => [r.id, r.worth])), pair = {}, pk = p => [p.from_id, p.to_id].sort().join();
   for (const p of vg.pix) pair[pk(p)] = (pair[pk(p)] || 0) + 1;
-  const wk = Date.now() - 7 * 864e5, pq = ($('#ad-pix-q')?.value || '').trim().toLowerCase(), ponly = $('#ad-pix-only')?.checked;
+  const wk = Date.now() - 7 * 864e5, pq = ($('#ad-pix-q')?.value || '').trim().toLowerCase(), pf = $('#ad-pix-only')?.value || '';
   const allPix = [...vg.pix, ...(vg.propay || []).filter(x => Date.parse(x.at) > wk).map(proPix)].sort((a, b) => (a.at < b.at ? 1 : -1));
-  const flagged = allPix.map(p => { const v = Number(p.amount), age = (Date.parse(p.at) - Date.parse(vg.UI[p.from_id]?.created || '')) / 864e5, noProf = !vg.UI[p.from_id];
-    const isNew = Number.isFinite(age) && age < AE.NEW_DAYS, start = v >= 5000 && v <= 20000, big = v > Math.max(100000, (W0[p.to_id] || 0) * 0.3);
-    return { p, v, age, noProf, isNew, start, big, bad: isNew || noProf || start || big || pair[pk(p)] >= 3 }; });
-  const pb = $('#ad-pix-badge'); if (pb) { const n = flagged.filter(f => f.bad).length; pb.textContent = n; pb.hidden = !n; }
+  const RK = { g: 0, y: 1, o: 2, r: 3 }, LV = { r: ['🔴 trapaça provável', 'red'], o: ['🟠 conta inicial', 'gold'], y: ['🟡 observar', 'dark'], g: ['🟢 normal', 'green'] };
+  const sameNet = (a, b) => accShared(vg.acc?.[a]).some(x => x.id === b);
+  const played = (id, at) => (vg.book[id] || []).filter(x => x.kind === 'log' && x.acts && x.at < at).length;   // lançamentos com clique antes do Pix (7 dias)
+  const fAge = h => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} dias`);
+  const flagged = allPix.map(p => {
+    const v = Number(p.amount), c = Date.parse(vg.UI[p.from_id]?.created || ''), ageH = Number.isFinite(c) ? (Date.parse(p.at) - c) / 36e5 : null, noProf = !vg.UI[p.from_id];
+    const isNew = ageH != null && ageH < AE.NEW_DAYS * 24, start = v >= 5000 && v <= 20000, big = v > Math.max(100000, (W0[p.to_id] || 0) * 0.3), n = played(p.from_id, p.at), A = vg.acc?.[p.from_id];
+    let lv = 'g'; const why = [], up = (l, t) => { if (RK[l] > RK[lv]) lv = l; why.push(t); };
+    if (sameNet(p.from_id, p.to_id)) up('r', 'mandou da <b>mesma internet</b> de quem recebeu (mesmo IP fixo): mesma casa ou a mesma pessoa');
+    if (noProf) up('r', 'conta que mandou <b>não existe mais</b> (excluída depois do Pix)');
+    if (A?.proxy || A?.hosting) up('r', 'quem mandou entra por <b>VPN / datacenter</b>');
+    if (isNew && ageH < 24 && n < 3) up('r', `conta criada <b>${fAge(ageH)} antes</b> e quase não jogou (${n} ação${n === 1 ? '' : 'ões'}) antes de mandar: <b>conta laranja</b>`);
+    else if (isNew) up('o', `conta nova: <b>${fAge(ageH)}</b> de criada na hora do Pix`);
+    if (isNew && start) up('r', 'repassou o <b>dinheiro inicial</b> (R$ 5 a 20 mil) da conta nova');
+    if (pair[pk(p)] >= 3) up('y', `mesma dupla <b>${pair[pk(p)]}x</b> em 7 dias`);
+    if (big) up('y', 'valor grande para quem recebeu (mais de 30% do patrimônio dele)');
+    return { p, v, lv, why, n, ageH, noProf, bad: RK[lv] >= 2 };
+  });
+  const pb = $('#ad-pix-badge'); if (pb) { const nr = flagged.filter(f => f.lv === 'r').length; pb.textContent = nr; pb.hidden = !nr; }
   drawPix(flagged);
-  $('#ad-vg-pix').innerHTML = flagged.filter(f => (!ponly || f.bad) && (!pq || `${f.p.from_name} ${f.p.to_name}`.toLowerCase().includes(pq))).slice(0, 300).map(({ p, v, age, noProf, isNew, start, big, bad }) => {
-    const tags = [noProf ? '<span class="tag tag--red">sem perfil / excluída</span>' : '', isNew ? `<span class="tag tag--red">conta nova (${age < 1 ? `${Math.max(1, Math.round(age * 24))} h` : `${Math.floor(age)} dia(s)`} de criada)</span>` : '', start ? '<span class="tag tag--red">valor do dinheiro inicial</span>' : '',
-      pair[pk(p)] >= 3 ? `<span class="tag tag--gold">mesma dupla ${pair[pk(p)]}x</span>` : '', big ? '<span class="tag tag--gold">grande para quem recebeu</span>' : ''].join(' ');
-    return `<tr${bad ? ' class="ad-alert"' : ''}><td><b>${new Date(p.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</b></td><td><small class="muted">enviou</small> <a href="#" data-vg-user="${esc(p.from_id)}"><b>${esc(p.from_name)}</b></a></td><td><small class="muted">➜ recebeu</small> <a href="#" data-vg-user="${esc(p.to_id)}"><b>${esc(p.to_name)}</b></a></td>
-      <td class="num"><b>${brl(p.amount)}</b></td><td>${p.kind === 'central' ? '<b>contrato na Central</b>' : p.kind === 'pagamento' ? 'pagamento' : 'Pix'} ${tags}</td><td>${esc(p.memo || '')}</td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">Nenhum Pix ou pagamento com esse filtro nos últimos 7 dias.</td></tr>';
+  const pdt = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const pxl = flagged.filter(f => (!pf || (pf === 'bad' ? f.bad : f.lv === pf)) && (!pq || `${f.p.from_name} ${f.p.to_name}`.toLowerCase().includes(pq)));
+  if ($('#ad-pix-n')) $('#ad-pix-n').textContent = `${int(pxl.length)} de ${int(flagged.length)} · 🔴 ${flagged.filter(f => f.lv === 'r').length} · 🟠 ${flagged.filter(f => f.lv === 'o').length} · 🟡 ${flagged.filter(f => f.lv === 'y').length}`;
+  $('#ad-vg-pix').innerHTML = pxl.slice(0, 400).map(({ p, v, lv, why, n, ageH, noProf }) => `<tr${lv === 'r' ? ' class="ad-alert"' : ''}>
+      <td><span class="tag tag--${LV[lv][1]}">${LV[lv][0]}</span></td><td>${pdt(p.at)}</td>
+      <td><a href="#" data-vg-user="${esc(p.from_id)}"><b>${esc(p.from_name || '?')}</b></a></td><td>${noProf ? '<span class="bad">excluída</span>' : ageH == null ? '—' : `<span class="${ageH < 72 ? 'bad' : ''}">${fAge(ageH)}</span>`}</td>
+      <td class="num">${n}</td><td>${esc(accPlace(vg.acc?.[p.from_id]))}</td><td>➜</td>
+      <td><a href="#" data-vg-user="${esc(p.to_id)}"><b>${esc(p.to_name || '?')}</b></a></td><td>${esc(accPlace(vg.acc?.[p.to_id]))}</td>
+      <td class="num"><b>${brl(v)}</b></td><td>${p.kind === 'central' ? 'contrato na Central' : 'Pix'}</td>
+      <td class="ad-xl__why">${why.join('<br>') || '<span class="muted">nada fora do normal</span>'}</td><td>${esc(p.memo || '')}</td>
+      <td class="ad-xl__acts"><button class="btn btn--glass btn--xs" type="button" data-ds="${esc(p.to_id)}" title="dossiê de quem recebeu">🕵️ dossiê</button></td></tr>`).join('')
+    || '<tr><td colspan="14" class="muted">Nenhum Pix ou pagamento com esse filtro nos últimos 7 dias.</td></tr>';
   const days = Array.from({ length: 7 }, (_, k) => new Date(Date.now() - 3 * 36e5 - (6 - k) * 864e5).toISOString().slice(0, 10));
   $('#ad-vg-play').innerHTML = [...R].filter(r => r.weekH > 0).sort((a, b) => b.weekH - a.weekH).slice(0, 30).map(r => `<tr><td><a href="#" data-vg-user="${esc(r.id)}">${esc(r.name)}</a>${on.has(r.id) ? ' <span class="tag tag--green">online</span>' : ''}</td>
     <td class="num">${hrs(r.weekH)}</td><td class="num">${hrs(r.todayH)}</td><td class="small">${days.map(d => hrs((r.s.play?.days?.[d] || 0) / 36e5)).join(' · ')}</td><td class="num">${hrs(r.playH)}</td></tr>`).join('')
@@ -1170,6 +1193,7 @@ function drawCheats(on) {
         </tbody></table></div></div>`; }).join('')}` : '';
   const list = vg.rows.filter(r => r.score >= 4 && fresh(r) && !(farms.some(f => f.id === r.id) && r.why.length === 1)).sort((a, b) => (b.pf || 0) - (a.pf || 0)).slice(0, 40);   // alerta da PF no topo
   const cleared = vg.rows.filter(r => OKS[r.id] && !fresh(r));
+  { const b = $('#ad-vg-badge'), n = farms.length + list.length; b.textContent = n; b.hidden = !n; }   // o número do menu é o que aparece na tela (antes contava nota >= 3, inclusive quem já teve o pano passado)
   $('#ad-cheat-st').textContent = `${list.filter(r => r.pf).length ? `🚨 ${list.filter(r => r.pf).length} alerta(s) da Polícia Federal · ` : ''}${farms.length} fazenda(s) de contas · ${list.length} jogador(es) com sinais fortes · visto em ${dt(Date.now())}`;
   // jogadores com sinais fortes: uma linha por jogador, com as datas que importam e os motivos
   const lastPix = (arr = []) => arr.reduce((m, p) => (p.at > m ? p.at : m), '');
@@ -1639,6 +1663,14 @@ $('#ad-vip-open')?.addEventListener('change', async e => {
 // ---------- 🎯 radar: tudo numa tela (o que mais burlam: Pix entre contas, furo/bug de dinheiro sem lançamento, salto de saldo,
 // ação repetida que rende demais), com a tela aberta agora, no que cada um está ganhando e o livro-caixa completo de quem você clicar ----------
 let rdPick = null;
+// radar: IP e local do último acesso, entradas e saídas em 24 h, outras contas na mesma internet (30 dias)
+function rdAcc(id) {
+  const a = vg.acc?.[id]; if (!a) return '<td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td>';
+  const sh = accShared(a), ago = (Date.now() - Date.parse(a.last_at)) / 6e4;
+  return `<td><code>${esc(a.ip || '—')}</code><br><small class="muted">${ago < 60 ? `há ${Math.max(1, Math.round(ago))} min` : ago < 2880 ? `há ${Math.round(ago / 60)} h` : hm(a.last_at)}</small></td>
+    <td>${esc(accPlace(a))}<br><small>${accNet(a)}</small></td><td class="num" title="abriu o jogo · saiu ou trocou de aba · voltou · login · logout (24 h)">${a.n_in} · ${a.n_out} · ${a.n_back}<br><small class="muted">login ${a.n_login} · logout ${a.n_logout}</small></td>
+    <td>${sh.length ? sh.map(x => `<a href="#" class="ad-chip ad-chip--red" data-vg-user="${esc(x.id)}" title="mesmo IP ${esc(x.ip)}">${esc(x.name || 'conta excluída')}</a>`).join(' ') : `<span class="muted">—</span>${a.ips > 3 ? `<br><small>${a.ips} IPs em 30 d</small>` : ''}`}</td>`;
+}
 function drawRadar() {
   if (!vg || !$('#ad-rd-list')) return;
   const live = Object.fromEntries(online.filter(p => p.uid).map(p => [p.uid, p])), all = $('#ad-rd-all')?.checked;
@@ -1647,19 +1679,20 @@ function drawRadar() {
     r.rep ? `<span class="tag tag--gold" title="${esc(r.rep.ex)}">${r.rep.n}x a mesma ação: ${sh(r.rep.total)}</span>` : ''].join(' ').trim() || '<span class="muted">—</span>';
   const pixTag = (v, bad) => (v ? `<span class="${bad ? 'bad' : ''}">${sh(v)}</span>` : '<span class="muted">—</span>');
   const work = id => (vg.top[id] || []).filter(t => t.net > 0).slice(0, 2).map(t => `${esc(t.k)} <b class="good">${sh(t.net)}</b>`).join('<br>') || '<span class="muted">—</span>';
-  const R = vg.rows.filter(r => all || r.score > 0 || r.gap > 1000 || r.jump > 50000 || r.rep || r.pixInSum > 0 || r.pixOutSum > 0 || live[r.id])
+  const R = vg.rows.filter(r => all || r.score > 0 || r.gap > 1000 || r.jump > 50000 || r.rep || r.pixInSum > 0 || r.pixOutSum > 0 || live[r.id] || accShared(vg.acc?.[r.id]).length || vg.acc?.[r.id]?.proxy || vg.acc?.[r.id]?.hosting)
     .sort((a, b) => b.score - a.score || (b.gap || 0) - (a.gap || 0) || !!live[b.id] - !!live[a.id] || b.worth - a.worth);
   const tiles = [['online agora', int(Object.keys(live).length)], ['alerta forte', int(vg.rows.filter(r => r.score >= 4).length), 1],
     ['Pix em 7 dias', `${int(vg.pix.length)} · ${sh(vg.pix.reduce((t, p) => t + Number(p.amount), 0))}`], ['fazenda de contas', int(vg.farm.filter(f => f.sure || f.n >= 2).length), 1],
-    ['dinheiro sem lançamento (7 d)', sh(vg.rows.reduce((t, r) => t + Math.max(0, r.gap || 0), 0)), 1], ['saldo que pulou', int(vg.rows.filter(r => r.jump > 50000).length), 1]];
+    ['dinheiro sem lançamento (7 d)', sh(vg.rows.reduce((t, r) => t + Math.max(0, r.gap || 0), 0)), 1], ['saldo que pulou', int(vg.rows.filter(r => r.jump > 50000).length), 1],
+    ['contas na mesma internet', int(vg.rows.filter(r => accShared(vg.acc?.[r.id]).length).length), 1], ['VPN / datacenter', int(vg.rows.filter(r => vg.acc?.[r.id]?.proxy || vg.acc?.[r.id]?.hosting).length), 1]];
   $('#ad-rd-tiles').innerHTML = tiles.map(([k, v, red]) => `<div class="ad-tile${red && !/^(R\$ )?0$/.test(v) ? ' ad-tile--red' : ''}"><span>${k}</span><strong>${v}</strong></div>`).join('');
   $('#ad-rd-list').innerHTML = R.slice(0, 120).map(r => { const p = live[r.id], [lv, tone] = sev(r);
     return `<tr class="${r.score >= 4 ? 'ad-alert' : ''}${rdPick === r.id ? ' is-pick' : ''}"><td><a href="#" data-vg-user="${esc(r.id)}"><b>${esc(r.name)}</b></a> ${status(r.id)}</td>
-      <td>${p ? `<i class="ad-dot"></i> <b>${esc(tela(p.tab || ''))}</b>${p.mobile ? ' 📱' : ''}` : '<span class="muted">offline</span>'}</td><td class="small">${work(r.id)}</td>
+      <td>${p ? `<i class="ad-dot"></i> <b>${esc(tela(p.tab || ''))}</b>${p.mobile ? ' 📱' : ''}` : '<span class="muted">offline</span>'}</td>${rdAcc(r.id)}<td class="small">${work(r.id)}</td>
       <td class="num">${pixTag(r.pixInSum, r.farm || r.pixInSum > Math.max(100000, r.worth * 0.3))}</td><td class="num">${pixTag(r.pixOutSum, r.farmSender)}</td><td>${furo(r)}</td>
       <td class="num">${r.perHour == null ? '—' : sh(r.perHour)}</td><td><span class="tag tag--${tone}" title="${esc(r.why.join(' · '))}">${lv}</span></td>
       <td><button class="btn btn--gold btn--xs" type="button" data-rd-book="${esc(r.id)}">livro-caixa</button></td></tr>`; }).join('')
-    || '<tr><td colspan="9" class="muted">Nada fora do normal agora.</td></tr>';
+    || '<tr><td colspan="13" class="muted">Nada fora do normal agora.</td></tr>';
   $('#ad-rd-st').textContent = `${vg.rows.length} contas · lido às ${new Date(vgAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
   if (rdPick) drawRdBook(rdPick);
 }
@@ -1709,12 +1742,25 @@ function drawDestaques() {
       <td class="num">${Number(r.pix_in) ? dsSh(r.pix_in) : '—'}</td><td>${Number(r.gap) > 1000 ? `<span class="tag tag--red">sem lançamento ${dsSh(r.gap)}</span>` : '—'}</td><td class="num">${Number(r.admin_in) ? dsSh(r.admin_in) : '—'}</td>
       <td><button class="btn btn--gold btn--xs" type="button" data-ds="${esc(r.user_id)}">analisar</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Ninguém subiu nesse período.</td></tr>';
 }
+// 🌐 acessos (supabase/acessos.sql): IP, local pelo IP, aparelho. Usado no radar, no Pix e no dossiê.
+const UF = { 'Acre': 'AC', 'Alagoas': 'AL', 'Amapá': 'AP', 'Amazonas': 'AM', 'Bahia': 'BA', 'Ceará': 'CE', 'Distrito Federal': 'DF', 'Espírito Santo': 'ES', 'Goiás': 'GO', 'Maranhão': 'MA', 'Mato Grosso': 'MT', 'Mato Grosso do Sul': 'MS',
+  'Minas Gerais': 'MG', 'Pará': 'PA', 'Paraíba': 'PB', 'Paraná': 'PR', 'Pernambuco': 'PE', 'Piauí': 'PI', 'Rio de Janeiro': 'RJ', 'Rio Grande do Norte': 'RN', 'Rio Grande do Sul': 'RS', 'Rondônia': 'RO', 'Roraima': 'RR',
+  'Santa Catarina': 'SC', 'São Paulo': 'SP', 'Sergipe': 'SE', 'Tocantins': 'TO' };
+const accPlace = g => (g?.city ? `${g.city}/${UF[g.region] || g.region || ''}${g.country && g.country !== 'Brasil' ? ` (${g.country})` : ''}` : '—');
+const accNet = g => [g?.isp ? esc(String(g.isp).replace(/\s+(S\/?A|S\.A\.|Ltda\.?|LTDA|- ?ME|Eireli)\b.*$/i, '')) : '', g?.mobile ? '📱 4G/5G' : '', g?.proxy ? '<span class="tag tag--red">VPN / proxy</span>' : '', g?.hosting ? '<span class="tag tag--red">servidor (datacenter)</span>' : ''].filter(Boolean).join(' ');
+const accDev = ua => { const u = String(ua || ''); if (!u) return '—'; const os = /iPhone|iPad/.test(u) ? '📱 iPhone' : /Android/.test(u) ? '📱 Android' : /Windows/.test(u) ? '💻 Windows' : /Mac OS/.test(u) ? '💻 Mac' : /Linux/.test(u) ? '💻 Linux' : '?';
+  const br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : ''; return `${os}${br ? ` · ${br}` : ''}${/HeadlessChrome|puppeteer|playwright|selenium/i.test(u) ? ' <span class="tag tag--red">navegador-robô</span>' : ''}`; };
+const ACC_KIND = { entrou: '▶️ abriu o jogo', saiu: '⏸️ saiu / trocou de aba', voltou: '↩️ voltou', login: '🔑 login', logout: '🚪 logout' };
+// mesma internet: IP de celular (4G/5G) é dividido pela operadora entre muita gente, então só conta como sinal fraco
+const accShared = a => (a?.shared || []).filter(x => x.id && !x.mobile);
 async function dossie(id) {
   dsCur = id; if (dsList) drawDestaques(); const box = $('#ad-ds-out'); box.innerHTML = '<p class="muted">analisando...</p>';
   if (!users.length) await loadUsers('');
   const since = new Date(Date.now() - (Number($('#ad-ds-days')?.value) || 3) * 864e5).toISOString();
-  const [{ data: d, error }, { data: sv }, book] = await Promise.all([sb.rpc('admin_dossie', { p_user: id, p_days: Number($('#ad-ds-days')?.value) || 3 }), sb.from('saves').select('data, updated_at').eq('user_id', id).maybeSingle(),
-    pageAll(() => sb.from('diario').select('id, created, kind, tab, txt, val, money, acts').eq('user_id', id).gte('created', since)).catch(() => [])]);
+  const [{ data: d, error }, { data: sv }, book, { data: accL }, { data: accAll }] = await Promise.all([sb.rpc('admin_dossie', { p_user: id, p_days: Number($('#ad-ds-days')?.value) || 3 }), sb.from('saves').select('data, updated_at').eq('user_id', id).maybeSingle(),
+    pageAll(() => sb.from('diario').select('id, created, kind, tab, txt, val, money, acts').eq('user_id', id).gte('created', since)).catch(() => []),
+    sb.rpc('admin_acessos_user', { p_user: id, p_days: 7 }).then(r => r, () => ({ data: [] })), sb.rpc('admin_acessos', { p_hours: 24 * 7 }).then(r => r, () => ({ data: [] }))]);
+  const acc = accL || [], accMe = (accAll || []).find(x => x.user_id === id);
   if (error) { box.innerHTML = ''; return fail(error, 'montar o dossiê'); }
   const L = await import('./logic.js'), s = sv?.data || {}, U = Object.fromEntries(users.map(u => [u.user_id, u])), name = U[id]?.name || s.avatar?.name || id.slice(0, 8);
   const parts = Object.entries(L.worthParts(s)).filter(([, v]) => Math.round(v)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), worth = L.netWorth(s), pos = parts.filter(([, v]) => v > 0).reduce((t, [, v]) => t + v, 0) || 1;
@@ -1747,6 +1793,12 @@ async function dossie(id) {
   const cas = src.filter(x => /cassino|fichas|roleta|blackjack|caça|aposta|corrida/i.test(x.k)).reduce((t, x) => t + Number(x.net), 0); if (cas > Math.max(1e6, grew * 0.3)) add('y', `Ganhou <b>${dsSh(cas)}</b> em jogos e apostas: muito acima do normal para a casa.`);
   const loss = src.filter(x => /com desconto/.test(x.k)).reduce((t, x) => t + Number(x.net), 0); if (loss > 1e6) add('i', `Vendeu ${dsSh(loss)} na hora com desconto por falta de armazém (perdendo dinheiro, não ganhando).`);
   if (ageDays != null && ageDays < 7 && worth > 10e6) add('y', `Conta nova (${Math.max(1, Math.floor(ageDays))} dia(s)) e já com ${dsSh(worth)}.`);
+  // acessos: mesma internet de outra conta, VPN, datacenter, navegador-robô
+  const shr = accShared(accMe); if (shr.length) add('r', `<b>Usou a mesma internet (mesmo IP fixo) de ${shr.length} outra(s) conta(s)</b> nos últimos 30 dias: ${shr.map(x => `<a href="#" data-ds="${esc(x.id)}">${esc(x.name || 'conta excluída')}</a> (${esc(x.ip)})`).join(', ')}. Mesma casa ou a mesma pessoa com várias contas.`);
+  const shm = (accMe?.shared || []).filter(x => x.mobile); if (shm.length) add('i', `Dividiu IP de celular com ${shm.length} conta(s) (${shm.map(x => esc(x.name || '?')).join(', ')}): operadora de celular põe muita gente no mesmo IP, sozinho não prova nada.`);
+  if (acc.some(a => a.proxy || a.hosting)) add('r', `Entrou por <b>VPN, proxy ou servidor de datacenter</b> (${[...new Set(acc.filter(a => a.proxy || a.hosting).map(a => a.ip))].join(', ')}): esconde de onde está jogando; é o caminho de quem cria contas laranja ou roda robô.`);
+  if (acc.some(a => /HeadlessChrome|puppeteer|playwright|selenium/i.test(a.ua || ''))) add('r', 'Abriu o jogo com <b>navegador de automação</b> (robô).');
+  const cities = [...new Set(acc.filter(a => a.city).map(a => accPlace(a)))]; if (cities.length >= 3) add('y', `Entrou de <b>${cities.length} cidades</b> em 7 dias: ${cities.map(esc).join(', ')}.`);
   const red = F.filter(f => f[0] === 'r').length, yel = F.filter(f => f[0] === 'y').length;
   const [vt, vc, vtx] = red ? ['🔴 suspeito', 'red', 'Há sinal de trapaça ou bug: confira os itens em vermelho e o livro-caixa antes de agir.'] : yel ? ['🟡 vale observar', 'gold', 'Nada prova trapaça, mas há comportamento fora do comum.'] : ['🟢 limpo', 'green', 'O crescimento é explicado pelos lançamentos normais do jogo.'];
   const ic = { r: '🔴', y: '🟡', i: '🔵' }, tabs = Object.entries(d.tabs || {}).sort((x, y) => y[1] - x[1]), tabT = tabs.reduce((t, [, n]) => t + Number(n), 0) || 1;
@@ -1774,12 +1826,20 @@ async function dossie(id) {
       ${bt.rows ? '' : '<p class="small muted">A cadência dos cliques (robô e autoclick) começa a ser medida na v344: aparece aqui quando ele jogar a versão nova.</p>'}
       <p class="small muted">atividade por hora do dia (Brasília): a barra é o movimento do jogo; o dourado é a parte com clique de gente. Barra cinza de madrugada = jogo rodando sozinho.</p>
       <div class="ad-ds__hours">${Array.from({ length: 24 }, (_, h) => { const x = (d.hours || []).find(r => r.h === h) || { n: 0, clicked: 0 }, mx = Math.max(1, ...(d.hours || []).map(r => r.n)); return `<div title="${h}h: ${x.n} lançamentos, ${x.clicked} com clique"><i style="height:${Math.round(x.n / mx * 100)}%"><b style="height:${x.n ? Math.round(x.clicked / x.n * 100) : 0}%"></b></i><span>${h}</span></div>`; }).join('')}</div></section>
+    <section><h4>🌐 acessos: IP, local e aparelho (7 dias)</h4>
+      <div class="ad-tiles ad-tiles--sm"><div class="ad-tile"><span>último IP</span><strong>${esc(acc[0]?.ip || '—')}</strong></div><div class="ad-tile"><span>local agora</span><strong>${esc(accPlace(acc.find(a => a.city)))}</strong></div>
+        <div class="ad-tile"><span>abriu o jogo · saiu · voltou</span><strong>${acc.filter(a => a.kind === 'entrou').length} · ${acc.filter(a => a.kind === 'saiu').length} · ${acc.filter(a => a.kind === 'voltou').length}</strong></div>
+        <div class="ad-tile"><span>login · logout</span><strong>${acc.filter(a => a.kind === 'login').length} · ${acc.filter(a => a.kind === 'logout').length}</strong></div>
+        <div class="ad-tile${new Set(acc.map(a => a.ip)).size >= 4 ? ' ad-tile--red' : ''}"><span>IPs diferentes · aparelhos</span><strong>${new Set(acc.map(a => a.ip).filter(Boolean)).size} · ${new Set(acc.map(a => accDev(a.ua))).size}</strong></div>
+        <div class="ad-tile${shr.length ? ' ad-tile--red' : ''}"><span>outras contas na mesma internet</span><strong>${shr.length}</strong></div></div>
+      ${tbl(['quando', 'o que', 'IP', 'local (pelo IP)', 'internet', 'aparelho'], acc.slice(0, 300).map(a => `<tr${a.proxy || a.hosting ? ' class="ad-alert"' : ''}><td>${hm(a.at)}</td><td>${ACC_KIND[a.kind] || esc(a.kind)}</td><td><code>${esc(a.ip || '—')}</code></td><td>${esc(accPlace(a))}</td><td>${accNet(a)}</td><td>${accDev(a.ua)}</td></tr>`), 'Sem acessos registrados ainda (o registro começou na v347: aparece quando ele abrir o jogo).')}
+      <p class="small muted">O local vem do IP: cidade e provedor de internet costumam bater; no celular (4G/5G) a cidade pode ser a da central da operadora.</p></section>
     <section><h4>📒 livro-caixa completo (${nd} dias, ${int(book.length)} lançamentos)</h4><div id="ad-ds-book"></div></section>
     <section><h4>maiores lançamentos</h4>${tbl(['quando', 'tela', 'o que', '.valor', '.saldo depois'], (d.big || []).map(x => `<tr><td>${hm(x.at)}</td><td>${esc(tela(x.tab || ''))}</td><td>${esc(x.txt || '')}</td><td class="num">${sgn(Number(x.val))}</td><td class="num">${dsSh(x.money)}</td></tr>`), 'nada')}</section></div>`;
   drawDsBook();
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ds]'); if (b) { e.preventDefault(); dossie(b.dataset.ds); }
+  const b = e.target.closest('[data-ds]'); if (b) { e.preventDefault(); if ($('[data-panel="dossie"]')?.hidden) show('dossie'); dossie(b.dataset.ds).then(() => $('#ad-ds-out')?.scrollIntoView({ behavior: 'smooth' })); }
   if (e.target.closest('#ad-ds-reload')) loadDestaques(true);
   if (e.target.closest('#ad-ds-go')) { const q = ($('#ad-ds-q').value || '').trim().toLowerCase(), u = users.find(x => (x.name || '').toLowerCase() === q) || users.find(x => (x.name || '').toLowerCase().includes(q)); if (u) dossie(u.user_id); else toast('Jogador não encontrado.', true); }
 });
