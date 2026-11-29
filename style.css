@@ -3547,9 +3547,9 @@ button, [data-act], [data-tab], .btn, .opt, .subtab { touch-action: manipulation
 .mina-dre caption { text-align: left; padding-bottom: 4px; } .mina-dre .is-tot td { border-bottom: 0; padding-top: 8px; }
 
 /* ---------- personagem: categorias ---------- */
-.char-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.char-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 6px; padding: 6px 0; position: sticky; top: 0; z-index: 3; background: color-mix(in srgb, var(--color-paper, #0b1020) 88%, transparent); backdrop-filter: blur(8px); }   /* v355: antes rolava de lado com a barra escondida e os últimos botões sumiam */
 .char-nav::-webkit-scrollbar { display: none; }
-.char-nav button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1px solid var(--glass-edge); border-radius: 12px; background: var(--glass-2); color: var(--color-ink-2); font: 700 var(--text-sm)/1 var(--font-display); text-transform: capitalize; white-space: nowrap; }
+.char-nav button { min-width: 0; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1px solid var(--glass-edge); border-radius: 12px; background: var(--glass-2); color: var(--color-ink-2); font: 700 var(--text-sm)/1 var(--font-display); text-transform: capitalize; white-space: nowrap; }
 .char-nav button.is-on { background: linear-gradient(160deg, rgba(245, 184, 51, .22), rgba(245, 184, 51, .08)); border-color: rgba(245, 184, 51, .7); color: #ffd76a; }
 .char-sec { display: grid; gap: var(--space-sm); align-content: start; }
 .char-sec[hidden] { display: none; }
