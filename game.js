@@ -33,6 +33,7 @@ import * as LEU from './leilao-ui.js';
 import * as MI from './mina.js';
 import * as MIU from './mina-ui.js';
 import * as LB from './lab.js';
+import * as RLD from './reload.js';
 import * as LBU from './lab-ui.js';
 import * as EM from './emigra.js';
 import * as EMU from './emigra-ui.js';
@@ -1879,16 +1880,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 369;
+const APP_VERSION = 370;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
-let updateShown = false, updateMsg = '';
-let checking = false, quickNext = false;
+let updateMsg = '';
+let checking = false;
 // selo da versão no topo (barra do jogo e tela de entrada): a publicada e a deste aparelho
 let latestV = APP_VERSION;
 const VB_OK = ['você está com a cidade em dia', 'tudo novinho por aqui', 'motor afinado: pode acelerar', 'cidade atualizada, mesas abertas'];
 function drawVBar() {
   const old = latestV > APP_VERSION;
-  const html = old ? `<span class="vbar__dot" aria-hidden="true"></span>saiu a <b>v${latestV}</b> · você está na <b>v${APP_VERSION}</b> · <span class="vbar__go">atualizando…</span>`
+  const html = old ? `<span class="vbar__dot" aria-hidden="true"></span>saiu a <b>v${latestV}</b> · você está na <b>v${APP_VERSION}</b> · <span class="vbar__go">${pendingV ? 'pronta: toque para atualizar' : 'baixando em segundo plano…'}</span>`
     : `<span class="vbar__dot" aria-hidden="true"></span><b>v${APP_VERSION}</b> · ${VB_OK[APP_VERSION % VB_OK.length]}`;
   { let el = document.getElementById('vbar-auth'); const h = document.querySelector('#dlg-auth .au__panel');   // tela de entrada: selo
     if (h && !el) { el = document.createElement('p'); el.id = 'vbar-auth'; el.className = 'vbar'; el.setAttribute('role', 'status'); h.prepend(el); }
@@ -1899,76 +1900,101 @@ function drawVBar() {
   if (wc && !c) { c = document.createElement('span'); c.id = 'vchip'; c.className = 'vchip'; c.setAttribute('role', 'button'); c.tabIndex = 0; wc.append(c); wc.classList.add('has-v');
     c.addEventListener('click', e => { e.stopPropagation(); vchipGo(); }); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); vchipGo(); } }); }
   if (c) { c.innerHTML = `<i aria-hidden="true"></i>v${old ? latestV : APP_VERSION}`; c.classList.toggle('is-old', old);
-    c.title = old ? `Saiu a v${latestV}: toque para atualizar agora` : `Versão v${APP_VERSION}: ${VB_OK[APP_VERSION % VB_OK.length]}`; c.setAttribute('aria-label', c.title); }
+    c.title = old ? `Saiu a v${latestV}: ${pendingV ? 'toque para atualizar agora' : 'baixando em segundo plano'}` : `Versão v${APP_VERSION}: ${VB_OK[APP_VERSION % VB_OK.length]}`; c.setAttribute('aria-label', c.title); }
 }
 function vchipGo() {
-  if (latestV > APP_VERSION) { updateShown = false; checkUpdate(); say(`Buscando a v${latestV}…`); }
+  if (pendingV) doReload();
+  else if (latestV > APP_VERSION) { checkUpdate(); say(`Baixando a v${latestV} em segundo plano…`); }
   else { say(`Você está na v${APP_VERSION}, a versão mais nova: ${VB_OK[APP_VERSION % VB_OK.length]}.`); checkUpdate(); } }
 drawVBar();
+// v370: versão nova não derruba mais a partida. O service worker baixa SÓ o que mudou em segundo plano; a troca acontece
+// quando o jogador volta para o jogo (aba/app em segundo plano) ou fica parado 2 min, nunca no meio da jogada.
+// Obrigatória (com contagem) só quando o servidor não aceita mais gravar com a versão velha (auth.js isOutdated).
+// reload.js trava o loop: 3 recargas em 3 min e ele para e mostra um botão.
+let pendingV = 0, hiddenAt = 0, lastInput = Date.now();
+const swReg = () => (navigator.serviceWorker ? navigator.serviceWorker.getRegistration().catch(() => null) : Promise.resolve(null));
+async function swReady() {   // true quando a versão nova já está inteira no aparelho
+  const reg = await swReg(); if (!reg) return true;   // sem service worker (computador local): é só recarregar
+  if (reg.waiting) return true;
+  try { await reg.update(); } catch {}
+  const w = reg.installing || reg.waiting; if (!w) return false;   // o sw.js novo ainda não chegou no CDN: tenta no próximo ciclo
+  if (w.state === 'installed') return true;
+  return new Promise(res => { const t = setTimeout(() => res(!!reg.waiting), 90000);
+    w.addEventListener('statechange', () => { if (w.state === 'installed' || w.state === 'redundant') { clearTimeout(t); res(w.state === 'installed'); } }); });
+}
 async function checkUpdate() {
-  if (updateShown || checking) return;   // uma verificação por vez (senão saem dois avisos e duas contagens)
+  if (checking) return;   // uma verificação por vez
   checking = true;
   try { await checkUpdateNow(); } finally { checking = false; }
 }
 async function checkUpdateNow() {
-  const quick = quickNext; quickNext = false;   // só a verificação da volta ao jogo é imediata
   try {
     const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json(), v = Number(j.v) || 0;
     if (v > latestV) { latestV = v; drawVBar(); }
-    if (v <= APP_VERSION) return;
-    // já tentou esta versão há menos de 2 min: espera (sem laço de recarga). Depois tenta de novo até o código novo entrar,
-    // mesmo que o celular tenha recarregado com arquivo velho do cache ou a pessoa tenha fechado o aviso
-    let tried = false; try { tried = Date.now() - (Number((sessionStorage.getItem('21world.updTried') || '').split('@')[1]) || 0) < 120000; } catch {}
-    if (tried) return;
-    // o GitHub publica o version.json antes do resto: só recarrega quando o game.js que a página vai carregar (mesmo endereço,
-    // sem ?t=, que o CDN guarda até 10 min) já é o novo; cache:'reload' também renova a cópia do navegador
-    const g = await fetch('game.js', { cache: 'reload' }).then(x => (x.ok ? x.text() : '')).catch(() => '');
-    if ((Number(g.match(/APP_VERSION = (\d+)/)?.[1]) || 0) < v) return;   // ainda propagando: tenta de novo em 30 s
-    updateMsg = String(j.msg || '').slice(0, 140);
-    showUpdate(true, v, quick);
+    if (v <= APP_VERSION) { (await swReg())?.waiting?.postMessage('skip'); return; }   // esta página já é a nova: assume o guarda-arquivos novo
+    if (pendingV >= v) return offer();
+    // o GitHub publica o version.json antes do resto: só segue quando o game.js novo já está no ar
+    const g = await fetch(`game.js?v=${v}`, { cache: 'no-store' }).then(x => (x.ok ? x.text() : '')).catch(() => '');
+    if ((Number(g.match(/APP_VERSION = (\d+)/)?.[1]) || 0) < v) return;
+    if (!(await swReady())) return;
+    pendingV = v; updateMsg = String(j.msg || '').slice(0, 140); drawVBar(); offer();
   } catch {}
 }
-// a página recarrega sozinha em 15 s, a não ser que a pessoa esteja no meio de uma mão, corrida, turno ou troca
+// a página troca de versão sozinha só fora da jogada
 G.busy = () => busyNow();
 G.checkUpdate = () => checkUpdate();
 const busyNow = () => C.busyRound() || SUI.isRunning() || !!document.querySelector('#dlg-race[open], #dlg-match[open], #dlg-trade[open], #dlg-deal[open], #dlg-card[open]');
+let applying = false;
 async function doReload() {
+  if (applying) return; applying = true;
   const b = $('#upd-go'); if (b) { b.disabled = true; b.textContent = 'salvando...'; }
   save();
   try { await Promise.race([Auth.push?.(), new Promise(r => setTimeout(r, 3000))]); } catch {}   // manda o progresso para a nuvem antes
-  try { await (await navigator.serviceWorker?.getRegistration())?.update(); } catch {}
-  location.reload();
+  const reg = await swReg();
+  if (reg?.waiting) await new Promise(res => { const t = setTimeout(res, 2500); navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); res(); }, { once: true }); reg.waiting.postMessage('skip'); });
+  try { sessionStorage.setItem('21world.updTried', `${pendingV}@${Date.now()}`); } catch {}
+  if (!RLD.reload('versão nova do jogo')) applying = false;
 }
-function showUpdate(auto = true, v = 0, quick = false) {
-  updateShown = true;
-  try { sessionStorage.setItem('21world.updTried', `${v}@${Date.now()}`); } catch {}
-  // mini aviso no canto de baixo, sem fechar e sem atrapalhar o jogo: a atualização sempre acontece (celular incluso).
-  // Fica dentro da janela aberta (senão ela cobre o aviso); só espera terminar a jogada, no máximo 3 min.
-  const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
-  host.insertAdjacentHTML('beforeend', `<div class="upd upd--truck" role="status"><span class="upd__truck" aria-hidden="true">🚚</span>
-    <span><strong>Chegou carga nova!</strong> <small>v${APP_VERSION} → <b>v${v || latestV}</b></small> · <span id="upd-txt">15 s</span></span>
-    <button class="upd__go" type="button" id="upd-go">agora</button></div>`);
-  $('#upd-go').addEventListener('click', doReload);
-  let closed = false; const node = document.querySelector('.upd');
-  if (!auto) return;
-  let left = quick ? 1 : 15, waited = 0;   // voltou para o jogo (celular saindo do segundo plano): atualiza na hora
+const triedRecently = () => { try { return Date.now() - (Number((sessionStorage.getItem('21world.updTried') || '').split('@')[1]) || 0) < 120000; } catch { return false; } };
+// aviso discreto (sem contagem): "versão nova pronta · atualizar". Obrigatória: contagem de 15 s, esperando a jogada acabar.
+function offer() {
+  if (!pendingV) return;
+  const must = Auth.isOutdated?.();
+  let node = document.querySelector('.upd--truck');
+  if (!node) {
+    const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+    host.insertAdjacentHTML('beforeend', `<div class="upd upd--truck" role="status"><span class="upd__truck" aria-hidden="true">🚚</span>
+      <span><strong>Carga nova pronta!</strong> <small>v${APP_VERSION} → <b>v${pendingV}</b>${updateMsg ? ` · ${esc(updateMsg)}` : ''}</small> · <span id="upd-txt">${must ? '15 s' : 'entra quando você der uma pausa'}</span></span>
+      <button class="upd__go" type="button" id="upd-go">atualizar</button></div>`);
+    $('#upd-go').addEventListener('click', doReload);
+    node = document.querySelector('.upd--truck');
+  }
+  if (!must || node.dataset.count) return;
+  node.dataset.count = '1';
+  let left = 15, waited = 0;
   const t = setInterval(() => {
-    if (closed) { clearInterval(t); return; }
-    if (!node.isConnected) document.body.append(node);   // a janela onde estava fechou: volta para a tela
-    const top = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (node.parentElement !== top) top.append(node);   // abriu ou fechou janela: o aviso vai junto, sempre visível
-    if (busyNow() && ++waited < 180) { $('#upd-txt').textContent = 'após a jogada'; return; }   // no meio da mão/corrida: espera (até 3 min)
+    if (!node.isConnected) document.body.append(node);
+    const top = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (node.parentElement !== top) top.append(node);
+    if (busyNow() && ++waited < 180) { $('#upd-txt').textContent = 'após a jogada'; return; }
     if (--left <= 0) { clearInterval(t); doReload(); return; }
     $('#upd-txt').textContent = `${left} s`;
   }, 1000);
 }
-checkUpdate(); setInterval(checkUpdate, 30000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { quickNext = true; navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); checkUpdate(); } });
-addEventListener('focus', checkUpdate);
-addEventListener('pageshow', () => { quickNext = true; checkUpdate(); });   // celular voltando do segundo plano / do cache de páginas
-// aviso na hora: ao publicar, o servidor manda "versão nova" para todos conectados (não espera os 30 s)
-Auth.sbReady().then(sb => sb?.channel('21w:versao').on('broadcast', { event: 'v' }, () => { if (!document.querySelector('.upd')) updateShown = false; checkUpdate(); }).subscribe()).catch(() => {});
+// hora certa para trocar: voltou para o jogo depois de 15 s fora, ou ficou 2 min sem mexer (nunca no meio da jogada)
+const safeSwap = () => pendingV && !applying && !busyNow() && !triedRecently();
+for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true });
+setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - lastInput > 120000 && safeSwap()) doReload(); }, 10000);
+checkUpdate(); setInterval(checkUpdate, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 15000 && safeSwap()) { doReload(); return; }
+  checkUpdate();
+});
+addEventListener('pageshow', e => { if (e.persisted) checkUpdate(); });   // celular voltando do cache de páginas
+// aviso na hora: ao publicar, o servidor manda "versão nova" para todos conectados: o aparelho começa a baixar em segundo plano
+Auth.sbReady().then(sb => sb?.channel('21w:versao').on('broadcast', { event: 'v' }, () => checkUpdate()).subscribe()).catch(() => {});
 
 // ---------- instalar como aplicativo (Android e computador; no iPhone é pelo "Adicionar à Tela de Início") ----------
 let installEv = null;

@@ -1,5 +1,6 @@
 // Login, cadastro e save na nuvem (servidor). Sem url/anonKey em servidor-config.js, o jogo roda local, sem login.
 import { SRV } from './cfg.js';
+import { reload as safeReload } from './reload.js';
 import { adopt, G, $, save, say, writeSave, forgetUser, blankState, currentUid, keyFor, profileOf } from './store.js';
 import * as L from './logic.js';
 import { merge3 } from './sync-merge.js';
@@ -247,7 +248,7 @@ function forceRestore(row, why = 'O administrador voltou a sua conta para um est
   try { D.rebase(G.S, 'conta voltada no tempo pelo administrador', Date.now(), location.hash.slice(1), user?.id); } catch {}
   try { localStorage.setItem('21world.restoredMsg', String(at)); } catch {}
   say(why, true);
-  setTimeout(() => location.reload(), 1500);
+  setTimeout(() => safeReload('conta voltada para o último balanço'), 1500);
 }
 // a trava de dinheiro recusou de novo logo depois de voltar a conta (o mesmo ganho se repete ao abrir): não recarrega sem parar
 // (Light Yagami 26/11: aposta pendente do trader resolvia a cada abertura e o jogo recarregava em loop). Para de gravar e avisa.
@@ -384,14 +385,14 @@ async function afterLogin() {
   let cloud = null, failed = false;
   try { cloud = await pull(); } catch { failed = true; say('Não foi possível ler seu save na nuvem. Jogando com o save deste aparelho.', true); }
   loadMeta(); loadBaseData();
-  const useCloud = () => { writeSave(user.id, cloud.data); base = cloud.updated_at; setBaseData(cloud.data); pushed = cloud.data?.savedAt || 0; saveMeta(); location.reload(); return new Promise(() => {}); };
+  const useCloud = () => { writeSave(user.id, cloud.data); base = cloud.updated_at; setBaseData(cloud.data); pushed = cloud.data?.savedAt || 0; saveMeta(); safeReload('save da nuvem'); return new Promise(() => {}); };
   if (previous !== user.id) {
     if (cloud) return useCloud();
     // servidor fora do ar: NÃO é conta nova (começar do zero assustava o jogador). Espera e tenta de novo.
-    if (failed) { say('O servidor do jogo não respondeu agora. Sua conta está guardada: tentando de novo em 30 segundos...', true); setTimeout(() => location.reload(), 30000); return new Promise(() => {}); }
+    if (failed) { say('O servidor do jogo não respondeu agora. Sua conta está guardada: tentando de novo em 30 segundos...', true); setTimeout(() => safeReload('servidor fora do ar'), 30000); return new Promise(() => {}); }
     const fresh = blankState(cleanName(user.user_metadata?.name || user.user_metadata?.full_name));   // conta nova começa do zero
     writeSave(user.id, fresh); base = ''; pushed = 0; saveMeta();
-    location.reload();
+    safeReload('conta nova');
     return new Promise(() => {});
   }
   if (cloud) {

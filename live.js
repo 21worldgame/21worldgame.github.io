@@ -1,6 +1,7 @@
 // Ligação do jogo com o painel administrativo: configuração e eventos, avisos, suspensões e ordens do admin.
 // Se as tabelas do admin.sql ainda não existirem, tudo aqui fica quieto e o jogo segue normal.
 import { applyTune, applyLabor, applyEcon } from './tune.js';
+import { reload as safeReload } from './reload.js';
 import { G, $, esc, brl, int, say, save, note, badge, levelUp, blankState, profileOf, every } from './store.js';
 import * as P from './progress.js';
 import * as Auth from './auth.js';
@@ -194,7 +195,7 @@ document.getElementById('dlg-maint')?.addEventListener('cancel', e => e.preventD
 async function checkBan(sb) {
   const { data, error } = await sb.from('bans').select('reason, until').eq('user_id', Auth.account().id).maybeSingle();
   const over = !error && (!data || (data.until && new Date(data.until) <= new Date()));
-  if (over && $('#dlg-ban').open) location.reload();   // tempo acabou ou o admin soltou: volta a jogar
+  if (over && $('#dlg-ban').open) safeReload('suspensão terminou');   // tempo acabou ou o admin soltou: volta a jogar
   if (error || over) return false;
   if (/^Polícia Federal/.test(data.reason || '')) { G.afterSave = null; if ($('#dlg-preso')?.open || await presoCheck(sb, Auth.account().email)) return true; }   // presos (prisao.sql): a cela no lugar do aviso
   $('#ban-title').textContent = /^Receita Federal/.test(data.reason || '') ? 'Receita Federal: conta em análise' : 'conta suspensa';
