@@ -51,7 +51,7 @@ export function shopCard() {
       <p class="muted small">Só existe uma mineradora no 21 World, com usina de ${int(MI.PLANT_T)} t por mês. Para minerar o dono precisa comprar a <b>frota na loja 21</b> (perfuratriz, escavadeira, pá-carregadeira e caminhões) e contratar equipes. Custos fixos de ${brl(MI.MINE.upkeep)} por mês + ${brl(MI.MINE.crew)} por equipe + diesel e explosivos por tonelada; paga CFEM e impostos sobre o ouro. O ouro é vendido pelo preço real do dia. Pode passar meses procurando veio. Quando acha um veio, cada mês de extração vale milhões.</p>
       <p class="small">${status}</p><p class="price">${brl(MI.MINE.price)}</p>
       ${!owner.ok || taken ? '' : Auth.account() ? `<button class="btn btn--gold" data-mina="buy">comprar a mineradora</button>` : '<p class="small bad">Entre com uma conta para comprar a mina.</p>'}
-      <h5 class="mina-h">equipamentos da mina <small class="muted">(vendidos na loja 21, aba máquinas)</small></h5>${gallery(null)}</div></article>`;
+      <h5 class="mina-h">equipamentos da mina <small class="muted">(vendidos na loja 21, aba mineração)</small></h5>${gallery(null)}</div></article>`;
 }
 export function ownCard() {
   if (!mine()) return '';
@@ -69,7 +69,7 @@ export function ownCard() {
     ${gallery(f)}
     <div class="mina-fleet">${['furar', 'escavar', 'carregar', 'transportar'].map(r => link(r, !!f[r])).join('')}
       <span class="mina-fl ${m.crews ? 'is-ok' : 'is-no'}">👷 equipes: <b>${m.crews} (${int(m.crews * MI.CREW_T)} t/mês)</b></span><span class="mina-fl is-ok">🏭 usina: <b>${int(MI.PLANT_T)} t/mês</b></span></div>
-    <p class="small ${lack.length ? 'bad' : 'good'}">${lack.length ? `Faltam máquinas para extrair: <b>${esc(lack.join(', '))}</b>. Compre na loja 21 (aba máquinas) e elas entram na mina sozinhas.` : `Capacidade de hoje: <b>${int(cap.t)} t de minério por mês</b>, limitada por ${esc(cap.limit)}. Para produzir mais, solte esse gargalo.`} <button class="btn btn--glass btn--sm" type="button" data-tab-go="loja">ir à loja</button></p>
+    <p class="small ${lack.length ? 'bad' : 'good'}">${lack.length ? `Faltam máquinas para extrair: <b>${esc(lack.join(', '))}</b>. Compre na loja 21 (aba mineração) e elas entram na mina sozinhas.` : `Capacidade de hoje: <b>${int(cap.t)} t de minério por mês</b>, limitada por ${esc(cap.limit)}. Para produzir mais, solte esse gargalo.`} <button class="btn btn--glass btn--sm" type="button" data-loja-go="mina">comprar máquinas</button></p>
     ${run ? `<table class="mina-dre"><caption class="small muted">estimativa do próximo mês (no teor de ${String(grade).replace('.', ',')} g/t, recuperação de ${Math.round(MI.RECOVERY * 100)}%)</caption>
       <tr><td>ouro vendido (${kg.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg)</td><td class="good">+${brl(rev)}</td></tr><tr><td>diesel, explosivos, reagentes e desgaste (${int(tons)} t × ${brl(MI.OPEX_T)})</td><td class="bad">−${brl(varc)}</td></tr>
       <tr><td>CFEM (1,5%) e impostos (${(MI.ROYALTY * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%)</td><td class="bad">−${brl(roy)}</td></tr><tr><td>custos fixos e equipes</td><td class="bad">−${brl(fixed)}</td></tr>

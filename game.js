@@ -765,6 +765,7 @@ function renderCarros() {
   $('#showroom').innerHTML = Object.entries(L.CARS).filter(([, c]) => c.type !== 'maquina' && !PESADOS.includes(c.type)).map(carCard).join('');
   $('#heavy').innerHTML = Object.entries(L.CARS).filter(([, c]) => PESADOS.includes(c.type)).map(carCard).join('');
   renderMaq(s);
+  $('#loja-mina').innerHTML = mineShop(s);
   $('#garage').innerHTML = s.cars.length ? s.cars.map(car => {
     const c = L.CARS[car.model], lost = 1 - car.value / c.price;
     return `<article class="glass ccard ccard--own">
@@ -804,7 +805,6 @@ function renderMaq(s) {
         ${hv ? `<button class="btn btn--glass" data-act="cn-sellharv">vender por ${brl(hv.value * 0.85)}</button>` : '<button class="btn btn--gold" data-act="cn-buyharv">comprar</button>'}</div></article>`;
   $('#maq').innerHTML = `<h4 class="maq__t">🌱 para lavoura (soja, milho e café) ${hasG ? `<span class="tag tag--green">desconto das suas máquinas: ${Math.round(L.machDiscount(s) * 100)}% de ${Math.round(L.MACH_MAX * 100)}%</span>` : '<small class="muted">(rendem quando você plantar)</small>'}</h4><div class="cards cards--cars">${list('graos')}</div>`
     + `<h4 class="maq__t">🍊 para pomar de laranja ${hasO ? '<span class="tag tag--green">você tem pomar</span>' : '<small class="muted">(rendem quando você tiver um pomar)</small>'}</h4><div class="cards cards--cars">${list('laranja')}</div>`
-    + mineShop(s)
     + `<h4 class="maq__t">🌾 para canavial ${hasC ? '<span class="tag tag--green">você tem canavial</span>' : '<small class="muted">(rendem quando você tiver um canavial)</small>'}</h4><div class="cards cards--cars">${colh}${list('cana')}</div>`;
 }
 
@@ -814,7 +814,7 @@ function renderLoja(c) {
   if (c) lojaCat = c;
   document.querySelectorAll('[data-loja]').forEach(b => b.classList.toggle('is-on', b.dataset.loja === lojaCat));
   document.querySelectorAll('[data-lojap]').forEach(p => { p.hidden = p.dataset.lojap !== lojaCat; });
-  if (lojaCat === 'carros' || lojaCat === 'pesados' || lojaCat === 'agro') renderCarros();
+  if (lojaCat === 'carros' || lojaCat === 'pesados' || lojaCat === 'agro' || lojaCat === 'mina') renderCarros();
   if (lojaCat === 'galpoes') $('#loja-wh').innerHTML = NGU.whHTML();
   if (lojaCat === 'empresas') $('#loja-biz').innerHTML = MIU.shopCard() + NGU.shopHTML();
   if (lojaCat === 'feirao') SHUI.render();
@@ -1863,7 +1863,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 349;
+const APP_VERSION = 350;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;
