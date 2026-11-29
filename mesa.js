@@ -1,9 +1,10 @@
 // Mesa Profissional (aba investimentos): moedas reais da Coinbase (BTC, ETH, SOL, XRP, DOGE, LTC), ranking de traders e copy trade.
-// Regras e dinheiro no servidor (supabase/copy-trade.sql): entrada = preço real na hora; resultado = fechamento real do minuto
-// em que vence; o servidor liquida sozinho a cada minuto. Ninguém prevê o resultado (o trader antigo usa uma conta fixa no código).
+// Regras e dinheiro no servidor (supabase/trader-v298.sql): entrada = preço real na hora; vence em 59 s, 4:59 ou 9:59 e o
+// resultado é o preço real nesse segundo; o servidor liquida sozinho a cada 10 s. Ninguém prevê o resultado (o trader antigo usa uma conta fixa no código).
 // Copy só com contrato ATIVO com um profissional "Trader" na Central de Profissionais.
 // Dinheiro: depósito sai do save na hora (id em trOut); saque e fim de copy chegam pela fila da Central (pro-ui.js sync).
 import * as Auth from './auth.js';
+import { now } from './live.js';   // hora do servidor: relógio errado no aparelho não estica o contador
 import { G, brl, esc, say, note, save } from './store.js';
 import { sync as proSync, openPro } from './pro-ui.js';
 
@@ -98,7 +99,7 @@ export function candles(tf = 1, count = 60) {
   const last = out.at(-1); if (spot && last) { last.c = spot; last.h = Math.max(last.h, spot); last.l = Math.min(last.l, spot); }
   return out.slice(-count);
 }
-export const sizeHTML = (amt, dur) => `Acertou em ${dur} min: recebe <b class="good">${brl(Math.floor(amt * PAY[dur]))}</b> (${String(PAY[dur]).replace('.', ',')}x). <details class="tr-rules"><summary>regras</summary>Preço <b>real</b> do ${COINS[coin].name} (Coinbase): a entrada é a cotação no clique e a operação vence no <b>fechamento de uma vela de 1 minuto</b> (a virada de minuto mais perto de ${dur} min: entre ${dur === 1 ? '30 s' : (dur - 0.5).toString().replace('.', ',') + ' min'} e ${(dur + 0.5).toString().replace('.', ',')} min), com o preço real desse fechamento. Acerto só conta se o preço andar <b>mais de ${spTxt(coin, dur)}</b> para o seu lado (spread da corretora); andou menos que isso, você <b>perde</b>. Só com o preço parado (até 0,01%) é <b>empate e o valor volta</b>. Sai do <b>saldo da mesa</b> (deposite abaixo). De R$ 100 a R$ 100 mil por operação, lucro de até R$ 300 mil por dia, até 30 operações por hora. <b>Proteção não vale</b>: com operação aberta num sentido, não dá para abrir o contrário em nenhuma moeda. Ritmo de robô fecha a mesa até amanhã.</details>`;
+export const sizeHTML = (amt, dur) => `Acertou em ${dur} min: recebe <b class="good">${brl(Math.floor(amt * PAY[dur]))}</b> (${String(PAY[dur]).replace('.', ',')}x). <details class="tr-rules"><summary>regras</summary>Preço <b>real</b> do ${COINS[coin].name} (Coinbase): a entrada é a cotação no clique e o contador começa em <b>${dur - 1}:59</b>. Vale o preço real no segundo em que ele zera. Acerto só conta se o preço andar <b>mais de ${spTxt(coin, dur)}</b> para o seu lado (spread da corretora); andou menos que isso, você <b>perde</b>. Só com o preço parado (até 0,01%) é <b>empate e o valor volta</b>. Sai do <b>saldo da mesa</b> (deposite abaixo). De R$ 100 a R$ 100 mil por operação, lucro de até R$ 300 mil por dia, até 30 operações por hora. <b>Proteção não vale</b>: com operação aberta num sentido, não dá para abrir o contrário em nenhuma moeda. Ritmo de robô fecha a mesa até amanhã.</details>`;
 export const posHTML = () => openList();
 export const histHTML = () => { const d = trades.filter(t => t.status !== 'aberta' && !t.copy_id).slice(0, 15); return d.length ? d.map(row).join('') : '<li class="muted small">Sem operações encerradas.</li>'; };
 export function acctHTML() {
@@ -124,10 +125,10 @@ const win = t => mv(t) > COINS[coinOf(t)].sp[t.minutes];   // igual ao servidor:
 const tie = t => Math.abs(mv(t)) <= TIE;   // parado: empate, devolve
 const near = t => mv(t) > TIE;   // andou a favor, mas ainda não passou o spread (fechar assim perde)
 function row(t) {
-  const p = coinOf(t), tk = COINS[p].tk, spot = Q[p].spot, exp = Date.parse(t.exp), left = Math.max(0, Math.ceil((exp - Date.now()) / 1000)), tag = t.side > 0 ? '▲ sobe' : '▼ desce';
+  const p = coinOf(t), tk = COINS[p].tk, spot = Q[p].spot, exp = Date.parse(t.exp), left = Math.max(0, Math.min(t.minutes * 60 - 1, Math.ceil((exp - now()) / 1000))), tag = t.side > 0 ? '▲ sobe' : '▼ desce';
   if (t.status === 'aberta') return `<li class="tr-p"><div><strong class="${t.side > 0 ? 'good' : 'bad'}">${tag} ${tk} real</strong><span class="muted small">entrada ${usd(t.entry)}${spot ? `, agora ${usd(spot)}` : ''}</span></div>
     <div class="tr-pl ${spot && win(t) ? 'good' : spot && (tie(t) || near(t)) ? 'gold' : 'bad'}">${spot && win(t) ? 'ganhando' : spot && tie(t) ? 'empate: devolve se fechar assim' : spot && near(t) ? `quase: precisa passar ${spTxt(p, t.minutes)}` : 'perdendo'}<small>${brl(t.stake)} em jogo</small></div>
-    <div class="tr-timer"><b>${left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '…'}</b><small>${left ? 'vence no fechamento do minuto' : 'conferindo o fechamento…'}</small></div></li>`;
+    <div class="tr-timer"><b>${left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '…'}</b><small>${left ? 'para vencer' : 'conferindo o resultado…'}</small></div></li>`;
   const won = t.status === 'ganhou';
   return `<li><span>${tag} ${tk} real ${t.minutes} min</span><span class="${won ? 'good' : t.status === 'devolvida' ? 'muted' : 'bad'}">${won ? '+' + brl(t.back - t.stake) : t.status === 'devolvida' ? (t.final ? 'empate: devolvido' : 'devolvida') : '−' + brl(t.stake)}</span></li>`;
 }
@@ -197,7 +198,7 @@ setInterval(async () => {
   if (!visible()) { ready = false; return; }   // outra tela ou aba escondida: nada de rede; ao voltar recarrega
   if (!ready) { ready = true; await Promise.all([load(), loadRank(true), price()]); paintSide(); paintAcct(); lastLoad = rankLoad = Date.now(); return; }
   await price();
-  const n = trades.filter(t => t.status === 'aberta').length, due = trades.some(t => t.status === 'aberta' && Date.parse(t.exp) < Date.now() - 6000);
+  const n = trades.filter(t => t.status === 'aberta').length, due = trades.some(t => t.status === 'aberta' && Date.parse(t.exp) < now() - 6000);
   if (due && Date.now() - lastSettle > 10000) { lastSettle = Date.now(); await sb().rpc('tr_settle_me').catch(() => {}); await load(); lastLoad = Date.now(); paintAcct(); paintSide(); return; }
   if (n && Date.now() - lastLoad > (due ? 5000 : 30000)) { lastLoad = Date.now(); await load(); if (trades.filter(t => t.status === 'aberta').length !== n) { paintAcct(); paintSide(); } }   // fechou: mostra o resultado
   if (Date.now() - rankLoad > 300000) { rankLoad = Date.now(); await loadRank(true); paintSide(); }
