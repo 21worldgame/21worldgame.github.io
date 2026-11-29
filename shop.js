@@ -37,6 +37,7 @@ export function items(s) {
   for (const c of NG.CAT_KEYS) for (const b of s.biz?.[c] || []) { const C = NG.LISTS[c][b.brand]; if (!C) continue; out.push({ kind: 'empresa', id: b.id, key: `empresa:${b.id}`, cat: c, label: `${C.name} (${({ banks: 'banco', isps: 'provedor', markets: 'supermercado', usinas: 'usina' })[c] || NG.SECTORS[c]?.one})`, value: NG.saleValue(s, c, b), data: b }); }
   return out;
 }
+export const noHouse = it => it.kind === 'good' && isFormula(it.good);
 export function housePrice(s, it) {
   if (it.kind === 'car') return Math.round(it.data.value * CAR_BUYBACK);
   if (it.kind === 'animal') return ST.value(it.data);
@@ -125,7 +126,7 @@ import * as L from './logic.js';
 import * as NPCS from './npcs.js';
 import { apply as tradeApply } from './trade.js';
 export const NPC_WIN = 10 * 60 * 1000;
-export const CATS = { veiculo: 'veículos', maquina: 'máquinas', terra: 'terras', animal: 'cavalos e galgos', gado: 'gado', produto: 'produtos', carta: 'cartas', futebol: 'futebol', granja: 'granja', galpao: 'galpões', empresa: 'empresas', acessorio: 'acessórios' };
+export const CATS = { formula: 'Fórmula', veiculo: 'veículos', maquina: 'máquinas', terra: 'terras', animal: 'cavalos e galgos', gado: 'gado', produto: 'produtos', carta: 'cartas', futebol: 'futebol', granja: 'granja', galpao: 'galpões', empresa: 'empresas', acessorio: 'acessórios' };
 function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const r100 = v => Math.round(v / 100) * 100;
 export const HOLD = 0.4;   // um bot não põe num item só mais que 40% do patrimônio dele
@@ -167,7 +168,7 @@ export function buyNpc(s, id, now = Date.now()) {
 }
 // categoria de um item seu (para os filtros da loja)
 export const catOf = it => it.kind === 'galpao' ? 'galpao' : it.kind === 'empresa' ? 'empresa' : it.kind === 'car' ? (CARS[it.data?.model]?.type === 'maquina' ? 'maquina' : 'veiculo') : it.kind === 'land' ? 'terra' : it.kind === 'animal' ? 'animal'
-  : it.kind === 'good' ? 'produto' : it.kind === 'card' ? 'carta' : it.kind === 'player' || it.kind === 'club' ? 'futebol' : it.kind === 'aviario' ? 'granja' : it.kind === 'acc' ? 'acessorio' : 'produto';
+  : it.kind === 'good' ? (isFormula(it.good) ? 'formula' : 'produto') : it.kind === 'card' ? 'carta' : it.kind === 'player' || it.kind === 'club' ? 'futebol' : it.kind === 'aviario' ? 'granja' : it.kind === 'acc' ? 'acessorio' : 'produto';
 
 // ---------- propostas dos jogadores do mundo pelos seus anúncios ----------
 // Sempre abaixo do anúncio; se você está endividado, eles apertam mais (sabem que você precisa vender).

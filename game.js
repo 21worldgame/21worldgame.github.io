@@ -996,6 +996,7 @@ export function itemMedia(i) {
   if (i.kind === 'car' && L.CARS[d.model]) return `<img src="assets/${L.CARS[d.model].img}.webp" alt="" loading="lazy">`;
   if (i.kind === 'animal') return `<img src="${ST.photo(d, S())}" alt="" loading="lazy">`;
   if (i.kind === 'land' && d.lat) return `<img src="${satThumb(d).url}" alt="" loading="lazy">`;
+  if (i.kind === 'good' && LB.GRADES[i.good]) return `<div class="inv-galao" style="--g:${LB.GRADES[i.good].color}" aria-hidden="true"><span>🧪</span><b>${esc(LB.GRADES[i.good].name.replace('Fórmula ', ''))}</b></div>`;   // galão de Fórmula (lab.js)
   if (i.kind === 'good') return `<img src="assets/${GOOD_IMG[i.good] || 'farm-colheita'}.webp" alt="" loading="lazy">`;
   if (i.kind === 'card') { try { return `<div class="icard__tcard">${CD.cardHTML(d, { small: true })}</div>`; } catch { return '<img src="assets/photo-chips.webp" alt="" loading="lazy">'; } }   // carta inteira, o mesmo desenho das coleções
   if (i.kind === 'player' || i.kind === 'squad' || i.kind === 'club') return '<img src="assets/photo-stadium.webp" alt="" loading="lazy">';
@@ -1878,7 +1879,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 368;
+const APP_VERSION = 369;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;

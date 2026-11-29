@@ -6,7 +6,9 @@
 // teto-dinheiro.sql deixa o patrimônio subir só ~R$ 9 mi/h + 10% dele, por isso a lavagem tem teto por mês).
 // Calor (0 a 100) = atenção da Polícia Federal. A partir de 70 a batida pode vir em qualquer fechamento.
 
-export const PRICE = 20e6, RESALE = 0.4;            // compra (dinheiro limpo) · passar o ponto devolve 40% do investido, em dinheiro sujo
+export const PRICE = 20e6, RESALE = 0.4;            // preço de referência das reformas · passar o ponto devolve 40% do investido, em dinheiro sujo
+// v369: o preço do ponto vem do servidor (lab_price em laboratorio.sql: R$ 60 mi + 3%/dia, ou 40% do mais rico). As reformas acompanham.
+export const BUY = { f_ouro: 2070, f_prata: 1380, f_bronze: 690 };   // mercado paralelo: o que o Atravessador paga + 15% (igual a lab_street_buy)
 export const LEVELS = [null,
   { name: 'Barracão no sítio', cap: 150, fixed: 150000, heat: 1, bonus: 0, price: 0, desc: 'Um barracão de fundo de sítio, longe da estrada. Bancada, dois tanques e um gerador.' },
   { name: 'Galpão com exaustão', cap: 400, fixed: 310000, heat: 0.8, bonus: 2, price: 10e6, desc: 'Galpão alugado em nome de laranja, com exaustores, reator de inox e controle de temperatura.' },
@@ -53,19 +55,24 @@ export const costGrowth = (s, now = Date.now()) => Math.min(GROW.max, 1 + GROW.p
 export const fixedCost = (s, now = Date.now()) => (s.lab ? Math.round((LEVELS[s.lab.lvl].fixed + GUARD[s.lab.guard || 0].cost) * costGrowth(s, now)) : 0);
 export const output = s => (s.lab ? Math.round(LEVELS[s.lab.lvl].cap * PACE[s.lab.pace || 'normal'].out) : 0);
 
-export function buy(s, now = Date.now()) {
+export function buy(s, price, now = Date.now()) {
   if (s.lab) return 'o laboratório já é seu.';
-  if (s.money < PRICE) return 'dinheiro insuficiente.';
-  s.money -= PRICE; ensure(s);
-  s.lab = { lvl: 1, heat: 5, pur: 0, pace: 'normal', guard: 0, made: 0, street: 0, washed: 0, raids: 0, flood: 0, since: now, invested: PRICE };
+  if (!(price > 0)) return 'o contato não passou o preço.';
+  if (s.money < price) return 'dinheiro insuficiente.';
+  s.money -= price; ensure(s);
+  s.lab = { lvl: 1, heat: 5, pur: 0, pace: 'normal', guard: 0, made: 0, street: 0, washed: 0, raids: 0, flood: 0, since: now, invested: price, k: price / PRICE };
   return null;
 }
+export const upPrice = (s, lvl) => Math.round((LEVELS[lvl]?.price || 0) * (s.lab?.k || 1));   // reforma no tamanho do preço pago pelo ponto
+// comprou do mercado paralelo: os galões entram no estoque (inventário)
+export function addGal(s, g, q) { ensure(s); s.formula[g] = (s.formula[g] || 0) + q; }
 export function upgrade(s) {
   const L = s.lab, nx = L && LEVELS[L.lvl + 1];
   if (!nx) return 'o laboratório já está no último nível.';
   if (sealed(s)) return 'o laboratório está lacrado pela Polícia Federal.';
-  if (s.money < nx.price) return 'dinheiro insuficiente para a reforma.';
-  s.money -= nx.price; L.lvl++; L.invested += nx.price; return null;
+  const p = upPrice(s, L.lvl + 1);
+  if (s.money < p) return 'dinheiro insuficiente para a reforma.';
+  s.money -= p; L.lvl++; L.invested += p; return null;
 }
 // síntese (mini-jogo): score de 0 a 1 vira a pureza dos próximos lotes. O equipamento melhor dá bônus.
 export function cook(s, score, now = Date.now()) {
