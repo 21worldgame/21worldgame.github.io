@@ -56,7 +56,7 @@ async function enter(user) {
   }
   $('#ad-login').hidden = true; $('#ad-app').hidden = false; setTimeout(() => loadSent(true), 1500);   // badge de avisos pendentes
   $('#ad-who').textContent = `Conectado como ${user.email}`;
-  show('vigia');
+  show('radar');
   pwBadge(); setInterval(pwBadge, 60000);
   watchOnline(); loadUsers();   // lista de jogadores já em memória: busca e fichas abrem na hora
   mesaBadge(); setInterval(mesaBadge, 300000);
@@ -114,15 +114,15 @@ for (const id of ['#ad-logout', '#ad-logout2']) $(id).addEventListener('click', 
 // ---------- navegação ----------
 // poucos menus: cada um junta várias partes do painel, uma embaixo da outra
 // menus por categoria (v287): vigilância (alertas, Pix, atividade, pano) · jogadores · comunidade · mundo · receita
-const MENU = { alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], recuperar: ['lost'], registro: ['log'] };
+const MENU = { radar: ['radar'], alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], recuperar: ['lost'], registro: ['log'] };
 let tuneLoad = null;
 let vgAt = 0;   // vigilância lida há pouco: trocar de menu não relê tudo (cada leitura baixa vários MB); o botão atualizar relê
 // já leu antes: mostra na hora o que tem e, se passou de 2 min, atualiza por trás
 const vgLoad = () => { if (!vg) return loadVigia(); drawVigia(); if (Date.now() - vgAt > 120000) loadVigia(); };
-const LOAD = { vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
+const LOAD = { radar: vgLoad, vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
   economy: () => { loadConfig(); loadEconomy(); }, rules: () => tuneLoad?.(), owners: () => loadOwners(), news: () => loadAnns(), bo: () => loadBo(), pano: () => (vg ? drawPano() : loadVigia()), sent: () => loadSent(), vip: () => loadVip(), pro: () => loadPro(), passwords: () => loadPw(), log: () => loadLog(), lost: () => loadLost(), mesa: () => loadMesa() };
 function show(tab) {
-  const g = MENU[tab] ? tab : Object.keys(MENU).find(k => MENU[k].includes(tab)) || 'alertas';
+  const g = MENU[tab] ? tab : Object.keys(MENU).find(k => MENU[k].includes(tab)) || 'radar';
   document.querySelectorAll('.ad-nav button').forEach(b => b.classList.toggle('is-on', b.dataset.tab === g));
   document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = !MENU[g].includes(p.dataset.panel); });
   for (const p of MENU[g]) LOAD[p]?.();
@@ -1052,7 +1052,7 @@ async function readVigia() {
       hist: (H[x.user_id] || []).map(h => ({ t: Date.parse(h.saved_at), money: Number(h.money) || 0 })), pixIn: Pin[x.user_id] || [], pixOut: Pout[x.user_id] || [],
       receita: (R[x.user_id] || []).length, gifts: Math.max(0, (Gf[x.user_id] || []).reduce((t, g) => (g.kind === 'reset' ? 0 : t + Number(g.amount)), 0)),   // envio desfeito (valor negativo) desconta; recomeço zera
       farm: F[x.user_id], farmSender: FS[x.user_id], gap: GP[x.user_id]?.gap || 0, gapN: GP[x.user_id]?.gapN || 0, gapPass: GP[x.user_id]?.gapPass || 0, gapOld: GP[x.user_id]?.gapOld || 0, gapOther: GP[x.user_id]?.gapOther || 0, gapList: GP[x.user_id]?.gapList || [], jump: JP[x.user_id] || 0, jumpAt: JA[x.user_id], jumpCloud: JC[x.user_id] || 0, rep: GP[x.user_id]?.rep }; });
-    vg = { ...AE.watch(players), pix, pix30, propay, saves, farm, UI };
+    vg = { ...AE.watch(players), pix, pix30, propay, saves, farm, UI, book: by(diary, 'user_id'), top: Object.fromEntries(DR.players.map(p => [p.id, p.top])) };
     st.textContent = `${players.length} contas analisadas às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
     await handled(takes);
     drawVigia(); loadRecursos();
@@ -1082,7 +1082,7 @@ function drawVigia() {
     ['patrimônio somado', AE.brlShort(R.reduce((t, r) => t + r.worth, 0))], ['sem tempo medido', int(R.filter(r => r.playH == null).length)]];
   $('#ad-vg-tiles').innerHTML = tiles.map(([k, v]) => `<div class="ad-tile"><span>${k}</span><strong>${v}</strong></div>`).join('');
   const b = $('#ad-vg-badge'); b.textContent = sus.length; b.hidden = !sus.length;
-  drawCheats(on);
+  drawCheats(on); drawRadar(on);
   const only = $('#ad-vg-only').checked, q = $('#ad-vg-q').value.trim().toLowerCase();
   const rows = R.filter(r => (!only || r.score > 0) && (!q || r.name.toLowerCase().includes(q)));
   const tone = r => (r.score >= 3 ? 'red' : r.score > 0 ? 'gold' : 'green'), money = v => (v == null ? '—' : `<span class="${v < 0 ? 'bad' : 'good'}">${AE.brlShort(v)}</span>`);
@@ -1632,3 +1632,57 @@ $('#ad-vip-open')?.addEventListener('change', async e => {
   const { error } = await sb.from('vip_meta').update({ open: on }).eq('id', 1); if (error) { e.target.checked = !on; return fail(error, 'mudar as vendas'); }
   await log('vip-vendas', null, on ? 'abertas' : 'pré-venda'); toast(on ? 'Vendas do VIP abertas.' : 'VIP em pré-venda.'); loadVip();
 });
+
+// ---------- 🎯 radar: tudo numa tela (o que mais burlam: Pix entre contas, furo/bug de dinheiro sem lançamento, salto de saldo,
+// ação repetida que rende demais), com a tela aberta agora, no que cada um está ganhando e o livro-caixa completo de quem você clicar ----------
+let rdPick = null;
+function drawRadar() {
+  if (!vg || !$('#ad-rd-list')) return;
+  const live = Object.fromEntries(online.filter(p => p.uid).map(p => [p.uid, p])), all = $('#ad-rd-all')?.checked;
+  const sh = v => AE.brlShort(v), sev = r => (r.score >= 6 ? ['quase certeza', 'red'] : r.score >= 4 ? ['muito provável', 'red'] : r.score >= 2 ? ['vale conferir', 'gold'] : r.score > 0 ? ['leve', 'dark'] : ['normal', 'green']);
+  const furo = r => [r.gap > 1000 ? `<span class="tag tag--red">sem lançamento ${sh(r.gap)}</span>` : '', r.jump > 50000 ? `<span class="tag tag--red">saldo pulou ${sh(r.jump)}</span>` : '',
+    r.rep ? `<span class="tag tag--gold" title="${esc(r.rep.ex)}">${r.rep.n}x a mesma ação: ${sh(r.rep.total)}</span>` : ''].join(' ').trim() || '<span class="muted">—</span>';
+  const pixTag = (v, bad) => (v ? `<span class="${bad ? 'bad' : ''}">${sh(v)}</span>` : '<span class="muted">—</span>');
+  const work = id => (vg.top[id] || []).filter(t => t.net > 0).slice(0, 2).map(t => `${esc(t.k)} <b class="good">${sh(t.net)}</b>`).join('<br>') || '<span class="muted">—</span>';
+  const R = vg.rows.filter(r => all || r.score > 0 || r.gap > 1000 || r.jump > 50000 || r.rep || r.pixInSum > 0 || r.pixOutSum > 0 || live[r.id])
+    .sort((a, b) => b.score - a.score || (b.gap || 0) - (a.gap || 0) || !!live[b.id] - !!live[a.id] || b.worth - a.worth);
+  const tiles = [['online agora', int(Object.keys(live).length)], ['alerta forte', int(vg.rows.filter(r => r.score >= 4).length), 1],
+    ['Pix em 7 dias', `${int(vg.pix.length)} · ${sh(vg.pix.reduce((t, p) => t + Number(p.amount), 0))}`], ['fazenda de contas', int(vg.farm.filter(f => f.sure || f.n >= 2).length), 1],
+    ['dinheiro sem lançamento (7 d)', sh(vg.rows.reduce((t, r) => t + Math.max(0, r.gap || 0), 0)), 1], ['saldo que pulou', int(vg.rows.filter(r => r.jump > 50000).length), 1]];
+  $('#ad-rd-tiles').innerHTML = tiles.map(([k, v, red]) => `<div class="ad-tile${red && !/^(R\$ )?0$/.test(v) ? ' ad-tile--red' : ''}"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  $('#ad-rd-list').innerHTML = R.slice(0, 120).map(r => { const p = live[r.id], [lv, tone] = sev(r);
+    return `<tr class="${r.score >= 4 ? 'ad-alert' : ''}${rdPick === r.id ? ' is-pick' : ''}"><td><a href="#" data-vg-user="${esc(r.id)}"><b>${esc(r.name)}</b></a> ${status(r.id)}</td>
+      <td>${p ? `<i class="ad-dot"></i> <b>${esc(tela(p.tab || ''))}</b>${p.mobile ? ' 📱' : ''}` : '<span class="muted">offline</span>'}</td><td class="small">${work(r.id)}</td>
+      <td class="num">${pixTag(r.pixInSum, r.farm || r.pixInSum > Math.max(100000, r.worth * 0.3))}</td><td class="num">${pixTag(r.pixOutSum, r.farmSender)}</td><td>${furo(r)}</td>
+      <td class="num">${r.perHour == null ? '—' : sh(r.perHour)}</td><td><span class="tag tag--${tone}" title="${esc(r.why.join(' · '))}">${lv}</span></td>
+      <td><button class="btn btn--gold btn--xs" type="button" data-rd-book="${esc(r.id)}">livro-caixa</button></td></tr>`; }).join('')
+    || '<tr><td colspan="9" class="muted">Nada fora do normal agora.</td></tr>';
+  $('#ad-rd-st').textContent = `${vg.rows.length} contas · lido às ${new Date(vgAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  if (rdPick) drawRdBook(rdPick);
+}
+// livro-caixa de uma pessoa (7 dias do diário): resumo, por atividade e cada lançamento com a tela em que estava
+function drawRdBook(id) {
+  const r = vg.rows.find(x => x.id === id); if (!r) return;
+  const rows = [...(vg.book[id] || [])].sort((a, b) => (a.at < b.at ? 1 : -1)), q = ($('#ad-rd-q')?.value || '').trim().toLowerCase(), sh = v => AE.brlShort(v);
+  const logs = rows.filter(x => x.kind === 'log' && Number(x.val)), inn = logs.filter(x => x.val > 0).reduce((t, x) => t + Number(x.val), 0), out = logs.filter(x => x.val < 0).reduce((t, x) => t - Number(x.val), 0);
+  const src = {}; for (const x of logs) { const k = String(x.txt || '').replace(/\d[\d.,]*/g, '#').slice(0, 70), S = (src[k] ??= { k, in: 0, out: 0, n: 0 }); if (x.val > 0) S.in += Number(x.val); else S.out -= Number(x.val); S.n++; }
+  const srcs = Object.values(src).sort((a, b) => (b.in - b.out) - (a.in - a.out)).slice(0, 15);
+  const tl = rows.filter(x => !q || `${x.txt} ${tela(x.tab || '')}`.toLowerCase().includes(q)).slice(0, 600);
+  $('#ad-rd-book').innerHTML = `<div class="ad-sheet"><div class="ad-sheet__top"><b>📒 livro-caixa de ${esc(r.name)}</b> ${status(r.id)} · últimos 7 dias · ${int(rows.length)} lançamentos
+      <span class="ad-sheet__acts"><button class="btn btn--gold btn--xs" data-vg-user="${esc(id)}">ficha e ações</button><button class="btn btn--glass btn--xs" type="button" data-rd-close>fechar</button></span></div>
+    <div class="ad-tiles ad-tiles--sm"><div class="ad-tile"><span>entrou</span><strong class="good">${sh(inn)}</strong></div><div class="ad-tile"><span>saiu</span><strong class="bad">${sh(out)}</strong></div>
+      <div class="ad-tile${r.gap > 1000 ? ' ad-tile--red' : ''}"><span>sem lançamento</span><strong>${sh(r.gap || 0)}</strong></div><div class="ad-tile"><span>Pix recebeu / enviou</span><strong>${sh(r.pixInSum)} / ${sh(r.pixOutSum)}</strong></div>
+      <div class="ad-tile"><span>patrimônio</span><strong>${sh(r.worth)}</strong></div><div class="ad-tile"><span>jogou na semana</span><strong>${hrs(r.weekH)}</strong></div></div>
+    ${r.why.length ? `<ul class="ad-rd-why">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+    <div class="ad-rd-cols"><div><h4>de onde vem e para onde vai</h4><div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>atividade</th><th class="num">entrou</th><th class="num">saiu</th><th class="num">vezes</th></tr></thead><tbody>
+      ${srcs.map(S => `<tr><td>${esc(S.k)}</td><td class="num good">${S.in ? sh(S.in) : ''}</td><td class="num bad">${S.out ? sh(S.out) : ''}</td><td class="num">${S.n}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">sem lançamentos</td></tr>'}</tbody></table></div></div>
+    <div><h4>cada lançamento <input class="input input--s" id="ad-rd-q" placeholder="filtrar" value="${esc(q)}"></h4><div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>tela</th><th>o que</th><th class="num">valor</th><th class="num">saldo</th></tr></thead><tbody>
+      ${tl.map(x => `<tr${x.kind === 'gap' ? ' class="ad-alert"' : ''}><td>${hm(x.created || x.at)}</td><td>${esc(tela(x.tab || ''))}</td><td>${x.kind === 'gap' ? '<b class="bad">💥 dinheiro sem lançamento</b> ' : x.kind === 'inicio' ? '▶️ abriu o jogo ' : ''}${esc(x.txt || '')}</td><td class="num">${Number(x.val) ? sgn(Number(x.val)) : ''}</td><td class="num">${x.money != null ? brl(Number(x.money)) : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">nada</td></tr>'}</tbody></table></div></div></div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rd-book]'); if (b) { rdPick = b.dataset.rdBook; drawRadar(); $('#ad-rd-book')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  if (e.target.closest('[data-rd-close]')) { rdPick = null; $('#ad-rd-book').innerHTML = ''; drawRadar(); }
+  if (e.target.closest('#ad-rd-reload')) loadVigia();
+});
+document.addEventListener('change', e => { if (e.target.id === 'ad-rd-all') drawRadar(); });
+document.addEventListener('input', e => { if (e.target.id !== 'ad-rd-q' || !rdPick) return; const p = e.target.selectionStart; drawRdBook(rdPick); const i = $('#ad-rd-q'); i.focus(); i.setSelectionRange(p, p); });
