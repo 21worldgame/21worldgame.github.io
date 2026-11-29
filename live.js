@@ -40,6 +40,7 @@ export async function start() {
   let banned = false;
   if (Auth.account()) {
     try { const { data } = await sb.rpc('is_admin'); isAdmin = data === true; } catch {}
+    try { const { data } = await sb.rpc('am_hidden'); Auth.HIDDEN.on = data === true; } catch {}
     if (isAdmin && !G.S.fix171) { G.S.money = 10000; G.S.fix171 = 1; badge('Administrador', 'Sua carteira voltou para R$ 10 mil.', 'mission'); save(); G.render?.(); }   // pedido do dono: volta a R$ 10 mil (uma vez)
     if (isAdmin) adminWipe(sb).catch(() => {});
     banned = await checkBan(sb);   // pausado/suspenso: o timer segue rodando para saber quando soltar
@@ -117,7 +118,7 @@ function presence(sb) {
       ONLINE.ids = ids; NPC_CLOCK.real = Math.max(1, ids.size);
     });
     // cada envio vai para todos os aparelhos online: só manda quando mudou (no máximo 1 por minuto)
-    let last = ''; const send = () => { const i = info(), k = JSON.stringify({ ...i, worth: Math.round(i.worth / 1e5) }); if (k !== last) { last = k; ch.track(i); } };
+    let last = ''; const send = () => { const i = info(), k = JSON.stringify({ ...i, worth: Math.round(i.worth / 1e5) }); if (k !== last && !Auth.HIDDEN.on) { last = k; ch.track(i); } };
     ch.subscribe(st => { if (st === 'SUBSCRIBED') { last = ''; send(); } });
     setInterval(send, 60000);
   } catch {}

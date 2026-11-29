@@ -32,6 +32,8 @@ import * as PEU from './pesca-ui.js';
 import * as LEU from './leilao-ui.js';
 import * as MI from './mina.js';
 import * as MIU from './mina-ui.js';
+import * as EM from './emigra.js';
+import * as EMU from './emigra-ui.js';
 import * as RL from './roulette.js';
 import * as TR from './trader.js';
 import * as Auth from './auth.js';
@@ -1119,7 +1121,7 @@ G.onPeers = () => { if (currentTab === 'inventario') renderInv(); SHUI.onPeers()
 document.addEventListener('submit', e => { if (e.target.id === 'tr-chat-form') { e.preventDefault(); TUI.chat(); } });
 
 // desempenho: cada aba só é desenhada quando está aberta (ou quando o usuário entra nela)
-const PANELS = { inicio: () => HOME.render(), personagem: () => renderChar(), terras: () => renderTerras(), gado: () => renderGado(), mercado: () => renderMercado(),
+const PANELS = { exterior: () => EMU.render(), inicio: () => HOME.render(), personagem: () => renderChar(), terras: () => renderTerras(), gado: () => renderGado(), mercado: () => renderMercado(),
   carros: () => renderLoja('carros'), suinos: () => SUU.render(), pesca: () => PEU.render(), negocios: () => { NGU.render(); renderAbate(); }, banco: () => renderBanco(), livro: () => renderLivro(), equipe: () => SFU.render(), haras: () => { SUI.render(); LEU.render(); }, futebol: () => FUI.render(), inventario: () => renderInv(), ranking: () => RKUI.render(), vip: () => VIP.render(), laranja: () => renderPomar(), cana: () => renderCana(), cartas: () => renderCartas(), granja: () => renderGranja(), loja: () => renderLoja(), mesa: () => C.renderLobby() };
 let currentTab = 'mesa';
 // cada parte da tela desenha separada: se uma der erro, as outras continuam (a tela nunca fica travada)
@@ -1129,6 +1131,7 @@ function uiError(e, where) {
   if (Date.now() - uiErrAt > 20000) { uiErrAt = Date.now(); say('Algo não carregou direito nesta tela. Seu progresso está salvo; se continuar, troque de aba ou recarregue.', true); }
 }
 function render() {
+  try { EMU.syncCur(); } catch (e) { console.error('morar fora', e); }
   try { checkCollections(); } catch (e) { console.error('coleções', e); }
   { const n = SF.active(S()).length, b = document.getElementById('team-badge'); if (b) { b.hidden = !n; b.textContent = n; } }
   for (const [f, w] of [[renderHud, 'hud'], [renderMissions, 'missões'], [PANELS[currentTab], currentTab], [() => CTU.inject(currentTab), 'contador']]) { try { f?.(); } catch (e) { uiError(e, w); } }
@@ -1562,13 +1565,16 @@ for (const ev of ['mouseover', 'mouseout', 'focusin', 'focusout']) {
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 // menu por categoria: a linha de cima escolhe a categoria, a de baixo mostra só as páginas dela
 const CATS = { inicio: ['inicio'], jogos: ['mesa', 'corridas', 'pesca', 'futebol'], fazenda: ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras'],
-  negocios: ['negocios', 'trader', 'mercado', 'banco', 'livro', 'equipe', 'pro'], voce: ['personagem', 'inventario', 'cartas', 'loja', 'ranking'], vip: ['vip'] };
-const CAT_NAME = { inicio: 'início', jogos: 'jogos', fazenda: 'fazenda', negocios: 'negócios', voce: 'você', vip: 'VIP' };
+  negocios: ['negocios', 'trader', 'mercado', 'banco', 'livro', 'equipe', 'pro'], voce: ['personagem', 'inventario', 'cartas', 'loja', 'ranking'], mundo: ['exterior'], vip: ['vip'] };
+// quem mora fora (emigra.js) não tem fazenda, empresas nem banco no Brasil: essas abas somem e levam para "morar fora"
+const BR_ONLY = ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras', 'negocios', 'trader', 'mercado', 'banco', 'equipe', 'pro', 'loja', 'pesca', 'futebol'];
+const CAT_NAME = { inicio: 'início', jogos: 'jogos', fazenda: 'fazenda', negocios: 'negócios', voce: 'você', mundo: 'morar fora', vip: 'VIP' };
 const catOf = n => Object.keys(CATS).find(c => CATS[c].includes(n)) || 'jogos';
 const lastIn = {};
 document.getElementById('cats')?.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) G.goto(lastIn[b.dataset.cat] || CATS[b.dataset.cat][0]); });
 function show(name, focus = false) {
   if (!tabs.some(t => t.dataset.tab === name)) name = 'inicio';
+  if (EM.abroad(S()) && BR_ONLY.includes(name)) name = 'exterior';
   const cat = catOf(name); lastIn[cat] = name;
   for (const t of tabs) t.classList.toggle('is-off', catOf(t.dataset.tab) !== cat);
   for (const b of document.querySelectorAll('#cats [data-cat]')) b.setAttribute('aria-current', String(b.dataset.cat === cat));
@@ -1619,6 +1625,7 @@ Auth.boot().then(async st => {
   if (st === 'gate' || st === 'recovery') return;
   const live = await Live.start().catch(() => 'off');
   if (live !== 'banned') maybeDaily();
+  safe('chegada', () => EMU.arrival());
 });
 
 // efeito ao clicar: anel dourado + faíscas (só em botões; respeita "reduzir movimento")
@@ -1780,6 +1787,7 @@ function worldMonths0() {
     for (const l of INV.monthly(s, Live.now())) N(l);   // investimentos do banco: rende e paga o que venceu
     for (const l of CTR.monthly(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '.', !l.ok); }   // contrato de exportação vencido
     for (const l of MI.monthly(s)) { N(l); if (l.big) { confetti(220); say(l.txt); } }
+    for (const l of EMU.monthly(s)) N(l);   // morar fora: albergue e comida
     for (const l of NG.enforce(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '. Compre galpões na loja.', true); }
     for (const l of AB.monthly(s)) N(l);
     for (const l of AM.monthly(s, lines)) N(l);
@@ -1863,7 +1871,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 358;
+const APP_VERSION = 359;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;

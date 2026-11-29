@@ -3,7 +3,7 @@
 // Reserva: Trystero sobre relays Nostr públicos, só se o servidor não estiver configurado ou não carregar.
 // As duas falam a mesma "língua" para o resto do jogo: room.makeAction(nome) → { send(dado, { target }), onMessage },
 // room.onPeerJoin / onPeerLeave / leave() e selfId.
-import { sbReady } from './auth.js';
+import { sbReady, HIDDEN } from './auth.js';
 
 const LIB = 'https://cdn.jsdelivr.net/npm/trystero@0.25.4/+esm';
 const CFG = { appId: 'sysrm-21world-v1' };
@@ -57,7 +57,7 @@ export async function openLobby(onChange) {
   if (!sb) return openLobbyP2P(onChange);
   let mine = null, chan = null, onTrade = () => {}, onChat = () => {}, onJoin = () => {};
   const peers = new Map();
-  const { room, ch } = sbRoom(sb, 'salao', c => { chan = c; if (mine) c.track(mine).catch(() => {}); });
+  const { room, ch } = sbRoom(sb, 'salao', c => { chan = c; if (mine && !HIDDEN.on) c.track(mine).catch(() => {}); });
   const trade = room.makeAction('trade'), chat = room.makeAction('chat');
   trade.onMessage = (d, { peerId }) => onTrade(d, peerId);
   chat.onMessage = (d, { peerId }) => onChat(d, peerId);
@@ -78,7 +78,7 @@ export async function openLobby(onChange) {
   });
   let cid = '';
   try { cid = sessionStorage.getItem('21world.cid') || ''; if (!cid) { cid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('21world.cid', cid); } } catch { cid = Math.random().toString(36).slice(2, 12); }
-  return { selfId: SELF, peers, announce(d) { mine = { ...d, cid, at: Date.now() }; chan?.track(mine).catch(() => {}); },
+  return { selfId: SELF, peers, announce(d) { mine = { ...d, cid, at: Date.now() }; if (!HIDDEN.on) chan?.track(mine).catch(() => {}); else chan?.untrack?.().catch?.(() => {}); },
     sendTrade: (msg, target) => trade.send(msg, { target }), setOnTrade: fn => { onTrade = fn; },
     sendChat: (msg, to) => (to ? chat.send(msg, { target: to }) : chat.send(msg)), setOnChat: fn => { onChat = fn; }, setOnJoin: fn => { onJoin = fn; } };
 }

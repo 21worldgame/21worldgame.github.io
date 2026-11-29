@@ -427,6 +427,7 @@ function renderAccount() {
 // registro de acessos (supabase/acessos.sql, Marco Civil art. 15): entrou, saiu, voltou, login e logout. O IP o servidor tira da própria requisição.
 // keepalive: o 'saiu' ainda chega com a aba fechando. O mesmo tipo repetido no mesmo minuto é cortado no servidor.
 let tok = null, hidAt = 0, watching = false;
+export const HIDDEN = { on: false };   // conta invisível do administrador (supabase/emigra.sql): não aparece online nem no ranking
 export function acesso(kind) {
   if (!tok || !SRV.url) return Promise.resolve();
   return fetch(`${SRV.url}/rest/v1/rpc/log_acesso`, { method: 'POST', keepalive: true, headers: { apikey: SRV.anonKey, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },

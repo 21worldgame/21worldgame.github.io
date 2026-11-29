@@ -16,7 +16,14 @@ try { uid = localStorage.getItem(UID_KEY); } catch {}
 export const keyFor = u => (u ? `${BASE_KEY}:${u}` : BASE_KEY);
 export const currentUid = () => uid;
 export const $ = sel => document.querySelector(sel);
-export const brl = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v);
+// quem mora fora (emigra.js) vê os valores na moeda do país; por dentro o save continua em reais (Pix, salão e ranking iguais para todos)
+export const FX = { USD: 5.35, EUR: 6.2, JPY: 0.035, CHF: 6.6, AED: 1.46 };   // reais por unidade (reserva; emigra-ui.js atualiza ao vivo)
+export const CUR = { code: null };
+const BRL_F = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+export const brl = v => { const c = CUR.code; if (!c || !FX[c]) return BRL_F.format(v); const x = v / FX[c]; return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: c, maximumFractionDigits: Math.abs(x) < 100 && c !== 'JPY' ? 2 : 0 }).format(x); };
+export const reais = v => BRL_F.format(v);
+// bandeirinha do país onde o jogador mora (look.pais; sem país = Brasil): ranking, perfil e salão
+export const flagImg = look => `<img class="rk-flag" src="assets/flags/${['us', 'pt', 'jp', 'ch', 'ae'].includes(look?.pais) ? look.pais : 'br'}.svg" alt="" width="16" height="11">`;   // sempre em reais (dinheiro bloqueado no Brasil, custos da saída)
 export const int = v => new Intl.NumberFormat('pt-BR').format(Math.round(v));
 export const esc = t => String(t ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 export const RM = matchMedia('(prefers-reduced-motion: reduce)');

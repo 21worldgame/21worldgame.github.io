@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embarque · 21 World</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; --gold: #f5c451; --ink: #e5e7eb; --mut: #94a3b8; --led: #fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+    background: radial-gradient(1200px 600px at 50% -10%, #1e293b, #020617 70%); display: grid; place-items: center; overflow: hidden; }
+  .scene { width: min(920px, 94vw); position: relative; }
+  .step { display: none; animation: in .6s ease both; } .step.is-on { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: clamp(1.3rem, 3vw, 2rem); margin: 0 0 6px; letter-spacing: .02em; }
+  .mut { color: var(--mut); }
+  /* painel de partidas */
+  .board { background: #0b0f17; border: 2px solid #1f2937; border-radius: 14px; padding: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .board__h { display: flex; justify-content: space-between; color: var(--led); font: 700 .9rem ui-monospace, Consolas, monospace; letter-spacing: .15em; margin-bottom: 10px; }
+  .row { display: grid; grid-template-columns: 70px 1fr 90px 110px 1fr; gap: 10px; padding: 8px 6px; border-top: 1px solid #111827; font: 600 clamp(.72rem, 1.6vw, .95rem) ui-monospace, Consolas, monospace; color: #fde68a; }
+  .row.is-me { background: rgba(245,196,81,.12); color: #fff; }
+  .row span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .flap { display: inline-block; min-width: 1ch; }
+  .blink { animation: blink 1s steps(2) infinite; color: #4ade80; } @keyframes blink { 50% { opacity: .2; } }
+  /* cartão de embarque */
+  .pass { display: grid; grid-template-columns: 1fr 200px; background: #f8fafc; color: #0f172a; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .pass__main { padding: 22px; } .pass__stub { padding: 22px; border-left: 3px dashed #cbd5e1; background: #eef2f7; }
+  .pass__air { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #1d4ed8; letter-spacing: .08em; }
+  .pass__route { display: flex; align-items: center; gap: 18px; margin: 16px 0; font: 800 2.4rem ui-monospace, Consolas, monospace; }
+  .pass__route small { display: block; font: 500 .75rem system-ui; color: #64748b; }
+  .pass dl { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 18px; margin: 0; font-size: .8rem; } .pass dt { color: #64748b; } .pass dd { margin: 0 0 6px; font-weight: 700; }
+  .av { width: 92px; height: 92px; border-radius: 12px; overflow: hidden; background: #dbeafe; } .av svg { width: 100%; height: 100%; }
+  .stamp { position: absolute; right: 8%; top: 18%; padding: 8px 14px; border: 4px solid #dc2626; color: #dc2626; border-radius: 10px; font: 900 1.1rem system-ui; letter-spacing: .1em; transform: rotate(-12deg) scale(2); opacity: 0; transition: .35s cubic-bezier(.2,1.6,.4,1); background: rgba(255,255,255,.6); }
+  .stamp.is-on { transform: rotate(-12deg) scale(1); opacity: .92; }
+  .stamp--ok { border-color: #16a34a; color: #16a34a; }
+  /* voo */
+  .map { width: 100%; aspect-ratio: 2 / 1; border-radius: 18px; background: #0c1a2b; border: 1px solid #1e3a5f; }
+  .info { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: .9rem; }
+  .btns { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  button { font: 700 1rem system-ui; padding: 12px 22px; border-radius: 12px; border: 0; cursor: pointer; background: var(--gold); color: #1f1300; }
+  button.ghost { background: transparent; color: var(--mut); border: 1px solid #334155; }
+  .skip { position: fixed; right: 14px; bottom: 14px; font-size: .8rem; padding: 8px 12px; }
+  @media (max-width: 640px) { .pass { grid-template-columns: 1fr; } .pass__stub { border-left: 0; border-top: 3px dashed #cbd5e1; } .row { grid-template-columns: 54px 1fr 70px 1fr; } .row span:nth-child(3) { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .step, .stamp { animation: none; transition: none; } }
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+  <section class="step is-on" id="s1">
+    <h1>Aeroporto Internacional de Guarulhos · Terminal 3</h1>
+    <p class="mut">Partidas internacionais. Você atravessa o saguão com uma mala só.</p>
+    <div class="board"><div class="board__h"><span>PARTIDAS · DEPARTURES</span><span id="clock">--:--</span></div><div id="rows"></div></div>
+    <div class="btns"><button id="go1">seguir para o portão</button></div>
+  </section>
+  <section class="step" id="s2">
+    <h1>Controle de saída da Polícia Federal</h1>
+    <p class="mut">O agente confere o passaporte, a carta do prefeito e o visto. Depois carimba.</p>
+    <div style="position:relative">
+      <div class="pass"><div class="pass__main"><div class="pass__air">✈ 21 WORLD AIRLINES <small style="color:#64748b">· cartão de embarque</small></div>
+        <div class="pass__route"><div>GRU<small>São Paulo</small></div><div>✈</div><div id="pdst">JFK<small>Nova York</small></div></div>
+        <dl><dt>passageiro</dt><dt>voo</dt><dt>portão</dt><dd id="pname">—</dd><dd id="pvoo">21W 0097</dd><dd>21</dd><dt>assento</dt><dt>classe</dt><dt>bagagem</dt><dd>21A</dd><dd>econômica</dd><dd>1 mala de mão</dd></dl></div>
+        <div class="pass__stub"><div class="av" id="pav"></div><p style="font-size:.8rem;margin:10px 0 0"><b>Saída definitiva</b><br>bens entregues à União<br>bloqueado no Brasil: <b id="pfz">—</b></p></div></div>
+      <div class="stamp" id="stamp1">SAÍDA DEFINITIVA</div>
+    </div>
+    <div class="btns"><button id="go2" disabled>embarcar</button></div>
+  </section>
+  <section class="step" id="s3">
+    <h1 id="fly-h">Em voo</h1>
+    <svg class="map" id="map" viewBox="0 0 1000 500" aria-label="rota do voo"></svg>
+    <div class="info"><span id="fly-t" class="mut">decolando de Guarulhos…</span><span id="fly-p">0%</span></div>
+  </section>
+  <section class="step" id="s4">
+    <h1 id="land-h">Pouso</h1>
+    <p class="mut" id="land-p">Imigração.</p>
+    <div style="position:relative"><div class="pass"><div class="pass__main"><div class="pass__air">🛂 CONTROLE DE IMIGRAÇÃO</div><p id="land-q" style="margin:14px 0 0">— Motivo da viagem?<br>— Recomeçar a vida.</p></div><div class="pass__stub"><div class="av" id="pav2"></div></div></div>
+      <div class="stamp stamp--ok" id="stamp2">ADMITIDO</div></div>
+    <div class="btns"><button id="go4" disabled>desembarcar</button></div>
+  </section>
+</main>
+<button class="ghost skip" id="skip">pular</button>
+<script type="module">
+  const $ = s => document.querySelector(s);
+  let T = null; try { T = JSON.parse(localStorage.getItem('21world.embarque') || 'null'); } catch {}
+  const home = () => { location.href = '../?chegada=1#exterior'; };
+  if (!T || Date.now() - (T.at || 0) > 864e5) location.replace('../');
+  else {
+    const reais = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v);
+    const flagUrl = `../assets/flags/${T.pais}.svg`;
+    // posições aproximadas no mapa (lon, lat) → x, y em 1000 × 500
+    const P = { GRU: [-46.5, -23.4], JFK: [-73.8, 40.6], LIS: [-9.1, 38.8], HND: [139.8, 35.5], ZRH: [8.5, 47.5], DXB: [55.4, 25.3] };
+    const xy = ([lon, lat]) => [(lon + 180) / 360 * 1000, (90 - lat) / 180 * 500];
+    const CITY = { JFK: 'Nova York', LIS: 'Lisboa', HND: 'Tóquio', ZRH: 'Zurique', DXB: 'Dubai' };
+    // painel de partidas com letras que giram
+    const rows = [['21W 0097', T.city, T.air, '21', 'EMBARQUE'], ['LA 8084', 'Paris', 'CDG', '14', 'confirmado'], ['AF 0457', 'Madri', 'MAD', '09', 'atrasado'], ['TP 0088', 'Porto', 'OPO', '17', 'confirmado'], ['EK 0262', 'Roma', 'FCO', '05', 'encerrado']];
+    const CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ';
+    $('#rows').innerHTML = rows.map((r, i) => `<div class="row${i ? '' : ' is-me'}">${r.map((c, k) => `<span data-t="${c}" class="${k === 4 && !i ? 'blink' : ''}">${c.replace(/./g, ' ')}</span>`).join('')}</div>`).join('');
+    const spans = [...document.querySelectorAll('.row span')]; let tick = 0;
+    const flip = setInterval(() => { tick++; let done = true; for (const s of spans) { const t = s.dataset.t; if (tick < 6 + t.length) { done = false; s.textContent = [...t].map((ch, j) => (tick > 4 + j ? ch : CH[Math.floor(Math.random() * CH.length)])).join(''); } else s.textContent = t; } if (done) clearInterval(flip); }, 70);
+    setInterval(() => { $('#clock').textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }, 1000);
+    $('#pname').textContent = String(T.name || 'passageiro').toUpperCase().slice(0, 22);
+    $('#pdst').innerHTML = `${T.air}<small>${T.city}</small>`; $('#pfz').textContent = reais(T.frozen || 0);
+    const av = async el => { try { const m = await import('../avatar.js'); el.innerHTML = m.avatarSVG(T.look || {}, { label: T.name }); } catch {} };
+    av($('#pav')); av($('#pav2'));
+    const show = id => { document.querySelectorAll('.step').forEach(s => s.classList.toggle('is-on', s.id === id)); };
+    $('#go1').onclick = () => { show('s2'); setTimeout(() => { $('#stamp1').classList.add('is-on'); $('#go2').disabled = false; }, 1400); };
+    $('#go2').onclick = () => { show('s3'); fly(); };
+    function fly() {
+      const a = xy(P.GRU), b = xy(P[T.air] || P.JFK), mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - 140, svg = $('#map');
+      const grid = Array.from({ length: 11 }, (_, i) => `<line x1="${i * 100}" y1="0" x2="${i * 100}" y2="500" stroke="#13263d"/>`).join('') + Array.from({ length: 6 }, (_, i) => `<line x1="0" y1="${i * 100}" x2="1000" y2="${i * 100}" stroke="#13263d"/>`).join('');
+      svg.innerHTML = `${grid}<path id="route" d="M${a} Q${mx},${my} ${b}" fill="none" stroke="#f5c451" stroke-width="2.5" stroke-dasharray="6 8" opacity=".5"/>
+        <circle cx="${a[0]}" cy="${a[1]}" r="7" fill="#22c55e"/><text x="${a[0] + 10}" y="${a[1] + 20}" fill="#cbd5e1" font-size="16">São Paulo</text>
+        <image href="${flagUrl}" x="${b[0] - 15}" y="${b[1] - 34}" width="30" height="20"/><circle cx="${b[0]}" cy="${b[1]}" r="7" fill="#f87171"/><text x="${b[0] + 10}" y="${b[1] + 22}" fill="#cbd5e1" font-size="16">${T.city}</text>
+        <text id="plane" font-size="30" text-anchor="middle" dominant-baseline="middle">✈️</text>`;
+      const path = $('#route'), len = path.getTotalLength(), plane = $('#plane'), t0 = performance.now(), D = 9000;
+      const msgs = ['decolando de Guarulhos…', 'sobrevoando o Atlântico', 'o comandante desliga o aviso de cintos', 'serviço de bordo: café e pão de queijo, o último gosto do Brasil', 'iniciando a descida'];
+      const step = now => { const k = Math.min(1, (now - t0) / D), p = path.getPointAtLength(len * k), q = path.getPointAtLength(Math.min(len, len * k + 1));
+        plane.setAttribute('x', p.x); plane.setAttribute('y', p.y); plane.setAttribute('transform', `rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 45} ${p.x} ${p.y})`);
+        $('#fly-p').textContent = `${Math.round(k * 100)}%`; $('#fly-t').textContent = msgs[Math.min(msgs.length - 1, Math.floor(k * msgs.length))];
+        $('#fly-h').textContent = `Voo 21W 0097 · GRU → ${T.air}`;
+        if (k < 1) requestAnimationFrame(step); else setTimeout(land, 700); };
+      requestAnimationFrame(step);
+    }
+    function land() {
+      show('s4'); $('#land-h').textContent = `Bem-vindo a ${T.city}`; $('#land-p').textContent = `${T.country}: fila da imigração para estrangeiros.`;
+      setTimeout(() => { $('#stamp2').classList.add('is-on'); $('#go4').disabled = false; }, 1600);
+    }
+    $('#go4').onclick = home; $('#skip').onclick = home;
+  }
+</script>
+</body>
+</html>

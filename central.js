@@ -114,12 +114,12 @@ for (const id of ['#ad-logout', '#ad-logout2']) $(id).addEventListener('click', 
 // ---------- navegação ----------
 // poucos menus: cada um junta várias partes do painel, uma embaixo da outra
 // menus por categoria (v287): vigilância (alertas, Pix, atividade, pano) · jogadores · comunidade · mundo · receita
-const MENU = { radar: ['radar'], dossie: ['dossie'], alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], recuperar: ['lost'], registro: ['log'] };
+const MENU = { radar: ['radar'], dossie: ['dossie'], alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], consulado: ['emigra'], recuperar: ['lost'], registro: ['log'] };
 let tuneLoad = null;
 let vgAt = 0;   // vigilância lida há pouco: trocar de menu não relê tudo (cada leitura baixa vários MB); o botão atualizar relê
 // já leu antes: mostra na hora o que tem e, se passou de 2 min, atualiza por trás
 const vgLoad = () => { if (!vg) return loadVigia(); drawVigia(); if (Date.now() - vgAt > 120000) loadVigia(); };
-const LOAD = { radar: vgLoad, dossie: () => { loadDestaques(); loadEco(); }, vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
+const LOAD = { emigra: () => loadEmigra(), radar: vgLoad, dossie: () => { loadDestaques(); loadEco(); }, vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
   economy: () => { loadConfig(); loadEconomy(); }, rules: () => tuneLoad?.(), owners: () => loadOwners(), news: () => loadAnns(), bo: () => loadBo(), pano: () => (vg ? drawPano() : loadVigia()), sent: () => loadSent(), vip: () => loadVip(), pro: () => loadPro(), passwords: () => loadPw(), log: () => loadLog(), lost: () => loadLost(), mesa: () => loadMesa() };
 function show(tab) {
   const g = MENU[tab] ? tab : Object.keys(MENU).find(k => MENU[k].includes(tab)) || 'radar';
@@ -1972,4 +1972,47 @@ document.addEventListener('click', e => {
   const x = e.target.closest('[data-eco-end]'); if (x) ecoEnd(x.dataset.ecoEnd);
   if (e.target.closest('#ad-eco-reload')) loadEco();
   if (e.target.closest('#ad-selic-go')) ecoSelic(Number($('#ad-selic').value));
+});
+
+// ---------- 🛂 consulado: passaporte, carta do prefeito, visto (morar fora: emigra.js / supabase/emigra.sql) e conta invisível ----------
+const EM_PAIS = { us: 'Estados Unidos', pt: 'Portugal', jp: 'Japão', ch: 'Suíça', ae: 'Emirados Árabes (Dubai)' };
+let emRows = [];
+async function loadEmigra() {
+  const st = $('#ad-em-st'); if (st) st.textContent = 'carregando...';
+  const [r, h, px] = await Promise.all([sb.from('emigra').select('*').order('updated_at', { ascending: false }).limit(300), sb.rpc('admin_hidden_list'),
+    sb.from('pix').select('from_id, to_name, amount, at').gt('at', new Date(Date.now() - 30 * 864e5).toISOString()).limit(2000)]);
+  if (r.error) { if (st) st.textContent = ''; $('#ad-em').innerHTML = '<tr><td colspan="8" class="muted">O consulado ainda não foi ligado no banco (supabase/emigra.sql).</td></tr>'; return; }
+  emRows = r.data || []; const pix = {}; for (const p of px.data || []) (pix[p.from_id] ||= []).push(p);
+  const open = emRows.filter(x => x.carta === 'pedido' || x.visto === 'pedido').length, b = $('#ad-em-badge'); if (b) { b.textContent = open; b.hidden = !open; }
+  if (st) st.textContent = `${emRows.length} processo(s) · ${open} esperando a sua assinatura · ${emRows.filter(x => x.status === 'embarcou').length} já embarcaram`;
+  const dtf = t => (t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+  const tag = (v, ok) => (v === 'assinada' ? `<span class="tag tag--green">${ok}</span>` : v === 'pedido' ? '<span class="tag tag--gold">pedido</span>' : v === 'negada' ? '<span class="tag tag--red">negada</span>' : '<span class="muted">—</span>');
+  const pass = x => (!x.pass_at ? '<span class="muted">—</span>' : Date.now() - Date.parse(x.pass_at) >= 3 * 864e5 ? '<span class="tag tag--green">pronto</span>' : `em emissão desde ${dtf(x.pass_at)} <button class="btn btn--glass btn--xs" data-em-a="pass" data-u="${x.user_id}">entregar agora</button>`);
+  $('#ad-em').innerHTML = emRows.map(x => { const p = pix[x.user_id] || [], fl = Array.isArray(x.flags) ? x.flags : [];
+    const ficha = [...p.slice(0, 4).map(q => `💸 Pix ${brl(q.amount)} para ${esc(q.to_name || '?')} em ${dtf(q.at)}`), ...fl.slice(0, 4).map(f => `📒 ${esc(f.txt)}`)];
+    return `<tr${p.length || fl.length ? ' class="ad-alert"' : ''}><td><a href="#" data-ds="${esc(x.user_id)}"><b>${esc(x.name || '?')}</b></a><br><small class="muted">${x.status === 'embarcou' ? `✈️ embarcou ${dtf(x.embarcou_at)}` : 'em processo'}</small></td>
+      <td class="num">${brl(x.worth)}</td><td>${pass(x)}</td>
+      <td>${tag(x.carta, 'assinada')}${x.carta === 'pedido' ? `<br><button class="btn btn--gold btn--xs" data-em-a="carta" data-ok="1" data-u="${x.user_id}">assinar carta</button> <button class="btn btn--glass btn--xs" data-em-a="carta" data-ok="0" data-u="${x.user_id}">negar</button>` : ''}</td>
+      <td>${x.pais ? `${esc(EM_PAIS[x.pais] || x.pais)}<br>` : ''}${tag(x.visto, 'assinado')}${x.visto === 'pedido' ? `<br><button class="btn btn--gold btn--xs" data-em-a="visto" data-ok="1" data-u="${x.user_id}">assinar visto</button> <button class="btn btn--glass btn--xs" data-em-a="visto" data-ok="0" data-u="${x.user_id}">negar</button>` : ''}</td>
+      <td class="ad-xl__why">${ficha.join('<br>') || '<span class="good">livro-caixa limpo nos últimos 30 dias</span>'}</td><td>${esc(x.motivo || '')}</td><td>${dtf(x.updated_at)}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Ninguém pediu documentos para morar fora ainda.</td></tr>';
+  $('#ad-hid').innerHTML = (h.data || []).map(x => `<li><b>${esc(x.name || x.user_id)}</b> <small class="muted">invisível desde ${dtf(x.at)}</small> <button class="btn btn--glass btn--xs" data-hid-off="${x.user_id}">tornar visível</button></li>`).join('') || '<li class="muted">Nenhuma conta invisível.</li>';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-em-a], [data-hid-off], #ad-hid-go, #ad-em-reload'); if (!b) return;
+  if (b.id === 'ad-em-reload') return loadEmigra();
+  if (b.dataset.hidOff) { await sb.rpc('admin_set_hidden', { p_user: b.dataset.hidOff, p_on: false }); await log('conta visível', b.dataset.hidOff); return loadEmigra(); }
+  if (b.id === 'ad-hid-go') {
+    const nm = ($('#ad-hid-name').value || '').trim(); if (!nm) return;
+    const { data } = await sb.from('public_profiles').select('user_id, name').ilike('name', nm.replace(/[%_\\]/g, m => '\\' + m)).limit(2);
+    if (!data?.length) return alert(`Nenhuma conta com o nome "${nm}". Use o nome exato do personagem.`);
+    if (!confirm(`Deixar "${data[0].name}" invisível (some do ranking, dos perfis e da lista de online)?`)) return;
+    await sb.rpc('admin_set_hidden', { p_user: data[0].user_id, p_on: true }); await log('conta invisível', data[0].user_id, data[0].name); $('#ad-hid-name').value = ''; return loadEmigra();
+  }
+  const kind = b.dataset.emA, ok = b.dataset.ok !== '0', row = emRows.find(x => x.user_id === b.dataset.u);
+  let motivo = null;
+  if (!ok) { motivo = prompt(`Motivo para negar ${kind === 'carta' ? 'a carta do prefeito' : 'o visto'} de ${row?.name || 'jogador'} (o jogador vê):`, kind === 'carta' ? 'O gabinete do prefeito não pôde atestar a sua boa conduta.' : 'O consulado não aprovou o seu pedido de residência.'); if (motivo == null) return; }
+  b.disabled = true;
+  const { data, error } = await sb.rpc('admin_emigra', { p_user: b.dataset.u, p_kind: kind, p_ok: ok, p_motivo: motivo });
+  if (error || data !== 'ok') { b.disabled = false; return alert('Não deu para gravar agora.'); }
+  await log(`consulado: ${kind} ${kind === 'pass' ? 'entregue' : ok ? 'assinado' : 'negado'}`, b.dataset.u, row?.name || null); loadEmigra();
 });

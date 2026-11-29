@@ -366,7 +366,7 @@ export function worthParts(s) {
     'estoque (grãos, café, laranja)': Object.entries(s.stock || {}).reduce((a, [k, q]) => a + num(q * (s.prices?.[k] ?? 0)), 0), 'emprestado a jogadores': (s.lent || []).reduce((a, l) => a + num(l?.bal), 0),
     'carros e máquinas': part(() => carsValue(s)), 'animais (canil e haras)': part(() => animalsValue(s)), 'cartas': (s.cards || []).reduce((a, c) => a + part(() => cardValue(c)), 0), 'granja': part(() => granjaValue(s)),
     'pomar e canavial': own.reduce((a, l) => a + part(() => orchardValue(s, l) + caneValue(s, l)), 0) + num(s.caneHarvester?.value), 'usinas': part(() => plantValue(s)), 'suínos': part(() => suinosValue(s)), 'pesca': part(() => pescaValue(s)),
-    'empresas (bancos, mercados, provedores...)': part(() => bizValue(s)), 'equipamentos do Wallmarte': part(() => stormGearValue(s)), 'mina de ouro': part(() => minaValue(s)), 'investimentos': part(() => investTotal(s)), 'dívida no banco': -part(() => debt(s)) };
+    'empresas (bancos, mercados, provedores...)': part(() => bizValue(s)), 'equipamentos do Wallmarte': part(() => stormGearValue(s)), 'mina de ouro': part(() => minaValue(s)), 'investimentos': part(() => investTotal(s)), 'navio próprio': num(s.navio?.value), 'dívida no banco': -part(() => debt(s)) };
 }
 export function netWorth(s) {
   return Math.round(Object.values(worthParts(s)).reduce((a, v) => a + v, 0));   // investimentos no banco contam no patrimônio

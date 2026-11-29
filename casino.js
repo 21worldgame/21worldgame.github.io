@@ -3,7 +3,7 @@ import * as L from './logic.js';
 import { Table } from './table.js';
 import { openLobby, openTableRoom, net } from './net.js';
 import { NPC_LOOKS, avatarSVG } from './avatar.js';
-import { G, $, esc, int, ms, sleep, say, save, award, profileOf, confetti, every } from './store.js';
+import { G, $, esc, int, ms, sleep, say, save, award, profileOf, confetti, every, flagImg } from './store.js';
 import * as sfx from './sfx.js';
 import * as Auth from './auth.js';
 import * as Live from './live.js';
@@ -179,7 +179,7 @@ export function renderRanking() {
     const was = lastRank.get(x.name), mv = was === undefined ? '' : was > i ? '<i class="rk__mv is-up" title="subiu">▲</i>' : was < i ? '<i class="rk__mv is-down" title="caiu">▼</i>' : '';
     return `<li><button class="rk${x.pid === 'me' ? ' is-me' : ''}${i < 3 ? ` rkrow is-top${i + 1}` : ''}" ${x.pid ? `data-profile="${x.pid}"` : 'disabled'}>
     <span class="rk__pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="rk__av">${avatarSVG(x.look || {}, { label: x.name })}</span>
-    <span class="rk__name">${esc(x.name)}${x.pid === 'me' ? ' <small>você</small>' : ''}${mv}<small>nível ${x.level}${x.rank ? `, ${esc(x.rank)}` : ''}</small></span>
+    <span class="rk__name">${flagImg(x.look)}${esc(x.name)}${x.pid === 'me' ? ' <small>você</small>' : ''}${mv}<small>nível ${x.level}${x.rank ? `, ${esc(x.rank)}` : ''}</small></span>
     <span class="rk__worth">${new Intl.NumberFormat('pt-BR', { notation: 'compact', style: 'currency', currency: 'BRL' }).format(x.worth)}</span></button></li>`;
   }).join('');
   lastRank = now;

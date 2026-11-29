@@ -49,6 +49,7 @@
         <button data-tab="mesa">📈 mesa de operações <span class="ad-badge" id="ad-mesa-badge" hidden></span><small>robô, proteção e quem ganha no trader</small></button>
         <p class="ad-nav__grp">jogadores</p>
         <button data-tab="jogadores">👤 jogadores e saves<small>ficha, dar ou tirar, suspender, voltar o save</small></button>
+        <button data-tab="consulado">🛂 consulado <span class="ad-badge" id="ad-em-badge" hidden></span><small>morar fora: passaporte, carta, visto · conta invisível</small></button>
         <button data-tab="investigar">🔎 investigar o dinheiro<small>diário, livro-caixa, terras sumidas</small></button>
         <p class="ad-nav__grp">comunidade</p>
         <button data-tab="delegacia">🚔 delegacia (B.O.) <span class="ad-badge" id="ad-bo-badge" hidden></span><small>denúncias de jogadores</small></button>
@@ -189,6 +190,16 @@
         <p class="ad-help">Jogadores registram B.O. contra outros pelo perfil, com relato e provas. O denunciado não fica sabendo. <b>Abrir inquérito</b> avisa o denunciante que a investigação começou; <b>procedente</b> ou <b>arquivar</b> encerram o caso, com a sua resposta. Para punir, abra a ficha do investigado (clique no nome) e suspenda ou tire o dinheiro por lá.</p>
         <div class="row"><select class="input input--s" id="ad-bo-f"><option value="abertos">em aberto</option><option value="">todos</option></select></div>
         <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>B.O.</th><th>noticiante → investigado</th><th>natureza</th><th>histórico</th><th>provas</th><th>situação</th><th></th></tr></thead><tbody id="ad-bo"></tbody></table></div>
+      </section>
+
+      <section data-panel="emigra" hidden>
+        <div class="ad-head"><h2>🛂 Consulado e gabinete do prefeito</h2><button class="btn btn--glass btn--sm" id="ad-em-reload" type="button">atualizar</button> <span class="muted small" id="ad-em-st"></span></div>
+        <p class="ad-help">Quem quer morar fora pede o passaporte (3 dias de emissão), a <b>carta do prefeito</b> e o <b>visto</b> do país. Você assina ou nega com motivo; o jogador vê a resposta na aba ✈️ morar fora. Pix enviado nos últimos 30 dias nega o visto sozinho (quarentena fiscal); presentes, trocas e empréstimos a outros aparecem na ficha. Na saída, o jogador perde todos os bens e fica com 30% bloqueado no Brasil.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th class="num">patrimônio</th><th>passaporte</th><th>carta do prefeito</th><th>visto</th><th>ficha (30 dias)</th><th>motivo</th><th>atualizado</th></tr></thead><tbody id="ad-em"></tbody></table></div>
+        <h3>👻 conta invisível</h3>
+        <p class="ad-help">A conta invisível joga normalmente, mas não aparece no ranking, nos perfis, no mapa nem na lista de online (nem no seu painel). Serve para você testar o jogo sem ninguém ver. Não use uma conta de administrador: ela é zerada ao abrir o jogo.</p>
+        <div class="row"><input class="input input--s" id="ad-hid-name" placeholder="nome exato do personagem"> <button class="btn btn--gold btn--sm" id="ad-hid-go" type="button">deixar invisível</button></div>
+        <ul id="ad-hid" class="small"></ul>
       </section>
 
       <section data-panel="pro" hidden>
