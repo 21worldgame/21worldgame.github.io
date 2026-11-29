@@ -4147,3 +4147,11 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .em-arrive { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgba(3,7,18,.82); padding: 16px; }
 .em-arrive__b { max-width: 460px; padding: 24px; text-align: center; }
 .em-stamp { display: inline-block; margin: 12px 0; padding: 6px 12px; border: 3px solid #f87171; color: #f87171; border-radius: 8px; font-weight: 800; letter-spacing: .08em; transform: rotate(-6deg); }
+.em-filt { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0 10px; }
+.em-tablewrap { max-height: 560px; overflow: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); margin-bottom: 16px; }
+.em-xl { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.em-xl th { position: sticky; top: 0; z-index: 1; background: #111827; text-align: left; padding: 8px 10px; font-weight: 600; white-space: nowrap; }
+.em-xl td { padding: 7px 10px; border-top: 1px solid rgba(255,255,255,.06); vertical-align: middle; }
+.em-xl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.em-xl tr:hover td { background: rgba(255,255,255,.03); }
+.em-xl tr.is-on td { background: rgba(245,196,81,.12); }

@@ -4,8 +4,10 @@ import * as EM from './emigra.js';
 import * as L from './logic.js';
 import * as Auth from './auth.js';
 import { G, $, esc, brl, reais, int, say, save, note, adopt, blankState, profileOf, FX, CUR, confetti, every } from './store.js';
+import { FX0 } from './paises.js';
+for (const [k, v] of Object.entries(FX0)) if (!FX[k]) FX[k] = v;   // todas as moedas (reserva); o câmbio ao vivo atualiza abaixo
 
-const flag = (p, cls = 'em-flag') => `<img class="${cls}" src="assets/flags/${p}.svg" alt="" width="20" height="14">`;
+const flag = (p, cls = 'em-flag') => `<img class="${cls}" src="assets/flags/${p}.png" alt="" width="20" height="14" loading="lazy">`;
 export const flagOf = look => flag(EM.COUNTRIES[look?.pais] ? look.pais : 'br', 'rk-flag');
 const C = () => EM.COUNTRIES[G.S.exterior?.pais];
 const usd = v => brl(v * FX.USD);   // valor em dólar da tabela mostrado na moeda do país
@@ -19,9 +21,9 @@ export function syncCur() {
 async function refreshFx() {
   if (!EM.abroad(G.S)) return;
   try {
-    const r = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,JPY-BRL,CHF-BRL,AED-BRL', { cache: 'no-store' }); if (!r.ok) return;
+    const r = await fetch('https://open.er-api.com/v6/latest/BRL', { cache: 'no-store' }); if (!r.ok) return;   // todas as moedas de uma vez (unidades por 1 real)
     const d = await r.json();
-    for (const k of Object.keys(FX)) { const v = Number(d[`${k}BRL`]?.bid); if (v > 0 && v < 50) FX[k] = v; }
+    for (const [k, v] of Object.entries(d?.rates || {})) { const x = 1 / Number(v); if (x > 0 && x < 100 && FX[k] && x / FX[k] > 0.5 && x / FX[k] < 2) FX[k] = x; }   // número absurdo da internet é ignorado
     G.render?.();
   } catch {}
 }
@@ -62,15 +64,34 @@ function stepHTML(x) {
   }
   return `<li class="em-step${x.ok ? ' is-ok' : ''}"><span class="em-step__i">${ico}</span><div><h4>${t} ${st}</h4><p class="small muted">${d}</p>${act}</div></li>`;
 }
-function countriesHTML(st) {
-  const worth = L.netWorth(G.S), cartaOk = st.find(x => x.k === 'carta').ok, busy = row?.visto === 'pedido' || row?.visto === 'assinada';
-  return `<h3>🌎 para onde você quer ir?</h3><div class="em-paises">${Object.entries(EM.COUNTRIES).map(([k, P]) => {
-    const okW = worth >= P.min, can = cartaOk && okW && !busy;
-    return `<article class="glass em-pais${row?.pais === k && busy ? ' is-on' : ''}">${flag(k, 'em-flag em-flag--big')}<h4>${esc(P.name)} <small class="muted">${esc(P.city)}</small></h4>
-      <p class="small muted">${esc(P.look)}</p><p class="small">dificuldade ${'⭐'.repeat(P.diff)} · salário ×${P.pay} · custo de vida ×${P.life}</p>
-      <p class="small">taxa consular <b>${reais(P.visa)}</b> · patrimônio mínimo <b class="${okW ? 'good' : 'bad'}">${reais(P.min)}</b></p>
-      ${can ? `<button class="btn btn--gold btn--sm" data-em="visto" data-pais="${k}">pedir visto</button>` : `<p class="small muted">${!cartaOk ? 'precisa da carta do prefeito' : !okW ? 'patrimônio abaixo do mínimo' : 'já há um pedido de visto'}</p>`}</article>`; }).join('')}</div>`;
+// lista de todos os países em planilha: busca por nome, cidade ou moeda e filtro por continente
+const REG = { Africa: 'África', Americas: 'Américas', Asia: 'Ásia', Europe: 'Europa', Oceania: 'Oceania' };
+const TIER_TXT = { A: 'rico', B: 'renda média', C: 'renda média-baixa', D: 'pobre' };
+const pf = { q: '', reg: '', ok: false };
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function paisRows() {
+  const worth = L.netWorth(G.S), cartaOk = !!(row?.carta === 'assinada'), busy = row?.visto === 'pedido' || row?.visto === 'assinada', q = fold(pf.q);
+  const list = Object.entries(EM.COUNTRIES).filter(([k, P]) => (!pf.reg || P.region === pf.reg) && (!q || fold(`${P.name} ${P.city} ${P.cur}`).includes(q)) && (!pf.ok || worth >= P.min));
+  return list.map(([k, P]) => { const okW = worth >= P.min, can = cartaOk && okW && !busy;
+    return `<tr${row?.pais === k && busy ? ' class="is-on"' : ''}><td>${flag(k)} <b>${esc(P.name)}</b><br><small class="muted">${esc(P.city)} · ${esc(REG[P.region] || P.region)}</small></td><td>${esc(P.cur)}</td>
+      <td>${'⭐'.repeat(P.diff)}<br><small class="muted">${TIER_TXT[P.tier] || ''}</small></td><td class="num">×${String(P.pay).replace('.', ',')}</td><td class="num">×${String(P.life).replace('.', ',')}</td>
+      <td class="num">${reais(P.visa)}</td><td class="num ${okW ? 'good' : 'bad'}">${reais(P.min)}</td>
+      <td>${can ? `<button class="btn btn--gold btn--xs" data-em="visto" data-pais="${k}">pedir visto</button>` : `<small class="muted">${!cartaOk ? 'falta a carta' : !okW ? 'patrimônio baixo' : 'já há pedido'}</small>`}</td></tr>`; }).join('')
+    || '<tr><td colspan="8" class="muted">Nenhum país com esse filtro.</td></tr>';
 }
+function countriesHTML() {
+  const n = Object.keys(EM.COUNTRIES).length;
+  return `<h3>🌎 para onde você quer ir? <small class="muted">${n} países, cada um com a sua moeda</small></h3>
+    <p class="small muted">Salário e custo de vida são comparados com os Estados Unidos. País rico paga mais, mas cobra caro e pede mais patrimônio; país pobre é barato para entrar, mas quase não paga o imigrante.</p>
+    <div class="row em-filt"><input class="input input--s" id="em-q" placeholder="buscar país, cidade ou moeda" value="${esc(pf.q)}">
+      <select class="input input--s" id="em-reg"><option value="">todos os continentes</option>${Object.entries(REG).map(([k, v]) => `<option value="${k}"${pf.reg === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <label class="small"><input type="checkbox" id="em-okw"${pf.ok ? ' checked' : ''}> só onde o meu patrimônio alcança</label></div>
+    <div class="em-tablewrap"><table class="em-xl"><thead><tr><th>país</th><th>moeda</th><th>dificuldade</th><th class="num">salário</th><th class="num">custo de vida</th><th class="num">taxa consular</th><th class="num">patrimônio mínimo</th><th></th></tr></thead><tbody id="em-pt">${paisRows()}</tbody></table></div>`;
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'em-q') pf.q = e.target.value; else if (e.target.id === 'em-reg') pf.reg = e.target.value; else if (e.target.id === 'em-okw') pf.ok = e.target.checked; else return;
+  const tb = document.getElementById('em-pt'); if (tb) tb.innerHTML = paisRows();
+});
 function declHTML(st) {
   const ok = st.every(x => x.ok), worth = L.netWorth(G.S), P = EM.COUNTRIES[row?.pais];
   if (!ok) return `<section class="glass em-decl is-off"><h3>📦 entregar os bens e embarcar</h3><p class="small muted">Libera quando os cinco requisitos acima estiverem prontos.</p></section>`;
@@ -88,7 +109,7 @@ function brHTML() {
   return `<div class="em-hero glass"><div><h2>✈️ morar fora</h2><p class="muted">Recomeçar a vida em outro país. Precisa de passaporte, jato e navio próprios, carta do prefeito e visto do consulado. O preço é alto: na saída você <b>entrega todos os bens</b> e começa do zero lá fora.</p></div>${flag('br', 'em-flag em-flag--big')}</div>
     <div class="biz-risk small">🧾 <b>Quarentena fiscal:</b> o consulado lê o seu livro-caixa. Pix, presente, troca ou empréstimo para outra pessoa nos últimos ${EM.QUARENTENA} dias <b>nega o visto na hora</b> (suspeita de esconder patrimônio), e a taxa consular não é devolvida.
       ${fl.length ? `<p class="bad">O seu livro-caixa tem ${fl.length} lançamento(s) desse tipo: ${fl.slice(0, 3).map(e => esc(e.txt)).join(' · ')}</p>` : '<p class="good">Nada desse tipo no seu livro-caixa nos últimos 30 dias.</p>'}</div>
-    <ol class="em-steps">${st.map(stepHTML).join('')}</ol>${countriesHTML(st)}${declHTML(st)}`;
+    <ol class="em-steps">${st.map(stepHTML).join('')}</ol>${countriesHTML()}${declHTML(st)}`;
 }
 
 // ---------- lá fora: o trabalho ----------
@@ -101,7 +122,7 @@ function lifeHTML() {
     <p class="small muted">Você chegou com uma mala e nenhum ${esc(P.cur)}. Aqui ninguém sabe quem você era no Brasil.</p>
     <div class="biz-kpis"><span><small>carteira</small><b>${brl(s.money)}</b></span><span><small>já ganhou aqui</small><b>${usd(e.total || 0)}</b></span>
       <span><small>albergue e comida</small><b class="bad">${usd(EM.LIFE_USD * P.life)}/mês</b></span><span><small>bloqueado no Brasil</small><b>${reais(fr?.val || 0)}</b></span>
-      <span><small>câmbio</small><b>1 ${esc(P.cur)} = R$ ${FX[P.cur].toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: P.cur === 'JPY' ? 4 : 2 })}</b></span></div></div></div>`;
+      <span><small>câmbio</small><b>1 ${esc(P.cur)} = R$ ${FX[P.cur] >= 0.1 ? FX[P.cur].toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : FX[P.cur].toLocaleString('pt-BR', { maximumSignificantDigits: 3 })}</b></span></div></div></div>`;
   const job = J ? `<section class="glass em-job"><h3>${J.icon} ${esc(J.name)} <small class="muted">${esc(J.place)}</small></h3>
     ${J.goal ? `<p class="small">Meta antes de ser despedido: <b id="em-prog">${usd(Math.min(J.goal, (e.earned[e.job] || 0) + Math.max(0, e.shift || 0)))}</b> de ${usd(J.goal)}</p><span class="bar"><i id="em-progb" style="transform:scaleX(${Math.min(1, ((e.earned[e.job] || 0) + Math.max(0, e.shift || 0)) / J.goal).toFixed(3)})"></i></span>` : ''}
     <p class="small muted">Aperte <kbd>espaço</kbd> (ou toque no botão) quando a marca passar na <b class="good">faixa verde</b>: ${usd(J.usd * P.pay)} por ${esc(J.item)} perfeito, ${usd(J.ok * P.pay)} na beirada, e errar desconta ${usd(-J.miss * P.pay)} (${esc(J.missTxt)}). O gerente paga no fim do turno.</p>
@@ -173,7 +194,7 @@ async function partir() {
   const n = EM.partir(s, blankState(profileOf().name), r.pais, worth);
   adopt(n); G.S.log.unshift({ m: G.S.month, txt: `Declaração de Saída Definitiva: bens leiloados, ${reais(n.brFrozen.val)} bloqueados no Banco Central do Brasil. Embarque para ${P.city}.`, val: 0, at: Date.now() });
   save(); try { await Auth.push(); } catch {}
-  try { localStorage.setItem('21world.embarque', JSON.stringify({ name: profileOf().name, pais: r.pais, city: P.city, country: P.name, air: P.air, cur: P.cur, frozen: n.brFrozen.val, worth, look: G.S.avatar, at: Date.now() })); } catch {}
+  try { localStorage.setItem('21world.embarque', JSON.stringify({ name: profileOf().name, pais: r.pais, city: P.city, country: P.name, air: P.air, ll: P.ll, cur: P.cur, frozen: n.brFrozen.val, worth, look: G.S.avatar, at: Date.now() })); } catch {}
   location.href = 'embarque/';
 }
 async function pedir(kind, pais) {

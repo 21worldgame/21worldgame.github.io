@@ -4,19 +4,29 @@
 // O dinheiro do save continua em reais por dentro (Pix, salão e ranking seguem iguais); a tela mostra na moeda do país (store.js brl).
 export const PASS = { price: 25e6, days: 3 }, CARTA = 10e6, NAVIO = 300e6, TAXA = 50e6, KEEP = 0.3, QUARENTENA = 30;
 // pay: quanto o trabalho paga (× a tabela em dólar) · life: custo de vida · speed: a barra do trabalho corre mais rápido · visa e min em reais
-export const COUNTRIES = {
+import { PAISES } from './paises.js';
+// renda do país: quanto paga o trabalho do imigrante, custo de vida, velocidade da barra, taxa consular e patrimônio mínimo (em reais)
+export const TIERS = {
+  A: { pay: 1, life: 1.3, speed: 1.1, visa: 200e6, min: 400e6, diff: 4, look: 'país rico: salário alto, custo de vida alto e imigração rigorosa' },
+  B: { pay: 0.6, life: 0.7, speed: 1, visa: 100e6, min: 200e6, diff: 3, look: 'economia em crescimento: salário médio e custo de vida médio' },
+  C: { pay: 0.4, life: 0.5, speed: 0.95, visa: 60e6, min: 120e6, diff: 4, look: 'custo de vida baixo, mas o salário do imigrante mal paga o albergue' },
+  D: { pay: 0.25, life: 0.4, speed: 0.9, visa: 40e6, min: 80e6, diff: 5, look: 'país pobre: pouco trabalho e salário mínimo para quem chega de fora' },
+};
+const TUNED = {
   us: { name: 'Estados Unidos', city: 'Nova York', cur: 'USD', air: 'JFK', pay: 1, life: 1, speed: 1, visa: 150e6, min: 300e6, diff: 3, look: 'arranha-céus, metrô lotado e gorjeta em dólar' },
   pt: { name: 'Portugal', city: 'Lisboa', cur: 'EUR', air: 'LIS', pay: 0.8, life: 0.75, speed: 0.9, visa: 120e6, min: 250e6, diff: 2, look: 'bondinho amarelo, bacalhau e a língua de casa' },
   jp: { name: 'Japão', city: 'Tóquio', cur: 'JPY', air: 'HND', pay: 1.1, life: 1.3, speed: 1.25, visa: 220e6, min: 500e6, diff: 4, look: 'trem-bala, perfeição em tudo e chefe que não aceita erro' },
   ch: { name: 'Suíça', city: 'Zurique', cur: 'CHF', air: 'ZRH', pay: 1.3, life: 1.8, speed: 1.1, visa: 300e6, min: 700e6, diff: 4, look: 'bancos privados, relógios e o custo de vida mais caro da Europa' },
-  ae: { name: 'Emirados Árabes', city: 'Dubai', cur: 'AED', air: 'DXB', pay: 0.55, life: 2, speed: 1.2, visa: 400e6, min: 1e9, diff: 5, look: 'calor de 45 graus, luxo para poucos e salário baixo para o imigrante' },
+  ae: { name: 'Emirados Árabes Unidos', city: 'Dubai', cur: 'AED', air: 'DXB', pay: 0.55, life: 2, speed: 1.2, visa: 400e6, min: 1e9, diff: 5, look: 'calor de 45 graus, luxo para poucos e salário baixo para o imigrante' },
 };
+// todos os países independentes (paises.js), cada um com a sua moeda; os cinco de cima foram ajustados à mão
+export const COUNTRIES = Object.fromEntries(Object.entries(PAISES).map(([k, [name, city, cur, tier, air, ll, region]]) => [k, { name, city, cur, air, ll, region, tier, ...TIERS[tier], ...(TUNED[k] || {}) }]));
 // trabalho: usd por acerto perfeito (meio acerto paga ok, erro desconta miss). goal: ao juntar isso no emprego, é despedido e vai para o próximo
 export const JOBS = {
   lavador: { name: 'lavador de pratos', place: 'cozinha do restaurante', icon: '🍽️', verb: 'esfregar', item: 'prato', usd: 3, ok: 1, miss: -4, missTxt: 'prato quebrado, descontado do salário', goal: 5000, next: 'pedreiro',
     fired: 'O restaurante foi vendido e o novo dono trouxe a família inteira para a cozinha. Você está despedido.' },
   pedreiro: { name: 'ajudante de pedreiro', place: 'obra no subúrbio', icon: '🧱', verb: 'assentar', item: 'tijolo', usd: 4, ok: 1.5, miss: -3, missTxt: 'tijolo torto, o mestre de obras mandou refazer', goal: 5000, next: null,
-    fired: 'A obra parou por falta de verba e o mestre dispensou a turma toda. Agora, com US$ 10 mil juntados, o mural de empregos se abre.' },
+    fired: 'A obra parou por falta de verba e o mestre dispensou a turma toda. Com o que você juntou no restaurante e na obra, o mural de empregos se abre.' },
   garcom: { name: 'garçom', place: 'bistrô do centro', icon: '🍷', verb: 'servir', item: 'mesa', usd: 6, ok: 2, miss: -6, missTxt: 'derrubou a bandeja, sem gorjeta', need: 10000 },
   entregador: { name: 'entregador de bicicleta', place: 'aplicativo de entregas', icon: '🚲', verb: 'pedalar', item: 'entrega', usd: 7, ok: 2.5, miss: -5, missTxt: 'entrega atrasada, cliente cancelou', need: 10000 },
   cozinheiro: { name: 'cozinheiro de linha', place: 'restaurante movimentado', icon: '👨‍🍳', verb: 'empratar', item: 'prato', usd: 9, ok: 3, miss: -9, missTxt: 'prato devolvido pelo chef', need: 20000 },

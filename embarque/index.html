@@ -86,7 +86,7 @@
   if (!T || Date.now() - (T.at || 0) > 864e5) location.replace('../');
   else {
     const reais = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v);
-    const flagUrl = `../assets/flags/${T.pais}.svg`;
+    const flagUrl = `../assets/flags/${T.pais}.png`;
     // posições aproximadas no mapa (lon, lat) → x, y em 1000 × 500
     const P = { GRU: [-46.5, -23.4], JFK: [-73.8, 40.6], LIS: [-9.1, 38.8], HND: [139.8, 35.5], ZRH: [8.5, 47.5], DXB: [55.4, 25.3] };
     const xy = ([lon, lat]) => [(lon + 180) / 360 * 1000, (90 - lat) / 180 * 500];
@@ -106,7 +106,7 @@
     $('#go1').onclick = () => { show('s2'); setTimeout(() => { $('#stamp1').classList.add('is-on'); $('#go2').disabled = false; }, 1400); };
     $('#go2').onclick = () => { show('s3'); fly(); };
     function fly() {
-      const a = xy(P.GRU), b = xy(P[T.air] || P.JFK), mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - 140, svg = $('#map');
+      const a = xy(P.GRU), b = xy(P[T.air] || (Array.isArray(T.ll) ? [T.ll[1], T.ll[0]] : P.JFK)), mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - 140, svg = $('#map');
       const grid = Array.from({ length: 11 }, (_, i) => `<line x1="${i * 100}" y1="0" x2="${i * 100}" y2="500" stroke="#13263d"/>`).join('') + Array.from({ length: 6 }, (_, i) => `<line x1="0" y1="${i * 100}" x2="1000" y2="${i * 100}" stroke="#13263d"/>`).join('');
       svg.innerHTML = `${grid}<path id="route" d="M${a} Q${mx},${my} ${b}" fill="none" stroke="#f5c451" stroke-width="2.5" stroke-dasharray="6 8" opacity=".5"/>
         <circle cx="${a[0]}" cy="${a[1]}" r="7" fill="#22c55e"/><text x="${a[0] + 10}" y="${a[1] + 20}" fill="#cbd5e1" font-size="16">São Paulo</text>

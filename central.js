@@ -8,6 +8,7 @@ import { LISTS as BIZ, CAT_KEYS } from './negocios.js';
 import { GROUPS, groupOf } from './contador.js';
 import { lostLands } from './land-check.js';
 import * as AE from './admin-econ.js';
+import { PAISES } from './paises.js';
 
 const LIB = ['https://cdn.jsdelivr.net/npm/@', 'supa', 'base/', 'supa', 'base-js@2.118.0/+esm'].join('');
 const $ = s => document.querySelector(s);
@@ -1975,7 +1976,7 @@ document.addEventListener('click', e => {
 });
 
 // ---------- 🛂 consulado: passaporte, carta do prefeito, visto (morar fora: emigra.js / supabase/emigra.sql) e conta invisível ----------
-const EM_PAIS = { us: 'Estados Unidos', pt: 'Portugal', jp: 'Japão', ch: 'Suíça', ae: 'Emirados Árabes (Dubai)' };
+const EM_PAIS = Object.fromEntries(Object.entries(PAISES).map(([k, v]) => [k, `${v[0]} (${v[1]})`]));
 let emRows = [];
 async function loadEmigra() {
   const st = $('#ad-em-st'); if (st) st.textContent = 'carregando...';
