@@ -56,6 +56,12 @@ G.stormNews = (what, val) => {
   add({ ...m, real: true, mine: true }); send?.({ t: 'news', ...m });
 };
 
+// batida no laboratório clandestino (lab-ui.js): notícia da PF sem o nome do dono
+G.labNews = what => {
+  const m = { kind: 'alerta', storm: true, name: 'A Polícia Federal', what, val: 0, id: Math.random().toString(36).slice(2, 12), at: Date.now() };
+  add({ ...m, real: true }); send?.({ t: 'news', ...m });
+};
+
 // notícias dos jogadores do mundo
 function npcTick(first = false) {
   const now = Live.now(), c = Math.floor(now / N.NEWS_GAP);

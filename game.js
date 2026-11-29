@@ -32,6 +32,8 @@ import * as PEU from './pesca-ui.js';
 import * as LEU from './leilao-ui.js';
 import * as MI from './mina.js';
 import * as MIU from './mina-ui.js';
+import * as LB from './lab.js';
+import * as LBU from './lab-ui.js';
 import * as EM from './emigra.js';
 import * as EMU from './emigra-ui.js';
 import './bolao-ui.js';   // Bolão 21: botão no alto, entrar e roleta ao vivo
@@ -396,7 +398,7 @@ function landCard(l, kind) {
     } else {
       crop = `<div class="crop row"><label class="visually-hidden" for="crop-${l.id}">lavoura</label>
         ${kind === 'rent' && !L.hasVehicle(s, 'trator') ? '<span class="small muted">Terra arrendada: só pasto. Para plantar aqui você precisa de um trator (loja 21).</span>' : `<select class="input input--crop" id="crop-${l.id}">${Object.entries(L.CROPS).map(([k, c]) => { const w = L.sowWait(k, s.month); return `<option value="${k}"${w ? ' disabled' : ''}>${c.label}: ${w ? `fora da época, planta ${c.short} (abre em ${w} ${w === 1 ? 'mês' : 'meses'})` : `${brl(L.plantCost(s, k, l.ha, kind === 'rent'))} → ≈ ${int(Math.round(l.ha * c.yield * (kind === 'rent' ? 1 - L.RENT_SHARE : 1)))} sacas em ${c.months} meses`}</option>`; }).join('')}</select>
-        <label class="check small" title="Seguro agrícola: +${Math.round(L.INSURE.premium * 100)}% no custo; se o clima derrubar a safra, cobre até ${Math.round(L.INSURE.cover * 100)}% da produção esperada"><input type="checkbox" id="seg-${l.id}"> seguro (+${Math.round(L.INSURE.premium * 100)}%)</label>
+        <label class="check small" title="Seguro agrícola: +${Math.round(L.INSURE.premium * 100)}% no custo; se o clima derrubar a safra, cobre até ${Math.round(L.INSURE.cover * 100)}% da produção esperada"><input type="checkbox" id="seg-${l.id}"> seguro (+${Math.round(L.INSURE.premium * 100)}%)</label>${LBU.plantHint(s)}
         <button class="btn btn--glass btn--sm" data-act="plant" data-id="${l.id}">plantar</button>`}</div>${kind === 'own' ? `<button class="btn btn--glass btn--sm btn--orange" data-act="pm-plant" data-id="${l.id}">plantar pomar de laranja (${brl(l.ha * PM.ORANGE.plant)})</button><button class="btn btn--glass btn--sm btn--cane" data-act="cn-plant" data-id="${l.id}">plantar cana (${brl(l.ha * CN.CANE.plant)})</button>` : ''}`;
     }
   }
@@ -819,7 +821,7 @@ function renderLoja(c) {
   document.querySelectorAll('[data-lojap]').forEach(p => { p.hidden = p.dataset.lojap !== lojaCat; });
   if (lojaCat === 'carros' || lojaCat === 'pesados' || lojaCat === 'agro' || lojaCat === 'mina') renderCarros();
   if (lojaCat === 'galpoes') $('#loja-wh').innerHTML = NGU.whHTML();
-  if (lojaCat === 'empresas') $('#loja-biz').innerHTML = MIU.shopCard() + NGU.shopHTML();
+  if (lojaCat === 'empresas') $('#loja-biz').innerHTML = MIU.shopCard() + LBU.shopCard() + NGU.shopHTML();
   if (lojaCat === 'feirao') SHUI.render();
   if (lojaCat === 'escudo') $('#loja-escudo').innerHTML = NGU.escudoHTML();
 }
@@ -1115,8 +1117,8 @@ function feiraSell() {
 }
 G.onLobby = l => { TUI.attach(l); CHUI.attach(l); SHUI.attach(l); LEU.attach(l); };
 G.onAuctionMsg = d => LEU.onMsg(d);
-G.mineOwnCard = () => MIU.ownCard();
-G.mineShopCard = () => MIU.shopCard();
+G.mineOwnCard = () => MIU.ownCard() + LBU.ownCard();
+G.mineShopCard = () => MIU.shopCard() + LBU.shopCard();
 G.onShopMsg = (d, peer) => SHUI.onMsg(d, peer);
 G.onPeers = () => { if (currentTab === 'inventario') renderInv(); SHUI.onPeers(); };
 document.addEventListener('submit', e => { if (e.target.id === 'tr-chat-form') { e.preventDefault(); TUI.chat(); } });
@@ -1387,7 +1389,9 @@ A carta vale ${brl(CD.value(c))}, mas a loja paga só ${Math.round(CD.SELL * 100
     if (!crop) return;
     const cost = L.plantTotal(S(), crop, l.ha, !l.own, seg), err = L.plant(S(), l, crop, seg);
     if (err) return say(err, true);
-    note(`plantio de ${L.CROPS[crop].label}, ${l.ha} ha${seg ? ' (com seguro agrícola)' : ''}`, -cost);
+    const fm = l.crop.formula;   // Fórmula do estoque (lab.js): nota à parte e sem valor, para não virar notícia
+    note(`plantio de ${L.CROPS[crop].label}, ${l.ha} ha${seg ? ' (com seguro agrícola)' : ''}`, -(cost - (fm?.save || 0)));
+    if (fm) { note(`insumos: ${fm.gal} galões de Fórmula aplicados (economia de ${brl(fm.save)})`, 0); say(`🧪 ${fm.gal} galões de Fórmula aplicados: o plantio saiu ${brl(fm.save)} mais barato.`); }
     say(`${L.CROPS[crop].label} plantada${seg ? ' com seguro' : ''}. Colheita em ${L.CROPS[crop].months} meses.`); award('plant'); if (seg) award('insured');
   },
   'buy-calves'() {
@@ -1788,6 +1792,7 @@ function worldMonths0() {
     for (const l of INV.monthly(s, Live.now())) N(l);   // investimentos do banco: rende e paga o que venceu
     for (const l of CTR.monthly(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '.', !l.ok); }   // contrato de exportação vencido
     for (const l of MI.monthly(s)) { N(l); if (l.big) { confetti(220); say(l.txt); } }
+    for (const l of LB.monthly(s, LBU.fachadas(s), Math.random, Live.now())) N(l);   // laboratório clandestino e lavagem do dinheiro sujo
     for (const l of EMU.monthly(s)) N(l);   // morar fora: albergue e comida
     for (const l of NG.enforce(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '. Compre galpões na loja.', true); }
     for (const l of AB.monthly(s)) N(l);
@@ -1804,7 +1809,7 @@ function worldMonths0() {
   CD.setMonth(s.month);
   document.getElementById('worldclock')?.classList.remove('is-new'); void document.body.offsetWidth; document.getElementById('worldclock')?.classList.add('is-new');
   say(p.ticks > 1 || p.skipped ? `O mundo avançou até ${W.dateLabel(s.month)}. Saldo: ${brl(s.money - before)}.` : `Chegou ${W.dateLabel(s.month)}. Saldo do mês: ${brl(s.money - before)}.${harvests ? ' Colheita no armazém.' : ''}`);
-  checkAch(); save(); render();
+  checkAch(); save(); render(); LBU.checkRaid();   // batida da PF no laboratório: cena na hora
 }
 // "contas mais caras" dos mais ricos: só sobre os gastos da casa e das fazendas (empresas, impostos e parcelas de empréstimo ficam fora)
 let fcCache = { at: 0, month: -1, v: [] };
@@ -1815,7 +1820,7 @@ G.ctForecast = () => {
     const s = structuredClone(s0), rng = () => 0.5;
     rec.push(...L.tick(s, rng));
     for (const m of [ST, GR, PM, CN, SU, NG, INV, CTR]) rec.push(...m.monthly(s, rng));
-    rec.push(...MI.monthly(s, rng), ...NG.enforce(s), ...AB.monthly(s), ...AM.monthly(s, rec, rng), ...CT.monthly(s, L.netWorth(s)));
+    rec.push(...MI.monthly(s, rng), ...LB.monthly(s, LBU.fachadas(s), rng), ...NG.enforce(s), ...AB.monthly(s), ...AM.monthly(s, rec, rng), ...CT.monthly(s, L.netWorth(s)));
     const spent = -rec.filter(l => l.val < 0).reduce((t, l) => t + l.val, 0), earned = rec.filter(l => l.val > 0 && !INV.NOT_PROFIT.test(l.txt)).reduce((t, l) => t + l.val, 0);
     rec.push(...L.monthTax(s, spent, earned));
   } catch (e) { console.error('previsão do contador', e); }
@@ -1872,7 +1877,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 364;
+const APP_VERSION = 365;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;

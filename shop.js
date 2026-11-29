@@ -10,6 +10,7 @@ import * as PM from './pomar.js';
 import * as CN from './cana.js';
 import * as NG from './negocios.js';
 import { debt } from './logic.js';
+import { box, isFormula } from './lab.js';
 import { CATALOG, accsOf } from './avatar.js';
 
 export const HOUSE_RATE = { car: CAR_BUYBACK, land: 0.95, card: CD.SELL, player: 0.8 };
@@ -40,7 +41,7 @@ export function housePrice(s, it) {
   if (it.kind === 'car') return Math.round(it.data.value * CAR_BUYBACK);
   if (it.kind === 'animal') return ST.value(it.data);
   if (it.kind === 'land') return Math.round(it.data.value * 0.95 + (PM.orchardValue(s, it.data) + CN.caneValue(s, it.data)) * 0.9);
-  if (it.kind === 'good') return Math.round(it.qty * (s.prices?.[it.good] || ANCHOR[it.good] || 0) * (1 - MARKET_FEE));
+  if (it.kind === 'good') return isFormula(it.good) ? 0 : Math.round(it.qty * (s.prices?.[it.good] || ANCHOR[it.good] || 0) * (1 - MARKET_FEE));   // Fórmula: a loja não compra, só jogadores
   if (it.kind === 'card') return Math.round(CD.value(it.data) * CD.SELL);
   if (it.kind === 'player') return Math.round(FT.value(it.data) * 0.8);
   if (it.kind === 'club') return clubValue(s.fut);
@@ -68,7 +69,7 @@ export function remove(s, it) {
   if (it.kind === 'car') s.cars = s.cars.filter(c => c.id !== it.id);
   if (it.kind === 'animal') s.stable.animals = s.stable.animals.filter(a => a.id !== it.id);
   if (it.kind === 'land') s.lands = s.lands.filter(l => l.id !== it.id);
-  if (it.kind === 'good') s.stock[it.good] = Math.max(0, (s.stock[it.good] || 0) - it.qty);
+  if (it.kind === 'good') { const b = box(s, it.good); b[it.good] = Math.max(0, (b[it.good] || 0) - it.qty); }
   if (it.kind === 'card') s.cards = s.cards.filter(c => c.id !== it.id);
   if (it.kind === 'player' && s.fut) s.fut.squad = s.fut.squad.filter(p => p.id !== it.id);
   if (it.kind === 'club') { const ids = new Set((s.fut?.squad || []).map(p => `player:${p.id}`)); s.shop = (s.shop || []).filter(l => !ids.has(l.key)); delete s.fut; }
@@ -82,6 +83,7 @@ export function sellToHouse(s, key) {
   const it = find(s, key);
   if (!it) return { err: 'esse item não é mais seu.' };
   const b = blocked(s, it); if (b) return { err: b };
+  if (it.kind === 'good' && isFormula(it.good)) return { err: 'produto sem nota fiscal: a loja não compra. Negocie com outro jogador ou anuncie na sua vitrine.' };
   const v = housePrice(s, it);
   remove(s, it); s.money += v;
   return { amount: v, item: it };

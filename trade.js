@@ -7,9 +7,11 @@ import { POS as FPOS, value as fValue, salary as fSalary, club as fClub, adoptCl
 import * as NG from './negocios.js';
 import * as GR from './granja.js';
 import { CATALOG, accsOf } from './avatar.js';
+import { GRADES, box, isFormula } from './lab.js';
 export const GOODS = { soja: 'soja', milho: 'milho', cafe: 'café', laranja: 'laranja' };
-export const UNIT = g => (g === 'laranja' ? 'caixas' : 'sacas');   // laranja se vende em caixa, não em saca
-const priceOf = (s, g) => s.prices?.[g] || ANCHOR[g] || 0;   // sem preço no save (ainda sem pomar): vale o preço de referência
+export const UNIT = g => (isFormula(g) ? 'galões' : g === 'laranja' ? 'caixas' : 'sacas');   // laranja se vende em caixa; Fórmula (lab.js) em galão
+export const goodName = g => GRADES[g]?.name || GOODS[g] || g;   // a Fórmula fica fora de GOODS (feira e mercado listam GOODS)
+const priceOf = (s, g) => s.prices?.[g] || ANCHOR[g] || GRADES[g]?.street || 0;   // sem preço no save (ainda sem pomar): vale o preço de referência
 export const MAX_ITEMS = 8;
 
 // tudo o que o jogador tem e pode trocar
@@ -20,12 +22,12 @@ export function inventory(s) {
   for (const l of s.lands || []) if (l.own) out.push({ kind: 'land', id: l.id, label: `${l.ha} ha, ${l.region}`, value: l.value, data: l });
   for (const c of s.cards || []) out.push({ kind: 'card', id: c.id, label: `carta ${CD.label(c)}`, value: CD.value(c), data: c });
   for (const p of s.fut?.squad || []) out.push({ kind: 'player', id: p.id, label: `${p.name} (${p.pos}, nota ${p.ovr})`, value: fValue(p), data: p });
-  for (const [g, q] of Object.entries(s.stock || {})) if (q > 0) out.push({ kind: 'good', id: g, good: g, label: `${GOODS[g] || g}: ${q} ${UNIT(g)}`, qty: q, value: q * priceOf(s, g) });
+  for (const [g, q] of [...Object.entries(s.stock || {}), ...Object.entries(s.formula || {})]) if (q > 0) out.push({ kind: 'good', id: g, good: g, label: `${goodName(g)}: ${q} ${UNIT(g)}`, qty: q, value: q * priceOf(s, g) });
   return out;
 }
 
 export const describe = it => it.kind === 'chips' ? `${Number(it.amount).toLocaleString('pt-BR')} fichas` : it.kind === 'money' ? `R$ ${Math.round(it.amount).toLocaleString('pt-BR')}`
-  : it.kind === 'good' ? `${it.qty} ${UNIT(it.good)} de ${GOODS[it.good] || it.good}` : it.kind === 'car' ? (CARS[it.data.model]?.name || 'carro')
+  : it.kind === 'good' ? `${it.qty} ${UNIT(it.good)} de ${goodName(it.good)}` : it.kind === 'car' ? (CARS[it.data.model]?.name || 'carro')
   : it.kind === 'acc' ? `acessório ${it.acc}` : it.kind === 'galpao' ? NG.WAREHOUSES[it.data?.type]?.label || 'galpão' : it.kind === 'aviario' ? `${GR.HOUSES[it.data?.type]?.label || 'galpão'} (granja)`
   : it.kind === 'empresa' ? NG.LISTS[it.cat]?.[it.data?.brand]?.name || 'empresa' : it.kind === 'club' ? `clube ${it.data?.club}`
   : it.kind === 'card' ? `carta ${CD.label(it.data)}` : it.kind === 'player' ? `jogador ${it.data.name} (${it.data.pos}, nota ${it.data.ovr})` : it.kind === 'animal' ? `${it.data.name} (${ANIMAL[it.data.kind]?.label || 'animal'})` : it.kind === 'land' ? `${it.data.ha} ha, ${it.data.region}` : '?';
@@ -38,7 +40,7 @@ export function canGive(s, items) {
   if (sum('chips') > s.chips) return 'fichas insuficientes para a oferta.';
   if (sum('money') > s.money) return 'dinheiro insuficiente para a oferta.';
   for (const i of items) {
-    if (i.kind === 'good' && !((s.stock?.[i.good] || 0) >= i.qty && i.qty > 0)) return 'você não tem essa quantidade no armazém.';
+    if (i.kind === 'good' && !((box(s, i.good)[i.good] || 0) >= i.qty && i.qty > 0)) return 'você não tem essa quantidade no armazém.';
     if (i.kind === 'car' && !(s.cars || []).some(c => c.id === i.data?.id)) return 'esse carro não está mais na sua garagem.';
     if (i.kind === 'car' && (s.cars || []).some(c => c.id === i.data?.id && c.broken)) return 'máquina quebrada não entra em troca: conserte antes.';
     if (i.kind === 'empresa' && (s.biz?.[i.cat] || []).some(b => b.id === i.data?.id && b.burnt)) return 'empresa com equipamento queimado não entra em troca: repare antes.';
@@ -64,7 +66,7 @@ export function sanitize(items) {
   if (!Array.isArray(items)) return [];
   return items.slice(0, items.every(i => i?.kind === 'player') ? 40 : MAX_ITEMS).flatMap(i => {
     if ((i?.kind === 'chips' || i?.kind === 'money') && Number.isFinite(i.amount) && i.amount > 0 && i.amount < 1e10) return [{ kind: i.kind, amount: Math.floor(i.amount) }];
-    if (i?.kind === 'good' && GOODS[i.good] && Number.isInteger(i.qty) && i.qty > 0 && i.qty < 1e7) return [{ kind: 'good', good: i.good, qty: i.qty }];
+    if (i?.kind === 'good' && (GOODS[i.good] || isFormula(i.good)) && Number.isInteger(i.qty) && i.qty > 0 && i.qty < 1e7) return [{ kind: 'good', good: i.good, qty: i.qty }];
     if (i?.kind === 'car' && CARS[i.data?.model]) return [{ kind: 'car', data: { model: i.data.model, value: Math.min(Number(i.data.value) || 0, CARS[i.data.model].price), id: i.data.id } }];
     if (i?.kind === 'animal' && ANIMAL[i.data?.kind]) {
       const a = i.data, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || lo));
@@ -113,7 +115,7 @@ export function apply(s, give, receive) {
   for (const i of give) {
     if (i.kind === 'chips') s.chips -= i.amount;
     if (i.kind === 'money') s.money -= i.amount;
-    if (i.kind === 'good') s.stock[i.good] -= i.qty;
+    if (i.kind === 'good') box(s, i.good)[i.good] -= i.qty;
     if (i.kind === 'car') s.cars = s.cars.filter(c => c.id !== i.data.id);
     if (i.kind === 'animal') s.stable.animals = s.stable.animals.filter(a => a.id !== i.data.id);
     if (i.kind === 'land') s.lands = s.lands.filter(l => l.id !== i.data.id);
@@ -128,7 +130,7 @@ export function apply(s, give, receive) {
   for (const i of sanitize(receive)) {
     if (i.kind === 'chips') s.chips += i.amount;
     if (i.kind === 'money') s.money += i.amount;
-    if (i.kind === 'good') s.stock[i.good] = (s.stock[i.good] || 0) + i.qty;
+    if (i.kind === 'good') { const b = box(s, i.good); b[i.good] = (b[i.good] || 0) + i.qty; }
     if (i.kind === 'car') s.cars.push({ ...i.data, id: s.nextId++ });
     if (i.kind === 'animal') s.stable.animals.push({ ...i.data, id: s.stable.next++, wk: Math.min(4, i.data.wk ?? 4) });
     if (i.kind === 'land') s.lands.push({ ...i.data, id: s.nextId++ });

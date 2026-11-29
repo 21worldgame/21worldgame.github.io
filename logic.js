@@ -7,6 +7,7 @@ import { value as bizValue } from './negocios.js';
 import { value as stormGearValue, on as gearOn } from './gear.js';
 import { value as minaValue, EQUIP as MINE_EQUIP } from './mina.js';
 import * as PK from './perks.js';
+import { plantSave } from './lab.js';
 import { total as investTotal } from './invest.js';
 import { granjaValue, PRICES as GR_PRICES } from './granja.js';
 import { orchardValue } from './pomar.js';
@@ -184,10 +185,11 @@ export function plant(s, land, crop, seg = false) {
   const busy = pastureBusy(s, land); if (busy) return busy;
   if (!land.own && !hasVehicle(s, 'trator')) return 'terra arrendada só aceita lavoura de quem tem trator (a máquina e os insumos ficam por sua conta).';
   if (!canSow(crop, s.month)) { const w = sowWait(crop, s.month); return `fora da época: ${CROPS[crop].label} se planta ${CROPS[crop].when}. Abre em ${w} ${w === 1 ? 'mês' : 'meses'}.`; }
-  const cost = plantTotal(s, crop, land.ha, !land.own, seg);
+  const full = plantTotal(s, crop, land.ha, !land.own, seg), f = plantSave(s, full), cost = full - f.save;   // Fórmula no estoque (lab.js) barateia os insumos
   if (cost > s.money) return 'dinheiro insuficiente para o plantio.';
+  if (f.gal) plantSave(s, full, true);
   s.money -= cost;
-  land.crop = { type: crop, left: CROPS[crop].months, ...(seg ? { seg: true } : {}) };
+  land.crop = { type: crop, left: CROPS[crop].months, ...(seg ? { seg: true } : {}), ...(f.gal ? { formula: f } : {}) };
   return null;
 }
 
