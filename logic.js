@@ -359,12 +359,17 @@ export const creditLimit = s =>
 // soma protegida: um item com dado faltando (save antigo) vale 0 em vez de virar NaN e quebrar a tela
 const num = v => (Number.isFinite(v) ? v : 0);
 const part = fn => { try { return num(fn()); } catch { return 0; } };
-export function netWorth(s) {
+// patrimônio em partes (o painel admin mostra onde está a fortuna); netWorth é a soma delas
+export function worthParts(s) {
   const own = (s.lands || []).filter(l => l && l.own);
-  return Math.round(part(() => s.money) + part(() => s.chips * CHIP) + own.reduce((a, l) => a + num(l.value), 0) + part(() => herdValue(s))
-    + Object.entries(s.stock || {}).reduce((a, [k, q]) => a + num(q * (s.prices?.[k] ?? 0)), 0) + (s.lent || []).reduce((a, l) => a + num(l?.bal), 0)
-    + part(() => carsValue(s)) + part(() => animalsValue(s)) + (s.cards || []).reduce((a, c) => a + part(() => cardValue(c)), 0) + part(() => granjaValue(s))
-    + own.reduce((a, l) => a + part(() => orchardValue(s, l) + caneValue(s, l)), 0) + num(s.caneHarvester?.value) + part(() => plantValue(s)) + part(() => suinosValue(s)) + part(() => pescaValue(s)) + part(() => bizValue(s)) + part(() => stormGearValue(s)) + part(() => minaValue(s)) + part(() => investTotal(s)) - part(() => debt(s)));   // investimentos no banco contam no patrimônio
+  return { 'dinheiro': part(() => s.money), 'fichas do cassino': part(() => s.chips * CHIP), 'terras': own.reduce((a, l) => a + num(l.value), 0), 'gado': part(() => herdValue(s)),
+    'estoque (grãos, café, laranja)': Object.entries(s.stock || {}).reduce((a, [k, q]) => a + num(q * (s.prices?.[k] ?? 0)), 0), 'emprestado a jogadores': (s.lent || []).reduce((a, l) => a + num(l?.bal), 0),
+    'carros e máquinas': part(() => carsValue(s)), 'animais (canil e haras)': part(() => animalsValue(s)), 'cartas': (s.cards || []).reduce((a, c) => a + part(() => cardValue(c)), 0), 'granja': part(() => granjaValue(s)),
+    'pomar e canavial': own.reduce((a, l) => a + part(() => orchardValue(s, l) + caneValue(s, l)), 0) + num(s.caneHarvester?.value), 'usinas': part(() => plantValue(s)), 'suínos': part(() => suinosValue(s)), 'pesca': part(() => pescaValue(s)),
+    'empresas (bancos, mercados, provedores...)': part(() => bizValue(s)), 'equipamentos do Wallmarte': part(() => stormGearValue(s)), 'mina de ouro': part(() => minaValue(s)), 'investimentos': part(() => investTotal(s)), 'dívida no banco': -part(() => debt(s)) };
+}
+export function netWorth(s) {
+  return Math.round(Object.values(worthParts(s)).reduce((a, v) => a + v, 0));   // investimentos no banco contam no patrimônio
 }
 
 // troféus de patrimônio: o de 10 mi é o selo de entrada; ficam para sempre, mesmo se a fortuna cair

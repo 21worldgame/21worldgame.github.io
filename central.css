@@ -184,3 +184,27 @@ td { padding: 6px 10px; } th { padding: 7px 10px; }
 .ad-rd-cols .ad-tablewrap { max-height: 460px; overflow: auto; }
 .ad-sheet .ad-tiles--sm { padding: 8px; }
 @media (max-width: 900px) { .ad-rd-cols { grid-template-columns: 1fr; } }
+
+/* 🕵️ dossiê */
+.ad-ds__bar-top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 8px 0; }
+.ad-ds__search { display: flex; gap: 6px; } .ad-ds__search input { min-width: 260px; }
+.ad-ds { display: grid; gap: 14px; margin-top: 14px; }
+.ad-ds section { padding: 10px 12px; border: 1px solid var(--glass-edge); border-radius: 10px; background: var(--glass); }
+.ad-ds h4 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-muted); }
+.ad-ds__head { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--glass-edge); }
+.ad-ds__head h3 { margin: 0; } .ad-ds__head p { margin: 4px 0 0; }
+.ad-ds__head--red { border-color: var(--color-error); background: color-mix(in oklab, var(--color-error) 12%, transparent); }
+.ad-ds__head--gold { border-color: #d4a72c; background: color-mix(in oklab, #d4a72c 12%, transparent); }
+.ad-ds__head--green { border-color: #22c55e; background: color-mix(in oklab, #22c55e 10%, transparent); }
+.ad-ds__verdict { display: grid; text-align: right; } .ad-ds__verdict b { font-size: 20px; } .ad-ds__verdict small { max-width: 300px; }
+.ad-ds__find { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.4; }
+.ad-ds__find li { padding: 6px 10px; border-radius: 8px; background: color-mix(in oklab, var(--color-ink) 4%, transparent); }
+.ad-ds__find li.is-r { background: color-mix(in oklab, var(--color-error) 14%, transparent); }
+.ad-ds__find li.is-y { background: color-mix(in oklab, #d4a72c 14%, transparent); }
+.ad-ds__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ad-ds__grid .ad-tablewrap { max-height: 320px; overflow: auto; }
+.ad-ds__bar { display: grid; grid-template-columns: minmax(120px, 210px) 1fr auto; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+.ad-ds__bar i { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #d4a72c var(--w), color-mix(in oklab, var(--color-ink) 8%, transparent) var(--w)); }
+.ad-ds__bar i.is-neg { background: linear-gradient(90deg, var(--color-error) var(--w), color-mix(in oklab, var(--color-ink) 8%, transparent) var(--w)); }
+@media (max-width: 1000px) { .ad-ds__grid { grid-template-columns: 1fr; } .ad-ds__head { grid-template-columns: 1fr; } .ad-ds__verdict { text-align: left; } }
+.ad-ds .ad-xl td { white-space: normal; } .ad-ds .ad-xl td.num { white-space: nowrap; }

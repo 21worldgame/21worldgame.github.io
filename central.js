@@ -114,12 +114,12 @@ for (const id of ['#ad-logout', '#ad-logout2']) $(id).addEventListener('click', 
 // ---------- navegação ----------
 // poucos menus: cada um junta várias partes do painel, uma embaixo da outra
 // menus por categoria (v287): vigilância (alertas, Pix, atividade, pano) · jogadores · comunidade · mundo · receita
-const MENU = { radar: ['radar'], alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], recuperar: ['lost'], registro: ['log'] };
+const MENU = { radar: ['radar'], dossie: ['dossie'], alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], recuperar: ['lost'], registro: ['log'] };
 let tuneLoad = null;
 let vgAt = 0;   // vigilância lida há pouco: trocar de menu não relê tudo (cada leitura baixa vários MB); o botão atualizar relê
 // já leu antes: mostra na hora o que tem e, se passou de 2 min, atualiza por trás
 const vgLoad = () => { if (!vg) return loadVigia(); drawVigia(); if (Date.now() - vgAt > 120000) loadVigia(); };
-const LOAD = { radar: vgLoad, vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
+const LOAD = { radar: vgLoad, dossie: () => loadDestaques(), vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
   economy: () => { loadConfig(); loadEconomy(); }, rules: () => tuneLoad?.(), owners: () => loadOwners(), news: () => loadAnns(), bo: () => loadBo(), pano: () => (vg ? drawPano() : loadVigia()), sent: () => loadSent(), vip: () => loadVip(), pro: () => loadPro(), passwords: () => loadPw(), log: () => loadLog(), lost: () => loadLost(), mesa: () => loadMesa() };
 function show(tab) {
   const g = MENU[tab] ? tab : Object.keys(MENU).find(k => MENU[k].includes(tab)) || 'radar';
@@ -1686,3 +1686,77 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { if (e.target.id === 'ad-rd-all') drawRadar(); });
 document.addEventListener('input', e => { if (e.target.id !== 'ad-rd-q' || !rdPick) return; const p = e.target.selectionStart; drawRdBook(rdPick); const i = $('#ad-rd-q'); i.focus(); i.setSelectionRange(p, p); });
+
+// ---------- 🕵️ dossiê: quem disparou no ranking e a análise de um jogador (o que faz, de onde vem o dinheiro, se usa bug)
+// Tudo resumido no servidor (supabase/dossie.sql: admin_destaques e admin_dossie) + o save dele: abre em 1 a 3 s. ----------
+let dsList = null, dsAt = 0, dsCur = null;
+const dsSh = v => AE.brlShort(Number(v) || 0);
+async function loadDestaques(force) {
+  if (!$('#ad-ds-top')) return;
+  if (dsList && !force && Date.now() - dsAt < 120000) return drawDestaques();
+  $('#ad-ds-st').textContent = 'lendo o ranking...';
+  const { data, error } = await sb.rpc('admin_destaques', { p_hours: Number($('#ad-ds-h')?.value) || 24 });
+  if (error) { $('#ad-ds-st').textContent = ''; return fail(error, 'ler os destaques (rode supabase/dossie.sql)'); }
+  dsList = data || []; dsAt = Date.now(); drawDestaques();
+}
+function drawDestaques() {
+  $('#ad-ds-st').textContent = `lido às ${new Date(dsAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  $('#ad-ds-top').innerHTML = dsList.filter(r => Number(r.gain) > 0).slice(0, 15).map((r, i) => { const pct = Number(r.worth_before) > 0 ? Number(r.gain) / Number(r.worth_before) : 0;
+    return `<tr${dsCur === r.user_id ? ' class="is-pick"' : ''}><td class="num">${i + 1}</td><td><b>${esc(r.name)}</b></td><td class="num">${dsSh(r.worth_now)}</td><td class="num good">+${dsSh(r.gain)}${pct >= 0.01 ? ` <small>(${pct >= 10 ? `${Math.round(pct)}x` : `+${Math.round(pct * 100)}%`})</small>` : ''}</td>
+      <td class="num">${Number(r.pix_in) ? dsSh(r.pix_in) : '—'}</td><td>${Number(r.gap) > 1000 ? `<span class="tag tag--red">sem lançamento ${dsSh(r.gap)}</span>` : '—'}</td><td class="num">${Number(r.admin_in) ? dsSh(r.admin_in) : '—'}</td>
+      <td><button class="btn btn--gold btn--xs" type="button" data-ds="${esc(r.user_id)}">analisar</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Ninguém subiu nesse período.</td></tr>';
+}
+async function dossie(id) {
+  dsCur = id; if (dsList) drawDestaques(); const box = $('#ad-ds-out'); box.innerHTML = '<p class="muted">analisando...</p>';
+  if (!users.length) await loadUsers('');
+  const [{ data: d, error }, { data: sv }] = await Promise.all([sb.rpc('admin_dossie', { p_user: id, p_days: Number($('#ad-ds-days')?.value) || 3 }), sb.from('saves').select('data, updated_at').eq('user_id', id).maybeSingle()]);
+  if (error) { box.innerHTML = ''; return fail(error, 'montar o dossiê'); }
+  const L = await import('./logic.js'), s = sv?.data || {}, U = Object.fromEntries(users.map(u => [u.user_id, u])), name = U[id]?.name || s.avatar?.name || id.slice(0, 8);
+  const parts = Object.entries(L.worthParts(s)).filter(([, v]) => Math.round(v)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), worth = L.netWorth(s), pos = parts.filter(([, v]) => v > 0).reduce((t, [, v]) => t + v, 0) || 1;
+  const days = d.days || [], w0 = Number(days[0]?.worth) || 0, w1 = Number(days.at(-1)?.worth) || worth, grew = w1 - w0, src = d.src || [];
+  const ageDays = d.created ? (Date.now() - Date.parse(d.created)) / 864e5 : null, nd = Number($('#ad-ds-days')?.value) || 3;
+  // achados: 🔴 sinal de trapaça ou bug · 🟡 vale observar · 🔵 informação
+  const F = [], add = (lv, txt) => F.push([lv, txt]);
+  const top = parts[0]; if (top && top[1] / pos >= 0.6) add('i', `${Math.round(top[1] / pos * 100)}% do patrimônio está em <b>${esc(top[0])}</b> (${dsSh(top[1])}).`);
+  if (grew > 0) add('i', `Patrimônio foi de <b>${dsSh(w0)}</b> para <b>${dsSh(w1)}</b> em ${days.length} dia(s)${w0 > 0 ? ` (${grew / w0 >= 1 ? `${(w1 / w0).toFixed(1)}x` : `+${Math.round(grew / w0 * 100)}%`})` : ''}.`);
+  const juros = Number(d.juros) - Number(d.calote);
+  if (Number(d.juros) > 0) add(juros >= grew * 0.5 ? 'i' : 'i', `Os bancos dele renderam <b>${dsSh(d.juros)}</b> de juros em ${nd} dias (calote ${dsSh(d.calote)}): líquido ${dsSh(juros)}${grew > 0 ? `, ${Math.round(Math.min(1, juros / grew) * 100)}% do que ele cresceu` : ''}. É regra do jogo, não bug: o juro vai direto para o caixa do banco.`);
+  const gaps = (d.gaps || []).reduce((t, g) => t + Number(g.val), 0); if (gaps > 1000) add('r', `<b>${dsSh(gaps)} apareceram sem lançamento</b> em ${(d.gaps || []).length} vez(es): dinheiro que entrou sem nenhuma ação que explique (bug ou save mexido). Veja a lista "furos" abaixo.`);
+  for (const j of d.jumps || []) add(Number(j.diff) > Math.max(5e6, Number(j.worth) * 0.1) ? 'r' : 'y', `Saldo pulou <b>+${dsSh(j.diff)}</b> entre o último lançamento (${hm(j.prev_at)}) e a abertura do jogo (${hm(j.at)}), sem passar pelo livro-caixa.`);
+  const full = days.filter(x => Number(x.hours) >= 20); if (full.length) add('y', `Jogo aberto <b>${full.map(x => `${x.hours} h em ${new Date(x.day + 'T12:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`).join(', ')}</b>: aba deixada aberta rendendo sozinha (ou robô).`);
+  if (Number(s.money) < -100000) add('y', `Dinheiro do bolso <b>negativo: ${dsSh(s.money)}</b>. Os custos das empresas saem do bolso dele, enquanto o lucro fica no caixa da empresa.`);
+  const adm = src.filter(x => /^ajuste do administrador/.test(x.k)).reduce((t, x) => t + Number(x.net), 0); if (adm) add('i', `Recebeu <b>${dsSh(adm)}</b> em ajuste do administrador no período.`);
+  // conta de menos de 2 dias (ou que não existe mais) na hora do Pix = cara de conta laranja
+  const pin = d.pix_in || [], newIn = pin.filter(p => { const c = Date.parse(U[p.from_id]?.created_at || ''); return !U[p.from_id] || (Number.isFinite(c) && (Date.parse(p.at) - c) / 864e5 < 2); });
+  const ageTxt = p => { const c = Date.parse(U[p.from_id]?.created_at || ''); if (!Number.isFinite(c)) return 'conta que não existe mais'; const m = (Date.parse(p.at) - c) / 6e4; return m < 120 ? `conta criada ${Math.max(1, Math.round(m))} min antes` : `conta de ${Math.round(m / 60)} h`; };
+  const pinT = pin.reduce((t, p) => t + Number(p.amount), 0); if (pinT) add(newIn.length >= 2 ? 'r' : pinT > Math.max(1e5, worth * 0.3) ? 'y' : 'i', `Pix recebido em 30 dias: <b>${dsSh(pinT)}</b> de ${new Set(pin.map(p => p.from_id)).size} pessoa(s)${newIn.length ? `. <b>${newIn.length} vieram de conta recém-criada (cara de conta laranja):</b> ${newIn.map(p => `${esc(p.from_name || '?')} ${dsSh(p.amount)} (${ageTxt(p)}${p.memo ? `, "${esc(p.memo)}"` : ''})`).join('; ')}` : ''}.`);
+  const poutT = (d.pix_out || []).reduce((t, p) => t + Number(p.amount), 0); if (poutT) add('i', `Mandou <b>${dsSh(poutT)}</b> por Pix em 30 dias.`);
+  const bug = src.filter(x => /erro do jogo|compra desfeita|devolvid/i.test(x.k)); if (bug.length) add('i', `Teve ${bug.reduce((t, x) => t + Number(x.n), 0)} devolução(ões) por erro do jogo (${dsSh(bug.reduce((t, x) => t + Number(x.net), 0))}), feitas pelo próprio jogo.`);
+  const cas = src.filter(x => /cassino|fichas|roleta|blackjack|caça|aposta|corrida/i.test(x.k)).reduce((t, x) => t + Number(x.net), 0); if (cas > Math.max(1e6, grew * 0.3)) add('y', `Ganhou <b>${dsSh(cas)}</b> em jogos e apostas: muito acima do normal para a casa.`);
+  const loss = src.filter(x => /com desconto/.test(x.k)).reduce((t, x) => t + Number(x.net), 0); if (loss > 1e6) add('i', `Vendeu ${dsSh(loss)} na hora com desconto por falta de armazém (perdendo dinheiro, não ganhando).`);
+  if (ageDays != null && ageDays < 7 && worth > 10e6) add('y', `Conta nova (${Math.max(1, Math.floor(ageDays))} dia(s)) e já com ${dsSh(worth)}.`);
+  const red = F.filter(f => f[0] === 'r').length, yel = F.filter(f => f[0] === 'y').length;
+  const [vt, vc, vtx] = red ? ['🔴 suspeito', 'red', 'Há sinal de trapaça ou bug: confira os itens em vermelho e o livro-caixa antes de agir.'] : yel ? ['🟡 vale observar', 'gold', 'Nada prova trapaça, mas há comportamento fora do comum.'] : ['🟢 limpo', 'green', 'O crescimento é explicado pelos lançamentos normais do jogo.'];
+  const ic = { r: '🔴', y: '🟡', i: '🔵' }, tabs = Object.entries(d.tabs || {}).sort((x, y) => y[1] - x[1]), tabT = tabs.reduce((t, [, n]) => t + Number(n), 0) || 1;
+  const tbl = (head, rows, empty) => `<div class="ad-tablewrap"><table class="ad-xl"><thead><tr>${head.map(h => `<th${/^\./.test(h) ? ' class="num"' : ''}>${h.replace(/^\./, '')}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${head.length}" class="muted">${empty}</td></tr>`}</tbody></table></div>`;
+  box.innerHTML = `<div class="ad-ds">
+    <header class="ad-ds__head ad-ds__head--${vc}"><div><h3>${esc(name)} ${status(id)}</h3><p class="small">${dsSh(worth)} de patrimônio · conta de ${ageDays == null ? '?' : `${Math.floor(ageDays)} dia(s)`} · save de ${sv?.updated_at ? hm(sv.updated_at) : '—'} · ${int(d.n)} lançamentos em ${nd} dias</p></div>
+      <div class="ad-ds__verdict"><b>${vt}</b><small>${vtx}</small></div><span class="ad-sheet__acts"><button class="btn btn--gold btn--xs" data-vg-user="${esc(id)}">ficha e ações</button><button class="btn btn--glass btn--xs" data-dj-open="${esc(id)}">diário completo</button></span></header>
+    <section><h4>o que a análise encontrou</h4><ul class="ad-ds__find">${F.map(([lv, t]) => `<li class="is-${lv}">${ic[lv]} ${t}</li>`).join('') || '<li>Nada a apontar.</li>'}</ul></section>
+    <div class="ad-ds__grid">
+      <section><h4>onde está o patrimônio</h4>${parts.map(([k, v]) => `<div class="ad-ds__bar"><span>${esc(k)}</span><i style="--w:${Math.max(1, Math.round(Math.abs(v) / pos * 100))}%" class="${v < 0 ? 'is-neg' : ''}"></i><b class="${v < 0 ? 'bad' : ''}">${dsSh(v)}</b></div>`).join('')}</section>
+      <section><h4>como cresceu, dia a dia</h4>${tbl(['dia', '.patrimônio', '.dinheiro', '.horas com jogo aberto', '.lançamentos'], days.map(x => `<tr><td>${new Date(x.day + 'T12:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</td><td class="num">${dsSh(x.worth)}</td><td class="num ${Number(x.money) < 0 ? 'bad' : ''}">${dsSh(x.money)}</td><td class="num${Number(x.hours) >= 20 ? ' bad' : ''}">${x.hours} h</td><td class="num">${int(x.n)}</td></tr>`), 'sem movimento')}</section>
+      <section><h4>de onde vem e para onde vai o dinheiro do bolso</h4>${tbl(['atividade', '.entrou', '.saiu', '.vezes'], src.slice(0, 14).map(x => `<tr><td title="${esc(x.ex)}">${esc(x.k)}</td><td class="num good">${Number(x.in) ? dsSh(x.in) : ''}</td><td class="num bad">${Number(x.out) ? dsSh(x.out) : ''}</td><td class="num">${int(x.n)}</td></tr>`), 'sem lançamentos')}</section>
+      <section><h4>onde ele passa o tempo</h4>${tabs.map(([t, n]) => `<div class="ad-ds__bar"><span>${esc(tela(t))}</span><i style="--w:${Math.max(1, Math.round(n / tabT * 100))}%"></i><b>${Math.round(n / tabT * 100)}%</b></div>`).join('') || '<p class="muted small">sem dados</p>'}</section>
+      <section><h4>Pix (30 dias)</h4>${tbl(['quando', 'de / para', '.valor', 'mensagem'], [...pin.map(p => ({ ...p, w: 'de', who: p.from_name, wid: p.from_id })), ...(d.pix_out || []).map(p => ({ ...p, w: 'para', who: p.to_name, wid: p.to_id }))].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(p => `<tr${p.w === 'de' && newIn.includes(p) ? ' class="ad-alert"' : ''}><td>${hm(p.at)}</td><td>${p.w} <a href="#" data-vg-user="${esc(p.wid)}">${esc(p.who || '?')}</a></td><td class="num ${p.w === 'de' ? 'good' : 'bad'}">${dsSh(p.amount)}</td><td>${esc(p.memo || '')}</td></tr>`), 'nenhum Pix')}</section>
+      <section><h4>furos: dinheiro sem lançamento</h4>${tbl(['quando', 'tela', '.valor'], (d.gaps || []).map(g => `<tr class="ad-alert"><td>${hm(g.at)}</td><td>${esc(tela(g.tab || ''))}</td><td class="num">${sgn(Number(g.val))}</td></tr>`), 'nenhum furo 👍')}</section>
+    </div>
+    <section><h4>maiores lançamentos</h4>${tbl(['quando', 'tela', 'o que', '.valor', '.saldo depois'], (d.big || []).map(x => `<tr><td>${hm(x.at)}</td><td>${esc(tela(x.tab || ''))}</td><td>${esc(x.txt || '')}</td><td class="num">${sgn(Number(x.val))}</td><td class="num">${dsSh(x.money)}</td></tr>`), 'nada')}</section></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ds]'); if (b) { e.preventDefault(); dossie(b.dataset.ds); }
+  if (e.target.closest('#ad-ds-reload')) loadDestaques(true);
+  if (e.target.closest('#ad-ds-go')) { const q = ($('#ad-ds-q').value || '').trim().toLowerCase(), u = users.find(x => (x.name || '').toLowerCase() === q) || users.find(x => (x.name || '').toLowerCase().includes(q)); if (u) dossie(u.user_id); else toast('Jogador não encontrado.', true); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'ad-ds-h') loadDestaques(true); if (e.target.id === 'ad-ds-days' && dsCur) dossie(dsCur); });
+document.addEventListener('keydown', e => { if (e.target.id === 'ad-ds-q' && e.key === 'Enter') $('#ad-ds-go').click(); });
