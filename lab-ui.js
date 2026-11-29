@@ -3,6 +3,7 @@
 import * as LB from './lab.js';
 import * as Auth from './auth.js';
 import * as NG from './negocios.js';
+import { bizTile, addInfo } from './mina-ui.js';
 import { copSVG } from './prisao.js';
 import { G, $, esc, brl, int, say, save, note, confetti, every } from './store.js';
 
@@ -55,18 +56,15 @@ const how = () => `
   <details class="lab-how"><summary>🕶️ Sigilo</summary>
     <p>Só existe um laboratório no jogo. Ninguém sabe quem é o dono: a vitrine diz só se está à venda, e a compra, a produção, as vendas e as trocas com Fórmula nunca viram notícia nem aparecem no perfil público. O laboratório não entra no patrimônio (não existe no papel). Passar o ponto devolve ${Math.round(LB.RESALE * 100)}% do investido, em dinheiro sujo.</p></details>`;
 
-export function shopCard() {
-  const s = G.S, isMe = mine();
-  const status = !st.loaded ? 'procurando o contato…' : !st.ok ? (st.v === 'login' ? 'entre com uma conta para ver' : 'o contato não atende agora, tente mais tarde')
-    : st.v === 'mine' ? '<b class="good">é seu</b>' : st.v === 'taken' ? '<b class="bad">o ponto já tem dono</b> <small class="muted">(ninguém sabe quem)</small>' : '<b class="good">ponto livre: à venda</b>';
-  return `<article class="glass lab-card${isMe ? ' is-own' : ''}"><div class="lab-photo" aria-hidden="true"><span>⚗️</span><i>F</i></div>
-    <div><span class="lab-tag">único no jogo · dono anônimo</span><h3>Laboratório Clandestino</h3>
-      <p class="lab-lead">Um barracão no fundo de um sítio, um professor de química sem emprego e uma fórmula de defensivo melhor que a das multinacionais. As lavouras do 21 World pagam caro pela Fórmula e ninguém pergunta de onde ela vem. A Polícia Federal pergunta.</p>
-      ${how()}
-      <p class="small">${status}</p><p class="price">${brl(LB.PRICE)}</p>
-      ${st.ok && st.v === 'free' ? `<button class="btn btn--gold" data-lab="buy">comprar o ponto</button>` : st.v === 'login' ? '<p class="small bad">Entre com uma conta para comprar.</p>' : ''}
-      ${s?.lab && isMe ? '<p class="small">Administre na aba <b>negócios</b>.</p>' : ''}</div></article>`;
-}
+const status = () => !st.loaded ? 'procurando o contato…' : !st.ok ? (st.v === 'login' ? 'entre com uma conta para ver' : 'o contato não atende agora, tente mais tarde')
+  : st.v === 'mine' ? '<b class="good">é seu</b>' : st.v === 'taken' ? '<b class="bad">o ponto já tem dono</b> <small class="muted">(ninguém sabe quem)</small>' : '<b class="good">ponto livre: à venda</b>';
+export const shopCard = () => bizTile({ id: 'lab', img: 'linear-gradient(135deg, #4d7c0f, #0d1a0b)', icon: '⚗️', color: '#84cc16', badge: 'único · dono anônimo', title: 'Laboratório Clandestino',
+  short: 'Faz a Fórmula, que barateia o plantio. Pode vender no dinheiro sujo, com a Polícia Federal atrás.', status: status(), price: brl(LB.PRICE), own: !!mine(), sold: st.ok && st.v === 'taken' });
+addInfo('lab', () => ({ title: '⚗️ Laboratório Clandestino', body: `<p class="lab-lead">Um barracão no fundo de um sítio, um professor de química sem emprego e uma fórmula de defensivo melhor que a das multinacionais. As lavouras do 21 World pagam caro pela Fórmula e ninguém pergunta de onde ela vem. A Polícia Federal pergunta.</p>
+    ${how()}
+    <p class="small">${status()}</p><p class="price">${brl(LB.PRICE)}</p>
+    ${st.ok && st.v === 'free' ? `<button class="btn btn--gold" data-lab="buy">comprar o ponto</button>` : st.v === 'login' ? '<p class="small bad">Entre com uma conta para comprar.</p>' : ''}
+    ${G.S?.lab && mine() ? '<p class="small">Administre na aba <b>negócios</b>.</p>' : ''}` }));
 
 // ---------- painel do dono ----------
 export function ownCard() {
@@ -99,7 +97,7 @@ export function ownCard() {
       <tr><td>${int(out)} galões de ${LB.GRADES[g].name}</td><td class="good">+${brl(est)}</td></tr><tr><td>custo fixo e vigilância</td><td class="bad">−${brl(fixed)}</td></tr>
       <tr><td>princípio ativo, solvente e galões</td><td class="bad">−${brl(L.pur ? out * LB.REAGENT : 0)}</td></tr><tr class="is-tot"><td><b>resultado em dinheiro sujo</b></td><td class="${est - cost >= 0 ? 'good' : 'bad'}"><b>${brl(est - cost)}</b></td></tr></table>
     <div class="row lab-wrap">${nx ? `<button class="btn btn--gold btn--sm" data-lab="up"${sealed ? ' disabled' : ''}>reformar: ${esc(nx.name)} (${brl(nx.price)})</button>` : ''}
-      <button class="btn btn--glass btn--sm" data-lab="sell">passar o ponto (${brl(Math.round(L.invested * LB.RESALE))} sujo)</button><button class="btn btn--glass btn--sm" data-loja-go="empresas">como funciona</button></div>
+      <button class="btn btn--glass btn--sm" data-lab="sell">passar o ponto (${brl(Math.round(L.invested * LB.RESALE))} sujo)</button><button class="btn btn--glass btn--sm" data-info="lab">como funciona</button></div>
   </div></article>`;
 }
 
@@ -170,6 +168,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-lab]'); if (!b) return;
   const s = G.S, a = b.dataset.lab, sb = Auth.sbClient();
   if (a === 'buy') {
+    $('#dlg-uniq')?.close();
     if (s.money < LB.PRICE) return say(`Você precisa de ${brl(LB.PRICE)} para comprar o ponto.`, true);
     if (!confirm(`Comprar o Laboratório Clandestino por ${brl(LB.PRICE)}?\n\nVocê recebe o ${LB.LEVELS[1].name} (${LB.LEVELS[1].cap} galões por mês). Ninguém vai saber que é seu, mas a Polícia Federal vai procurar. Leia "como funciona" antes.`)) return;
     b.disabled = true; await Auth.push();

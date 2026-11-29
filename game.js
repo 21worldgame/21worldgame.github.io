@@ -815,13 +815,14 @@ function renderMaq(s) {
 
 // ---------- loja unificada: carros, pesados, máquinas, galpões, empresas e Feirão 21 ----------
 let lojaCat = 'carros';
+const uniqueShop = () => `<h3>⭐ únicas no jogo</h3><div class="biz-grid">${MIU.shopCard()}${LBU.shopCard()}</div>`;
 function renderLoja(c) {
   if (c) lojaCat = c;
   document.querySelectorAll('[data-loja]').forEach(b => b.classList.toggle('is-on', b.dataset.loja === lojaCat));
   document.querySelectorAll('[data-lojap]').forEach(p => { p.hidden = p.dataset.lojap !== lojaCat; });
   if (lojaCat === 'carros' || lojaCat === 'pesados' || lojaCat === 'agro' || lojaCat === 'mina') renderCarros();
   if (lojaCat === 'galpoes') $('#loja-wh').innerHTML = NGU.whHTML();
-  if (lojaCat === 'empresas') $('#loja-biz').innerHTML = MIU.shopCard() + LBU.shopCard() + NGU.shopHTML();
+  if (lojaCat === 'empresas') $('#loja-biz').innerHTML = uniqueShop() + NGU.shopHTML();
   if (lojaCat === 'feirao') SHUI.render();
   if (lojaCat === 'escudo') $('#loja-escudo').innerHTML = NGU.escudoHTML();
 }
@@ -1118,7 +1119,7 @@ function feiraSell() {
 G.onLobby = l => { TUI.attach(l); CHUI.attach(l); SHUI.attach(l); LEU.attach(l); };
 G.onAuctionMsg = d => LEU.onMsg(d);
 G.mineOwnCard = () => MIU.ownCard() + LBU.ownCard();
-G.mineShopCard = () => MIU.shopCard() + LBU.shopCard();
+G.mineShopCard = () => uniqueShop();
 G.onShopMsg = (d, peer) => SHUI.onMsg(d, peer);
 G.onPeers = () => { if (currentTab === 'inventario') renderInv(); SHUI.onPeers(); };
 document.addEventListener('submit', e => { if (e.target.id === 'tr-chat-form') { e.preventDefault(); TUI.chat(); } });
@@ -1877,7 +1878,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 366;
+const APP_VERSION = 367;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;

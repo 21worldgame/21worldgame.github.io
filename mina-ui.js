@@ -57,18 +57,32 @@ function reqLines() {
   ];
 }
 const reqHTML = () => `<details class="biz-risk" open><summary>📋 requisitos para começar a minerar</summary><ol class="small">${reqLines().map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
-export function shopCard() {
-  const s = G.S, taken = owner.ok && owner.id, isMe = mine();
-  const status = !owner.loaded ? 'consultando o cartório…' : !owner.ok ? 'a mineradora está em vistoria: volta à venda em breve'
-    : isMe ? 'é sua' : taken ? `dono atual: <b>${esc(owner.name || 'um jogador')}</b>` : '<b class="good">à venda: ninguém é dono</b>';
-  return `<article class="glass mina-card${isMe ? ' is-own' : ''}"><div class="mina-photo" style="--img:url(assets/mina-ouro.webp)"><span class="mina-art mina-art--sm" aria-hidden="true">⛏️<span>Au</span></span></div>
-    <div><span class="mina-tag">única no jogo inteiro</span><h3>${MI.MINE.name}</h3>
-      <p class="muted small">Só existe uma mineradora no 21 World, com usina de ${int(MI.PLANT_T)} t por mês. Para minerar o dono precisa comprar a <b>frota na loja 21</b> (perfuratriz, escavadeira, pá-carregadeira e caminhões) e contratar equipes. Só começa a sondar com a <b>frota completa</b>. Custos altíssimos: ${brl(MI.MINE.upkeep)} fixos por mês + ${brl(MI.MINE.crew)} por equipe de mineiros + ${Math.round(MI.FLEET_PCT * 100)}% do valor da frota por mês (operadores, manutenção pesada, pneus) + diesel e explosivos por tonelada; paga CFEM e impostos sobre o ouro. O ouro é vendido pelo preço real do dia. <b>Achar ouro leva tempo</b>: as perfuratrizes levam <b>7 dias furando a rocha</b> até a camada do veio e o laboratório de geologia só libera o laudo das amostras <b>aos domingos</b>; até lá a mina só gasta. O tamanho do veio só se sabe no laudo, e cada quilo vale o preço real do ouro.</p>
-      ${reqHTML()}
-      <p class="small">${status}</p><p class="price">${brl(MI.MINE.price)}</p>
-      ${!owner.ok || taken ? '' : Auth.account() ? `<button class="btn btn--gold" data-mina="buy">comprar a mineradora</button>` : '<p class="small bad">Entre com uma conta para comprar a mina.</p>'}
-      <h5 class="mina-h">equipamentos da mina <small class="muted">(vendidos na loja 21, aba mineração)</small></h5>${gallery(null)}</div></article>`;
+// ---------- empresas únicas na vitrine (mina e laboratório): card no padrão das marcas; as informações abrem no clique ----------
+export function bizTile({ id, img, icon, color, badge, title, short, status, price, own, sold }) {
+  return `<article class="shopcard biz-tile${own ? ' is-own' : sold ? ' is-sold' : ''}"><div class="shopcard__photo" style="--img:${img};--c:${color}">${icon ? `<span class="shopcard__icon" aria-hidden="true">${icon}</span>` : ''}<span class="shopcard__badge${own ? ' shopcard__badge--gold' : ''}">${own ? 'é sua' : badge}</span></div>
+    <div class="shopcard__body"><h4><button type="button" class="biz-tile__open" data-info="${id}" aria-haspopup="dialog">${title}</button></h4><p class="small muted">${short}</p><p class="small">${status}</p>
+      <div class="shopcard__buy"><span class="shopcard__price">${price}</span><span class="btn btn--glass btn--sm" aria-hidden="true">ver detalhes</span></div></div></article>`;
 }
+const INFO = {};   // id -> () => { title, body }; cada empresa única registra a sua
+export const addInfo = (id, fn) => { INFO[id] = fn; };
+function openInfo(id) {
+  let d = $('#dlg-uniq'); if (!d) { d = document.createElement('dialog'); d.id = 'dlg-uniq'; d.className = 'dlg uniq-dlg'; d.setAttribute('aria-labelledby', 'uniq-t'); document.body.append(d); }
+  const { title, body } = INFO[id]();
+  d.innerHTML = `<div class="uniq-dlg__top"><h2 id="uniq-t">${title}</h2><button type="button" class="btn btn--glass btn--sm" data-uniq-close>fechar</button></div>${body}`;
+  d.onclick = e => { if (e.target === d || e.target.closest('[data-uniq-close], [data-loja-go]')) d.close(); };
+  d.showModal(); d.scrollTop = 0;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-info]'); if (b) openInfo(b.dataset.info); });
+
+const status = () => !owner.loaded ? 'consultando o cartório…' : !owner.ok ? 'a mineradora está em vistoria: volta à venda em breve'
+  : mine() ? '<b class="good">é sua</b>' : owner.id ? `dono atual: <b>${esc(owner.name || 'um jogador')}</b>` : '<b class="good">à venda: ninguém é dono</b>';
+export const shopCard = () => bizTile({ id: 'mina', img: 'url(assets/mina-ouro.webp)', color: '#b45309', badge: 'única no jogo', title: MI.MINE.name,
+  short: 'Mina de ouro: precisa de frota completa e equipes. O ouro sai pelo preço real do dia.', status: status(), price: brl(MI.MINE.price), own: !!mine(), sold: !!(owner.ok && owner.id && !mine()) });
+addInfo('mina', () => ({ title: `⛏️ ${MI.MINE.name}`, body: `<p class="muted small">Só existe uma mineradora no 21 World, com usina de ${int(MI.PLANT_T)} t por mês. Para minerar o dono precisa comprar a <b>frota na loja 21</b> (perfuratriz, escavadeira, pá-carregadeira e caminhões) e contratar equipes. Só começa a sondar com a <b>frota completa</b>. Custos altíssimos: ${brl(MI.MINE.upkeep)} fixos por mês + ${brl(MI.MINE.crew)} por equipe de mineiros + ${Math.round(MI.FLEET_PCT * 100)}% do valor da frota por mês (operadores, manutenção pesada, pneus) + diesel e explosivos por tonelada; paga CFEM e impostos sobre o ouro. O ouro é vendido pelo preço real do dia. <b>Achar ouro leva tempo</b>: as perfuratrizes levam <b>7 dias furando a rocha</b> até a camada do veio e o laboratório de geologia só libera o laudo das amostras <b>aos domingos</b>; até lá a mina só gasta. O tamanho do veio só se sabe no laudo, e cada quilo vale o preço real do ouro.</p>
+    ${reqHTML()}
+    <p class="small">${status()}</p><p class="price">${brl(MI.MINE.price)}</p>
+    ${!owner.ok || owner.id ? '' : Auth.account() ? `<button class="btn btn--gold" data-mina="buy">comprar a mineradora</button>` : '<p class="small bad">Entre com uma conta para comprar a mina.</p>'}
+    <h5 class="mina-h">equipamentos da mina <small class="muted">(vendidos na loja 21, aba mineração)</small></h5>${gallery(null)}` }));
 export function ownCard() {
   if (!mine()) return '';
   const m = G.S.mina, gp = G.S.prices.ouro || MI.GOLD, f = MI.fleet(G.S), cap = MI.capacity(G.S), lack = MI.missing(G.S), grade = m.grade || 1.5;
@@ -99,6 +113,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-mina]'); if (!b) return;
   const s = G.S, a = b.dataset.mina, sb = Auth.sbClient();
   if (a === 'buy') {
+    $('#dlg-uniq')?.close();   // avisos e o resultado aparecem na página, não atrás da janela
     if (s.money < MI.MINE.price) return say(`Você precisa de ${brl(MI.MINE.price)} para comprar a mineradora.`, true);
     if (!confirm(`Comprar a ${MI.MINE.name} por ${brl(MI.MINE.price)}? É a única do jogo.\n\nREQUISITOS PARA COMEÇAR A MINERAR\n${reqLines().map((l, i) => `${i + 1}. ${l}`).join('\n')}`)) return;
     b.disabled = true;

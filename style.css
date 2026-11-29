@@ -2066,13 +2066,9 @@ tbody tr:hover { background: color-mix(in oklab, var(--color-ink) 4%, transparen
 @media (max-width: 40rem) { .lei__horse { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } }
 
 /* mina de ouro */
-.mina-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(250, 204, 21, .55);
-  background: radial-gradient(ellipse at 0% 0%, rgba(250, 204, 21, .3), transparent 55%), linear-gradient(160deg, #1c1408, #0b0f19); box-shadow: 0 0 40px -12px rgba(250, 204, 21, .6); }
-.mina-card h3 { margin: 4px 0; font: 900 1.5rem/1.1 var(--font-display); color: #fde047; } .mina-card.is-own { box-shadow: 0 0 0 2px #facc15, 0 0 40px -10px rgba(250, 204, 21, .8); }
 .mina-art { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 22px; background: radial-gradient(circle at 35% 30%, #fde68a, #b45309); font-size: 2.6rem; position: relative; box-shadow: 0 10px 30px -10px rgba(250, 204, 21, .8); }
 .mina-art span { position: absolute; right: 6px; bottom: 4px; font: 900 .9rem/1 var(--font-display); color: #451a03; } .mina-art--sm { width: 64px; height: 64px; font-size: 1.8rem; border-radius: 16px; }
 .mina-tag { display: inline-block; padding: 2px 10px; border-radius: 99px; background: rgba(250, 204, 21, .2); color: #fde047; font: 800 .72rem/1.5 var(--font-body); text-transform: uppercase; letter-spacing: .06em; }
-@media (max-width: 40rem) { .mina-card { grid-template-columns: minmax(0, 1fr); } }
 
 /* cards da loja com foto (galpões, barracões, empresas) */
 .shopcard { display: grid; grid-template-rows: auto 1fr; border-radius: 18px; overflow: hidden; border: 1px solid var(--glass-edge); background: linear-gradient(170deg, #111827, #070b14); transition: transform .2s var(--ease-out), box-shadow .2s, border-color .2s; }
@@ -2087,9 +2083,6 @@ tbody tr:hover { background: color-mix(in oklab, var(--color-ink) 4%, transparen
 .shopcard__photo:not(:has(.biz-logo)) + .shopcard__body { padding-top: 14px; }
 .shopcard__buy { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
 .shopcard__price { font: 900 1.35rem/1 var(--font-display); color: #facc15; text-shadow: 0 0 18px rgba(250, 204, 21, .35); }
-.mina-photo { position: relative; width: 240px; min-height: 180px; border-radius: 16px; background: var(--img) center / cover; box-shadow: inset 0 0 0 1px rgba(250, 204, 21, .4); }
-.mina-photo .mina-art { position: absolute; left: 10px; bottom: 10px; }
-@media (max-width: 40rem) { .mina-photo { width: 100%; } }
 .shopcard__photo[style*="--c"] { background: linear-gradient(180deg, transparent 45%, rgba(7, 11, 20, .95)), linear-gradient(135deg, color-mix(in oklab, var(--c) 55%, transparent), transparent 70%), var(--img) center / cover; }
 
 /* fotos reais dos animais */
@@ -4204,10 +4197,6 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 @media (max-width: 640px) { .bo-mid { grid-template-columns: 1fr; } .bo-wheel { margin: 0 auto; } }
 
 /* ---------- laboratório clandestino (lab-ui.js): verde-ácido no escuro ---------- */
-.lab-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(132, 204, 22, .5);
-  background: radial-gradient(ellipse at 0% 0%, rgba(132, 204, 22, .22), transparent 55%), linear-gradient(160deg, #0d1a0b, #070b10); box-shadow: 0 0 40px -14px rgba(132, 204, 22, .6); }
-.lab-card h3 { margin: 4px 0; font: 900 1.5rem/1.1 var(--font-display); color: #bef264; } .lab-card.is-own { box-shadow: 0 0 0 2px #84cc16, 0 0 40px -10px rgba(132, 204, 22, .8); }
-@media (max-width: 40rem) { .lab-card { grid-template-columns: minmax(0, 1fr); } }
 .lab-photo { position: relative; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 22px; background: radial-gradient(circle at 35% 30%, #d9f99d, #3f6212); font-size: 2.6rem; box-shadow: 0 10px 30px -10px rgba(132, 204, 22, .8); }
 .lab-photo i { position: absolute; right: 7px; bottom: 5px; font: 900 .95rem/1 var(--font-display); font-style: normal; color: #1a2e05; } .lab-photo--sm { width: 64px; height: 64px; font-size: 1.8rem; border-radius: 16px; }
 .lab-own { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; border: 1px solid rgba(132, 204, 22, .35); }
@@ -4236,3 +4225,11 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 @media (prefers-reduced-motion: reduce) { .lab-heat i { transition: none; } }
 /* boleta: regras recolhidas para sobe/desce ficarem ao lado do gráfico */
 .tr-rules { margin-top: 4px; } .tr-rules summary { cursor: pointer; color: var(--muted, #94a3b8); font-weight: 700; } .tr-rules[open] summary { margin-bottom: 4px; }
+/* empresas únicas: o card inteiro é o botão que abre as informações */
+.biz-tile { position: relative; cursor: pointer; }
+.biz-tile__open { all: unset; cursor: pointer; } .biz-tile__open::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.biz-tile:has(.biz-tile__open:focus-visible) { outline: 2px solid #facc15; outline-offset: 2px; }
+.uniq-dlg { width: min(56rem, calc(100% - 32px)); overflow-y: auto; }
+.uniq-dlg__top { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 8px; }
+.uniq-dlg .lab-how { overflow-x: auto; min-width: 0; }
+@media (max-width: 40rem) { .uniq-dlg .lab-t td { white-space: normal; padding: 4px 3px; font-size: .74rem; } .uniq-dlg .lab-t thead td { text-transform: none; letter-spacing: 0; } .uniq-dlg .lab-g { padding-inline: 5px; } }
