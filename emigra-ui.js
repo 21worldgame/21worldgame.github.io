@@ -64,33 +64,82 @@ function stepHTML(x) {
   }
   return `<li class="em-step${x.ok ? ' is-ok' : ''}"><span class="em-step__i">${ico}</span><div><h4>${t} ${st}</h4><p class="small muted">${d}</p>${act}</div></li>`;
 }
-// lista de todos os países em planilha: busca por nome, cidade ou moeda e filtro por continente
+// buscador de países: busca (sem acento) por país, cidade ou moeda, abas por continente, ordem, 12 por página e a ficha do país escolhido
 const REG = { Africa: 'África', Americas: 'Américas', Asia: 'Ásia', Europe: 'Europa', Oceania: 'Oceania' };
-const TIER_TXT = { A: 'rico', B: 'renda média', C: 'renda média-baixa', D: 'pobre' };
-const pf = { q: '', reg: '', ok: false };
-const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-function paisRows() {
-  const worth = L.netWorth(G.S), cartaOk = !!(row?.carta === 'assinada'), busy = row?.visto === 'pedido' || row?.visto === 'assinada', q = fold(pf.q);
-  const list = Object.entries(EM.COUNTRIES).filter(([k, P]) => (!pf.reg || P.region === pf.reg) && (!q || fold(`${P.name} ${P.city} ${P.cur}`).includes(q)) && (!pf.ok || worth >= P.min));
-  return list.map(([k, P]) => { const okW = worth >= P.min, can = cartaOk && okW && !busy;
-    return `<tr${row?.pais === k && busy ? ' class="is-on"' : ''}><td>${flag(k)} <b>${esc(P.name)}</b><br><small class="muted">${esc(P.city)} · ${esc(REG[P.region] || P.region)}</small></td><td>${esc(P.cur)}</td>
-      <td>${'⭐'.repeat(P.diff)}<br><small class="muted">${TIER_TXT[P.tier] || ''}</small></td><td class="num">×${String(P.pay).replace('.', ',')}</td><td class="num">×${String(P.life).replace('.', ',')}</td>
-      <td class="num">${reais(P.visa)}</td><td class="num ${okW ? 'good' : 'bad'}">${reais(P.min)}</td>
-      <td>${can ? `<button class="btn btn--gold btn--xs" data-em="visto" data-pais="${k}">pedir visto</button>` : `<small class="muted">${!cartaOk ? 'falta a carta' : !okW ? 'patrimônio baixo' : 'já há pedido'}</small>`}</td></tr>`; }).join('')
-    || '<tr><td colspan="8" class="muted">Nenhum país com esse filtro.</td></tr>';
+const TIER_TXT = { A: 'país rico', B: 'renda média', C: 'renda média-baixa', D: 'país pobre' };
+const SORTS = { nome: 'nome (A a Z)', facil: 'mais fácil primeiro', barato: 'visto mais barato', salario: 'maior salário', alcance: 'cabe no meu patrimônio primeiro' };
+const PER = 12;
+// índice da busca (montado uma vez): país, cidade, código e nome da moeda em português ("euro", "iene", "peso argentino")
+const CUR_PT = (() => { try { return new Intl.DisplayNames('pt-BR', { type: 'currency' }); } catch { return null; } })(), IDX = {};
+const idx = (k, P) => (IDX[k] ??= fold(`${P.name} ${P.city} ${P.cur} ${CUR_PT?.of(P.cur) || ''} ${k}`));
+const pf = { q: '', reg: '', ok: false, sort: 'nome', page: 0, sel: null };
+const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const moneyIn = (v, cur) => { try { const x = v / (FX[cur] || 1); return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: cur, minimumFractionDigits: 0, maximumFractionDigits: Math.abs(x) < 100 && (FX[cur] || 1) >= 0.1 ? 2 : 0 }).format(x); } catch { return reais(v); } };
+function found() {
+  const worth = L.netWorth(G.S), q = fold(pf.q).trim();
+  let list = Object.entries(EM.COUNTRIES).filter(([k, P]) => (!pf.reg || P.region === pf.reg) && (!pf.ok || worth >= P.min)
+    && (!q || idx(k, P).includes(q)));
+  const by = { nome: (a, b) => a[1].name.localeCompare(b[1].name, 'pt'), facil: (a, b) => a[1].diff - b[1].diff || b[1].pay / b[1].life - a[1].pay / a[1].life,
+    barato: (a, b) => a[1].visa - b[1].visa || a[1].min - b[1].min, salario: (a, b) => b[1].pay - a[1].pay, alcance: (a, b) => (worth >= b[1].min) - (worth >= a[1].min) || a[1].min - b[1].min }[pf.sort];
+  if (q) list.sort((a, b) => (fold(b[1].name).startsWith(q) - fold(a[1].name).startsWith(q)) || by(a, b)); else list.sort(by);   // quem começa com o que foi digitado vem primeiro
+  return list;
 }
+function ficha(k) {
+  const P = EM.COUNTRIES[k]; if (!P) return '<div class="em-ficha is-empty"><p class="muted">Escolha um país na lista para ver a ficha.</p></div>';
+  const worth = L.netWorth(G.S), okW = worth >= P.min, cartaOk = row?.carta === 'assinada', busy = row?.visto === 'pedido' || row?.visto === 'assinada', can = cartaOk && okW && !busy;
+  const prato = EM.JOBS.lavador.usd * P.pay * FX.USD, life = EM.LIFE_USD * P.life * FX.USD;
+  const why = !cartaOk ? 'Peça antes a carta do prefeito (passo 4).' : !okW ? `Falta ${reais(P.min - worth)} de patrimônio para o consulado aceitar o pedido.` : row?.pais === k && busy ? 'O seu pedido de visto é para este país.' : 'Já existe um pedido de visto em andamento.';
+  return `<div class="em-ficha">${flag(k, 'em-flag em-flag--big')}<h4>${esc(P.name)}</h4><p class="small muted">chegada em <b>${esc(P.city)}</b> · ${esc(REG[P.region] || P.region || '')} · ${TIER_TXT[P.tier] || ''}</p>
+    <p class="small">${esc(P.look)}</p>
+    <dl class="em-dl"><dt>moeda</dt><dd>${esc(P.cur)} <small class="muted">1 = R$ ${FX[P.cur] >= 0.1 ? FX[P.cur].toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : FX[P.cur].toLocaleString('pt-BR', { maximumSignificantDigits: 3 })}</small></dd>
+      <dt>dificuldade</dt><dd>${'⭐'.repeat(P.diff)}</dd>
+      <dt>1º emprego</dt><dd>${moneyIn(prato, P.cur)} por prato lavado</dd>
+      <dt>albergue e comida</dt><dd>${moneyIn(life, P.cur)} por mês</dd>
+      <dt>taxa consular</dt><dd>${reais(P.visa)}</dd>
+      <dt>patrimônio mínimo</dt><dd class="${okW ? 'good' : 'bad'}">${reais(P.min)}</dd></dl>
+    ${can ? `<button class="btn btn--gold" data-em="visto" data-pais="${k}">pedir visto para ${esc(P.name)}</button>` : `<p class="small ${row?.pais === k && busy ? 'good' : 'muted'}">${why}</p>`}</div>`;
+}
+function results() {
+  const list = found(), pages = Math.max(1, Math.ceil(list.length / PER)); pf.page = Math.min(pf.page, pages - 1);
+  const worth = L.netWorth(G.S), page = list.slice(pf.page * PER, pf.page * PER + PER);
+  if (!pf.sel || !EM.COUNTRIES[pf.sel]) pf.sel = page[0]?.[0] || null;   // sem escolha: o primeiro da página
+  const nums = Array.from({ length: pages }, (_, i) => i).filter(i => i === 0 || i === pages - 1 || Math.abs(i - pf.page) <= 1);
+  const pager = pages < 2 ? '' : `<nav class="em-pager"><button class="btn btn--glass btn--xs" data-emp="${pf.page - 1}" ${pf.page ? '' : 'disabled'}>‹</button>${nums.map((i, j) => `${j && i - nums[j - 1] > 1 ? '<span class="muted">…</span>' : ''}<button class="btn btn--xs ${i === pf.page ? 'btn--gold' : 'btn--glass'}" data-emp="${i}">${i + 1}</button>`).join('')}<button class="btn btn--glass btn--xs" data-emp="${pf.page + 1}" ${pf.page < pages - 1 ? '' : 'disabled'}>›</button></nav>`;
+  return `<div class="em-find__list"><p class="small muted">${list.length ? `${list.length} ${list.length === 1 ? 'país' : 'países'}${pages > 1 ? ` · página ${pf.page + 1} de ${pages}` : ''}` : 'Nenhum país encontrado. Tente outro nome, cidade ou moeda.'}</p>
+      <ul class="em-plist" role="listbox" aria-label="países">${page.map(([k, P]) => `<li role="option" aria-selected="${pf.sel === k}"><button type="button" class="em-pi${pf.sel === k ? ' is-on' : ''}" data-emsel="${k}">${flag(k)}<span><b>${esc(P.name)}</b><small>${esc(P.city)} · ${esc(P.cur)}</small></span><i class="${worth >= P.min ? 'good' : 'bad'}">${'⭐'.repeat(P.diff)}</i></button></li>`).join('')}</ul>${pager}</div>
+    ${ficha(pf.sel)}`;
+}
+const busyPais = () => ((row?.visto === 'pedido' || row?.visto === 'assinada') && EM.COUNTRIES[row?.pais] ? row.pais : null);
 function countriesHTML() {
-  const n = Object.keys(EM.COUNTRIES).length;
-  return `<h3>🌎 para onde você quer ir? <small class="muted">${n} países, cada um com a sua moeda</small></h3>
-    <p class="small muted">Salário e custo de vida são comparados com os Estados Unidos. País rico paga mais, mas cobra caro e pede mais patrimônio; país pobre é barato para entrar, mas quase não paga o imigrante.</p>
-    <div class="row em-filt"><input class="input input--s" id="em-q" placeholder="buscar país, cidade ou moeda" value="${esc(pf.q)}">
-      <select class="input input--s" id="em-reg"><option value="">todos os continentes</option>${Object.entries(REG).map(([k, v]) => `<option value="${k}"${pf.reg === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
-      <label class="small"><input type="checkbox" id="em-okw"${pf.ok ? ' checked' : ''}> só onde o meu patrimônio alcança</label></div>
-    <div class="em-tablewrap"><table class="em-xl"><thead><tr><th>país</th><th>moeda</th><th>dificuldade</th><th class="num">salário</th><th class="num">custo de vida</th><th class="num">taxa consular</th><th class="num">patrimônio mínimo</th><th></th></tr></thead><tbody id="em-pt">${paisRows()}</tbody></table></div>`;
+  const all = Object.values(EM.COUNTRIES), cnt = r => all.filter(P => P.region === r).length;
+  if (!pf.sel && busyPais()) pf.sel = busyPais();   // com pedido de visto: abre na ficha do país pedido
+  return `<section class="glass em-find"><div class="em-find__h"><h3>🌎 para onde você quer ir?</h3><small class="muted">${all.length} países, cada um com a sua moeda. Salário e custo de vida comparados com os Estados Unidos.</small></div>
+    <div class="em-find__bar"><label class="em-search"><span aria-hidden="true">🔎</span><input id="em-q" type="search" autocomplete="off" placeholder="buscar país, cidade ou moeda" value="${esc(pf.q)}" aria-label="buscar país"></label>
+      <select class="input input--s" id="em-sort" aria-label="ordem">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}"${pf.sort === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <label class="small em-okw"><input type="checkbox" id="em-okw"${pf.ok ? ' checked' : ''}> só onde o meu patrimônio alcança</label></div>
+    <div class="em-chips" role="tablist">${[['', `todos (${all.length})`], ...Object.entries(REG).map(([k, v]) => [k, `${v} (${cnt(k)})`])].map(([k, v]) => `<button type="button" role="tab" aria-selected="${pf.reg === k}" class="em-chip${pf.reg === k ? ' is-on' : ''}" data-emreg="${k}">${v}</button>`).join('')}</div>
+    <div class="em-find__body" id="em-res">${results()}</div></section>`;
 }
+const redraw = () => { const el = document.getElementById('em-res'); if (el) el.innerHTML = results(); };
 document.addEventListener('input', e => {
-  if (e.target.id === 'em-q') pf.q = e.target.value; else if (e.target.id === 'em-reg') pf.reg = e.target.value; else if (e.target.id === 'em-okw') pf.ok = e.target.checked; else return;
-  const tb = document.getElementById('em-pt'); if (tb) tb.innerHTML = paisRows();
+  if (e.target.id === 'em-q') { pf.q = e.target.value; pf.page = 0; pf.sel = null; }
+  else if (e.target.id === 'em-sort') { pf.sort = e.target.value; pf.page = 0; }
+  else if (e.target.id === 'em-okw') { pf.ok = e.target.checked; pf.page = 0; pf.sel = null; }
+  else return;
+  redraw();
+});
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-emreg]'); if (r) { pf.reg = r.dataset.emreg; pf.page = 0; pf.sel = null; document.querySelectorAll('[data-emreg]').forEach(b => { const on = b === r; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); }); return redraw(); }
+  const p = e.target.closest('[data-emp]'); if (p) { pf.page = Math.max(0, Number(p.dataset.emp) || 0); pf.sel = null; return redraw(); }
+  const s = e.target.closest('[data-emsel]'); if (s) { pf.sel = s.dataset.emsel; redraw(); if (matchMedia('(max-width: 760px)').matches) document.querySelector('.em-ficha')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+});
+// teclado na busca: setas escolhem o país, Enter abre a ficha
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'em-q' || !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+  const list = found(), i = Math.max(0, list.findIndex(([k]) => k === pf.sel));
+  if (e.key === 'Enter') { e.preventDefault(); return; }
+  e.preventDefault(); const j = Math.min(list.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)));
+  if (!list[j]) return; pf.sel = list[j][0]; pf.page = Math.floor(j / PER); redraw();
 });
 function declHTML(st) {
   const ok = st.every(x => x.ok), worth = L.netWorth(G.S), P = EM.COUNTRIES[row?.pais];
