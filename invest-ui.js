@@ -51,7 +51,8 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-inv-apply]');
   if (a) {
     const k = a.dataset.invApply, P = INV.PRODUCTS[k], amt = Math.floor(Number(document.querySelector(`[data-inv-amt="${k}"]`)?.value) || 0);
-    if (P.months && !confirm(`Aplicar ${brl(amt)} no ${P.name} por ${P.months} meses (${anos(P.months)} na cidade, vence em ${venc(P.months)})? Sair antes ${P.early ? `custa o rendimento e ${Math.round(P.early * 100)}% do valor` : 'custa o rendimento'}.`)) return;
+    const r = INV.rateNow(k, Live.now()), pr = `rende ${(r * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% ao mês`;   // taxa da hora do clique (a tela podia mostrar a de antes de um corte)
+    if (P.months && !confirm(`Aplicar ${brl(amt)} no ${P.name} por ${P.months} meses (${anos(P.months)} na cidade, vence em ${venc(P.months)})? Hoje ${pr}: no vencimento você recebe ${brl(INV.finalOf(k, amt, r))}. Sair antes ${P.early ? `custa o rendimento e ${Math.round(P.early * 100)}% do valor` : 'custa o rendimento'}.`)) return;
     const err = INV.apply(G.S, k, amt, worth(), Live.now()); if (err) return say(err[0].toUpperCase() + err.slice(1), true);
     note(`investimento: aplicação no ${P.name}`, -amt); say(`${brl(amt)} aplicados no ${P.name}.`); save(); G.render?.(); return;
   }
