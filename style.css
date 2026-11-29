@@ -4202,3 +4202,5 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .bo-list { margin: 6px 0 0; padding-left: 22px; max-height: 260px; overflow: auto; font-size: .9rem; }
 .bo-list .is-me { font-weight: 700; } .bo-list .is-win { color: var(--gold, #f5c451); font-weight: 800; }
 @media (max-width: 640px) { .bo-mid { grid-template-columns: 1fr; } .bo-wheel { margin: 0 auto; } }
+/* boleta: regras recolhidas para sobe/desce ficarem ao lado do gráfico */
+.tr-rules { margin-top: 4px; } .tr-rules summary { cursor: pointer; color: var(--muted, #94a3b8); font-weight: 700; } .tr-rules[open] summary { margin-bottom: 4px; }

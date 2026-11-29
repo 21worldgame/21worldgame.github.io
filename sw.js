@@ -1,6 +1,6 @@
 // Service worker do 21 World: abre rápido (arquivos do jogo em cache) e atualiza em segundo plano.
 // Nunca guarda chamadas do servidor (login, saves) nem do mapa: essas sempre vão para a rede.
-const VERSION = '21world-v363';
+const VERSION = '21world-v364';
 const CORE = ['./', 'index.html', 'style.css', 'tokens.css', 'base.css', 'game.js', 'pix.js', 'pro.js', 'pro-ui.js', 'mesa.js', 'vip.js', 'vip.css', 'cidade.js', 'cidade-ui.js', 'logic.js', 'store.js', 'progress.js', 'casino.js', 'table.js', 'bj.js',
   'avatar.js', 'net.js', 'auth.js', 'authrules.js', 'turnstile.js', 'devguard.js', 'ciclo.js', 'emigra.js', 'emigra-ui.js', 'paises.js', 'bolao.js', 'bolao-ui.js', 'live.js', 'prisao.js', 'tune.js', 'cfg.js', 'manifest.webmanifest', 'assets/brand/logo-mark.svg', 'assets/brand/logo-anim.svg', 'avisos.js', 'econ.js', 'econ-ui.js', 'invest.js', 'invest-ui.js', 'tempestade.js', 'ciber.js', 'gear.js', 'assets/brand/icon-192.png'];
 

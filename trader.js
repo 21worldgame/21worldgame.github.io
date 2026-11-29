@@ -82,7 +82,7 @@ function render() {
     $('#tr-price').className = `tr-price ${ch >= 0 ? 'good' : 'bad'}`;
     $('#tr-ch').textContent = `${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch).toFixed(2)}% em 1 h`; $('#tr-ch').className = ch >= 0 ? 'good' : 'bad';
     $('#tr-hl').textContent = vis.length ? `máx ${MESA.fmt(Math.max(...vis.map(c => c.h)))}  mín ${MESA.fmt(Math.min(...vis.map(c => c.l)))}` : '';
-    $('#tr-size').innerHTML = MESA.sizeHTML(amt, dur);
+    { const h = MESA.sizeHTML(amt, dur), el = $('#tr-size'); if (el.dataset.h !== h) { const open = el.querySelector('details')?.open; el.dataset.h = h; el.innerHTML = h; if (open) el.querySelector('details').open = true; } }   // redesenha só se mudou: não fecha as regras abertas
     $('#tr-pos').innerHTML = MESA.posHTML();
     $('#tr-hist').innerHTML = MESA.histHTML();
     if (vis.length > 1) draw(vis);
