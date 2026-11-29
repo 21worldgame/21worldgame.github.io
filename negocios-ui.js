@@ -64,9 +64,33 @@ function anaHTML(cat, id) {
       <p class="small"><b class="good">aumenta o lucro:</b> ${up.join('; ')}.</p><p class="small"><b class="bad">pode dar prejuízo:</b> ${down.join('; ')}.</p>
       <p class="muted small">Estimativa com ${a.units} unidades e a demanda de hoje. Não é garantia: o mercado muda.</p></details>`;
 }
+// ⚠️ antes de comprar: tempestades, ataques hackers e regras do setor, cada um na vitrine certa (com as próximas datas)
+const nextOf = list => list.find(x => x.start + x.hours * 36e5 > Date.now());
+const whenBR = t => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+function riskLines(cat) {
+  const st = nextOf(TP.STORMS), at = nextOf(CB.ATTACKS), dark = TP.DARK.includes(cat), out = [];
+  if (CB.TARGETS.includes(cat)) {
+    const fee = Math.round((NG.CYBER[cat]?.fee || 0) * 100);
+    out.push(['💻', 'Ataques hackers', `A Polícia Federal monitora grupos que atacam a cidade <b>de 4 em 4 dias, às 21h</b>, sempre dois dias depois de cada tempestade, quando as empresas ainda estão consertando a rede e os sistemas ficam mais expostos. A TV 21 avisa 24 h antes. Próximo: <b>${at ? `${esc(at.name)}, ${whenBR(at.start)}` : '—'}</b>.`]);
+    out.push(['🎯', 'O que acontece sem equipe', cat === 'banks' ? 'O banco é o alvo principal: <b>sem equipe pronta, os hackers levam 12% do dinheiro em caixa</b> e <b>metade dos clientes para de pedir empréstimo</b>. Eles voltam aos poucos, em uns 3 anos do mundo.'
+      : cat === 'isps' ? 'Cada provedor tem <b>40% de chance</b> de ser atacado: os dados vazam e <b>15% dos assinantes cancelam</b>; a procura por planos cai pela metade e volta aos poucos.'
+      : 'Cada supermercado tem <b>40% de chance</b> de ser atacado: o sistema dos caixas é sequestrado, a loja para e <b>parte dos clientes vai para a concorrência</b>.']);
+    out.push(['🛡️', 'Equipe de cibersegurança', `Contratada no cartão da empresa (aba negócios): <b>${fee}% do preço da marca</b> na contratação + salário todo mês${cat === 'banks' ? ' (maior quanto mais dinheiro o banco guarda em caixa)' : ''}. Leva <b>12 meses do mundo</b> para conhecer os sistemas: contratada em cima da hora não protege.`]);
+  }
+  if (dark) out.push(['⛈️', 'Tempestades', `A meteorologia prevê tempestade <b>de 4 em 4 dias, às 19h</b> (3 h de duração), com aviso na TV 24 h antes. Próxima: <b>${st ? `${esc(st.name)}, ${whenBR(st.start)}` : '—'}</b>. Sem <b>gerador</b> (${brl(GEAR.gen.price)}), a empresa para no apagão e não fatura, mas os custos continuam; sem <b>para-raios</b> (${brl(GEAR.rod.price)}), o raio pode queimar ${esc(TP.PART[cat]?.part || 'o equipamento principal')} e ela fica parada até comprar a peça nova (cerca de 20% do valor da empresa). Os dois ficam no Wallmarte.`]);
+  else if (cat === 'banks') out.push(['⛈️', 'Tempestades', 'O banco tem data center com energia própria: atravessa a tempestade de pé.']);
+  if (cat === 'banks') out.push(['🏛️', 'Receita e Febraban', `Banco paga <b>${Math.round(NG.BANK_TAX * 100)}% de IR e CSLL</b> sobre o lucro, e o que passar de ${(NG.PLR_TARGET * 100).toFixed(1)}% do preço da marca ao mês vira <b>${Math.round(NG.PLR_SHARE * 100)}% de participação</b> dos bancários. Quanto mais bancos no jogo, mais os clientes se dividem entre eles. O Copom pode mexer na Selic (aviso no jornal 1 h antes).`]);
+  if (cat === 'isps') out.push(['📡', 'Concorrência', `Os provedores disputam as mesmas casas: <b>cada provedor a mais no jogo tira uns 10% dos clientes de cada um</b>. Lucro acima de ${(NG.PLR_TARGET * 100).toFixed(1)}% do investido ao mês vira participação dos técnicos.`]);
+  return out;
+}
+function riskHTML(cat) {
+  const L = riskLines(cat); if (!L.length) return '';
+  return `<details class="biz-risk" open><summary>⚠️ <b>antes de comprar: riscos e custos de ${esc(CATS[cat].label)}</b></summary><ul>${L.map(([i, t, x]) => `<li><span>${i}</span><p><b>${t}.</b> ${x}</p></li>`).join('')}</ul></details>`;
+}
+const riskTxt = cat => riskLines(cat).map(([i, t, x]) => `${i} ${t}: ${x.replace(/<[^>]+>/g, '')}`).join('\n\n');
 export function shopHTML() {
   const s = G.S; NG.ensure(s);
-  const block = (cat, desc) => `<h3>${CATS[cat].icon} ${CATS[cat].label}</h3><p class="muted small">${desc}</p><div class="biz-grid">${Object.entries(CATS[cat].list).map(([id, c]) => {
+  const block = (cat, desc) => `<h3>${CATS[cat].icon} ${CATS[cat].label}</h3><p class="muted small">${desc}</p>${riskHTML(cat)}<div class="biz-grid">${Object.entries(CATS[cat].list).map(([id, c]) => {
     const own = s.biz[cat].some(b => b.brand === id), dono = !own && takenBy(id);
     const S = NG.SECTORS[cat], extra = S ? NG.unitTypes(cat, id).map(t => `${S.units[t].label} ${brl(S.units[t].price)}`).join(' · ') : cat === 'usinas' ? (c.kind === 'cana' ? `mói ${int(c.cap)} t de cana por mês · açúcar e etanol · safra abril a novembro` : `processa ${int(c.cap)} caixas de laranja por mês · suco · safra junho a janeiro`) : cat === 'banks' ? `${c.staff} funcionários · ${int(c.req)} pedidos de empréstimo por mês` : cat === 'isps' ? `cidade com ${int(c.homes)} casas` : `~${int(c.clients)} clientes por mês · ${c.staff} funcionários`;
     return `<article class="shopcard${own ? ' is-own' : dono ? ' is-sold' : ''}"><div class="shopcard__photo" style="--img:url(assets/biz/${id}.webp);--c:${c.color}">${logo(c, c.name)}${own ? '<span class="shopcard__badge shopcard__badge--gold">é sua</span>' : dono ? '<span class="shopcard__badge shopcard__badge--sold">vendida</span>' : ''}</div>
@@ -313,7 +337,11 @@ async function wmBuy(k, b) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-biz]'); if (!b) return;
   const s = G.S, a = b.dataset.biz, id = b.dataset.id; let err = null, msg = '';
-  if (a === 'buy') { const C = CATS[b.dataset.cat].list[id], P = NG.SECTORS[b.dataset.cat] ? NG.priceOf(b.dataset.cat, id, s.month || 1) : C.price; if (NG.companies(s) >= NG.MAX_COMPANIES) return say(NG.limitMsg(C.name), true); if (!confirm(`Comprar a marca ${C.name} por ${brl(P)}? Ela é única no jogo: depois de sua, ninguém mais compra.`)) return;
+  if (a === 'buy') { const C = CATS[b.dataset.cat].list[id], P = NG.SECTORS[b.dataset.cat] ? NG.priceOf(b.dataset.cat, id, s.month || 1) : C.price; if (NG.companies(s) >= NG.MAX_COMPANIES) return say(NG.limitMsg(C.name), true); if (!confirm(`Comprar a marca ${C.name} por ${brl(P)}? Ela é única no jogo: depois de sua, ninguém mais compra.${riskLines(b.dataset.cat).length ? `
+
+ANTES DE COMPRAR
+
+${riskTxt(b.dataset.cat)}` : ''}`)) return;
     if (s.money < P) return say('Dinheiro insuficiente para comprar a marca.', true);
     if (owners.ok) {
       if (!Auth.account()) return say('Entre com uma conta para comprar uma empresa: cada marca tem um dono só no jogo inteiro.', true);
