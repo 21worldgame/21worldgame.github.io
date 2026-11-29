@@ -225,6 +225,8 @@ td { padding: 6px 10px; } th { padding: 7px 10px; }
 @media (max-width: 900px) { .ad-ds__book { grid-template-columns: 1fr; } }
 .ad-dsb-f { display: flex; flex-wrap: wrap; } .ad-dsb-f .input { width: auto; flex: 0 0 auto; }
 /* 💸 Pix: legenda do veredito */
+.ad-bo { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 18px; }
+.ad-bo__wheel { width: 320px; height: 320px; flex: 0 0 auto; }
 .ad-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--glass-edge); border-radius: 10px; }
 .ad-legend > span { display: inline-flex; gap: 6px; align-items: baseline; }
 .ad-xl code { font-size: 12px; }

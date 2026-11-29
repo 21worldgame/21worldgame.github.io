@@ -4184,3 +4184,21 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .em-ficha .btn { width: 100%; }
 @media (max-width: 760px) { .em-find__body { grid-template-columns: 1fr; } .em-ficha { position: static; } }
 .em-find__bar select { min-width: 230px; }
+/* Bolão 21 (bolao-ui.js) */
+.bolao-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(245,196,81,.6); color: inherit; font: inherit; font-size: .82rem; cursor: pointer; animation: boPulse 2.4s ease-in-out infinite; }
+.bolao-chip b { color: var(--gold, #f5c451); }
+@keyframes boPulse { 50% { box-shadow: 0 0 0 4px rgba(245,196,81,.18); } }
+.bo-ov { position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 14px; background: rgba(3,7,18,.78); }
+.bo-box { position: relative; width: min(820px, 100%); max-height: 94vh; overflow: auto; padding: 22px; }
+.bo-x { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: inherit; font-size: 1.6rem; cursor: pointer; line-height: 1; }
+.bo-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 14px; padding-right: 26px; }
+.bo-top h2 { margin: 0; }
+.bo-pote { text-align: right; } .bo-pote small { display: block; color: var(--muted, #94a3b8); } .bo-pote b { font-size: 1.6rem; color: var(--gold, #f5c451); }
+.bo-mid { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 20px; align-items: start; }
+.bo-wheel { width: 100%; max-width: 340px; aspect-ratio: 1; height: auto; }
+.bo-join { width: 100%; padding: 14px; font-size: 1.05rem; }
+.bo-count { font-size: 1.2rem; font-weight: 700; }
+.bo-win { font-size: 1.3rem; } .bo-win b { color: var(--gold, #f5c451); }
+.bo-list { margin: 6px 0 0; padding-left: 22px; max-height: 260px; overflow: auto; font-size: .9rem; }
+.bo-list .is-me { font-weight: 700; } .bo-list .is-win { color: var(--gold, #f5c451); font-weight: 800; }
+@media (max-width: 640px) { .bo-mid { grid-template-columns: 1fr; } .bo-wheel { margin: 0 auto; } }

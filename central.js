@@ -9,6 +9,7 @@ import { GROUPS, groupOf } from './contador.js';
 import { lostLands } from './land-check.js';
 import * as AE from './admin-econ.js';
 import { PAISES } from './paises.js';
+import * as BOL from './bolao.js';
 
 const LIB = ['https://cdn.jsdelivr.net/npm/@', 'supa', 'base/', 'supa', 'base-js@2.118.0/+esm'].join('');
 const $ = s => document.querySelector(s);
@@ -115,12 +116,12 @@ for (const id of ['#ad-logout', '#ad-logout2']) $(id).addEventListener('click', 
 // ---------- navegação ----------
 // poucos menus: cada um junta várias partes do painel, uma embaixo da outra
 // menus por categoria (v287): vigilância (alertas, Pix, atividade, pano) · jogadores · comunidade · mundo · receita
-const MENU = { radar: ['radar'], dossie: ['dossie'], alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], consulado: ['emigra'], recuperar: ['lost'], registro: ['log'] };
+const MENU = { radar: ['radar'], dossie: ['dossie'], alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], consulado: ['emigra'], bolao: ['bolao'], recuperar: ['lost'], registro: ['log'] };
 let tuneLoad = null;
 let vgAt = 0;   // vigilância lida há pouco: trocar de menu não relê tudo (cada leitura baixa vários MB); o botão atualizar relê
 // já leu antes: mostra na hora o que tem e, se passou de 2 min, atualiza por trás
 const vgLoad = () => { if (!vg) return loadVigia(); drawVigia(); if (Date.now() - vgAt > 120000) loadVigia(); };
-const LOAD = { emigra: () => loadEmigra(), radar: vgLoad, dossie: () => { loadDestaques(); loadEco(); }, vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
+const LOAD = { bolao: () => loadBolao(), emigra: () => loadEmigra(), radar: vgLoad, dossie: () => { loadDestaques(); loadEco(); }, vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
   economy: () => { loadConfig(); loadEconomy(); }, rules: () => tuneLoad?.(), owners: () => loadOwners(), news: () => loadAnns(), bo: () => loadBo(), pano: () => (vg ? drawPano() : loadVigia()), sent: () => loadSent(), vip: () => loadVip(), pro: () => loadPro(), passwords: () => loadPw(), log: () => loadLog(), lost: () => loadLost(), mesa: () => loadMesa() };
 function show(tab) {
   const g = MENU[tab] ? tab : Object.keys(MENU).find(k => MENU[k].includes(tab)) || 'radar';
@@ -2016,4 +2017,63 @@ document.addEventListener('click', async e => {
   const { data, error } = await sb.rpc('admin_emigra', { p_user: b.dataset.u, p_kind: kind, p_ok: ok, p_motivo: motivo });
   if (error || data !== 'ok') { b.disabled = false; return alert('Não deu para gravar agora.'); }
   await log(`consulado: ${kind} ${kind === 'pass' ? 'entregue' : ok ? 'assinado' : 'negado'}`, b.dataset.u, row?.name || null); loadEmigra();
+});
+
+// ---------- 🎟️ bolão (bolao.js / supabase/bolao.sql): abrir, ver quem entrou, girar ao vivo para todos e cancelar devolvendo ----------
+let boCur = null, boCotas = [], boChan = null, boAnim = 0;
+const boChannel = () => { if (!boChan) { boChan = sb.channel('bolao'); boChan.subscribe(); } return boChan; };
+const boSend = event => { try { boChannel().send({ type: 'broadcast', event, payload: { at: Date.now() } }); } catch {} };
+async function loadBolao() {
+  boChannel();
+  const st = $('#ad-bo-st'); if (st) st.textContent = 'carregando...';
+  const { data, error } = await sb.from('bolao').select('*').order('id', { ascending: false }).limit(12);
+  if (error) { if (st) st.textContent = 'O bolão ainda não foi ligado no banco (supabase/bolao.sql).'; return; }
+  boCur = (data || []).find(b => b.status === 'aberto') || ((data || [])[0]?.status === 'pago' && Date.now() < Date.parse(data[0].spin_at) + 60000 ? data[0] : null);
+  boCotas = [];
+  if (boCur) { const { data: c } = await sb.from('bolao_cotas').select('user_id, name, valor, at').eq('bolao_id', boCur.id); boCotas = c || []; }
+  if (st) st.textContent = boCur?.status === 'aberto' ? `bolão aberto: ${boCur.n} jogador(es), pote de ${brl(boCur.pote)}` : 'nenhum bolão aberto';
+  const L = BOL.order(boCotas), dtf = t => (t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+  $('#ad-bo-cur').innerHTML = boCur ? `<div class="ad-bo"><canvas id="ad-bo-wheel" class="ad-bo__wheel"></canvas><div>
+      <h3>🎟️ ${esc(boCur.titulo)}</h3><p>cota <b>${brl(boCur.cota)}</b> · <b>${boCur.n}</b> jogador(es) · pote <b>${brl(boCur.pote)}</b></p>
+      ${boCur.status === 'aberto' ? `<p><button class="btn btn--gold" id="ad-bo-spin" type="button" ${boCur.n < 2 ? 'disabled title="precisa de pelo menos 2 jogadores"' : ''}>🎡 girar a roleta ao vivo</button> <button class="btn btn--glass btn--sm" id="ad-bo-cancel" type="button">cancelar e devolver as cotas</button></p>
+        <p class="ad-help">Ao girar, o servidor sorteia o ganhador e a roleta abre na tela de todos os jogadores online em 12 segundos. O pote inteiro cai na carteira do ganhador, e a notícia sai na TV 21 quando a roleta para.</p>` : `<p id="ad-bo-res" class="muted">sorteando…</p>`}
+      <ol class="small">${L.map(c => `<li>${esc(c.name || '?')} <span class="muted">${dtf(c.at)}</span></li>`).join('') || '<li class="muted">ninguém entrou ainda</li>'}</ol></div></div>`
+    : `<form id="ad-bo-new" class="row"><input class="input input--s" id="ad-bo-t" maxlength="60" placeholder="nome do bolão (ex.: Bolão de sexta)" required>
+        <label class="small">cota (R$) <input class="input input--s" id="ad-bo-v" type="number" min="1000" step="1000" value="100000" required></label>
+        <button class="btn btn--gold btn--sm" type="submit">abrir o bolão</button></form><p class="ad-help">Abre o bolão para todos: aparece um botão no alto da tela do jogo e a notícia sai na TV 21. Cada jogador entra uma vez, e a cota sai da carteira na hora.</p>`;
+  $('#ad-bo-hist').innerHTML = (data || []).filter(b => b.status !== 'aberto').map(b => `<tr><td>${dtf(b.criado)}</td><td>${esc(b.titulo)}</td><td class="num">${brl(b.cota)}</td><td class="num">${b.n}</td><td class="num">${brl(b.pote)}</td><td>${b.status === 'pago' ? `🏆 <b>${esc(b.winner_name || '?')}</b>` : '<span class="muted">cancelado (cotas devolvidas)</span>'}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhum bolão encerrado ainda.</td></tr>';
+  const cv = $('#ad-bo-wheel'); if (!cv) return;
+  cancelAnimationFrame(boAnim);
+  const wi = boCur.winner ? L.findIndex(c => c.user_id === boCur.winner) : -1, t0 = boCur.spin_at ? Date.parse(boCur.spin_at) : 0;
+  if (boCur.status !== 'pago' || wi < 0) return BOL.draw(cv, L, 0, -1);
+  const step = () => { const t = Date.now(), end = BOL.done(t, t0); BOL.draw(cv, L, BOL.angleAt(t, t0, L.length, wi, boCur.id), end ? wi : -1);
+    const r = $('#ad-bo-res'); if (r) r.innerHTML = t < t0 ? `a roleta gira para todos em ${Math.ceil((t0 - t) / 1000)} s…` : end ? `🏆 <b>${esc(boCur.winner_name)}</b> ganhou ${brl(boCur.pote)}. O prêmio já está a caminho da carteira dele.` : '🎡 girando…';
+    if (!end) boAnim = requestAnimationFrame(step); };
+  step();
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'ad-bo-new') return; e.preventDefault();
+  const t = $('#ad-bo-t').value.trim(), v = Math.round(Number($('#ad-bo-v').value) || 0); if (!t || v < 1000) return;
+  if (!confirm(`Abrir o bolão "${t}" com cota de ${brl(v)}?`)) return;
+  const { data, error } = await sb.rpc('admin_bolao_criar', { p_titulo: t, p_cota: v });
+  if (error || data !== 'ok') return alert(data === 'ativo' ? 'Já existe um bolão aberto.' : 'Não deu para abrir agora.');
+  await sb.from('announcements').insert({ text: `🎟️ Bolão 21 aberto: "${t}". Cota de ${brl(v)} e quem ganhar leva o pote inteiro. Entre pelo botão do bolão no alto da tela; a roleta gira ao vivo.`.slice(0, 280), kind: 'jornal', ends_at: new Date(Date.now() + 12 * 36e5).toISOString() });
+  await log('bolão aberto', null, `${t} · cota ${v}`); boSend('novo'); loadBolao();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#ad-bo-spin, #ad-bo-cancel, #ad-bo-reload'); if (!b) return;
+  if (b.id === 'ad-bo-reload') return loadBolao();
+  const B = boCur; if (!B) return;
+  if (b.id === 'ad-bo-cancel') {
+    if (!confirm(`Cancelar o bolão "${B.titulo}" e devolver ${brl(B.cota)} a cada um dos ${B.n} jogadores?`)) return;
+    const { data } = await sb.rpc('admin_bolao_cancelar', { p_id: B.id }); if (data !== 'ok') return alert('Não deu para cancelar agora.');
+    await log('bolão cancelado', null, B.titulo); boSend('cancelado'); return loadBolao();
+  }
+  if (!confirm(`Girar a roleta do bolão "${B.titulo}" agora? ${B.n} jogadores, pote de ${brl(B.pote)}. Todos os jogadores online vão ver ao vivo.`)) return;
+  b.disabled = true;
+  const { data, error } = await sb.rpc('admin_bolao_girar', { p_id: B.id });
+  if (error || data !== 'ok') { b.disabled = false; return alert(data === 'poucos' ? 'Precisa de pelo menos 2 jogadores.' : 'Não deu para girar agora.'); }
+  boSend('spin'); await log('bolão girado', null, B.titulo); await loadBolao();
+  const W = boCur, wait = Math.max(0, Date.parse(W.spin_at) + BOL.SPIN_MS + 1500 - Date.now());
+  setTimeout(() => { sb.from('announcements').insert({ text: `🏆 Bolão 21: ${W.winner_name} ganhou ${brl(W.pote)} no bolão "${W.titulo}", contra ${W.n - 1} jogador(es).`.slice(0, 280), kind: 'jornal', ends_at: new Date(Date.now() + 24 * 36e5).toISOString() }).then(() => {}); }, wait);   // a notícia só sai quando a roleta para
 });

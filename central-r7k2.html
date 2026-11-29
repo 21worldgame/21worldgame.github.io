@@ -54,6 +54,7 @@
         <p class="ad-nav__grp">comunidade</p>
         <button data-tab="delegacia">🚔 delegacia (B.O.) <span class="ad-badge" id="ad-bo-badge" hidden></span><small>denúncias de jogadores</small></button>
         <button data-tab="pedidos">📬 pedidos <span class="ad-badge" id="ad-pw-badge" hidden></span><span class="ad-badge" id="ad-pro-badge" hidden></span><small>senhas e Central de Profissionais</small></button>
+        <button data-tab="bolao">🎟️ bolão<small>abrir, ver quem entrou e girar a roleta ao vivo</small></button>
         <button data-tab="enviados">📨 avisos enviados <span class="ad-badge" id="ad-sent-badge" hidden></span><small>descontos e mensagens enviadas</small></button>
         <p class="ad-nav__grp">mundo</p>
         <button data-tab="mundo">🌎 economia e regras<small>economia, eventos, regras, donos únicos, avisos</small></button>
@@ -190,6 +191,13 @@
         <p class="ad-help">Jogadores registram B.O. contra outros pelo perfil, com relato e provas. O denunciado não fica sabendo. <b>Abrir inquérito</b> avisa o denunciante que a investigação começou; <b>procedente</b> ou <b>arquivar</b> encerram o caso, com a sua resposta. Para punir, abra a ficha do investigado (clique no nome) e suspenda ou tire o dinheiro por lá.</p>
         <div class="row"><select class="input input--s" id="ad-bo-f"><option value="abertos">em aberto</option><option value="">todos</option></select></div>
         <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>B.O.</th><th>noticiante → investigado</th><th>natureza</th><th>histórico</th><th>provas</th><th>situação</th><th></th></tr></thead><tbody id="ad-bo"></tbody></table></div>
+      </section>
+
+      <section data-panel="bolao" hidden>
+        <div class="ad-head"><h2>🎟️ Bolão 21</h2><button class="btn btn--glass btn--sm" id="ad-bo-reload" type="button">atualizar</button> <span class="muted small" id="ad-bo-st"></span></div>
+        <div id="ad-bo-cur"></div>
+        <h3>bolões encerrados</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>aberto em</th><th>bolão</th><th class="num">cota</th><th class="num">jogadores</th><th class="num">pote</th><th>resultado</th></tr></thead><tbody id="ad-bo-hist"></tbody></table></div>
       </section>
 
       <section data-panel="emigra" hidden>
