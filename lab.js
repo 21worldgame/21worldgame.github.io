@@ -8,31 +8,31 @@
 
 export const PRICE = 20e6, RESALE = 0.4;            // compra (dinheiro limpo) · passar o ponto devolve 40% do investido, em dinheiro sujo
 export const LEVELS = [null,
-  { name: 'Barracão no sítio', cap: 150, fixed: 100000, heat: 1, bonus: 0, price: 0, desc: 'Um barracão de fundo de sítio, longe da estrada. Bancada, dois tanques e um gerador.' },
-  { name: 'Galpão com exaustão', cap: 400, fixed: 220000, heat: 0.8, bonus: 2, price: 10e6, desc: 'Galpão alugado em nome de laranja, com exaustores, reator de inox e controle de temperatura.' },
-  { name: 'Planta sob a fachada', cap: 900, fixed: 450000, heat: 0.6, bonus: 4, price: 25e6, desc: 'Linha de produção escondida embaixo de uma empresa de verdade, com doca própria e filtros de cheiro.' },
+  { name: 'Barracão no sítio', cap: 150, fixed: 150000, heat: 1, bonus: 0, price: 0, desc: 'Um barracão de fundo de sítio, longe da estrada. Bancada, dois tanques e um gerador.' },
+  { name: 'Galpão com exaustão', cap: 400, fixed: 310000, heat: 0.8, bonus: 2, price: 10e6, desc: 'Galpão alugado em nome de laranja, com exaustores, reator de inox e controle de temperatura.' },
+  { name: 'Planta sob a fachada', cap: 900, fixed: 540000, heat: 0.6, bonus: 4, price: 25e6, desc: 'Linha de produção escondida embaixo de uma empresa de verdade, com doca própria e filtros de cheiro.' },
 ];
 // purezas: quanto do custo do plantio cada galão tira (cut) e quanto o atravessador paga (street)
 export const GRADES = {
-  f_ouro: { name: 'Fórmula Ouro', min: 95, cut: 0.18, street: 2400, color: '#facc15' },
-  f_prata: { name: 'Fórmula Prata', min: 85, cut: 0.12, street: 1600, color: '#cbd5e1' },
-  f_bronze: { name: 'Fórmula Bronze', min: 0, cut: 0.06, street: 800, color: '#d97706' },
+  f_ouro: { name: 'Fórmula Ouro', min: 95, cut: 0.15, street: 1800, color: '#facc15' },
+  f_prata: { name: 'Fórmula Prata', min: 85, cut: 0.10, street: 1200, color: '#cbd5e1' },
+  f_bronze: { name: 'Fórmula Bronze', min: 0, cut: 0.05, street: 600, color: '#d97706' },
 };
 export const ORDER = ['f_ouro', 'f_prata', 'f_bronze'];
 export const isFormula = g => !!GRADES[g];
 export const gradeOf = pur => (pur >= 95 ? 'f_ouro' : pur >= 85 ? 'f_prata' : 'f_bronze');
-export const REAGENT = 250;                           // R$ por galão: princípio ativo contrabandeado, solvente e embalagem
+export const REAGENT = 400;                           // R$ por galão: princípio ativo contrabandeado, solvente e embalagem
 export const PACE = {
-  discreto: { label: 'discreto', out: 0.5, heat: 0.3, desc: 'metade da produção, quase sem movimento de caminhão' },
+  discreto: { label: 'na moita', out: 0.5, heat: 0.3, desc: 'metade da produção, quase sem movimento de caminhão' },
   normal: { label: 'normal', out: 1, heat: 1, desc: 'produção cheia do nível' },
-  turbo: { label: 'turbo', out: 1.3, heat: 2, desc: '30% a mais de galões, o dobro de calor' },
+  turbo: { label: 'a todo vapor', out: 1.3, heat: 2, desc: '30% a mais de galões, o dobro de atenção da Federal' },
 };
 export const GUARD = [
-  { label: 'ninguém vigiando', cost: 0, cool: 3 },
-  { label: 'olheiros na estrada', cost: 120000, cool: 5 },
-  { label: 'rede de olheiros e rotas trocadas', cost: 300000, cool: 8 },
+  { label: 'sem olheiro', cost: 0, cool: 3 },
+  { label: 'olheiros na estrada', cost: 150000, cool: 5 },
+  { label: 'contenção completa', cost: 380000, cool: 8 },
 ];
-export const WASH = { base: 250000, perBiz: 120000, max: 700000, fee: 0.12 };   // por mês · cada empresa de fachada · teto · taxa do doleiro
+export const WASH = { base: 250000, perBiz: 120000, max: 700000, fee: 0.18 };   // por mês · cada empresa de fachada · teto · taxa do doleiro
 export const DOSE = 15000;                            // cada galão cobre R$ 15 mil do custo do plantio
 export const COOK_GAP = 20 * 60000, SEAL = 6 * 36e5;  // nova síntese a cada 20 min reais · laboratório lacrado por 6 h depois da batida
 export const RAID_AT = 70, FINE = 0.1;                // calor a partir do qual a PF pode bater · multa e advogados: 10% do investido
@@ -43,10 +43,14 @@ export const galoes = s => ORDER.reduce((t, g) => t + Math.max(0, s.formula?.[g]
 export const box = (s, g) => (isFormula(g) ? (s.formula ??= {}) : (s.stock ??= {}));   // onde fica o produto (trade.js e shop.js)
 export const bizCount = (s, cats) => cats.reduce((t, c) => t + (s.biz?.[c]?.length || 0), 0);
 export const washCap = (s, nBiz = 0) => Math.min(WASH.max, WASH.base + WASH.perBiz * nBiz);
-export const heatZone = h => (h >= 90 ? { k: 'fervendo', c: 'bad' } : h >= RAID_AT ? { k: 'quente', c: 'bad' } : h >= 40 ? { k: 'morno', c: 'lab-warn' } : { k: 'frio', c: 'good' });
+export const heatZone = h => (h >= 90 ? { k: 'na mira', c: 'bad' } : h >= RAID_AT ? { k: 'na cola', c: 'bad' } : h >= 40 ? { k: 'farejando', c: 'lab-warn' } : { k: 'na moita', c: 'good' });
 export const raidChance = h => (h < RAID_AT ? 0 : 0.5 * ((h - RAID_AT) / (100 - RAID_AT)) ** 2);
 export const sealed = (s, now = Date.now()) => !!s.lab && now < (s.lab.sealedUntil || 0);
-export const fixedCost = s => (s.lab ? LEVELS[s.lab.lvl].fixed + GUARD[s.lab.guard || 0].cost : 0);
+// v368: manter fica mais caro a cada dia real com o ponto (propina, aluguel do laranja e gente para calar): +5% por dia, até 1,5x
+export const GROW = { perDay: 0.05, max: 1.5 };
+export const ownedDays = (s, now = Date.now()) => (s.lab ? Math.max(0, (now - (s.lab.since || now)) / 864e5) : 0);
+export const costGrowth = (s, now = Date.now()) => Math.min(GROW.max, 1 + GROW.perDay * ownedDays(s, now));
+export const fixedCost = (s, now = Date.now()) => (s.lab ? Math.round((LEVELS[s.lab.lvl].fixed + GUARD[s.lab.guard || 0].cost) * costGrowth(s, now)) : 0);
 export const output = s => (s.lab ? Math.round(LEVELS[s.lab.lvl].cap * PACE[s.lab.pace || 'normal'].out) : 0);
 
 export function buy(s, now = Date.now()) {
@@ -101,15 +105,15 @@ export function monthly(s, nBiz = 0, rng = Math.random, now = Date.now()) {
   if (L) {
     if (sealed(s, now)) out.push({ txt: 'laboratório lacrado pela Polícia Federal: nada produz', val: 0 });
     else {
-      pay('laboratório: aluguel, gerador e vigilância', fixedCost(s));
+      pay('laboratório: aluguel do barracão, gerador, arrego e olheiros', fixedCost(s, now));
       if (L.pur > 0) {
         const q = Math.max(0, Math.round(output(s) * (0.9 + rng() * 0.2))), g = gradeOf(L.pur);
-        pay('laboratório: princípio ativo, solvente e galões', q * REAGENT);
+        pay('laboratório: insumo da fronteira, solvente e galões', q * REAGENT);
         s.formula[g] = (s.formula[g] || 0) + q; L.made += q;
         L.heat += q / 100 * LEVELS[L.lvl].heat * PACE[L.pace || 'normal'].heat;
         L.pur = Math.max(60, Math.round((L.pur - 0.3) * 10) / 10);   // o reator perde a calibragem devagar
         out.push({ txt: `laboratório: ${q} galões de ${GRADES[g].name} (pureza ${String(L.pur).replace('.', ',')}%)`, val: 0 });
-      } else out.push({ txt: 'laboratório parado: falta calibrar a primeira síntese', val: 0 });
+      } else out.push({ txt: 'laboratório parado: a Cozinha ainda não acertou o primeiro lote', val: 0 });
     }
     L.flood = Math.round((L.flood || 0) * 0.7);
   }

@@ -4233,3 +4233,11 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .uniq-dlg__top { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 8px; }
 .uniq-dlg .lab-how { overflow-x: auto; min-width: 0; }
 @media (max-width: 40rem) { .uniq-dlg .lab-t td { white-space: normal; padding: 4px 3px; font-size: .74rem; } .uniq-dlg .lab-t thead td { text-transform: none; letter-spacing: 0; } .uniq-dlg .lab-g { padding-inline: 5px; } }
+/* laboratório: resumo para leigos no topo da janela */
+.lab-sum { margin: 8px 0 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(250, 204, 21, .35); background: rgba(250, 204, 21, .07); font-size: .9rem; }
+.lab-sum ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 5px; }
+.lab-dic { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 8px 0 0; }
+.lab-dic dt { font-weight: 800; color: #bef264; } .lab-dic dd { margin: 0; }
+@media (max-width: 40rem) { .lab-dic { grid-template-columns: 1fr; gap: 2px; } .lab-dic dd { margin-bottom: 6px; } }
+.lab-risk { margin: 10px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, .55); background: rgba(127, 29, 29, .28); font-size: .9rem; }
+.lab-risk ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 5px; } .lab-ok { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
