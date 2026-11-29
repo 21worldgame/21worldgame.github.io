@@ -50,11 +50,14 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   if (a.outfit === 'jaqueta' && !CATALOG.outfit.opts.some(o => o.id === a.outfit)) a.outfit = 'camiseta';
   const id = `av${++uid}`;
   const skin = `var(--skin-${a.skin})`, hair = `var(--hair-${a.hairColor})`, cloth = `var(--cloth-${a.cloth})`, iris = `var(--iris-${a.eyes || 1})`;
-  const line = (d, w = 2, extra = '') => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  const line = (d, w = 2, extra = '') => `<path d="${d}" fill="none" stroke="${INK}" stroke-opacity=".78" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
   const shade = (d, o = 0.18) => `<path d="${d}" fill="${SH}" opacity="${o}"/>`;
   const glow = (d, o = 0.2) => `<path d="${d}" fill="${HI}" opacity="${o}"/>`;
+  // volume: luz no alto à esquerda, sombra nas bordas (um gradiente por personagem, sem imagem)
+  const vol = d => d ? `<path d="${d}" fill="url(#${id}-v)"/>` : '';
 
   const defs = `<defs>
+    <radialGradient id="${id}-v" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="var(--hi)" stop-opacity=".18"/><stop offset=".42" stop-color="var(--hi)" stop-opacity="0"/><stop offset=".75" stop-color="var(--shade)" stop-opacity=".1"/><stop offset="1" stop-color="var(--shade)" stop-opacity=".34"/></radialGradient>
     <linearGradient id="${id}-lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lens-top)"/><stop offset="1" stop-color="var(--lens-bot)"/></linearGradient>
     <linearGradient id="${id}-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gold-hi)"/><stop offset=".5" stop-color="var(--gold)"/><stop offset="1" stop-color="var(--gold-lo)"/></linearGradient>
     <clipPath id="${id}-head"><path d="M68 64 C66 34 82 22 100 22 C118 22 134 34 132 64 L131 86 C129 106 116 122 100 124 C84 122 71 106 69 86 Z"/></clipPath>
@@ -65,7 +68,7 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     ? `<path d="M64 60 C56 100 52 150 66 168 L134 168 C148 150 144 100 136 60 C132 40 68 40 64 60 Z" fill="${hair}"/>${shade('M118 60 C138 90 140 140 134 168 L120 168 C128 130 126 90 118 60 Z', 0.25)}${line('M64 60 C56 100 52 150 66 168 M136 60 C144 100 148 150 134 168', 2)}`
     : '';
 
-  const neck = `<path d="M86 110 L86 148 Q100 156 114 148 L114 110 Z" fill="${skin}"/>${shade('M86 114 Q100 134 114 114 L114 130 Q100 142 86 130 Z', 0.3)}${line('M86 112 L86 146 M114 112 L114 146', 1.6)}`;
+  const neck = `<path d="M86 110 L86 148 Q100 156 114 148 L114 110 Z" fill="${skin}"/>${vol('M86 110 L86 148 Q100 156 114 148 L114 110 Z')}${shade('M86 114 Q100 134 114 114 L114 130 Q100 142 86 130 Z', 0.3)}${line('M86 112 L86 146 M114 112 L114 146', 1.6)}`;
 
   // tronco e roupa
   const torsoD = 'M18 200 C20 166 46 150 80 145 Q100 154 120 145 C154 150 180 166 182 200 Z';
@@ -96,6 +99,8 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     ${shade('M66 68 C62 72 63 80 67 83 Z M134 68 C138 72 137 80 133 83 Z', 0.3)}${line('M70 64 C58 60 56 82 68 88 M130 64 C142 60 144 82 132 88', 1.8)}`;
   const head = `<path d="${headD}" fill="${skin}"/>
     <g clip-path="url(#${id}-head)">
+      ${vol(headD)}
+      <ellipse cx="80" cy="93" rx="8" ry="5" fill="var(--lip)" opacity=".13"/><ellipse cx="120" cy="93" rx="8" ry="5" fill="var(--lip)" opacity=".13"/>
       ${shade('M116 36 C134 50 134 72 131 88 C128 106 116 122 100 124 C114 110 121 96 122 80 C123 62 122 48 116 36 Z', 0.2)}
       ${shade('M74 66 Q86 60 96 66 L96 70 Q86 66 76 70 Z M104 66 Q114 60 124 66 L124 70 Q114 66 104 70 Z', 0.18)}
       ${shade('M90 116 Q100 126 110 116 Q100 120 90 116 Z', 0.25)}
@@ -107,7 +112,8 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   const eye = (cx, flip) => {
     const s = flip ? -1 : 1, x = v => cx + v * s;
     return `<path d="M${x(-9)} 74 Q${cx} 67 ${x(9)} 73 Q${cx} 78 ${x(-9)} 74 Z" fill="var(--sclera)"/>
-      <circle cx="${cx}" cy="73.4" r="3.8" fill="${iris}"/><circle cx="${cx}" cy="73.4" r="1.8" fill="${INK}"/><circle cx="${x(-1.2)}" cy="72.2" r="1" fill="${HI}"/>
+      <circle cx="${cx}" cy="73.4" r="3.8" fill="${iris}" stroke="${INK}" stroke-width=".7" stroke-opacity=".55"/><circle cx="${cx}" cy="73.4" r="1.7" fill="${INK}"/><circle cx="${x(-1.3)}" cy="72.1" r="1.1" fill="${HI}"/><circle cx="${x(1.4)}" cy="74.8" r=".5" fill="${HI}" opacity=".7"/>
+      <path d="M${x(-9)} 74 Q${cx} 67 ${x(9)} 73 Q${cx} 70.6 ${x(-9)} 74 Z" fill="${SH}" opacity=".28"/>
       ${line(`M${x(-10)} 74 Q${cx} 65.5 ${x(10)} 72.5`, 2.2)}${line(`M${x(-7)} 77 Q${cx} 79 ${x(7)} 76.5`, 0.9, 'opacity=".5"')}`;
   };
   const brows = `<path d="M75 64 Q85 58 96 61 L96 64.5 Q85 62.5 76 67 Z" fill="${hair}"/><path d="M125 64 Q115 58 104 61 L104 64.5 Q115 62.5 124 67 Z" fill="${hair}"/>
@@ -136,6 +142,7 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     'boné': `<path d="M66 56 C64 26 84 14 100 14 C118 14 136 26 134 56 Z" fill="${cloth}"/>${shade('M118 18 C132 26 136 40 134 56 L122 56 C124 40 122 28 118 18 Z', 0.25)}${glow('M76 30 C84 20 92 18 100 18 C90 24 84 32 80 44 Z', 0.2)}
       <path d="M96 52 C116 46 150 46 162 54 C150 60 120 60 96 58 Z" fill="${cloth}"/>${shade('M96 55 C120 56 150 58 162 54 C150 60 120 60 96 58 Z', 0.35)}${line('M66 56 C64 26 84 14 100 14 C118 14 136 26 134 56 M96 52 C116 46 150 46 162 54 C150 60 120 60 96 58 M100 14 L100 52', 2)}<circle cx="100" cy="15" r="2.4" fill="${cloth}" stroke="${INK}" stroke-width="1.2"/>`,
   }[a.hair] || '';
+  const hairVol = vol((top.match(/<path d="([^"]+)" fill="var\(--(?:hair|cloth)-\d\)"/) || [])[1]);
 
   const ACC = {
     'óculos escuros': `<path d="M74 70 Q74 82 84 83 Q95 83 96 72 Q96 66 86 66 Q74 66 74 70 Z" fill="url(#${id}-lens)"/><path d="M126 70 Q126 82 116 83 Q105 83 104 72 Q104 66 114 66 Q126 66 126 70 Z" fill="url(#${id}-lens)"/>
@@ -174,7 +181,7 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     const mirror = g => `${g}<g transform="translate(200 0) scale(-1 1)">${g}</g>`;   // lado direito = espelho do esquerdo
     // braço: ombro escondido atrás do tronco, cotovelo e punho; manga curta ou comprida conforme a roupa
     const armD = 'M24 184 C12 214 9 248 12 286 L33 287 C33 258 37 228 45 202 Z';
-    const arm = `<path d="${armD}" fill="${short ? skin : sleeve}"/>${shade('M24 184 C15 206 12 226 12 246 L20 246 C20 226 23 206 30 190 Z', 0.22)}
+    const arm = `<path d="${armD}" fill="${short ? skin : sleeve}"/>${vol(armD)}${shade('M24 184 C15 206 12 226 12 246 L20 246 C20 226 23 206 30 190 Z', 0.22)}
       ${short ? '' : `${line('M12 278 Q22 282 33 279', 1.4)}${line('M15 236 Q22 240 30 236', 1, 'opacity=".45"')}`}
       ${a.outfit === 'camiseta' ? `<path d="M24 184 C16 202 13 214 13 224 L39 227 C39 214 41 206 45 200 Z" fill="${cloth}"/>${line('M13 224 L39 227', 1.4)}` : ''}${line(armD, 1.8)}`;
     // mão: palma com polegar para dentro, dedos marcados e sombra embaixo
@@ -193,17 +200,17 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
       ${glow('M46 384 C50 380 56 378 62 378 C56 382 50 386 46 390 Z', sneaker ? 0.5 : 0.18)}${line(shoeD, 1.8)}`;
     // perna: calça com vinco do joelho e barra
     const legD = 'M42 260 L98 260 L97 378 L54 378 Z';
-    const leg = `<path d="${legD}" fill="${pants}"/>${shade('M42 260 L60 260 L64 378 L54 378 Z', 0.18)}${line('M58 318 Q70 322 84 318', 1, 'opacity=".4"')}${boot ? '' : line('M54 372 L97 372', 1.2, 'opacity=".5"')}${line(legD, 1.8)}`;
+    const leg = `<path d="${legD}" fill="${pants}"/>${vol(legD)}${shade('M42 260 L60 260 L64 378 L54 378 Z', 0.18)}${line('M58 318 Q70 322 84 318', 1, 'opacity=".4"')}${boot ? '' : line('M54 372 L97 372', 1.2, 'opacity=".5"')}${line(legD, 1.8)}`;
     const wear = {
       'pulseira de prata': `<rect x="11" y="275" width="24" height="6" rx="3" fill="#cfd6df" stroke="#8b96a3" stroke-width="1"/>`,
       'relógio de luxo': `<rect x="165" y="273" width="24" height="9" rx="3" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width="1"/><circle cx="177" cy="277.5" r="4" fill="#10243f" stroke="var(--gold-hi)" stroke-width="1"/>`,
       'anel de diamante': `<circle cx="176" cy="311" r="3" fill="none" stroke="url(#${id}-gold)" stroke-width="2"/><path d="M173 306 L176 302 L179 306 L176 309 Z" fill="#dff6ff" stroke="#7dd3fc" stroke-width=".8"/>`,
       'cinto de fivela': `<rect x="42" y="250" width="116" height="10" fill="#4a2e17"/><rect x="88" y="247" width="24" height="16" rx="3" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width="1.2"/><rect x="94" y="252" width="12" height="6" rx="1" fill="#4a2e17"/>`,
     };
-    body = `<path d="M18 200 L182 200 C178 226 166 246 158 262 L42 262 C34 246 22 226 18 200 Z" fill="${lower}"/>${shade('M150 200 L182 200 C178 226 166 246 158 262 L144 262 C152 240 154 220 150 200 Z', 0.22)}${line('M18 200 C22 226 34 246 42 262 M182 200 C178 226 166 246 158 262', 1.8)}
+    body = `<ellipse cx="100" cy="399" rx="74" ry="5" fill="${SH}" opacity=".3"/><path d="M18 200 L182 200 C178 226 166 246 158 262 L42 262 C34 246 22 226 18 200 Z" fill="${lower}"/>${shade('M150 200 L182 200 C178 226 166 246 158 262 L144 262 C152 240 154 220 150 200 Z', 0.22)}${line('M18 200 C22 226 34 246 42 262 M182 200 C178 226 166 246 158 262', 1.8)}
       ${mirror(leg)}${line('M100 262 L100 300', 1.2, 'opacity=".5"')}${mirror(shoe)}${mirror(handG)}
       ${accs.map(k => wear[k] || '').join('')}`;
   }
 
-  return `<svg viewBox="0 0 200 ${full ? 404 : 200}" role="img" aria-label="${label || 'personagem'}"${full ? ' class="is-full"' : ''}>${defs}${limbs}${body}${backHair}${neck}${outfits[a.outfit] || outfits.camiseta}${tie}${ears}${head}${beard}${eye(86, false)}${eye(114, true)}${brows}${nose}${mouth}${top}${acc}</svg>`;
+  return `<svg viewBox="0 0 200 ${full ? 404 : 200}" role="img" aria-label="${label || 'personagem'}"${full ? ' class="is-full"' : ''}>${defs}${limbs}${body}${backHair}${neck}${outfits[a.outfit] || outfits.camiseta}${vol(full ? torsoD.replace('Z', 'L182 200 C178 226 166 246 158 262 L42 262 C34 246 22 226 18 200 Z') : torsoD)}${tie}${ears}${head}${beard}${eye(86, false)}${eye(114, true)}${brows}${nose}${mouth}${top}${hairVol}${acc}</svg>`;
 }
