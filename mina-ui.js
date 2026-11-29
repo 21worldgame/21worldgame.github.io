@@ -42,6 +42,21 @@ function gallery(f) {
   return `<div class="mina-gal">${Object.entries(MI.EQUIP).map(([k, e]) => { const n = f ? (G.S.cars || []).filter(c => c.model === k).length : 0;
     return `<figure class="mina-eq${n ? ' is-own' : ''}"><img src="assets/${e.img}.webp" alt="${esc(e.name)}" loading="lazy"><figcaption><b>${esc(MI.ROLES[e.role])}</b><small>${esc(e.name.split(' (')[0])} · ${int(e.t)} t/mês</small>${f ? `<i class="${n ? 'good' : 'bad'}">${n ? `${n} na mina` : 'não tem'}</i>` : `<i>${brl(e.price)}</i>`}</figcaption></figure>`; }).join('')}</div>`;
 }
+// requisitos para começar a minerar (vitrine e confirmação da compra)
+const minFleet = ['mn_perf', 'mn_escav', 'mn_carreg', 'mn_basc'];
+const fleetMin = () => minFleet.reduce((t, k) => t + MI.EQUIP[k].price, 0);
+function reqLines() {
+  const fm = fleetMin(), month = MI.MINE.upkeep + MI.MINE.crew + Math.round(fm * MI.FLEET_PCT);
+  return [
+    `comprar a mineradora: ${brl(MI.MINE.price)} (só existe uma no jogo, precisa estar logado)`,
+    `frota completa (loja 21, aba mineração): ${minFleet.map(k => `1 ${MI.ROLES[MI.EQUIP[k].role]} (${brl(MI.EQUIP[k].price)})`).join(', ')}: no mínimo ${brl(fm)}. Sem todas, a mina nem sonda`,
+    `pelo menos 1 equipe de mineiros: ${brl(MI.MINE.crew)} por mês cada (até ${MI.MINE.maxCrews})`,
+    `custos todo mês: ${brl(MI.MINE.upkeep)} fixos + equipes + ${Math.round(MI.FLEET_PCT * 100)}% do valor da frota; com 1 equipe e a frota mínima, uns ${brl(month)} por mês. Diesel e explosivos só quando extrai`,
+    'achar ouro: só depois de 1 semana de vida real sondando e só aos domingos (horário de Brasília); até lá, só prejuízo',
+    'o veio é pequeno (3 a 30 kg), vendido pelo preço real do ouro; acabou o veio, mais 1 semana de procura',
+  ];
+}
+const reqHTML = () => `<details class="biz-risk" open><summary>📋 requisitos para começar a minerar</summary><ol class="small">${reqLines().map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
 export function shopCard() {
   const s = G.S, taken = owner.ok && owner.id, isMe = mine();
   const status = !owner.loaded ? 'consultando o cartório…' : !owner.ok ? 'a mineradora está em vistoria: volta à venda em breve'
@@ -49,6 +64,7 @@ export function shopCard() {
   return `<article class="glass mina-card${isMe ? ' is-own' : ''}"><div class="mina-photo" style="--img:url(assets/mina-ouro.webp)"><span class="mina-art mina-art--sm" aria-hidden="true">⛏️<span>Au</span></span></div>
     <div><span class="mina-tag">única no jogo inteiro</span><h3>${MI.MINE.name}</h3>
       <p class="muted small">Só existe uma mineradora no 21 World, com usina de ${int(MI.PLANT_T)} t por mês. Para minerar o dono precisa comprar a <b>frota na loja 21</b> (perfuratriz, escavadeira, pá-carregadeira e caminhões) e contratar equipes. Só começa a sondar com a <b>frota completa</b>. Custos altíssimos: ${brl(MI.MINE.upkeep)} fixos por mês + ${brl(MI.MINE.crew)} por equipe de mineiros + ${Math.round(MI.FLEET_PCT * 100)}% do valor da frota por mês (operadores, manutenção pesada, pneus) + diesel e explosivos por tonelada; paga CFEM e impostos sobre o ouro. O ouro é vendido pelo preço real do dia. <b>Achar ouro é muito raro</b>: a sondagem só encontra ouro depois de <b>1 semana de vida real</b> procurando e <b>só aos domingos</b>; até lá a mina só dá prejuízo. O veio achado é pequeno (3 a 30 kg), mas cada quilo vale o preço real do ouro.</p>
+      ${reqHTML()}
       <p class="small">${status}</p><p class="price">${brl(MI.MINE.price)}</p>
       ${!owner.ok || taken ? '' : Auth.account() ? `<button class="btn btn--gold" data-mina="buy">comprar a mineradora</button>` : '<p class="small bad">Entre com uma conta para comprar a mina.</p>'}
       <h5 class="mina-h">equipamentos da mina <small class="muted">(vendidos na loja 21, aba mineração)</small></h5>${gallery(null)}</div></article>`;
@@ -84,7 +100,7 @@ document.addEventListener('click', async e => {
   const s = G.S, a = b.dataset.mina, sb = Auth.sbClient();
   if (a === 'buy') {
     if (s.money < MI.MINE.price) return say(`Você precisa de ${brl(MI.MINE.price)} para comprar a mineradora.`, true);
-    if (!confirm(`Comprar a ${MI.MINE.name} por ${brl(MI.MINE.price)}? É a única do jogo; a manutenção é de ${brl(MI.MINE.upkeep)} por mês.`)) return;
+    if (!confirm(`Comprar a ${MI.MINE.name} por ${brl(MI.MINE.price)}? É a única do jogo.\n\nREQUISITOS PARA COMEÇAR A MINERAR\n${reqLines().map((l, i) => `${i + 1}. ${l}`).join('\n')}`)) return;
     b.disabled = true;
     await Auth.push();   // o servidor confere o dinheiro do save da nuvem (compras-servidor.sql)
     const { data, error } = await sb.rpc('claim_gold_mine', { p_name: profileOf().name });
