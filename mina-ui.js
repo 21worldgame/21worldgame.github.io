@@ -53,7 +53,7 @@ function reqLines() {
     `pelo menos 1 equipe de mineiros: ${brl(MI.MINE.crew)} por mês cada (até ${MI.MINE.maxCrews})`,
     `custos todo mês: ${brl(MI.MINE.upkeep)} fixos + equipes + ${Math.round(MI.FLEET_PCT * 100)}% do valor da frota; com 1 equipe e a frota mínima, uns ${brl(month)} por mês. Diesel e explosivos só quando extrai`,
     'achar ouro: as perfuratrizes levam 7 dias furando a rocha até chegar à camada do veio, e o laboratório de geologia só libera o laudo das amostras aos domingos; até sair o laudo, a mina só gasta',
-    'o veio é pequeno (3 a 30 kg), vendido pelo preço real do ouro; acabou o veio, a equipe volta a furar e são mais 7 dias até o próximo laudo',
+    'o tamanho e o teor do veio só se sabem no laudo; o ouro é vendido pelo preço real do dia; acabou o veio, a equipe volta a furar e o próximo laudo sai no domingo seguinte',
   ];
 }
 const reqHTML = () => `<details class="biz-risk" open><summary>📋 requisitos para começar a minerar</summary><ol class="small">${reqLines().map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
@@ -63,7 +63,7 @@ export function shopCard() {
     : isMe ? 'é sua' : taken ? `dono atual: <b>${esc(owner.name || 'um jogador')}</b>` : '<b class="good">à venda: ninguém é dono</b>';
   return `<article class="glass mina-card${isMe ? ' is-own' : ''}"><div class="mina-photo" style="--img:url(assets/mina-ouro.webp)"><span class="mina-art mina-art--sm" aria-hidden="true">⛏️<span>Au</span></span></div>
     <div><span class="mina-tag">única no jogo inteiro</span><h3>${MI.MINE.name}</h3>
-      <p class="muted small">Só existe uma mineradora no 21 World, com usina de ${int(MI.PLANT_T)} t por mês. Para minerar o dono precisa comprar a <b>frota na loja 21</b> (perfuratriz, escavadeira, pá-carregadeira e caminhões) e contratar equipes. Só começa a sondar com a <b>frota completa</b>. Custos altíssimos: ${brl(MI.MINE.upkeep)} fixos por mês + ${brl(MI.MINE.crew)} por equipe de mineiros + ${Math.round(MI.FLEET_PCT * 100)}% do valor da frota por mês (operadores, manutenção pesada, pneus) + diesel e explosivos por tonelada; paga CFEM e impostos sobre o ouro. O ouro é vendido pelo preço real do dia. <b>Achar ouro é muito raro</b>: as perfuratrizes levam <b>7 dias furando a rocha</b> até a camada do veio e o laboratório de geologia só libera o laudo das amostras <b>aos domingos</b>; até lá a mina só dá prejuízo. O veio achado é pequeno (3 a 30 kg), mas cada quilo vale o preço real do ouro.</p>
+      <p class="muted small">Só existe uma mineradora no 21 World, com usina de ${int(MI.PLANT_T)} t por mês. Para minerar o dono precisa comprar a <b>frota na loja 21</b> (perfuratriz, escavadeira, pá-carregadeira e caminhões) e contratar equipes. Só começa a sondar com a <b>frota completa</b>. Custos altíssimos: ${brl(MI.MINE.upkeep)} fixos por mês + ${brl(MI.MINE.crew)} por equipe de mineiros + ${Math.round(MI.FLEET_PCT * 100)}% do valor da frota por mês (operadores, manutenção pesada, pneus) + diesel e explosivos por tonelada; paga CFEM e impostos sobre o ouro. O ouro é vendido pelo preço real do dia. <b>Achar ouro leva tempo</b>: as perfuratrizes levam <b>7 dias furando a rocha</b> até a camada do veio e o laboratório de geologia só libera o laudo das amostras <b>aos domingos</b>; até lá a mina só gasta. O tamanho do veio só se sabe no laudo, e cada quilo vale o preço real do ouro.</p>
       ${reqHTML()}
       <p class="small">${status}</p><p class="price">${brl(MI.MINE.price)}</p>
       ${!owner.ok || taken ? '' : Auth.account() ? `<button class="btn btn--gold" data-mina="buy">comprar a mineradora</button>` : '<p class="small bad">Entre com uma conta para comprar a mina.</p>'}
@@ -72,14 +72,14 @@ export function shopCard() {
 export function ownCard() {
   if (!mine()) return '';
   const m = G.S.mina, gp = G.S.prices.ouro || MI.GOLD, f = MI.fleet(G.S), cap = MI.capacity(G.S), lack = MI.missing(G.S), grade = m.grade || 1.5;
-  const fixed = MI.MINE.upkeep + m.crews * MI.MINE.crew + MI.fleetCost(G.S), run = m.phase === 'extracao' && !lack.length && m.crews;
-  const tons = run ? cap.t : 0, kg = run ? Math.min(m.vein, tons * grade * MI.RECOVERY / 1000) : 0, rev = kg * gp, varc = tons * MI.OPEX_T, roy = rev * MI.ROYALTY, net = rev - varc - roy - fixed;
+  const fixed = (MI.MINE.upkeep + m.crews * MI.MINE.crew + MI.fleetCost(G.S)) * MI.costK(m), run = m.phase === 'extracao' && !lack.length && m.crews;
+  const tons = run ? cap.t : 0, kg = run ? Math.min(MI.ore(m), tons * grade * MI.RECOVERY / 1000) : 0, rev = kg * gp, varc = tons * MI.OPEX_T, roy = rev * MI.ROYALTY, net = rev - varc - roy - fixed;
   const link = (r, ok) => `<span class="mina-fl ${ok ? 'is-ok' : 'is-no'}" title="${esc(MI.ROLES[r])}">${FLEET_ICO[r]} ${esc(MI.ROLES[r])}: <b>${ok ? `${f.n[r]} (${int(f[r])} t/mês)` : 'falta'}</b></span>`;
   return `<article class="glass biz-own mina-own"><div class="mina-art mina-art--sm" aria-hidden="true">⛏️<span>Au</span></div><div class="biz-own__b"><h4>${MI.MINE.name} <small class="muted">mina de ouro · única no jogo</small></h4>
     ${payBar(m.last)}
     <div class="biz-kpis"><span><small>situação</small><b>${m.phase === 'extracao' ? (lack.length || !m.crews ? '<span class="bad">veio achado, mas parada</span>' : '<span class="good">extraindo ouro</span>') : !m.crews ? '<span class="bad">parada</span>' : lack.length ? '<span class="bad">parada: falta frota</span>' : 'sondando o terreno…'}</b></span>
-      <span><small>veio atual</small><b>${m.phase === 'extracao' ? `${int(m.vein)} de ${int(m.total)} kg · ${String(grade).replace('.', ',')} g/t` : '—'}</b></span><span><small>ouro já extraído</small><b>${int(m.mined)} kg</b></span>
-      <span><small>preço do ouro</small><b>${brl(gp)}/kg</b></span><span><small>custo fixo do mês</small><b class="bad">${brl(fixed)}</b></span><span><small>veios achados</small><b>${m.found}</b></span>${m.phase === 'prospeccao' ? `<span><small>próximo laudo do laboratório</small><b>${MI.goldDay(Date.now()) && Date.now() - (m.from || Date.now()) >= MI.WEEK ? '<span class="good">hoje: domingo de laudo do laboratório</span>' : new Date(MI.nextChance(m)).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })}</b></span>` : ''}</div>
+      <span><small>veio atual</small><b>${m.phase === 'extracao' ? `${int(MI.ore(m))} de ${int(m.total)} kg · ${String(grade).replace('.', ',')} g/t` : '—'}</b></span><span><small>ouro já extraído</small><b>${int(m.mined)} kg</b></span>
+      <span><small>preço do ouro</small><b>${brl(gp)}/kg</b></span><span><small>custo fixo do mês</small><b class="bad">${brl(fixed)}</b></span><span><small>veios achados</small><b>${m.found}</b></span>${m.phase === 'prospeccao' ? `<span><small>próximo laudo do laboratório</small><b>${MI.canFind(m) ? '<span class="good">hoje: domingo de laudo do laboratório</span>' : new Date(MI.nextChance(m)).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })}</b></span>` : ''}</div>
     <p class="small muted">🌍 ${liveLine()}</p>
     <h5 class="mina-h">logística da mina <small class="muted">(a produção segue o elo mais fraco)</small></h5>
     ${gallery(f)}

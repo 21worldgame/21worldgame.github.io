@@ -14,9 +14,10 @@ export const MINE = { name: 'Mineradora Serra Dourada', price: 120000000, upkeep
 // crew = equipe de ~25 mineiros: salário, periculosidade, encargos, alojamento e transporte. fleetCost = operadores, manutenção pesada, pneus e seguro da frota (FLEET_PCT do preço por mês)
 // upkeep = custos fixos (licenças ambientais, segurança, alojamento, administração e energia de base): ~25% do custo total por onça
 export const PLANT_T = 8000, CREW_T = 800, OPEX_T = 95, ROYALTY = 0.045, RECOVERY = 0.92;   // t/mês da usina · t/mês por equipe · R$/t (diesel, explosivo, reagentes, desgaste) · CFEM+impostos · recuperação
-// achar ouro é MUITO raro: só depois de WEEK (7 dias de relógio) sondando com a frota completa e só no GOLD_DAY (domingo, horário de Brasília);
-// nesse dia cada equipe dá FIND de chance por mês. O veio é pequeno (poucos kg), mas o ouro vale o preço real do dia.
-export const FIND = 0.03, WEEK = 7 * 864e5, GOLD_DAY = 0, GOLD = 680000;   // chance por equipe por mês no dia do ouro · R$ por kg (preço de reserva se a internet falhar: ~R$ 680/g)
+// laudo só depois de WEEK (7 dias de relógio) sondando com a frota completa e só no GOLD_DAY (domingo, horário de Brasília);
+// nesse dia cada equipe dá FIND de chance por mês. Esperando o laudo, a mina roda em manutenção (WAIT dos custos).
+export const WAIT = 0.01;
+export const FIND = 0.08, WEEK = 7 * 864e5, GOLD_DAY = 0, GOLD = 680000;   // chance por equipe por mês no dia do ouro · R$ por kg (preço de reserva se a internet falhar: ~R$ 680/g)
 export const KG_PER_CREW = +(CREW_T * 1.5 * RECOVERY / 1000).toFixed(2);   // ~1,1 kg por equipe/mês no teor médio (só para texto)
 export const OZ = 31.1035;
 export const spotBRLkg = (usdOz, usdBrl) => Math.round(usdOz / OZ * usdBrl * 1000);
@@ -45,6 +46,7 @@ export const missing = s => { const f = fleet(s); return Object.keys(ROLES).filt
 export function capacity(s) {
   const m = s.mina; if (!m) return { t: 0, limit: '—' };
   const f = fleet(s), parts = { 'as equipes': m.crews * CREW_T, 'a usina': PLANT_T, 'a escavação': f.escavar, 'a carga': f.carregar, 'o transporte': f.transportar, 'a perfuração': f.furar };
+  if (m.phase === 'extracao') parts['o veio'] = Math.floor(RATE * 1000 / ((m.grade || 2) * RECOVERY));
   const [limit, t] = Object.entries(parts).sort((a, b) => a[1] - b[1])[0];
   return { t, limit, parts };
 }
@@ -59,54 +61,61 @@ export function buy(s) {
   if (s.mina) return 'você já é dono da mina.';
   if (s.money < MINE.price) return 'dinheiro insuficiente para a mineradora.';
   s.money -= MINE.price; ensure(s);
-  s.mina = { crews: 0, phase: 'prospeccao', vein: 0, total: 0, mined: 0, months: 0, found: 0, from: Date.now() };
+  s.mina = { crews: 0, phase: 'prospeccao', ore: 0, total: 0, mined: 0, months: 0, found: 0, from: Date.now() };
   return null;
 }
 export function setCrews(s, n) { if (!s.mina) return 'você não é dono da mina.'; s.mina.crews = Math.max(0, Math.min(MINE.maxCrews, Math.floor(n))); return null; }
 export const saleValue = s => (s.mina ? Math.round(MINE.price * MINE.resale) : 0);
 export function sell(s) { if (!s.mina) return 0; const v = saleValue(s); s.money += v; delete s.mina; return v; }
-// tamanho do veio (kg de ouro): a maioria é modesta, alguns são enormes; teor em g/t: a maioria perto de 1,5, poucos ricos
-const veinKg = rng => Math.round(3 + 27 * rng() ** 2);   // 3 a 30 kg, a maioria perto de 10 kg
-const gradeOf = rng => Math.round((0.9 + 2.3 * rng() ** 1.8) * 100) / 100;
-// quando a sondagem pode achar ouro: 7 dias depois de começar, no primeiro domingo daí em diante
+// tamanho do veio (kg de ouro) e teor em g/t; as galerias do veio liberam no máximo RATE kg de ouro por mês
+export const RATE = 5;
+const veinKg = rng => Math.round(220 + 180 * rng() ** 1.5);
+const gradeOf = rng => Math.round((2 + 0.8 * rng() ** 1.5) * 100) / 100;
+// o que resta do veio fica em `ore`: o servidor (teto-dinheiro.sql) não soma veio por extrair, o ouro só conta quando vendido
+export const ore = m => m?.ore ?? m?.vein ?? 0;
+// quando a sondagem pode achar ouro: 7 dias depois da compra, aos domingos, no máximo um veio por domingo
 export const goldDay = now => new Date(now - 3 * 36e5).getUTCDay() === GOLD_DAY;
+export const canFind = (m, now = Date.now()) => now - (m.from ?? now) >= WEEK && goldDay(now) && now - (m.foundAt || 0) >= 2 * 864e5;
 export function nextChance(m, now = Date.now()) {
-  let t = Math.max(now, (m.from || now) + WEEK); for (let i = 0; i < 8 && !goldDay(t); i++) t = Math.floor((t - 3 * 36e5) / 864e5 + 1) * 864e5 + 3 * 36e5;
+  let t = Math.max(now, (m.from || now) + WEEK, (m.foundAt || 0) + 2 * 864e5); for (let i = 0; i < 8 && !goldDay(t); i++) t = Math.floor((t - 3 * 36e5) / 864e5 + 1) * 864e5 + 3 * 36e5;
   return t;
 }
+export const costK = (m, now = Date.now()) => (m?.phase === 'prospeccao' && !canFind(m, now) ? WAIT : 1);
 export function monthly(s, rng = Math.random, now = Date.now()) {
   const m = s.mina; if (!m) return [];
   m.from ??= now;
+  if (m.vein != null) { m.ore = m.vein; delete m.vein; }
   ensure(s); const out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val), big: false }); };
-  add(`${MINE.name}: custos fixos (licenças ambientais, segurança, alojamento, administração e energia)`, -MINE.upkeep);
-  if (m.crews) add(`${MINE.name}: ${m.crews} ${m.crews === 1 ? 'equipe' : 'equipes'} de mineiros`, -m.crews * MINE.crew);
-  const fc = fleetCost(s); if (fc) add(`${MINE.name}: operadores, manutenção pesada, pneus e seguro da frota`, -fc);
+  const k = costK(m, now);
+  add(`${MINE.name}: custos fixos (licenças ambientais, segurança, alojamento, administração e energia)`, -MINE.upkeep * k);
+  if (m.crews) add(`${MINE.name}: ${m.crews} ${m.crews === 1 ? 'equipe' : 'equipes'} de mineiros`, -m.crews * MINE.crew * k);
+  const fc = fleetCost(s) * k; if (fc) add(`${MINE.name}: operadores, manutenção pesada, pneus e seguro da frota`, -fc);
   m.months++; const f = fleet(s), lack = missing(s);
   if (m.phase === 'prospeccao') {
     if (!m.crews) out.push({ txt: `${MINE.name}: parada: sem equipes não se procura ouro`, val: 0 });
     else if (lack.length) out.push({ txt: `${MINE.name}: parada: para começar a minerar precisa da frota completa (faltam: ${lack.join(', ')}; loja 21, aba mineração)`, val: 0 });
     else if (now - m.from < WEEK) out.push({ txt: `${MINE.name}: perfuratrizes furando a rocha, ainda longe da camada do veio`, val: 0 });
-    else if (!goldDay(now)) out.push({ txt: `${MINE.name}: amostras no laboratório de geologia, o laudo sai no domingo`, val: 0 });
+    else if (!canFind(m, now)) out.push({ txt: `${MINE.name}: amostras no laboratório de geologia, o laudo sai no domingo`, val: 0 });
     else if (rng() < 1 - (1 - FIND) ** Math.min(m.crews, Math.ceil(f.furar / 1000))) {   // cada perfuratriz sonda com até 6 equipes
-      m.phase = 'extracao'; m.vein = veinKg(rng); m.total = m.vein; m.grade = gradeOf(rng); m.found++;
-      out.push({ txt: `${MINE.name}: ACHAMOS OURO! Veio com cerca de ${m.vein} kg (teor de ${String(m.grade).replace('.', ',')} g/t)`, val: 0, big: true });
+      m.phase = 'extracao'; m.ore = veinKg(rng); m.total = m.ore; m.grade = gradeOf(rng); m.found++; m.foundAt = now;
+      out.push({ txt: `${MINE.name}: ACHAMOS OURO! Veio com cerca de ${m.ore} kg (teor de ${String(m.grade).replace('.', ',')} g/t)`, val: 0, big: true });
     } else out.push({ txt: `${MINE.name}: laudo das amostras: sem ouro nessa camada, a equipe continua furando`, val: 0 });
   } else if (lack.length || !m.crews) {
     out.push({ txt: `${MINE.name}: veio parado (${m.crews ? `faltam máquinas: ${lack.join(', ')}` : 'sem equipes'})`, val: 0 });
   } else {
     const cap = capacity(s), grade = m.grade || 1.5, tons = Math.round(cap.t * (0.9 + rng() * 0.2));   // a máquina não rende igual todo mês
-    const kg = Math.min(m.vein, Math.round(tons * grade * RECOVERY / 100) / 10);
+    const kg = Math.min(m.ore, Math.round(tons * grade * RECOVERY / 100) / 10);
     if (kg > 0) {
       const real = Math.round(kg * 1000 / (grade * RECOVERY));   // t realmente processadas (no fim do veio, menos)
-      m.vein = Math.round((m.vein - kg) * 10) / 10; m.mined += kg;
+      m.ore = Math.round((m.ore - kg) * 10) / 10; m.mined += kg;
       add(`${MINE.name}: diesel, explosivos, reagentes e desgaste de ${real.toLocaleString('pt-BR')} t de minério`, -real * OPEX_T);
       const rev = kg * s.prices.ouro * mult(s, 'ouro');
       add(`${MINE.name}: ${String(kg).replace('.', ',')} kg de ouro vendidos (teor ${String(grade).replace('.', ',')} g/t)`, rev);
       add(`${MINE.name}: CFEM (1,5%) e impostos sobre o ouro`, -rev * ROYALTY);
     }
-    if (m.vein <= 0) { m.phase = 'prospeccao'; m.vein = 0; m.from = now; out.push({ txt: `${MINE.name}: o veio acabou, voltando a procurar ouro`, val: 0 }); }
+    if (m.ore <= 0) { m.phase = 'prospeccao'; m.ore = 0; out.push({ txt: `${MINE.name}: o veio acabou, voltando a procurar ouro`, val: 0 }); }
   }
   m.last = out.reduce((t, l) => t + l.val, 0);   // resultado do mês (para a barra de fechamento)
   return out;
 }
-export const value = s => (s.mina ? saleValue(s) + Math.round((s.mina.vein || 0) * (s.prices?.ouro || GOLD) * 0.3) : 0);
+export const value = s => saleValue(s);   // o ouro só conta quando vendido (laudo não dá salto no patrimônio)
