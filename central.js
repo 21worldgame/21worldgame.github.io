@@ -117,7 +117,8 @@ for (const id of ['#ad-logout', '#ad-logout2']) $(id).addEventListener('click', 
 const MENU = { alertas: ['vigia'], pix: ['pix'], atividade: ['atividade', 'overview'], jogadores: ['players'], investigar: ['diario', 'terras', 'livros'], mundo: ['economy', 'rules', 'owners', 'news'], delegacia: ['bo'], pano: ['pano'], mesa: ['mesa'], enviados: ['sent'], vip: ['vip'], pedidos: ['pro', 'passwords'], recuperar: ['lost'], registro: ['log'] };
 let tuneLoad = null;
 let vgAt = 0;   // vigilância lida há pouco: trocar de menu não relê tudo (cada leitura baixa vários MB); o botão atualizar relê
-const vgLoad = () => (vg && Date.now() - vgAt < 600000 ? drawVigia() : loadVigia());
+// já leu antes: mostra na hora o que tem e, se passou de 2 min, atualiza por trás
+const vgLoad = () => { if (!vg) return loadVigia(); drawVigia(); if (Date.now() - vgAt > 120000) loadVigia(); };
 const LOAD = { vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
   economy: () => { loadConfig(); loadEconomy(); }, rules: () => tuneLoad?.(), owners: () => loadOwners(), news: () => loadAnns(), bo: () => loadBo(), pano: () => (vg ? drawPano() : loadVigia()), sent: () => loadSent(), vip: () => loadVip(), pro: () => loadPro(), passwords: () => loadPw(), log: () => loadLog(), lost: () => loadLost(), mesa: () => loadMesa() };
 function show(tab) {
@@ -902,7 +903,12 @@ async function loadMesa() {
   st.textContent = `visto às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; mesaBadge();
 }
 document.addEventListener('click', e => { if (e.target.closest('#ad-mesa-reload')) loadMesa(); });
-async function pageAll(q, key = 'id') { const out = []; for (let f = 0; ; f += 500) { const { data, error } = await q().order(key).range(f, f + 499); if (error) throw error; out.push(...(data || [])); if (!data || data.length < 500) return out; } }
+// 1ª página sozinha; se vier cheia, as próximas em lotes de 10 em paralelo (o diário de 7 dias passa de 100 mil linhas: em fila eram ~200 idas e voltas)
+async function pageAll(q, key = 'id') {
+  const N = 500, P = 10, get = f => q().order(key).range(f, f + N - 1).then(({ data, error }) => { if (error) throw error; return data || []; });
+  const out = await get(0); if (out.length < N) return out;
+  for (let f = N; ; f += N * P) { const pages = await Promise.all(Array.from({ length: P }, (_, i) => get(f + i * N))); for (const d of pages) out.push(...d); if (pages.some(d => d.length < N)) return out; }
+}
 // ---------- diário: tudo o que cada jogador fez (diario.sql) ----------
 let dj = null;
 const djName = id => (users.find(u => u.user_id === id)?.name) || String(id).slice(0, 8);
@@ -1011,8 +1017,10 @@ document.addEventListener('click', e => {
 }, true);
 
 let vg = null;
-async function loadVigia() {
-  const st = $('#ad-vg-st'); st.textContent = 'lendo saves, Pix e histórico...'; $('#ad-vg-reload').disabled = true; vgAt = Date.now();
+let vgBusy = null;   // uma leitura por vez: clicar de novo enquanto lê espera a mesma
+function loadVigia() { return (vgBusy ??= readVigia().finally(() => { vgBusy = null; })); }
+async function readVigia() {
+  const st = $('#ad-vg-st'); st.textContent = vg ? 'atualizando por trás...' : 'lendo saves, Pix e histórico...'; $('#ad-vg-reload').disabled = true; vgAt = Date.now();
   try {
     if (!users.length) await loadUsers('');
     const ago = d => new Date(Date.now() - d * 864e5).toISOString(), soft = p => p.catch(() => []);
