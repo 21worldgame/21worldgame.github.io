@@ -1,4 +1,4 @@
-import { T, LABOR } from './tune.js';
+import { T, LABOR, ECON } from './tune.js';
 import { mult } from './perks.js';
 import * as CY from './ciclo.js';
 import { on as gearOn, silos, SILO_T } from './gear.js';   // ciclo do mercado: movimento das empresas
@@ -271,6 +271,13 @@ export function laborCut(b, cat, now = Date.now()) {
   }
   return { keep, gave, lost };
 }
+// ---------- concorrência, participação nos lucros e imposto dos bancos (tune.js ECON; valem a partir de ECON.from, avisado no jornal) ----------
+export const COMP = 0.1, PLR_TARGET = 0.012, PLR_SHARE = 0.3, BANK_TAX = 0.15;
+export const econOn = (now = Date.now()) => now >= ECON.from;
+// cada concorrente a mais no jogo tira clientes: 2 → 91%, 4 → 77%, 10 → 53%
+export const compF = (cat, now) => (econOn(now) ? 1 / (1 + COMP * Math.max(0, (ECON[cat] || 1) - 1)) : 1);
+// lucro do mês acima de 1,2% do investido: 30% do excedente vira participação dos funcionários
+export const plr = (profit, base, now) => (econOn(now) && profit > base * PLR_TARGET ? (profit - base * PLR_TARGET) * PLR_SHARE : 0);
 const laborTxt = (name, L) => `${name}: ${L.gave && L.lost ? 'aumento dos funcionários e equipe desfalcada' : L.gave ? 'aumento salarial (participação dos funcionários no faturamento)' : 'equipe desfalcada (funcionários pediram as contas): faturamento menor'}`;
 export function monthly(s, rng = Math.random, off = null) {   // off: ids das empresas paradas no apagão (tempestade.js)
   ensure(s); const out = [], m = s.month || 1, add = (txt, val = 0, parts) => { if (val > 0) val *= T.bizMult * mult(s, 'biz'); s.money += val; out.push({ txt, val: Math.round(val), ...(parts ? { parts } : {}) }); };   // bizMult: painel admin
@@ -286,29 +293,32 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
       interest += int; b.capital += due; l.bal = Math.max(0, l.bal + int - due); l.left--;
     }
     b.loans = b.loans.filter(l => l.bal > 1 && l.left > 0);
-    const avg = C.avg * grow(m, 0.0006, 3), want = Math.round(C.req * P.demand * (0.85 + rng() * 0.3));
+    const avg = C.avg * grow(m, 0.0006, 3), want = Math.round(C.req * P.demand * compF('banks') * (0.85 + rng() * 0.3));
     let lent = 0, n = 0;
     for (let k = 0; k < want; k++) { const amt = Math.round(avg * (0.4 + rng() * 1.2)); if (amt > b.capital) break; b.capital -= amt; lent += amt; n++; }
-    if (lent) b.loans.push({ bal: lent, rate: P.rate, left: TERM, bad: P.bad, n });
+    if (lent) b.loans.push({ bal: lent, rate: +(P.rate * (econOn() ? ECON.selic : 1)).toFixed(4), left: TERM, bad: P.bad, n });   // Selic: só nos empréstimos novos
     if (b.loans.length > 14) { const [a, c] = b.loans.splice(0, 2); b.loans.unshift({ bal: a.bal + c.bal, rate: a.rate, left: Math.max(a.left, c.left), bad: Math.max(a.bad, c.bad), n: a.n + c.n }); }
     { const L = laborCut(b, 'banks'); if (L.keep < 1 && interest > 0) { const cut = Math.round(interest * (1 - L.keep)); b.capital -= cut; interest -= cut; out.push({ txt: `${laborTxt(C.name, L)}: ${Math.round(cut).toLocaleString('pt-BR')} a menos de juros no caixa`, val: 0 }); } }
-    b.last = Math.round(interest - lost - (C.staff * SALARY + C.price * BANK_FIXED));
+    const profit = interest - lost - (C.staff * SALARY + C.price * BANK_FIXED), pl = plr(profit, C.price), tax = econOn() && profit - pl > 0 ? (profit - pl) * BANK_TAX : 0;
+    if (pl + tax > 0) { b.capital -= Math.min(pl + tax, Math.max(0, b.capital)); out.push({ txt: `${C.name}: ${pl ? `participação nos lucros dos bancários ${Math.round(pl).toLocaleString('pt-BR')} e ` : ''}imposto de renda e CSLL ${Math.round(tax).toLocaleString('pt-BR')}, pagos com o caixa do banco`, val: 0 }); }
+    b.last = Math.round(profit - pl - tax);
     out.push({ txt: `${C.name}: ${n} empréstimos novos (${Math.round(lent).toLocaleString('pt-BR')}), juros recebidos ${Math.round(interest).toLocaleString('pt-BR')}${lost ? `, calote de ${Math.round(lost).toLocaleString('pt-BR')}` : ''}${want > n ? ` · faltou caixa para ${want - n} pedidos` : ''}`, val: 0 });
   }
   // provedores
   for (const b of s.biz.isps) {
     const C = ISPS[b.brand], P = PLANS[b.plan] || PLANS[69];
-    const free = Math.max(0, b.ports - b.subs), left = Math.max(0, C.homes * 0.32 - b.subs);
+    const free = Math.max(0, b.ports - b.subs), left = Math.max(0, C.homes * 0.32 * compF('isps') - b.subs);   // concorrência: menos casas para cada provedor
     const join = Math.min(free, Math.round(left * 0.06 * P.growth * (0.8 + rng() * 0.4))), quit = Math.round(b.subs * P.churn * (0.8 + rng() * 0.4));
     b.subs = Math.max(0, b.subs + join - quit);
     if (b.burnt) b.subs = Math.round(b.subs * 0.95);   // placa queimada (tempestade.js): sem internet, 5% dos assinantes cancelam por mês
     const dark = off?.has(b.id) || !!b.burnt, rev = dark ? 0 : b.subs * b.plan * (1 - TAX_ISP), cost = b.subs * (LINK + SUPPORT) + Math.ceil(b.subs / TECH_PER) * TECH + ISP_FIXED * TECH + b.net * MAINT;
     if (b.burnt) out.push({ txt: `${C.name}: parada, ${b.burnt.part} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} no raio. Sem faturamento até comprar a peça nova na aba negócios`, val: 0 });
     else if (dark) out.push({ txt: `${C.name}: fora do ar no apagão, ${b.subs} assinantes sem internet e sem mensalidade no mês`, val: 0 });
-    else add(`${C.name}: ${b.subs} assinantes (+${join} / −${quit}), mensalidades menos impostos`, rev);
+    else add(`${C.name}: ${b.subs} assinantes (+${join} / −${quit}), mensalidades menos impostos${compF('isps') < 1 ? ` · ${ECON.isps} provedores disputando a cidade` : ''}`, rev);
     add(`${C.name}: link de internet, suporte, técnicos e manutenção da rede`, -cost);
-    const lc = labor(b, 'isps', C.name, rev);
-    b.last = Math.round(rev - cost - lc);
+    const lc = labor(b, 'isps', C.name, rev), pl = plr(rev - cost - lc, C.price + (b.net || 0));
+    if (pl) add(`${C.name}: participação nos lucros dos técnicos e do suporte (lucro acima do normal do setor)`, -pl);
+    b.last = Math.round(rev - cost - lc - pl);
   }
   // supermercados
   for (const b of s.biz.markets) {

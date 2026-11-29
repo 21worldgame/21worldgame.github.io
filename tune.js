@@ -43,3 +43,14 @@ export function applyLabor(list) {
   }
   return LABOR;
 }
+
+// ---------- economia dos bancos e provedores (game_config.data.econ e .market) ----------
+// from: hora em que as regras valem (o aviso sai antes no jornal). market: quantos bancos e provedores existem no jogo
+// (o servidor conta a cada 10 min: supabase/mercado.sql). selic: multiplica o juro dos empréstimos novos (0,5 a 1,6).
+export const ECON = { from: Infinity, banks: 1, isps: 1, selic: 1 };
+export function applyEcon(e, m) {
+  const n = (v, lo, hi, d) => (Number.isFinite(Number(v)) && v != null && v !== '' ? Math.min(hi, Math.max(lo, Number(v))) : d);
+  ECON.from = n(e?.from, 0, 1e15, Infinity); ECON.selic = n(Date.now() >= n(e?.selic_at, 0, 1e15, Infinity) ? e?.selic_next : e?.selic, 0.5, 1.6, 1);   // selic_next vale a partir de selic_at (o Copom avisa 1 h antes)
+  ECON.banks = Math.round(n(m?.banks, 1, 1e4, 1)); ECON.isps = Math.round(n(m?.isps, 1, 1e4, 1));
+  return ECON;
+}

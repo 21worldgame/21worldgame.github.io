@@ -1860,7 +1860,33 @@ function drawEco() {
         <td class="small">${top.map(([n, v]) => `${esc(n)} ${AE.brlShort(v)}`).join('<br>')}</td>
         <td>${!hot ? '<span class="muted">normal</span>' : open ? '<span class="tag tag--gold">reivindicação aberta</span>' : `<button class="btn btn--gold btn--xs" data-eco-go="${esc(A.cat)}" data-share="${sg.share}" data-quit="${sg.quit}">📣 funcionários pedem ${pc(sg.share)}</button><br><small class="muted">recusar: perde ${pc(sg.quit)}</small>`}</td></tr>`; }).join('') || '<tr><td colspan="7" class="muted">Nenhuma empresa com resultado ainda.</td></tr>'}</tbody></table></div>
     <p class="small muted">Meta: ${pc(ECO_TARGET)} ao mês de jogo (a marca se paga em ~${Math.round(1 / ECO_TARGET)} meses, umas ${Math.round(1 / ECO_TARGET / 12)} h de jogo). Acima de ${pc(ECO_TARGET * 1.5)} fica em vermelho com a sugestão.</p>
-    ${act ? `<h4>reivindicações lançadas</h4><div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>empresa</th><th class="num">pedem</th><th class="num">se recusar perde</th><th>prazo</th><th class="num">donos</th><th></th></tr></thead><tbody>${act}</tbody></table></div>` : ''}`;
+    ${act ? `<h4>reivindicações lançadas</h4><div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>empresa</th><th class="num">pedem</th><th class="num">se recusar perde</th><th>prazo</th><th class="num">donos</th><th></th></tr></thead><tbody>${act}</tbody></table></div>` : ''}
+    ${ecoSelicHTML()}`;
+}
+// 🏦 Selic (tune.js ECON.selic): multiplica o juro dos empréstimos novos. O aviso sai no jornal e vale 1 h depois.
+const SELIC_OPT = [[0.6, 'corte forte'], [0.8, 'corte'], [1, 'normal'], [1.2, 'alta'], [1.4, 'alta forte']];
+function ecoSelicHTML() {
+  const e = eco.data.econ || {}, m = eco.data.market || {}, now = Date.now(), cur = now >= (e.selic_at || 0) ? (e.selic_next ?? e.selic ?? 1) : (e.selic ?? 1);
+  const from = Number(e.from) || 0, next = e.selic_at && now < e.selic_at ? ` · muda para ${e.selic_next}x às ${hm(e.selic_at)}` : '';
+  return `<h4>🏦 concorrência, participação nos lucros e Selic</h4>
+    <p class="small">${from ? (now >= from ? `Valendo desde ${hm(from)}` : `Começa ${hm(from)}`) : 'Desligado'}: ${int(m.banks || 0)} bancos e ${int(m.isps || 0)} provedores no jogo (o servidor conta a cada 10 min).
+      Selic agora: <b>${cur}x</b> do juro normal${next}.</p>
+    <div class="row"><select class="input input--s" id="ad-selic">${SELIC_OPT.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}x · ${t}</option>`).join('')}</select>
+      <button class="btn btn--gold btn--xs" id="ad-selic-go" type="button">📰 anunciar o Copom (vale em 1 h)</button></div>`;
+}
+async function ecoSelic(v) {
+  const up = v > 1, down = v < 1, at = Date.now() + 36e5, hh = new Date(at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const text = up ? `🏦 Copom sobe a Selic: a partir das ${hh}, empréstimos novos dos bancos saem com juro ${Math.round((v - 1) * 100)}% maior. Bom para quem tem banco, ruim para quem pega crédito.`
+    : down ? `🏦 Copom corta a Selic: a partir das ${hh}, empréstimos novos dos bancos rendem ${Math.round((1 - v) * 100)}% menos de juro. Quem tem banco vai sentir no caixa.`
+    : `🏦 Copom volta a Selic ao normal a partir das ${hh}. Os empréstimos novos voltam ao juro de sempre.`;
+  if (!confirm(`${text}\n\nPublicar no jornal e aplicar às ${hh}?`)) return;
+  const { data: cur, error: e0 } = await sb.from('game_config').select('data').eq('id', 1).maybeSingle(); if (e0) return fail(e0, 'ler a configuração');
+  const data = { ...(cur?.data || {}) }, e = { ...(data.econ || {}) }, now = Date.now();
+  e.selic = now >= (e.selic_at || 0) ? (e.selic_next ?? e.selic ?? 1) : (e.selic ?? 1); e.selic_next = v; e.selic_at = at; data.econ = e;
+  const { error } = await sb.from('game_config').update({ data, updated_at: new Date().toISOString() }).eq('id', 1); if (error) return fail(error, 'mudar a Selic');
+  cfg = data;
+  await sb.from('announcements').insert({ text: text.slice(0, 280), kind: 'alerta', ends_at: new Date(at + 6 * 36e5).toISOString() });
+  await log('selic', null, { v, at }); toast('Copom anunciado no jornal.'); loadEco();
 }
 const ECO_ASK = { banks: ['bancários', 'dos juros'], isps: ['técnicos dos provedores', 'das mensalidades'], markets: ['funcionários dos supermercados', 'das vendas'], usinas: ['operários das usinas', 'do que as usinas vendem'] };
 async function ecoGo(cat, share, quit) {
@@ -1885,4 +1911,5 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-eco-go]'); if (g) ecoGo(g.dataset.ecoGo, Number(g.dataset.share), Number(g.dataset.quit));
   const x = e.target.closest('[data-eco-end]'); if (x) ecoEnd(x.dataset.ecoEnd);
   if (e.target.closest('#ad-eco-reload')) loadEco();
+  if (e.target.closest('#ad-selic-go')) ecoSelic(Number($('#ad-selic').value));
 });
