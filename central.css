@@ -208,3 +208,19 @@ td { padding: 6px 10px; } th { padding: 7px 10px; }
 .ad-ds__bar i.is-neg { background: linear-gradient(90deg, var(--color-error) var(--w), color-mix(in oklab, var(--color-ink) 8%, transparent) var(--w)); }
 @media (max-width: 1000px) { .ad-ds__grid { grid-template-columns: 1fr; } .ad-ds__head { grid-template-columns: 1fr; } .ad-ds__verdict { text-align: left; } }
 .ad-ds .ad-xl td { white-space: normal; } .ad-ds .ad-xl td.num { white-space: nowrap; }
+
+/* dossiê v344: robô, livro-caixa, atalhos, economia; ficha em seções */
+.ad-ds__acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 340px; }
+.ad-ds__hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; align-items: end; height: 110px; }
+.ad-ds__hours div { display: grid; grid-template-rows: 1fr auto; height: 100%; text-align: center; font-size: 10.5px; color: var(--color-muted); }
+.ad-ds__hours i { align-self: end; display: flex; align-items: flex-end; border-radius: 3px 3px 0 0; background: color-mix(in oklab, var(--color-ink) 22%, transparent); min-height: 1px; }
+.ad-ds__hours i b { display: block; width: 100%; border-radius: 3px 3px 0 0; background: #d4a72c; }
+.ad-ds__book { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ad-ds__book h5 { margin: 0 0 4px; font-size: 14px; }
+.ad-ds__ledger { max-height: 560px; overflow: auto; margin-top: 6px; }
+.ad-dsb-f { gap: 8px; align-items: center; margin-top: 8px; } .ad-dsb-f input { min-width: 240px; }
+.ad-eco-box { margin-top: 16px; padding: 10px 12px; border: 1px solid var(--glass-edge); border-radius: 10px; }
+.ad-eco-box summary { cursor: pointer; } .ad-eco-box h4 { margin: 12px 0 6px; }
+.ap-sec { margin: 8px 0; border: 1px solid var(--glass-edge); border-radius: 10px; padding: 0 12px; }
+.ap-sec > summary { cursor: pointer; padding: 10px 0; font-weight: 700; } .ap-sec[open] { padding-bottom: 12px; }
+@media (max-width: 900px) { .ad-ds__book { grid-template-columns: 1fr; } }
+.ad-dsb-f { display: flex; flex-wrap: wrap; } .ad-dsb-f .input { width: auto; flex: 0 0 auto; }

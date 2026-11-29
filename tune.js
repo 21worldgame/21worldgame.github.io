@@ -27,3 +27,19 @@ export function applyTune(d) {
   T.landOffers = Math.round(T.landOffers);
   return T;
 }
+
+// ---------- reivindicações dos funcionários (game_config.data.labor; o admin lança pelo painel > dossiê) ----------
+// Os funcionários de um tipo de empresa pedem uma fatia do que ela fatura (share). Cada dono decide no jogo:
+// dar o aumento (a empresa passa a render share a menos) ou recusar (quit dos funcionários pedem as contas: rende quit a menos).
+// Sem resposta até o prazo (until), eles pedem as contas. Encerrada pelo admin, some e a empresa volta a render o normal.
+export const LABOR_CATS = { banks: 'bancos', isps: 'provedores de internet', markets: 'supermercados', usinas: 'usinas' };
+export const LABOR = [];
+export function applyLabor(list) {
+  LABOR.length = 0;
+  for (const e of Array.isArray(list) ? list : []) {
+    const share = Number(e?.share), quit = Number(e?.quit), until = Number(e?.until);
+    if (!e?.id || !e?.cat || !(share > 0 && share < 0.9) || !(quit > 0 && quit < 0.95) || !Number.isFinite(until)) continue;
+    LABOR.push({ id: String(e.id).slice(0, 40), cat: String(e.cat), share, quit, until, at: Number(e.at) || 0, title: String(e.title || '').slice(0, 200) });
+  }
+  return LABOR;
+}

@@ -1,4 +1,4 @@
-import { T } from './tune.js';
+import { T, LABOR } from './tune.js';
 import { mult } from './perks.js';
 import * as CY from './ciclo.js';
 import { on as gearOn, silos, SILO_T } from './gear.js';   // ciclo do mercado: movimento das empresas
@@ -258,8 +258,23 @@ export function build(s, id, packs = 1) {
 }
 export const pmt = (bal, r, n) => (r ? bal * r / (1 - (1 + r) ** -n) : bal / n);
 
+// ---------- reivindicações dos funcionários (tune.js LABOR, lançadas pelo admin) ----------
+// decisão do dono em b.labor[id]: 'sim' (deu o aumento: a equipe leva share do faturamento) ou 'nao' (quit pediram as contas:
+// a empresa fatura quit a menos). Sem resposta depois do prazo conta como recusa.
+export const laborPending = (b, cat, now = Date.now()) => LABOR.filter(e => e.cat === cat && !b?.labor?.[e.id] && now < e.until);
+export function laborCut(b, cat, now = Date.now()) {
+  let keep = 1, gave = 0, lost = 0;
+  for (const e of LABOR) {
+    if (e.cat !== cat) continue;
+    let d = b.labor?.[e.id]; if (!d && now >= e.until) d = (b.labor ??= {})[e.id] = 'nao';
+    if (d === 'sim') { keep *= 1 - e.share; gave++; } else if (d === 'nao') { keep *= 1 - e.quit; lost++; }
+  }
+  return { keep, gave, lost };
+}
+const laborTxt = (name, L) => `${name}: ${L.gave && L.lost ? 'aumento dos funcionários e equipe desfalcada' : L.gave ? 'aumento salarial (participação dos funcionários no faturamento)' : 'equipe desfalcada (funcionários pediram as contas): faturamento menor'}`;
 export function monthly(s, rng = Math.random, off = null) {   // off: ids das empresas paradas no apagão (tempestade.js)
   ensure(s); const out = [], m = s.month || 1, add = (txt, val = 0, parts) => { if (val > 0) val *= T.bizMult * mult(s, 'biz'); s.money += val; out.push({ txt, val: Math.round(val), ...(parts ? { parts } : {}) }); };   // bizMult: painel admin
+  const labor = (b, cat, name, rev) => { const L = laborCut(b, cat); if (L.keep >= 1 || !(rev > 0)) return 0; const cut = rev * (1 - L.keep); add(laborTxt(name, L), -cut); return cut; };
   // bancos
   for (const b of s.biz.banks) {
     const C = BANKS[b.brand], P = POLICY[b.policy] || POLICY.moderado;
@@ -276,6 +291,7 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
     for (let k = 0; k < want; k++) { const amt = Math.round(avg * (0.4 + rng() * 1.2)); if (amt > b.capital) break; b.capital -= amt; lent += amt; n++; }
     if (lent) b.loans.push({ bal: lent, rate: P.rate, left: TERM, bad: P.bad, n });
     if (b.loans.length > 14) { const [a, c] = b.loans.splice(0, 2); b.loans.unshift({ bal: a.bal + c.bal, rate: a.rate, left: Math.max(a.left, c.left), bad: Math.max(a.bad, c.bad), n: a.n + c.n }); }
+    { const L = laborCut(b, 'banks'); if (L.keep < 1 && interest > 0) { const cut = Math.round(interest * (1 - L.keep)); b.capital -= cut; interest -= cut; out.push({ txt: `${laborTxt(C.name, L)}: ${Math.round(cut).toLocaleString('pt-BR')} a menos de juros no caixa`, val: 0 }); } }
     b.last = Math.round(interest - lost - (C.staff * SALARY + C.price * BANK_FIXED));
     out.push({ txt: `${C.name}: ${n} empréstimos novos (${Math.round(lent).toLocaleString('pt-BR')}), juros recebidos ${Math.round(interest).toLocaleString('pt-BR')}${lost ? `, calote de ${Math.round(lost).toLocaleString('pt-BR')}` : ''}${want > n ? ` · faltou caixa para ${want - n} pedidos` : ''}`, val: 0 });
   }
@@ -291,7 +307,8 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
     else if (dark) out.push({ txt: `${C.name}: fora do ar no apagão, ${b.subs} assinantes sem internet e sem mensalidade no mês`, val: 0 });
     else add(`${C.name}: ${b.subs} assinantes (+${join} / −${quit}), mensalidades menos impostos`, rev);
     add(`${C.name}: link de internet, suporte, técnicos e manutenção da rede`, -cost);
-    b.last = Math.round(rev - cost);
+    const lc = labor(b, 'isps', C.name, rev);
+    b.last = Math.round(rev - cost - lc);
   }
   // supermercados
   for (const b of s.biz.markets) {
@@ -303,7 +320,8 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
     else if (dark) out.push({ txt: `${C.name}: portas fechadas no apagão, sem vendas no mês`, val: 0 });
     else add(`${C.name}: vendas do mês (${clients.toLocaleString('pt-BR')} clientes)`, rev);
     add(`${C.name}: mercadoria, perdas, ${C.staff} funcionários, aluguel, energia e impostos`, -(cogs + lossv + staff + fixed + tax), { mercadoria: cogs + lossv, funcionarios: staff, aluguel: fixed * 0.6, luz: fixed * 0.3, agua: fixed * 0.1, imposto: tax });
-    b.last = Math.round(rev - (cogs + lossv + staff + fixed + tax));
+    const lc = labor(b, 'markets', C.name, rev);
+    b.last = Math.round(rev - (cogs + lossv + staff + fixed + tax) - lc);
   }
   // usinas
   for (const b of s.biz.usinas) {
@@ -320,13 +338,13 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
         const cost = q * ((s.prices?.cana || 150) + U.industry + U.cct);
         add(`${C.name}: ${q.toLocaleString('pt-BR')} t de cana moídas, ${b.mix}% açúcar e ${100 - b.mix}% etanol vendidos`, rev);
         add(`${C.name}: cana dos fornecedores, indústria e logística (corte, carregamento e transporte)`, -cost, { materia: q * (s.prices?.cana || 150), industria: q * U.industry, frete: q * U.cct });
-        net += rev - cost;
+        net += rev - cost - labor(b, 'usinas', C.name, rev);
       } else {
         const own = Math.min(q, Math.floor(s.stock?.laranja || 0)); if (own) s.stock.laranja -= own;   // a laranja do seu armazém entra primeiro (sem compra e sem frete)
         const rev = q * juicePrice(m), cost = (q - own) * ((s.prices?.laranja || 38) + U.freight) + q * U.industry;
         add(`${C.name}: ${q.toLocaleString('pt-BR')} caixas processadas${own ? ` (${own.toLocaleString('pt-BR')} do seu armazém)` : ''}, suco vendido`, rev);
         add(`${C.name}: laranja comprada, indústria e frete`, -cost, { materia: (q - own) * (s.prices?.laranja || 38), frete: (q - own) * U.freight, industria: q * U.industry });
-        net += rev - cost;
+        net += rev - cost - labor(b, 'usinas', C.name, rev);
       }
     } else out.push({ txt: `${C.name}: ${safra ? 'moagem parada por você' : 'entressafra, sem moagem'}`, val: 0 });
     b.last = Math.round(net); b.lastQ = on;
@@ -339,7 +357,8 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
     else if (n && off?.has(b.id)) { out.push({ txt: `${C.name}: ${n === 1 ? 'unidade parada' : `${n} unidades paradas`} no apagão, sem faturamento no mês`, val: 0 }); r.rev = 0; }
     else if (n) add(`${C.name}: faturamento de ${n} ${n === 1 ? 'unidade' : 'unidades'} (${Math.round(r.occ * 100)}% de ocupação)`, r.rev);
     add(`${C.name}: ${n ? 'funcionários, aluguel, manutenção, seguro e ' : ''}sede da marca`, -r.cost);
-    b.last = Math.round(r.rev * (r.rev > 0 ? T.bizMult : 1) - r.cost);
+    const lc = labor(b, cat, C.name, r.rev * (r.rev > 0 ? T.bizMult : 1));
+    b.last = Math.round(r.rev * (r.rev > 0 ? T.bizMult : 1) - r.cost - lc);
   }
   // galpões: manutenção
   for (const w of s.biz.wh) add(`${WAREHOUSES[w.type].label}: manutenção e seguro`, -w.value * WH_UPKEEP);

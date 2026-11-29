@@ -4093,3 +4093,10 @@ button, [data-act], [data-tab], .btn, .opt, .subtab { touch-action: manipulation
 .vcard--car .vcard__line { background: rgba(15, 23, 42, .8); color: #e2e8f0; border: 1px solid rgba(226, 232, 240, .25); }
 .vcard--car .price { background: linear-gradient(90deg, #f8fafc, #94a3b8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (max-width: 40rem) { .vcard .ccard__body { padding: 12px; } .vpros, .vnotes { font-size: .8rem; } .cards--cars { grid-template-columns: 1fr; } }
+/* 📣 reivindicação dos funcionários */
+.biz-labor { margin: 8px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(250, 204, 21, .5); background: rgba(250, 204, 21, .1); }
+.biz-labor p { margin: 0 0 8px; } .biz-labor__done { margin: 6px 0; }
+.dlg-labor { max-width: 30rem; border: 1px solid rgba(250, 204, 21, .5); border-radius: 16px; padding: 18px 20px; color: inherit; }
+.dlg-labor::backdrop { background: rgb(0 0 0 / .55); }
+.dlg-labor h3 { margin: 4px 0 10px; } .dlg-labor p { margin: 0 0 8px; } .dlg-labor .row { margin: 12px 0 8px; gap: 8px; }
+.dlg-labor__k { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #facc15; }

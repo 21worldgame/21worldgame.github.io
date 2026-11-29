@@ -119,7 +119,7 @@ let tuneLoad = null;
 let vgAt = 0;   // vigilância lida há pouco: trocar de menu não relê tudo (cada leitura baixa vários MB); o botão atualizar relê
 // já leu antes: mostra na hora o que tem e, se passou de 2 min, atualiza por trás
 const vgLoad = () => { if (!vg) return loadVigia(); drawVigia(); if (Date.now() - vgAt > 120000) loadVigia(); };
-const LOAD = { radar: vgLoad, dossie: () => loadDestaques(), vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
+const LOAD = { radar: vgLoad, dossie: () => { loadDestaques(); loadEco(); }, vigia: vgLoad, pix: vgLoad, atividade: vgLoad, overview: () => loadOverview(), players: () => loadUsers(), diario: () => { if (!dj) loadDiario(); }, terras: () => loadLands(),
   economy: () => { loadConfig(); loadEconomy(); }, rules: () => tuneLoad?.(), owners: () => loadOwners(), news: () => loadAnns(), bo: () => loadBo(), pano: () => (vg ? drawPano() : loadVigia()), sent: () => loadSent(), vip: () => loadVip(), pro: () => loadPro(), passwords: () => loadPw(), log: () => loadLog(), lost: () => loadLost(), mesa: () => loadMesa() };
 function show(tab) {
   const g = MENU[tab] ? tab : Object.keys(MENU).find(k => MENU[k].includes(tab)) || 'radar';
@@ -313,7 +313,9 @@ async function restoreTo(uid, histId, whenTxt, moneyTxt) {
   return r;
 }
 
-async function openPlayer(id) {
+// ficha: à vista só o essencial; cada ação fica numa seção que abre ao clicar (o dossiê abre direto na seção certa)
+const FICHA_TOP = ['dinheiro', 'fichas', 'nível', 'empresas', 'terras', 'horas jogadas', 'jogou hoje', 'dias que jogou (de 30)'];
+async function openPlayer(id, sec) {
   const dlg = $('#ad-player');
   if (!dlg.open) {   // abre na hora com o nome; o resto chega em seguida
     const n = users.find(x => x.user_id === id)?.name || online.find(p => p.uid === id)?.name || '';
@@ -336,27 +338,27 @@ async function openPlayer(id) {
     ['troféus', (s.trophies || []).length], ['perfil', s.privateProfile ? 'privado' : 'público'],
     ['horas jogadas', s.play ? hrs(s.play.ms / 36e5) : 'não medido'], ['jogou hoje', s.play ? hrs((s.play.days?.[new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10)] || 0) / 36e5) : '—'], ['dias que jogou (de 30)', s.play ? Object.keys(s.play.days || {}).length : '—']];
   $('#ap-body').innerHTML = `
-    <h2 id="ap-name">${esc(u.name || '(sem nome)')} <button class="btn btn--glass btn--sm" type="button" data-dj-open="${esc(u.name || '')}">ver diário completo</button></h2>
+    <h2 id="ap-name">${esc(u.name || '(sem nome)')} <button class="btn btn--gold btn--sm" type="button" data-ds-go="${esc(id)}">🕵️ abrir dossiê</button> <button class="btn btn--glass btn--sm" type="button" data-dj-open="${esc(u.name || '')}">diário</button></h2>
     <p class="muted small">${esc(u.email || '')}, cadastro em ${when(u.created_at)}, último acesso em ${when(u.last_sign_in_at)}, save salvo em ${when(save?.updated_at)}</p>
     ${u.banned ? `<p class="ad-err">Suspenso${u.ban_reason ? `: ${esc(u.ban_reason)}` : ''}.</p>` : ''}
     ${cheatBox(id)}
-    <div class="ad-tiles ad-tiles--sm">${facts.map(([k, v]) => `<div class="ad-tile"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>
-    ${econHTML(s)}
-    <h3>dar ou tirar</h3>
+    <div class="ad-tiles ad-tiles--sm">${facts.filter(([k]) => FICHA_TOP.includes(k)).map(([k, v]) => `<div class="ad-tile"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>
+    <details class="ap-sec" data-sec="mais"><summary>📋 mais dados da conta e economia</summary><div class="ad-tiles ad-tiles--sm">${facts.filter(([k]) => !FICHA_TOP.includes(k)).map(([k, v]) => `<div class="ad-tile"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>${econHTML(s)}</details>
+    <details class="ap-sec" data-sec="grant"><summary>💸 dar ou tirar (dinheiro, fichas, XP, mensagem)</summary>
     <form class="row" id="ap-grant">
       <label class="field"><span>o quê</span><select class="input" name="kind"><option value="money">dinheiro (R$)</option><option value="chips">fichas</option><option value="xp">XP</option><option value="message">só mensagem</option></select></label>
       <label class="field"><span>quantidade (negativo tira)</span><input class="input" name="amount" type="number" step="1" value="1000"></label>
       <label class="field ad-grow"><span>mensagem para o jogador</span><input class="input" name="note" maxlength="200"></label>
       <button class="btn btn--gold" type="submit">enviar</button>
-    </form>
-    <h3>⚖️ carta do jurídico</h3>
+    </form></details>
+    <details class="ap-sec" data-sec="carta"><summary>⚖️ carta do jurídico</summary>
     <p class="ad-help">Explica ao jogador o que aconteceu na conta, como uma carta da advogada do 21 World. Abre sozinha no jogo dele (em até 3 min se estiver jogando) e fica em <b>perfil &gt; jurídico</b>. Linha em branco separa parágrafo; <b>**texto**</b> fica em negrito.</p>
     <form id="ap-carta" class="ad-carta">
       <label class="field"><span>assunto</span><input class="input" name="title" minlength="3" maxlength="120" required placeholder="ex.: Sobre a venda do seu gado"></label>
       <label class="field"><span>carta</span><textarea class="input" name="body" rows="8" minlength="10" maxlength="8000" required></textarea></label>
       <button class="btn btn--gold" type="submit">enviar carta</button>
-    </form>
-    <h3>🚨 Polícia Federal</h3>
+    </form></details>
+    <details class="ap-sec" data-sec="pf"><summary>🚨 Polícia Federal${preso ? ' <span class="tag tag--red">preso</span>' : ''}</summary>
     ${preso ? `<p class="ad-err">Preso desde ${when(preso.at)}: conta sem acesso, bens travados e fora do ranking.</p>
       ${preso.confissao ? `<p><b>Confissão (${when(preso.confessou_at)}):</b> ${esc(preso.confissao)}</p>` : '<p class="muted small">Ainda não confessou.</p>'}
       <div class="row"><button class="btn btn--gold" type="button" id="ap-solta-tudo">soltar e confiscar tudo (recomeça com R$ 10 mil)</button><button class="btn btn--glass" type="button" id="ap-solta">soltar com os bens</button></div>`
@@ -366,8 +368,8 @@ O que a investigação apurou:
 - 
 Todos os bens estão apreendidos e a conta saiu do ranking.
 Pena: prisão por tempo indeterminado, sem fiança. A soltura só acontece se você assumir a fraude e devolver os bens.</textarea></label>
-      <button class="btn btn--danger" type="submit">prender</button></form>`}
-    <h3>conta</h3>
+      <button class="btn btn--danger" type="submit">prender</button></form>`}</details>
+    <details class="ap-sec" data-sec="conta"><summary>⛔ conta: renomear, suspender, reiniciar</summary>
     <div class="row">
       <form class="row" id="ap-rename"><label class="field"><span>renomear</span><input class="input" name="name" minlength="3" maxlength="18" value="${esc(u.name || '')}"></label><button class="btn btn--glass" type="submit">salvar nome</button></form>
     </div>
@@ -380,13 +382,13 @@ Pena: prisão por tempo indeterminado, sem fiança. A soltura só acontece se vo
     <div class="row ad-danger">
       <button class="btn btn--danger" id="ap-reset">reiniciar o progresso</button>
       <button class="btn btn--danger" id="ap-wipe">apagar save e perfil</button>
-    </div>
-    <h3>ordens enviadas</h3>
+    </div></details>
+    <details class="ap-sec" data-sec="ordens"><summary>📨 ordens enviadas${(grants || []).some(g => !g.applied_at) ? ' <span class="tag tag--gold">pendente</span>' : ''}</summary>
     <div class="ad-tablewrap"><table><thead><tr><th>quando</th><th>o quê</th><th class="num">quanto</th><th>mensagem</th><th>situação</th></tr></thead><tbody>
       ${(grants || []).map(g => `<tr><td>${when(g.created_at)}</td><td>${esc(GRANT_TXT[g.kind] || g.kind)}</td><td class="num">${int(g.amount)}</td><td>${esc(g.note || '')}</td>
         <td>${g.applied_at ? `aplicada ${when(g.applied_at)}` : `pendente <button class="btn btn--glass btn--sm" data-cancel="${g.id}">cancelar</button>`}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nenhuma ordem ainda.</td></tr>'}
-    </tbody></table></div>
-    <h3 id="ap-hist">voltar a conta para um estado anterior</h3>
+    </tbody></table></div></details>
+    <details class="ap-sec" data-sec="hist"><summary>⏪ voltar a conta para um estado anterior</summary><h3 id="ap-hist" hidden>voltar a conta</h3>
     <p class="ad-help">O servidor guarda uma cópia da conta a cada 5 minutos de jogo, sempre que o dinheiro cai muito ou some uma terra, e quando você clica em <b>guardar cópia agora</b>. Ficam só as cópias das últimas 12 horas (as mais antigas se apagam sozinhas, inclusive as que você guardou).<br>
       <b>Voltar para esta cópia</b> faz a conta ficar exatamente como estava naquela hora: o dinheiro, as fichas, as terras e tudo o que ele comprou depois <b>saem da conta</b>. Marcas (bancos, provedores, mercados, usinas), a mina de ouro, o frigorífico e os acessórios que ele não tinha naquela hora <b>voltam para a loja</b> na mesma hora, para outro jogador poder comprar. Antes de voltar, o estado de agora é guardado aqui também (dá para desfazer). Se ele estiver jogando, o jogo dele troca para a cópia em segundos.</p>
     ${hist.error ? '<p class="muted small">As cópias da conta ainda não foram ligadas no banco.</p>'
@@ -395,11 +397,12 @@ Pena: prisão por tempo indeterminado, sem fiança. A soltura só acontece se vo
       <div class="ad-tablewrap ad-ledger"><table><thead><tr><th>quando</th><th>por que foi guardada</th><th class="num">dinheiro</th><th class="num">fichas</th><th class="num">patrimônio</th><th class="num">terras</th><th class="num">nível</th><th></th></tr></thead><tbody>
       ${(hist.data || []).map(h => `<tr class="${/administrador|restaurar/.test(h.why) ? 'ad-mark' : ''}"><td>${when(h.saved_at)}</td><td>${esc(WHY_TXT[h.why] || h.why)}</td><td class="num">${brl(h.money)}</td><td class="num">${h.chips != null ? int(h.chips) : '—'}</td><td class="num">${h.worth != null ? brl(h.worth) : '—'}</td><td class="num">${int(h.lands)}</td><td class="num">${h.level ?? '—'}</td>
         <td><button class="btn btn--glass btn--sm" data-restore="${h.id}" data-when="${esc(when(h.saved_at))}" data-money="${esc(brl(h.money))}">voltar para esta cópia</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted">Nenhuma cópia guardada ainda.</td></tr>'}
-      </tbody></table></div>`}
-    ${ledger(s)}
+      </tbody></table></div>`}</details>
+    <details class="ap-sec" data-sec="livro"><summary>📒 livro-caixa do save</summary>${ledger(s)}
     <section class="ad-full" id="ap-full"><button type="button" class="btn btn--gold" data-full-ledger="${esc(id)}">📒 abrir o livro-caixa completo (todo o histórico)</button>
-      <p class="muted small">O save guarda só os últimos 200 lançamentos. Aqui vem tudo o que o jogo registrou dele desde 23/11/26, com busca, filtros, caixa depois de cada lançamento e planilha.</p></section>`;
+      <p class="muted small">O save guarda só os últimos 200 lançamentos. Aqui vem tudo o que o jogo registrou dele desde 23/11/26, com busca, filtros, caixa depois de cada lançamento e planilha.</p></section></details>`;
   const d = $('#ad-player'); if (!d.open) d.showModal();
+  if (sec) { const x = d.querySelector(`.ap-sec[data-sec="${sec}"]`); if (x) { x.open = true; x.scrollIntoView({ block: 'start' }); x.querySelector('input, textarea, select')?.focus(); } }
 
   $('#ap-grant').onsubmit = async e => {
     e.preventDefault();
@@ -1709,7 +1712,9 @@ function drawDestaques() {
 async function dossie(id) {
   dsCur = id; if (dsList) drawDestaques(); const box = $('#ad-ds-out'); box.innerHTML = '<p class="muted">analisando...</p>';
   if (!users.length) await loadUsers('');
-  const [{ data: d, error }, { data: sv }] = await Promise.all([sb.rpc('admin_dossie', { p_user: id, p_days: Number($('#ad-ds-days')?.value) || 3 }), sb.from('saves').select('data, updated_at').eq('user_id', id).maybeSingle()]);
+  const since = new Date(Date.now() - (Number($('#ad-ds-days')?.value) || 3) * 864e5).toISOString();
+  const [{ data: d, error }, { data: sv }, book] = await Promise.all([sb.rpc('admin_dossie', { p_user: id, p_days: Number($('#ad-ds-days')?.value) || 3 }), sb.from('saves').select('data, updated_at').eq('user_id', id).maybeSingle(),
+    pageAll(() => sb.from('diario').select('id, created, kind, tab, txt, val, money, acts').eq('user_id', id).gte('created', since)).catch(() => [])]);
   if (error) { box.innerHTML = ''; return fail(error, 'montar o dossiê'); }
   const L = await import('./logic.js'), s = sv?.data || {}, U = Object.fromEntries(users.map(u => [u.user_id, u])), name = U[id]?.name || s.avatar?.name || id.slice(0, 8);
   const parts = Object.entries(L.worthParts(s)).filter(([, v]) => Math.round(v)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), worth = L.netWorth(s), pos = parts.filter(([, v]) => v > 0).reduce((t, [, v]) => t + v, 0) || 1;
@@ -1723,7 +1728,14 @@ async function dossie(id) {
   if (Number(d.juros) > 0) add(juros >= grew * 0.5 ? 'i' : 'i', `Os bancos dele renderam <b>${dsSh(d.juros)}</b> de juros em ${nd} dias (calote ${dsSh(d.calote)}): líquido ${dsSh(juros)}${grew > 0 ? `, ${Math.round(Math.min(1, juros / grew) * 100)}% do que ele cresceu` : ''}. É regra do jogo, não bug: o juro vai direto para o caixa do banco.`);
   const gaps = (d.gaps || []).reduce((t, g) => t + Number(g.val), 0); if (gaps > 1000) add('r', `<b>${dsSh(gaps)} apareceram sem lançamento</b> em ${(d.gaps || []).length} vez(es): dinheiro que entrou sem nenhuma ação que explique (bug ou save mexido). Veja a lista "furos" abaixo.`);
   for (const j of d.jumps || []) add(Number(j.diff) > Math.max(5e6, Number(j.worth) * 0.1) ? 'r' : 'y', `Saldo pulou <b>+${dsSh(j.diff)}</b> entre o último lançamento (${hm(j.prev_at)}) e a abertura do jogo (${hm(j.at)}), sem passar pelo livro-caixa.`);
-  const full = days.filter(x => Number(x.hours) >= 20); if (full.length) add('y', `Jogo aberto <b>${full.map(x => `${x.hours} h em ${new Date(x.day + 'T12:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`).join(', ')}</b>: aba deixada aberta rendendo sozinha (ou robô).`);
+  const af = d.afk || {}, ss = d.sess || {}, bt = d.bot || {};
+  if (Number(ss.max_h) >= 8) add(Number(ss.max_h) >= 16 ? 'r' : 'y', `Ficou <b>${ss.max_h} h seguidas</b> com o jogo aberto, sem nenhuma pausa de 20 min (${hm(ss.max_from)} → ${hm(ss.max_to)}). Ninguém joga tanto tempo sem parar: aba largada ou robô.`);
+  if (Number(af.hours) >= 6 && af.idle / af.hours >= 0.4) add('y', `Em <b>${af.idle} das ${af.hours} horas</b> com o jogo rodando ninguém clicou em nada: a aba ficou aberta rendendo sozinha.`);
+  if (Number(bt.untrusted) > 0) add('r', `<b>${int(bt.untrusted)} clique(s) disparado(s) por programa</b> (não vieram do mouse nem do dedo): robô ou script no navegador.`);
+  if (Number(bt.regular) >= 3) add('r', `<b>${bt.regular} sequências de cliques no mesmo ritmo</b> (intervalo quase idêntico, variação média ${bt.cv}): ritmo de autoclick.`);
+  if (Number(bt.clicks) >= 50 && bt.same / bt.clicks > 0.6 && Number(bt.moves) < bt.clicks) add('r', `<b>${Math.round(bt.same / bt.clicks * 100)}% dos cliques no mesmo pixel</b>, quase sem mexer o mouse: autoclicker.`);
+  if (Number(bt.fast) >= 5) add('y', `${bt.fast} vezes com dois cliques em menos de 60 ms: rápido demais para uma pessoa.`);
+  if (Number(bt.cpm_max) >= 300) add('y', `Pico de <b>${bt.cpm_max} cliques por minuto</b>.`);
   if (Number(s.money) < -100000) add('y', `Dinheiro do bolso <b>negativo: ${dsSh(s.money)}</b>. Os custos das empresas saem do bolso dele, enquanto o lucro fica no caixa da empresa.`);
   const adm = src.filter(x => /^ajuste do administrador/.test(x.k)).reduce((t, x) => t + Number(x.net), 0); if (adm) add('i', `Recebeu <b>${dsSh(adm)}</b> em ajuste do administrador no período.`);
   // conta de menos de 2 dias (ou que não existe mais) na hora do Pix = cara de conta laranja
@@ -1739,9 +1751,10 @@ async function dossie(id) {
   const [vt, vc, vtx] = red ? ['🔴 suspeito', 'red', 'Há sinal de trapaça ou bug: confira os itens em vermelho e o livro-caixa antes de agir.'] : yel ? ['🟡 vale observar', 'gold', 'Nada prova trapaça, mas há comportamento fora do comum.'] : ['🟢 limpo', 'green', 'O crescimento é explicado pelos lançamentos normais do jogo.'];
   const ic = { r: '🔴', y: '🟡', i: '🔵' }, tabs = Object.entries(d.tabs || {}).sort((x, y) => y[1] - x[1]), tabT = tabs.reduce((t, [, n]) => t + Number(n), 0) || 1;
   const tbl = (head, rows, empty) => `<div class="ad-tablewrap"><table class="ad-xl"><thead><tr>${head.map(h => `<th${/^\./.test(h) ? ' class="num"' : ''}>${h.replace(/^\./, '')}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${head.length}" class="muted">${empty}</td></tr>`}</tbody></table></div>`;
+  dsBook = { rows: book.sort((a, b) => (a.created < b.created ? 1 : -1)), n: 300 };
   box.innerHTML = `<div class="ad-ds">
     <header class="ad-ds__head ad-ds__head--${vc}"><div><h3>${esc(name)} ${status(id)}</h3><p class="small">${dsSh(worth)} de patrimônio · conta de ${ageDays == null ? '?' : `${Math.floor(ageDays)} dia(s)`} · save de ${sv?.updated_at ? hm(sv.updated_at) : '—'} · ${int(d.n)} lançamentos em ${nd} dias</p></div>
-      <div class="ad-ds__verdict"><b>${vt}</b><small>${vtx}</small></div><span class="ad-sheet__acts"><button class="btn btn--gold btn--xs" data-vg-user="${esc(id)}">ficha e ações</button><button class="btn btn--glass btn--xs" data-dj-open="${esc(id)}">diário completo</button></span></header>
+      <div class="ad-ds__verdict"><b>${vt}</b><small>${vtx}</small></div><span class="ad-ds__acts"><button class="btn btn--glass btn--xs" data-ficha-go="${esc(id)}" data-sec="grant">💸 dar / tirar</button><button class="btn btn--glass btn--xs" data-ficha-go="${esc(id)}" data-sec="carta">⚖️ carta</button><button class="btn btn--danger btn--xs" data-ficha-go="${esc(id)}" data-sec="conta">⛔ suspender</button><button class="btn btn--danger btn--xs" data-ficha-go="${esc(id)}" data-sec="pf">🚨 prender</button><button class="btn btn--glass btn--xs" data-ficha-go="${esc(id)}" data-sec="hist">⏪ voltar a conta</button></span></header>
     <section><h4>o que a análise encontrou</h4><ul class="ad-ds__find">${F.map(([lv, t]) => `<li class="is-${lv}">${ic[lv]} ${t}</li>`).join('') || '<li>Nada a apontar.</li>'}</ul></section>
     <div class="ad-ds__grid">
       <section><h4>onde está o patrimônio</h4>${parts.map(([k, v]) => `<div class="ad-ds__bar"><span>${esc(k)}</span><i style="--w:${Math.max(1, Math.round(Math.abs(v) / pos * 100))}%" class="${v < 0 ? 'is-neg' : ''}"></i><b class="${v < 0 ? 'bad' : ''}">${dsSh(v)}</b></div>`).join('')}</section>
@@ -1751,7 +1764,19 @@ async function dossie(id) {
       <section><h4>Pix (30 dias)</h4>${tbl(['quando', 'de / para', '.valor', 'mensagem'], [...pin.map(p => ({ ...p, w: 'de', who: p.from_name, wid: p.from_id })), ...(d.pix_out || []).map(p => ({ ...p, w: 'para', who: p.to_name, wid: p.to_id }))].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(p => `<tr${p.w === 'de' && newIn.includes(p) ? ' class="ad-alert"' : ''}><td>${hm(p.at)}</td><td>${p.w} <a href="#" data-vg-user="${esc(p.wid)}">${esc(p.who || '?')}</a></td><td class="num ${p.w === 'de' ? 'good' : 'bad'}">${dsSh(p.amount)}</td><td>${esc(p.memo || '')}</td></tr>`), 'nenhum Pix')}</section>
       <section><h4>furos: dinheiro sem lançamento</h4>${tbl(['quando', 'tela', '.valor'], (d.gaps || []).map(g => `<tr class="ad-alert"><td>${hm(g.at)}</td><td>${esc(tela(g.tab || ''))}</td><td class="num">${sgn(Number(g.val))}</td></tr>`), 'nenhum furo 👍')}</section>
     </div>
+    <section><h4>🤖 robô, autoclick e aba largada</h4>
+      <div class="ad-tiles ad-tiles--sm"><div class="ad-tile${Number(ss.max_h) >= 8 ? ' ad-tile--red' : ''}"><span>sessão mais longa sem pausa</span><strong>${ss.max_h ?? 0} h</strong></div>
+        <div class="ad-tile${af.hours && af.idle / af.hours >= 0.4 ? ' ad-tile--red' : ''}"><span>horas sem nenhum clique</span><strong>${af.idle ?? 0} de ${af.hours ?? 0}</strong></div>
+        <div class="ad-tile${Number(bt.untrusted) ? ' ad-tile--red' : ''}"><span>cliques de programa</span><strong>${bt.rows ? int(bt.untrusted) : '—'}</strong></div>
+        <div class="ad-tile"><span>cliques medidos</span><strong>${bt.rows ? int(bt.clicks) : '—'}</strong></div>
+        <div class="ad-tile${Number(bt.regular) >= 3 ? ' ad-tile--red' : ''}"><span>sequências no mesmo ritmo</span><strong>${bt.rows ? int(bt.regular) : '—'}</strong></div>
+        <div class="ad-tile"><span>mesmo pixel / mexeu o mouse</span><strong>${bt.rows ? `${int(bt.same)} / ${int(bt.moves)}` : '—'}</strong></div></div>
+      ${bt.rows ? '' : '<p class="small muted">A cadência dos cliques (robô e autoclick) começa a ser medida na v344: aparece aqui quando ele jogar a versão nova.</p>'}
+      <p class="small muted">atividade por hora do dia (Brasília): a barra é o movimento do jogo; o dourado é a parte com clique de gente. Barra cinza de madrugada = jogo rodando sozinho.</p>
+      <div class="ad-ds__hours">${Array.from({ length: 24 }, (_, h) => { const x = (d.hours || []).find(r => r.h === h) || { n: 0, clicked: 0 }, mx = Math.max(1, ...(d.hours || []).map(r => r.n)); return `<div title="${h}h: ${x.n} lançamentos, ${x.clicked} com clique"><i style="height:${Math.round(x.n / mx * 100)}%"><b style="height:${x.n ? Math.round(x.clicked / x.n * 100) : 0}%"></b></i><span>${h}</span></div>`; }).join('')}</div></section>
+    <section><h4>📒 livro-caixa completo (${nd} dias, ${int(book.length)} lançamentos)</h4><div id="ad-ds-book"></div></section>
     <section><h4>maiores lançamentos</h4>${tbl(['quando', 'tela', 'o que', '.valor', '.saldo depois'], (d.big || []).map(x => `<tr><td>${hm(x.at)}</td><td>${esc(tela(x.tab || ''))}</td><td>${esc(x.txt || '')}</td><td class="num">${sgn(Number(x.val))}</td><td class="num">${dsSh(x.money)}</td></tr>`), 'nada')}</section></div>`;
+  drawDsBook();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ds]'); if (b) { e.preventDefault(); dossie(b.dataset.ds); }
@@ -1760,3 +1785,104 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { if (e.target.id === 'ad-ds-h') loadDestaques(true); if (e.target.id === 'ad-ds-days' && dsCur) dossie(dsCur); });
 document.addEventListener('keydown', e => { if (e.target.id === 'ad-ds-q' && e.key === 'Enter') $('#ad-ds-go').click(); });
+
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-ficha-go]'); if (f) { e.preventDefault(); openPlayer(f.dataset.fichaGo, f.dataset.sec); }
+  const g = e.target.closest('[data-ds-go]'); if (g) { e.preventDefault(); $('#ad-player')?.close?.(); show('dossie'); dossie(g.dataset.dsGo); }
+});
+
+// 📒 livro-caixa completo do dossiê: o que entrou e o que saiu por categoria + cada lançamento, com filtro
+// (a ordem importa: a primeira categoria que casar fica com o lançamento)
+let dsBook = null;
+const DS_CAT = [['caixa da empresa (só transferência)', /banco: dinheiro (tirado do|colocado no) caixa/i], ['Pix', /^Pix /i], ['administrador', /administrador/i],
+  ['devolução por erro do jogo', /erro do jogo|compra desfeita|devolvid/i], ['impostos e multas', /imposto|receita federal|multa|ipva|itr\b/i],
+  ['cassino, corridas e apostas', /fichas|cassino|roleta|blackjack|\b21\b|aposta|corrida|galgo|futebol|haras|cavalo|prêmio/i], ['trader e bolsa', /trader|mesa de opera|bolsa|ações|dólar|bitcoin/i],
+  ['empresas', /empréstimos novos|assinantes|vendas do mês|faturamento|folha|funcionários|mercadoria|link de internet|marca|sede|usina|unidade|aumento salarial|equipe/i],
+  ['investimentos e Banco 21', /investimento|previdência|cdb|lca|poupança|rendimento|empréstimo|juros|crédito/i],
+  ['lavoura, café e armazém', /colheita|sacas|soja|milho|café|plantio|lavoura|safra|armazém|galpão|silo/i], ['gado e abate', /cabeças|boi|bezerr|abate|frigor|gado|leilão/i],
+  ['granja, suínos, pomar e cana', /granja|frango|ave|suín|laranja|pomar|cana|canavial/i], ['terras', /\bha\b|arrendamento|terra/i],
+  ['carros, máquinas e loja', /loja|carro|trator|máquina|wallmarte|oficina|conserto|caminhão/i]];
+const dsCat = r => (r.kind === 'gap' ? '💥 sem lançamento (furo)' : r.kind === 'fichas' ? 'fichas do cassino' : (DS_CAT.find(([, re]) => re.test(r.txt || '')) || ['outros'])[0]);
+function drawDsBook() {
+  const el = $('#ad-ds-book'); if (!el || !dsBook) return;
+  const R = dsBook.rows, money = R.filter(r => r.kind === 'log' || r.kind === 'gap');
+  for (const r of R) r.cat ??= dsCat(r);
+  const sum = sign => { const m = {}; for (const r of money) { const v = Number(r.val) || 0; if (sign > 0 ? v > 0 : v < 0) { const x = (m[r.cat] ??= { cat: r.cat, v: 0, n: 0 }); x.v += Math.abs(v); x.n++; } } return Object.values(m).sort((a, b) => b.v - a.v); };
+  const IN = sum(1), OUT = sum(-1), tIn = IN.reduce((t, x) => t + x.v, 0), tOut = OUT.reduce((t, x) => t + x.v, 0);
+  const transf = c => /transferência/.test(c), side = (L, t, cls) => `<table class="ad-xl"><tbody>${L.map(x => `<tr${/furo/.test(x.cat) ? ' class="ad-alert"' : ''}><td>${esc(x.cat)}${transf(x.cat) ? ' <small class="muted">(não é ganho)</small>' : ''}</td><td class="num ${cls}">${dsSh(x.v)}</td><td class="num"><small>${t ? Math.round(x.v / t * 100) : 0}%</small></td><td class="num"><small>${int(x.n)}x</small></td></tr>`).join('') || '<tr><td class="muted">nada</td></tr>'}</tbody></table>`;
+  const f = { t: $('#ad-dsb-t')?.value || '', c: $('#ad-dsb-c')?.value || '', q: ($('#ad-dsb-q')?.value || '').trim().toLowerCase() };
+  const list = R.filter(r => (!f.t || (f.t === 'in' ? r.val > 0 : f.t === 'out' ? r.val < 0 : f.t === 'gap' ? r.kind === 'gap' : r.kind === 'inicio')) && (!f.c || r.cat === f.c)
+    && (!f.q || `${r.txt} ${r.acts} ${tela(r.tab || '')}`.toLowerCase().includes(f.q)));
+  const cats = [...new Set(R.map(r => r.cat))].sort();
+  el.innerHTML = `<div class="ad-ds__book"><div><h5>entrou <b class="good">${dsSh(tIn)}</b></h5>${side(IN, tIn, 'good')}</div><div><h5>saiu <b class="bad">${dsSh(tOut)}</b></h5>${side(OUT, tOut, 'bad')}</div></div>
+    <p class="small muted">Resultado do bolso no período: <b class="${tIn - tOut >= 0 ? 'good' : 'bad'}">${dsSh(tIn - tOut)}</b>. "Caixa da empresa" só move dinheiro entre o bolso e o banco dele (não cria nem destrói dinheiro); o juro dos bancos não passa pelo bolso, entra direto no caixa do banco.</p>
+    <div class="row ad-dsb-f"><select class="input input--s" id="ad-dsb-t"><option value="">tudo</option><option value="in"${f.t === 'in' ? ' selected' : ''}>só o que entrou</option><option value="out"${f.t === 'out' ? ' selected' : ''}>só o que saiu</option><option value="gap"${f.t === 'gap' ? ' selected' : ''}>só furos</option><option value="ini"${f.t === 'ini' ? ' selected' : ''}>aberturas do jogo</option></select>
+      <select class="input input--s" id="ad-dsb-c"><option value="">todas as categorias</option>${cats.map(c => `<option${f.c === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <input class="input input--s" id="ad-dsb-q" placeholder="buscar no texto ou nos cliques" value="${esc(f.q)}"><span class="small muted">${int(list.length)} lançamento(s)</span></div>
+    <div class="ad-tablewrap ad-ds__ledger"><table class="ad-xl"><thead><tr><th>quando</th><th>tela</th><th>categoria</th><th>o que</th><th class="num">entrou</th><th class="num">saiu</th><th class="num">bolso depois</th><th>cliques antes</th></tr></thead><tbody>
+      ${list.slice(0, dsBook.n).map(r => { const v = Number(r.val) || 0; return `<tr${r.kind === 'gap' ? ' class="ad-alert"' : ''}><td>${hm(r.created)}</td><td>${esc(tela(r.tab || ''))}</td><td><small>${esc(r.cat)}</small></td><td>${r.kind === 'inicio' ? '▶️ ' : ''}${esc(r.txt || '')}</td>
+        <td class="num good">${v > 0 ? brl(v) : ''}</td><td class="num bad">${v < 0 ? brl(-v) : ''}</td><td class="num">${r.money != null ? brl(Number(r.money)) : ''}</td><td><small class="muted">${esc(String(r.acts || '').slice(0, 90))}</small></td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">nada</td></tr>'}
+    </tbody></table></div>${list.length > dsBook.n ? `<button class="btn btn--glass btn--xs" type="button" id="ad-dsb-more">mostrar mais (${int(list.length - dsBook.n)} restantes)</button>` : ''}`;
+}
+document.addEventListener('change', e => { if (/^ad-dsb-[tc]$/.test(e.target.id) && dsBook) { dsBook.n = 300; drawDsBook(); } });
+document.addEventListener('input', e => { if (e.target.id !== 'ad-dsb-q' || !dsBook) return; const p = e.target.selectionStart; dsBook.n = 300; drawDsBook(); const i = $('#ad-dsb-q'); i.focus(); i.setSelectionRange(p, p); });
+document.addEventListener('click', e => { if (e.target.closest('#ad-dsb-more') && dsBook) { dsBook.n += 500; drawDsBook(); } });
+
+// ---------- ⚖️ economia: que tipo de empresa está rendendo demais e a reivindicação dos funcionários para corrigir (1 clique) ----------
+// retorno = lucro do último mês / preço da marca. Meta 1,2% ao mês de jogo (a marca se paga em ~80 meses, ~7 h de jogo).
+// A sugestão pede a fatia que traz o retorno de volta à meta; recusar custa mais (quit = fatia + 20 pontos).
+const ECO_TARGET = 0.012, ECO_NAME = { banks: 'bancos', isps: 'provedores', markets: 'supermercados', usinas: 'usinas' };
+const ecoName = c => ECO_NAME[c] || c;
+let eco = null;
+async function loadEco() {
+  if (!$('#ad-eco')) return;
+  const [{ data: rows, error }, { data: gc }] = await Promise.all([sb.from('saves').select('user_id, biz:data->biz'), sb.from('game_config').select('data').eq('id', 1).maybeSingle()]);
+  if (error) return fail(error, 'ler as empresas');
+  if (!users.length) await loadUsers('');
+  const nm = Object.fromEntries(users.map(u => [u.user_id, u.name])), agg = {}, labor = gc?.data?.labor || [];
+  for (const r of rows || []) for (const [cat, list] of Object.entries(r.biz || {})) if (Array.isArray(list)) for (const b of list) {
+    const C = BIZ[cat]?.[b.brand]; if (!C || b.last == null) continue;
+    const A = (agg[cat] ??= { cat, n: 0, last: 0, price: 0, who: {}, dec: {} }); A.n++; A.last += Number(b.last) || 0; A.price += C.price; A.who[nm[r.user_id] || '?'] = (A.who[nm[r.user_id] || '?'] || 0) + (Number(b.last) || 0);
+    for (const [ev, v] of Object.entries(b.labor || {})) (A.dec[ev] ??= { sim: 0, nao: 0 })[v === 'sim' ? 'sim' : 'nao']++;
+  }
+  eco = { list: Object.values(agg).map(A => ({ ...A, roi: A.price ? A.last / A.price : 0 })).sort((a, b) => b.roi - a.roi), labor, data: gc?.data || {} };
+  drawEco();
+}
+const ecoSuggest = roi => { const share = Math.min(0.6, Math.max(0.1, Math.round((1 - ECO_TARGET / roi) * 20) / 20)); return { share, quit: Math.min(0.8, +(share + 0.2).toFixed(2)) }; };
+function drawEco() {
+  const pc = v => `${(v * 100).toFixed(1)}%`, now = Date.now();
+  const act = eco.labor.map(e => { const A = eco.list.find(x => x.cat === e.cat), d = A?.dec?.[e.id] || { sim: 0, nao: 0 }, n = A?.n || 0, live = now < e.until;
+    return `<tr><td><b>${esc(ecoName(e.cat))}</b><br><small class="muted">${esc(e.title || '')}</small></td><td class="num">${pc(e.share)}</td><td class="num">${pc(e.quit)}</td><td>${live ? `responde até ${hm(e.until)}` : 'prazo encerrado'}</td>
+      <td class="num">${d.sim} deram · ${d.nao} recusaram · ${Math.max(0, n - d.sim - d.nao)} sem resposta</td><td><button class="btn btn--glass btn--xs" data-eco-end="${esc(e.id)}" title="a empresa volta a render o normal">encerrar</button></td></tr>`; }).join('');
+  $('#ad-eco').innerHTML = `<div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>tipo de empresa</th><th class="num">quantas</th><th class="num">lucro/mês somado</th><th class="num">retorno ao mês</th><th class="num">por hora de jogo aberto</th><th>quem mais ganha</th><th>sugestão</th></tr></thead><tbody>
+    ${eco.list.map(A => { const hot = A.roi > ECO_TARGET * 1.5, open = eco.labor.some(e => e.cat === A.cat && now < e.until), sg = ecoSuggest(A.roi), top = Object.entries(A.who).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      return `<tr${hot ? ' class="ad-alert"' : ''}><td><b>${esc(ecoName(A.cat))}</b></td><td class="num">${A.n}</td><td class="num">${AE.brlShort(A.last)}</td><td class="num ${hot ? 'bad' : ''}">${pc(A.roi)}</td><td class="num">${pc(A.roi * 12)}</td>
+        <td class="small">${top.map(([n, v]) => `${esc(n)} ${AE.brlShort(v)}`).join('<br>')}</td>
+        <td>${!hot ? '<span class="muted">normal</span>' : open ? '<span class="tag tag--gold">reivindicação aberta</span>' : `<button class="btn btn--gold btn--xs" data-eco-go="${esc(A.cat)}" data-share="${sg.share}" data-quit="${sg.quit}">📣 funcionários pedem ${pc(sg.share)}</button><br><small class="muted">recusar: perde ${pc(sg.quit)}</small>`}</td></tr>`; }).join('') || '<tr><td colspan="7" class="muted">Nenhuma empresa com resultado ainda.</td></tr>'}</tbody></table></div>
+    <p class="small muted">Meta: ${pc(ECO_TARGET)} ao mês de jogo (a marca se paga em ~${Math.round(1 / ECO_TARGET)} meses, umas ${Math.round(1 / ECO_TARGET / 12)} h de jogo). Acima de ${pc(ECO_TARGET * 1.5)} fica em vermelho com a sugestão.</p>
+    ${act ? `<h4>reivindicações lançadas</h4><div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>empresa</th><th class="num">pedem</th><th class="num">se recusar perde</th><th>prazo</th><th class="num">donos</th><th></th></tr></thead><tbody>${act}</tbody></table></div>` : ''}`;
+}
+const ECO_ASK = { banks: ['bancários', 'dos juros'], isps: ['técnicos dos provedores', 'das mensalidades'], markets: ['funcionários dos supermercados', 'das vendas'], usinas: ['operários das usinas', 'do que as usinas vendem'] };
+async function ecoGo(cat, share, quit) {
+  const [who, of] = ECO_ASK[cat] || [`funcionários (${ecoName(cat)})`, 'do faturamento'], hours = 12, until = Date.now() + hours * 36e5, pc = v => `${Math.round(v * 100)}%`;
+  const title = `Sindicato: ${who} pedem ${pc(share)} ${of}`;
+  if (!confirm(`${title}\n\nCada dono recebe a reivindicação no jogo e decide:\n• dar o aumento: a empresa passa a render ${pc(share)} menos\n• recusar: ${pc(quit)} da equipe pede as contas e ela rende ${pc(quit)} menos\n• sem resposta em ${hours} h: pedem as contas\n\nTambém sai um aviso na cidade. Lançar?`)) return;
+  const { data: cur, error: e0 } = await sb.from('game_config').select('data').eq('id', 1).maybeSingle(); if (e0) return fail(e0, 'ler a configuração');
+  const data = { ...(cur?.data || {}) }; data.labor = [...(data.labor || []), { id: `${cat}-${Date.now().toString(36)}`, cat, share, quit, at: Date.now(), until, title }];
+  const { error } = await sb.from('game_config').update({ data, updated_at: new Date().toISOString() }).eq('id', 1); if (error) return fail(error, 'lançar a reivindicação');
+  cfg = data;
+  await sb.from('announcements').insert({ text: `📣 ${title}. Donos têm até ${new Date(until).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} para responder: aumento ou demissões.`.slice(0, 280), kind: 'alerta', ends_at: new Date(until).toISOString() });
+  await log('labor', null, { cat, share, quit, until }); toast('Reivindicação lançada. Os donos recebem no jogo em até 1 minuto.'); loadEco();
+}
+async function ecoEnd(id) {
+  if (!confirm('Encerrar a reivindicação? Quem deu aumento ou perdeu equipe volta a render o normal.')) return;
+  const { data: cur, error: e0 } = await sb.from('game_config').select('data').eq('id', 1).maybeSingle(); if (e0) return fail(e0, 'ler a configuração');
+  const data = { ...(cur?.data || {}) }; data.labor = (data.labor || []).filter(e => e.id !== id);
+  const { error } = await sb.from('game_config').update({ data, updated_at: new Date().toISOString() }).eq('id', 1); if (error) return fail(error, 'encerrar');
+  cfg = data; await log('labor_end', null, { id }); toast('Encerrada.'); loadEco();
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-eco-go]'); if (g) ecoGo(g.dataset.ecoGo, Number(g.dataset.share), Number(g.dataset.quit));
+  const x = e.target.closest('[data-eco-end]'); if (x) ecoEnd(x.dataset.ecoEnd);
+  if (e.target.closest('#ad-eco-reload')) loadEco();
+});

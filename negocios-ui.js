@@ -114,7 +114,7 @@ export function render() {
   for (const b of s.biz.banks) {
     const C = NG.BANKS[b.brand], book = b.loans.reduce((t, l) => t + l.bal, 0), P = NG.POLICY[b.policy];
     cards.push(`<article class="glass biz-own"><span class="biz-own__ph" style="--img:url(assets/biz/${b.brand}.webp)">${logo(C, C.name)}</span><div class="biz-own__b"><h4>${esc(C.name)} <small class="muted">banco</small></h4>
-      ${payBar(b.last)}${shieldHTML('banks', b)}
+      ${payBar(b.last)}${laborHTML('banks', b)}${shieldHTML('banks', b)}
       <div class="biz-kpis"><span><small>caixa para emprestar</small><b>${brl(b.capital)}</b></span><span><small>emprestado na rua</small><b>${brl(book)}</b></span><span><small>juros</small><b>${(P.rate * 100).toFixed(1)}% ao mês</b></span><span><small>despesa mensal</small><b class="bad">${brl(C.staff * NG.SALARY + C.price * NG.BANK_FIXED)}</b></span><span><small>valor de venda</small><b>${brl(NG.saleValue(s, 'banks', b))}</b></span></div>
       <div class="row"><label class="field"><span>política</span><select class="input" data-biz-policy="${b.id}">${Object.entries(NG.POLICY).map(([k, p]) => `<option value="${k}" ${b.policy === k ? 'selected' : ''}>${p.label}: ${(p.rate * 100).toFixed(1)}%/mês, calote ${(p.bad * 100).toFixed(1)}%</option>`).join('')}</select></label>
         <label class="field"><span>valor</span><input class="input input--s" id="bk-${b.id}" type="number" min="1000" step="10000" value="500000" inputmode="numeric"></label>
@@ -125,7 +125,7 @@ export function render() {
   for (const b of s.biz.isps) {
     const C = NG.ISPS[b.brand], fill = b.ports ? b.subs / b.ports : 0;
     cards.push(`<article class="glass biz-own"><span class="biz-own__ph" style="--img:url(assets/biz/${b.brand}.webp)">${logo(C, C.name)}</span><div class="biz-own__b"><h4>${esc(C.name)} <small class="muted">provedor</small></h4>
-      ${payBar(b.last)}${shieldHTML('isps', b)}${burnHTML('isps', b)}
+      ${payBar(b.last)}${laborHTML('isps', b)}${shieldHTML('isps', b)}${burnHTML('isps', b)}
       <div class="biz-kpis"><span><small>assinantes</small><b>${int(b.subs)}</b></span><span><small>portas de fibra</small><b>${int(b.ports)} / ${int(C.homes)}</b></span><span><small>ocupação</small><b>${Math.round(fill * 100)}%</b></span><span><small>investido na rede</small><b>${brl(b.net)}</b></span><span><small>valor de venda</small><b>${brl(NG.saleValue(s, 'isps', b))}</b></span></div>
       <div class="row"><label class="field"><span>mensalidade</span><select class="input" data-biz-plan="${b.id}">${Object.keys(NG.PLANS).map(p => `<option value="${p}" ${b.plan === +p ? 'selected' : ''}>R$ ${p} ${p === '49' ? '(atrai mais, cancela menos)' : p === '89' ? '(atrai menos)' : ''}</option>`).join('')}</select></label>
         <button class="btn btn--gold btn--sm" data-biz="build" data-id="${b.id}" data-n="1">construir ${NG.PORT_PACK} portas (${brl(NG.PORT_PACK * NG.PORT_COST)})</button><button class="btn btn--glass btn--sm" data-biz="build" data-id="${b.id}" data-n="4">+${NG.PORT_PACK * 4} (${brl(NG.PORT_PACK * 4 * NG.PORT_COST)})</button>
@@ -135,7 +135,7 @@ export function render() {
   for (const b of s.biz.markets) {
     const C = NG.MARKETS[b.brand];
     cards.push(`<article class="glass biz-own"><span class="biz-own__ph" style="--img:url(assets/biz/${b.brand}.webp)">${logo(C, C.name)}</span><div class="biz-own__b"><h4>${esc(C.name)} <small class="muted">supermercado</small></h4>
-      ${payBar(b.last)}${shieldHTML('markets', b)}${burnHTML('markets', b)}
+      ${payBar(b.last)}${laborHTML('markets', b)}${shieldHTML('markets', b)}${burnHTML('markets', b)}
       <div class="biz-kpis"><span><small>reputação</small><b>${Math.round(b.rep * 100)}%</b></span><span><small>clientes por mês</small><b>${int(C.clients * b.rep)}</b></span><span><small>funcionários</small><b>${C.staff}</b></span><span><small>valor de venda</small><b>${brl(NG.saleValue(s, 'markets', b))}</b></span></div>
       <div class="row"><label class="field"><span>preços</span><select class="input" data-biz-markup="${b.id}">${Object.entries(NG.MARKUP).map(([k, x]) => `<option value="${k}" ${b.markup === +k ? 'selected' : ''}>${x.label} (margem ${k}%)</option>`).join('')}</select></label>
         <button class="btn btn--glass btn--sm" data-biz="sell" data-cat="markets" data-id="${b.id}">vender mercado</button></div></div></article>`);
@@ -146,7 +146,7 @@ export function render() {
     const prices = C.kind === 'cana' ? `<span><small>açúcar</small><b>R$ ${NG.sugarPrice(m).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/kg</b></span><span><small>etanol</small><b>R$ ${NG.ethanolPrice(m).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/L</b></span><span><small>cana (fornecedor)</small><b>R$ ${int(s.prices?.cana || 150)}/t</b></span>`
       : `<span><small>suco (por caixa)</small><b>R$ ${NG.juicePrice(m).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></span><span><small>laranja (fornecedor)</small><b>R$ ${(s.prices?.laranja || 38).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/cx</b></span><span><small>laranja no seu armazém</small><b>${int(s.stock?.laranja || 0)} cx</b></span>`;
     cards.push(`<article class="glass biz-own"><span class="biz-own__ph" style="--img:url(assets/biz/${b.brand}.webp)">${logo(C, C.name)}</span><div class="biz-own__b"><h4>${esc(C.name)} <small class="muted">${C.kind === 'cana' ? 'usina de açúcar e etanol' : 'fábrica de suco de laranja'}</small></h4>
-      ${payBar(b.last)}
+      ${payBar(b.last)}${laborHTML('usinas', b)}
       <div class="biz-kpis"><span><small>situação</small><b>${safra ? (b.rate ? `<span class="good">safra: moendo ${b.rate}%</span>` : '<span class="bad">parada</span>') : '<span class="bad">entressafra</span>'}</b></span>
         <span><small>capacidade</small><b>${int(C.cap)} ${C.kind === 'cana' ? 't' : 'cx'}/mês</b></span>${prices}<span><small>custo fixo do mês</small><b class="bad">${brl(C.cap * U.fixed * (b.rate === 0 ? 0.7 : 1))}</b></span><span><small>valor de venda</small><b>${brl(NG.saleValue(s, 'usinas', b))}</b></span></div>
       <div class="row"><label class="field"><span>moagem</span><select class="input" data-biz-rate="${b.id}">${NG.RATES.map(r => `<option value="${r}" ${b.rate === r ? 'selected' : ''}>${r ? `${r}% da capacidade` : 'parada (fixo cai 30%)'}</option>`).join('')}</select></label>
@@ -159,7 +159,7 @@ export function render() {
     const types = NG.unitTypes(cat, b.brand), sl = NG.slotsOf(cat, b), n = (b.units || []).length;
     const fixed = C.price * NG.SECTOR_FIXED + (b.units || []).reduce((t, u) => t + S.units[u.t].cost, 0) * (cat === 'jewel' && s.mina ? 0.92 : 1);
     cards.push(`<article class="glass biz-own"><span class="biz-own__ph" style="--img:url(assets/biz/${b.brand}.webp)">${logo(C, C.name)}</span><div class="biz-own__b"><h4>${esc(C.name)} <small class="muted">${S.one}</small></h4>
-      ${payBar(b.last)}${shieldHTML(cat, b)}${burnHTML(cat, b)}
+      ${payBar(b.last)}${laborHTML(cat, b)}${shieldHTML(cat, b)}${burnHTML(cat, b)}
       <div class="biz-kpis"><span><small>unidades</small><b>${n} / ${S.max}</b></span>${sl.need ? `<span><small>vagas livres</small><b class="${sl.free ? '' : 'bad'}">${sl.free}</b></span>` : ''}<span><small>ocupação no último mês</small><b>${b.occ == null ? '—' : `${Math.round(b.occ * 100)}%`}</b></span><span><small>reputação</small><b>${Math.round((b.rep ?? 0.75) * 100)}%</b></span><span><small>custo fixo do mês</small><b class="bad">${brl(fixed)}</b></span><span><small>valor de venda</small><b>${brl(NG.saleValue(s, cat, b))}</b></span></div>
       <div class="biz-units">${types.map(t => { const X = S.units[t], k = NG.unitCount(b, t); return `<div class="biz-unit"><b>${k}× ${esc(X.label)}</b><small>${X.rev ? `fatura até ${brl(X.rev)}/mês · custo ${brl(X.cost)}/mês` : `custo ${brl(X.cost)}/mês`}</small>
         <div class="row"><button class="btn btn--gold btn--sm" data-biz="unit" data-cat="${cat}" data-id="${b.id}" data-t="${t}">comprar · ${brl(X.price)}</button>${k ? `<button class="btn btn--glass btn--sm" data-biz="unitsell" data-cat="${cat}" data-id="${b.id}" data-t="${t}">vender 1 · ${brl(NG.unitValue(cat, b.units.filter(u => u.t === t).at(-1), s.month || 1))}</button>` : ''}</div></div>`; }).join('')}</div>
@@ -171,6 +171,34 @@ export function render() {
   $('#neg-wh').innerHTML = whHTML();
 }
 
+// ---------- 📣 reivindicação dos funcionários (tune.js LABOR): o dono decide dar o aumento ou recusar ----------
+const WHO = { banks: ['Os bancários', 'dos juros que o banco recebe'], isps: ['Os técnicos e o suporte', 'das mensalidades'], markets: ['Os funcionários', 'das vendas'], usinas: ['Os operários', 'do que a usina vende'] };
+const pctx = v => `${Math.round(v * 100)}%`, hhmm = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+function laborText(cat, b, e) {
+  const name = NG.LISTS[cat]?.[b.brand]?.name || 'sua empresa', [who, of] = WHO[cat] || ['Os funcionários', 'do faturamento'];
+  return { name, ask: `${who} da ${name} pedem aumento: querem ${pctx(e.share)} ${of}.`,
+    refuse: `Se recusar, ${pctx(e.quit)} da equipe pede as contas e a empresa passa a faturar ${pctx(e.quit)} menos.`, until: `Responda até ${hhmm(e.until)}. Sem resposta, eles pedem as contas.` };
+}
+const laborBtns = (cat, b, e) => `<div class="row"><button class="btn btn--gold btn--sm" data-biz="labor" data-cat="${cat}" data-id="${b.id}" data-ev="${esc(e.id)}" data-v="sim">dar o aumento (−${pctx(e.share)})</button><button class="btn btn--glass btn--sm" data-biz="labor" data-cat="${cat}" data-id="${b.id}" data-ev="${esc(e.id)}" data-v="nao">recusar</button></div>`;
+function laborHTML(cat, b) {
+  const p = NG.laborPending(b, cat)[0];
+  if (p) { const t = laborText(cat, b, p); return `<div class="biz-labor"><p><b>📣 ${esc(t.ask)}</b> ${esc(t.refuse)} <small class="muted">${esc(t.until)}</small></p>${laborBtns(cat, b, p)}</div>`; }
+  const L = NG.laborCut(b, cat); if (L.keep >= 1) return '';
+  return `<p class="small muted biz-labor__done">${L.gave ? '🤝 equipe com aumento' : ''}${L.gave && L.lost ? ' · ' : ''}${L.lost ? '🚪 equipe desfalcada' : ''}: fatura ${pctx(1 - L.keep)} menos.</p>`;
+}
+// janela quando a reivindicação chega (uma por vez; "depois" deixa no cartão da empresa até o prazo)
+const laborSeen = new Set();
+function laborPop() {
+  const s = G.S; if (!s?.biz || document.hidden || document.querySelector('dialog[open]')) return;
+  for (const cat of NG.CAT_KEYS) for (const b of s.biz[cat] || []) for (const e of NG.laborPending(b, cat)) {
+    const k = `${e.id}:${b.id}`; if (laborSeen.has(k)) continue; laborSeen.add(k);
+    const t = laborText(cat, b, e), d = document.createElement('dialog'); d.className = 'dlg-labor glass';
+    d.innerHTML = `<form method="dialog"><p class="dlg-labor__k">📣 reivindicação dos funcionários</p><h3>${esc(e.title || t.name)}</h3><p>${esc(t.ask)}</p><p>${esc(t.refuse)}</p><p class="small muted">${esc(t.until)}</p>
+      ${laborBtns(cat, b, e)}<button class="btn btn--glass btn--sm" value="later">decidir depois</button></form>`;
+    document.body.append(d); d.addEventListener('close', () => d.remove()); d.addEventListener('click', ev => { if (ev.target.closest('[data-biz="labor"]')) d.close(); }); d.showModal(); return;
+  }
+}
+setInterval(laborPop, 8000);
 const burnHTML = (cat, b) => (b.burnt ? `<div class="biz-burnt"><p><b class="bad">🔥 ${esc(b.burnt.part[0].toUpperCase() + b.burnt.part.slice(1))} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} pelo raio da ${esc(b.burnt.storm)}.</b> A empresa está parada e não fatura até a troca. ${TP.PART[cat]?.why || ''}</p><button class="btn btn--danger btn--sm" data-biz="repair" data-cat="${cat}" data-id="${b.id}">comprar a peça nova e reparar (${brl(TP.fixCost(G.S, cat, b))})</button></div>` : '');
 // proteção contra tempestade: gerador e para-raios valem para todas as empresas da conta
 // ---------- 🏬 Wallmarte (loja): equipamentos por unidade, estoque do dia igual para todos (supabase/wallmarte.sql) ----------
@@ -282,6 +310,13 @@ document.addEventListener('click', async e => {
       owners.map[id] = { brand: id, owner: Auth.account().id, owner_name: profileOf().name };
     }
     err = NG.buy(s, b.dataset.cat, id); if (err && owners.ok) Auth.sbClient().rpc('release_company', { p_brand: id }); if (!err) { note(`compra da marca ${C.name}`, -P); msg = `${C.name} agora é sua! Administre na aba negócios.`; confetti(60); } }
+  if (a === 'labor') { const x = NG.find(s, b.dataset.cat, id), e = NG.laborPending(x, b.dataset.cat).find(v => v.id === b.dataset.ev); if (!x || !e) return render();
+    const v = b.dataset.v, t = laborText(b.dataset.cat, x, e);
+    if (v === 'nao' && !confirm(`Recusar o aumento?
+
+${t.refuse}`)) return;
+    (x.labor ??= {})[e.id] = v; note(v === 'sim' ? `${t.name}: aumento dado aos funcionários (${pctx(e.share)} ${(WHO[b.dataset.cat] || [, 'do faturamento'])[1]})` : `${t.name}: aumento recusado, ${pctx(e.quit)} da equipe pediu as contas`, 0);
+    save(); render(); return say(v === 'sim' ? 'Aumento dado. A equipe segue completa e motivada.' : 'Aumento recusado: parte da equipe pediu as contas.', v !== 'sim'); }
   if (a === 'repair') { const x = NG.find(s, b.dataset.cat, id); if (!x?.burnt || !confirm(`Comprar ${x.burnt.part} novos por ${brl(TP.fixCost(s, b.dataset.cat, x))}?\n\nA empresa volta a faturar no próximo mês.`)) return; const part = x.burnt.part, r = TP.repair(s, b.dataset.cat, id); if (typeof r === 'string') err = r; else { note(`reparo depois do raio: ${part} da ${NG.LISTS[b.dataset.cat]?.[x.brand]?.name || 'empresa'}`, -r.value); msg = 'Peça trocada. A empresa volta a faturar no próximo mês.'; } }
   if (a === 'wm') return wmBuy(id, b);
   if (a === 'buywh') { const p = NG.whPrice(id, s.month); if (!confirm(`Comprar ${NG.WAREHOUSES[id].label} por ${brl(p)}?`)) return; err = NG.buyWh(s, id); if (!err) { note(`compra de ${NG.WAREHOUSES[id].label}`, -p); msg = 'Galpão pronto: mais espaço no armazém.'; } }

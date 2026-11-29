@@ -5,11 +5,26 @@ import * as L from './logic.js';
 
 const clicks = [];   // botões clicados desde o último envio
 export const mark = txt => { clicks.push(txt); if (clicks.length > 300) clicks.shift(); };
-if (typeof document !== 'undefined') document.addEventListener('click', e => {
-  const b = e.target.closest?.('button, a, [data-act], [role="button"]'); if (!b) return;
-  const d = b.dataset || {}, k = Object.keys(d)[0];
-  mark(d.act ? `${d.act}${d.id ? `:${String(d.id).slice(0, 12)}` : ''}` : k ? `${k}=${String(d[k]).slice(0, 16)}` : (b.textContent || '').trim().slice(0, 24) || b.tagName.toLowerCase());
-}, true);
+// cadência dos cliques para o painel (robô / autoclick): hora, se veio de gente (isTrusted), posição e se o mouse mexeu entre um e outro
+const taps = []; let moves = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', e => {
+    taps.push({ t: performance.now(), u: e.isTrusted === false, x: Math.round(e.clientX || 0), y: Math.round(e.clientY || 0) }); if (taps.length > 400) taps.shift();
+    const b = e.target.closest?.('button, a, [data-act], [role="button"]'); if (!b) return;
+    const d = b.dataset || {}, k = Object.keys(d)[0];
+    mark(d.act ? `${d.act}${d.id ? `:${String(d.id).slice(0, 12)}` : ''}` : k ? `${k}=${String(d[k]).slice(0, 16)}` : (b.textContent || '').trim().slice(0, 24) || b.tagName.toLowerCase());
+  }, true);
+  for (const ev of ['pointermove', 'touchmove', 'wheel', 'keydown']) addEventListener(ev, () => { moves++; }, { passive: true, capture: true });
+}
+// c cliques, u sem isTrusted (disparados por script), min/cv intervalo mínimo (ms) e regularidade (desvio/média: robô < 0,08),
+// same cliques no mesmo pixel do anterior, mv movimentos de mouse/toque/tecla, cpm cliques por minuto no trecho
+export function botStats(list = taps.splice(0), mv = moves) {
+  moves = 0; if (!list.length) return null;
+  const gaps = list.slice(1).map((p, i) => p.t - list[i].t), mean = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 0;
+  const sd = gaps.length > 1 ? Math.sqrt(gaps.reduce((a, g) => a + (g - mean) ** 2, 0) / gaps.length) : 0, span = list.at(-1).t - list[0].t;
+  return { c: list.length, u: list.filter(p => p.u).length, min: gaps.length ? Math.round(Math.min(...gaps)) : null, cv: mean > 0 ? +(sd / mean).toFixed(3) : null,
+    same: list.slice(1).filter((p, i) => p.x === list[i].x && p.y === list[i].y).length, mv, cpm: span > 1000 ? Math.round(list.length / (span / 6e4)) : null };
+}
 
 // "rl-spin x8, buy-chips" (na ordem, repetidos juntos)
 export function summarize(list) {
@@ -47,7 +62,7 @@ export function rebase(s, why = 'abriu o jogo', now = Date.now(), tab = '', uid 
   for (const e of s.log || []) if (e && typeof e === 'object') seen.add(e);
   const { money, chips, base } = snap(s, now, tab), sum = late.reduce((t, e) => t + Math.round(Number(e.val) || 0), 0);
   // ok: retrato do save que abriu (não é ação deste aparelho que possa ser descartada)
-  jr = { money, chips, uid }; queue.push({ ...row(s, 'inicio', why, 0, base), money: money - sum, ok: true });   // saldo de quando abriu
+  jr = { money, chips, uid }; queue.push({ ...row(s, 'inicio', why, 0, base), money: money - sum, ok: true, bot: botStats() });   // saldo de quando abriu
   for (const e of [...late].reverse()) queue.push({ ...row(s, 'log', String(e.txt || '').slice(0, 300), Math.round(Number(e.val) || 0), base), m: e.m ?? s.month ?? 0, ok: true });
 }
 // o que é novo desde a última vez, e confere o caixa: tudo que mudou tem que estar no livro-caixa
@@ -60,6 +75,7 @@ export function take(s, uid, now = Date.now(), tab = typeof location !== 'undefi
   const gap = money - jr.money - rows.reduce((t, r) => t + r.val, 0), dc = chips - jr.chips;
   if (Math.abs(gap) >= 100) rows.push(row(s, 'gap', `dinheiro mudou sem lançamento (${gap > 0 ? '+' : ''}${gap.toLocaleString('pt-BR')})`, gap, base));
   if (dc) rows.push(row(s, 'fichas', `fichas ${dc > 0 ? '+' : ''}${dc.toLocaleString('pt-BR')} (agora ${chips.toLocaleString('pt-BR')})`, Math.round(dc * L.CHIP), base));
+  if (rows.length) rows[0].bot = botStats();   // a cadência vai só na 1ª linha do envio (não duplica na soma do painel)
   for (const e of fresh) seen.add(e);
   jr = { money, chips, uid };
   queue.push(...rows); if (queue.length > 3000) queue = queue.slice(-3000);   // ponytail: sem internet por muito tempo perde o mais antigo
