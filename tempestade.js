@@ -9,7 +9,10 @@ import { on } from './gear.js';
 export { GEAR } from './gear.js';
 const H = 36e5;
 // início em UTC; 22:00 UTC = 19h00 em Brasília (o horário do jogo)
-export const STORMS = [{ id: 'iara-2611', name: 'Tempestade Iara', start: Date.UTC(2026, 10, 28, 22, 0), hours: 3 }];
+// v346: calendário fixo, de 4 em 4 dias às 19h00 (a Iara de 28/11 foi a primeira). Intercala com os ataques hackers (ciber.js),
+// também de 4 em 4 dias: um evento a cada 2 dias. A TV 21 avisa 24 h antes.
+const NAMES = ['Iara', 'Jurema', 'Kauã', 'Luana', 'Moacir', 'Naiara', 'Otávio', 'Potira', 'Raoni', 'Sueli', 'Tainá', 'Ubiratã'];
+export const STORMS = Array.from({ length: 150 }, (_, k) => ({ id: k ? `t${k}` : 'iara-2611', name: `Tempestade ${NAMES[k % NAMES.length]}`, start: Date.UTC(2026, 10, 28, 22, 0) + k * 4 * 864e5, hours: 3 }));
 // por hora da tempestade: forte, extrema (furacão), enfraquecendo
 const P_OFF = [0.5, 0.85, 0.5], P_BOLT = [0.2, 0.4, 0.2];
 // o que para no apagão (imobiliária, usina e banco não)
@@ -17,7 +20,7 @@ export const DARK = ['isps', 'markets', ...Object.keys(NG.SECTORS).filter(c => c
 
 // a tempestade (e a hora dela) em que o mês m do mundo fecha; null fora de tempestade
 export function at(w, m) {
-  for (const st of STORMS) for (let h = 0; h < st.hours; h++) {
+  for (const st of STORMS) for (let h = 0; h < st.hours && st.start < Date.now() + 2 * 864e5; h++) {
     const a = W.current(w, st.start + h * H), b = W.current(w, st.start + (h + 1) * H);
     if (m > a && m <= b) return { st, h };
   }
@@ -93,10 +96,11 @@ const TXT = [
   // fim
   st => [`Fim da ${st.name}: cidade contabiliza os prejuízos`, `A ${st.name} deixou a cidade. A energia volta aos poucos e as empresas reabrem. O balanço é duro para quem não se protegeu: meses sem faturamento com custos correndo e empresas com o equipamento queimado. Provedor com a placa OLT queimada segue fora do ar e perde assinantes todo mês; lanchonete e supermercado sem freezer não abrem; hotel sem quadro de energia continua fechado. Nenhuma dessas volta sozinha: o dono precisa comprar a peça nova na aba negócios, a cerca de 20% do valor da empresa. Quem investiu em gerador e para-raios passou pela tempestade sem perder nada e segue protegido nas próximas. A lição dos analistas da TV 21: empresa que depende de energia precisa de proteção, e imóvel, usina e banco são os negócios que atravessam o temporal de pé. Confira no livro-caixa o que a tempestade custou para você.`],
 ];
-const OFFS = [-5, -4, -3, -2, -1, 0, 1, 2, 3];
+const OFFS = [-24, -12, -5, -2, -1, 0, 1, 2, 3];   // v346: o 1º aviso sai 24 h antes (era 5 h)
 export function news(w, now = Date.now()) {
   const out = [];
   for (const st of STORMS) {
+    if (st.start - 24 * H > now) break;
     const when = `às ${String(BRT(st.start)).padStart(2, '0')}h00 de ${W.dateLabel(W.current(w, st.start))}`;
     OFFS.forEach((o, i) => {
       const at = st.start + o * H; if (at > now || now - at > 2 * 864e5) return;
@@ -108,6 +112,6 @@ export function news(w, now = Date.now()) {
 }
 // aviso no topo da aba negócios: tempestade chegando (até 6 h antes) ou acontecendo
 export function soon(now = Date.now()) {
-  for (const st of STORMS) { const end = st.start + st.hours * H; if (now >= st.start - 6 * H && now < end) return { st, live: now >= st.start, end }; }
+  for (const st of STORMS) { const end = st.start + st.hours * H; if (now >= st.start - 24 * H && now < end) return { st, live: now >= st.start, end }; if (st.start > now + 24 * H) break; }
   return null;
 }

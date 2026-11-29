@@ -273,6 +273,15 @@ export function laborCut(b, cat, now = Date.now()) {
 }
 // ---------- concorrência, participação nos lucros e imposto dos bancos (tune.js ECON; valem a partir de ECON.from, avisado no jornal) ----------
 export const COMP = 0.1, PLR_TARGET = 0.012, PLR_SHARE = 0.3, BANK_TAX = 0.15;
+// ---------- equipe de cibersegurança (ciber.js: ataques hackers de 4 em 4 dias) ----------
+// fee = contratação (% do preço da marca); sal = salário por mês (% do preço da marca); cap = no banco, + % do dinheiro em caixa (quem guarda mais paga mais)
+// Conta (v346): o banco que não contrata perde ~12% do caixa por ataque; a equipe custa parecido ao longo de 4 dias, mas o caixa fica protegido
+export const CYBER = { banks: { fee: 0.15, sal: 0.0005, cap: 0.00005 }, isps: { fee: 0.08, sal: 0.0004 }, markets: { fee: 0.08, sal: 0.0004 } };
+const cyPrice = (c, b) => LISTS[c]?.[b.brand]?.price || 0;
+export const cyberFee = (c, b) => Math.max(50000, Math.round(cyPrice(c, b) * (CYBER[c]?.fee || 0) / 1000) * 1000);
+export const cyberSal = (c, b) => (b?.cyber ? Math.round(cyPrice(c, b) * (CYBER[c]?.sal || 0) + Math.max(0, Number(b.capital) || 0) * (CYBER[c]?.cap || 0)) : 0);
+// depois de um ataque, os clientes voltam aos poucos: metade no mês do ataque, todos em 36 meses
+export const hackF = (b, m) => (b?.hack ? Math.min(1, b.hack.f + (1 - b.hack.f) * Math.max(0, m - b.hack.at) / 36) : 1);
 export const econOn = (now = Date.now()) => now >= ECON.from;
 // cada concorrente a mais no jogo tira clientes: 2 → 91%, 4 → 77%, 10 → 53%
 export const compF = (cat, now) => (econOn(now) ? 1 / (1 + COMP * Math.max(0, (ECON[cat] || 1) - 1)) : 1);
@@ -293,13 +302,15 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
       interest += int; b.capital += due; l.bal = Math.max(0, l.bal + int - due); l.left--;
     }
     b.loans = b.loans.filter(l => l.bal > 1 && l.left > 0);
-    const avg = C.avg * grow(m, 0.0006, 3), want = Math.round(C.req * P.demand * compF('banks') * (0.85 + rng() * 0.3));
+    const avg = C.avg * grow(m, 0.0006, 3), want = Math.round(C.req * P.demand * compF('banks') * hackF(b, m) * (0.85 + rng() * 0.3));
     let lent = 0, n = 0;
     for (let k = 0; k < want; k++) { const amt = Math.round(avg * (0.4 + rng() * 1.2)); if (amt > b.capital) break; b.capital -= amt; lent += amt; n++; }
     if (lent) b.loans.push({ bal: lent, rate: +(P.rate * (econOn() ? ECON.selic : 1)).toFixed(4), left: TERM, bad: P.bad, n });   // Selic: só nos empréstimos novos
     if (b.loans.length > 14) { const [a, c] = b.loans.splice(0, 2); b.loans.unshift({ bal: a.bal + c.bal, rate: a.rate, left: Math.max(a.left, c.left), bad: Math.max(a.bad, c.bad), n: a.n + c.n }); }
     { const L = laborCut(b, 'banks'); if (L.keep < 1 && interest > 0) { const cut = Math.round(interest * (1 - L.keep)); b.capital -= cut; interest -= cut; out.push({ txt: `${laborTxt(C.name, L)}: ${Math.round(cut).toLocaleString('pt-BR')} a menos de juros no caixa`, val: 0 }); } }
-    const profit = interest - lost - (C.staff * SALARY + C.price * BANK_FIXED), pl = plr(profit, C.price), tax = econOn() && profit - pl > 0 ? (profit - pl) * BANK_TAX : 0;
+    const cs = cyberSal('banks', b); if (cs) add(`${C.name}: salário da equipe de cibersegurança`, -cs);
+    if (b.hack && hackF(b, m) >= 1) delete b.hack;
+    const profit = interest - lost - cs - (C.staff * SALARY + C.price * BANK_FIXED), pl = plr(profit, C.price), tax = econOn() && profit - pl > 0 ? (profit - pl) * BANK_TAX : 0;
     if (pl + tax > 0) { b.capital -= Math.min(pl + tax, Math.max(0, b.capital)); out.push({ txt: `${C.name}: ${pl ? `participação nos lucros dos bancários ${Math.round(pl).toLocaleString('pt-BR')} e ` : ''}imposto de renda e CSLL ${Math.round(tax).toLocaleString('pt-BR')}, pagos com o caixa do banco`, val: 0 }); }
     b.last = Math.round(profit - pl - tax);
     out.push({ txt: `${C.name}: ${n} empréstimos novos (${Math.round(lent).toLocaleString('pt-BR')}), juros recebidos ${Math.round(interest).toLocaleString('pt-BR')}${lost ? `, calote de ${Math.round(lost).toLocaleString('pt-BR')}` : ''}${want > n ? ` · faltou caixa para ${want - n} pedidos` : ''}`, val: 0 });
@@ -308,7 +319,7 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
   for (const b of s.biz.isps) {
     const C = ISPS[b.brand], P = PLANS[b.plan] || PLANS[69];
     const free = Math.max(0, b.ports - b.subs), left = Math.max(0, C.homes * 0.32 * compF('isps') - b.subs);   // concorrência: menos casas para cada provedor
-    const join = Math.min(free, Math.round(left * 0.06 * P.growth * (0.8 + rng() * 0.4))), quit = Math.round(b.subs * P.churn * (0.8 + rng() * 0.4));
+    const join = Math.min(free, Math.round(left * 0.06 * P.growth * hackF(b, m) * (0.8 + rng() * 0.4))), quit = Math.round(b.subs * P.churn * (0.8 + rng() * 0.4));
     b.subs = Math.max(0, b.subs + join - quit);
     if (b.burnt) b.subs = Math.round(b.subs * 0.95);   // placa queimada (tempestade.js): sem internet, 5% dos assinantes cancelam por mês
     const dark = off?.has(b.id) || !!b.burnt, rev = dark ? 0 : b.subs * b.plan * (1 - TAX_ISP), cost = b.subs * (LINK + SUPPORT) + Math.ceil(b.subs / TECH_PER) * TECH + ISP_FIXED * TECH + b.net * MAINT;
@@ -318,7 +329,9 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
     add(`${C.name}: link de internet, suporte, técnicos e manutenção da rede`, -cost);
     const lc = labor(b, 'isps', C.name, rev), pl = plr(rev - cost - lc, C.price + (b.net || 0));
     if (pl) add(`${C.name}: participação nos lucros dos técnicos e do suporte (lucro acima do normal do setor)`, -pl);
-    b.last = Math.round(rev - cost - lc - pl);
+    const cs = cyberSal('isps', b); if (cs) add(`${C.name}: salário da equipe de cibersegurança`, -cs);
+    if (b.hack && hackF(b, m) >= 1) delete b.hack;
+    b.last = Math.round(rev - cost - lc - pl - cs);
   }
   // supermercados
   for (const b of s.biz.markets) {
@@ -330,8 +343,8 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
     else if (dark) out.push({ txt: `${C.name}: portas fechadas no apagão, sem vendas no mês`, val: 0 });
     else add(`${C.name}: vendas do mês (${clients.toLocaleString('pt-BR')} clientes)`, rev);
     add(`${C.name}: mercadoria, perdas, ${C.staff} funcionários, aluguel, energia e impostos`, -(cogs + lossv + staff + fixed + tax), { mercadoria: cogs + lossv, funcionarios: staff, aluguel: fixed * 0.6, luz: fixed * 0.3, agua: fixed * 0.1, imposto: tax });
-    const lc = labor(b, 'markets', C.name, rev);
-    b.last = Math.round(rev - (cogs + lossv + staff + fixed + tax) - lc);
+    const lc = labor(b, 'markets', C.name, rev), cs = cyberSal('markets', b); if (cs) add(`${C.name}: salário da equipe de cibersegurança`, -cs);
+    b.last = Math.round(rev - (cogs + lossv + staff + fixed + tax) - lc - cs);
   }
   // usinas
   for (const b of s.biz.usinas) {

@@ -13,7 +13,8 @@ import * as PK from './perks.js';
 import { netWorth, TROPHIES } from './logic.js';
 import { editorial } from './news.js';
 import * as TP from './tempestade.js';
-import { stormHead } from './negocios-ui.js';
+import * as CB from './ciber.js';
+import { stormHead, cyberHead } from './negocios-ui.js';
 import * as CTR from './contratos.js';
 import { brl } from './store.js';
 import * as INVU from './invest-ui.js';
@@ -86,7 +87,7 @@ function slides(s) {
   if (ct) { const left = ct.due - m, r = CTR.ready(s, ct.good); out.unshift({ img: `assets/${CROP_IMG[ct.good] || 'farm-soja'}.webp`, tag: '📦 contrato de exportação', title: `${ct.qty.toLocaleString('pt-BR')} sacas de ${CTR.GOODS[ct.good].label} para a ${ct.trader}`,
     lead: `${left <= 0 ? 'Vence agora' : `Vence em ${left} ${left === 1 ? 'mês' : 'meses'}`}. Você já tem ${r.toLocaleString('pt-BR')} da sua colheita no armazém. Entregue e receba ${short(ct.qty * ct.price)}; se atrasar, paga ${Math.round(CTR.FINE * 100)}% de multa.`, act: ['ir ao mercado', 'data-tab-go="mercado"'] }); }
   out.unshift(...editorial().slice(-4).reverse().map(e => ({ img: e.img, tag: '📰 TV 21 · edição especial', title: e.title, lead: e.lead })));   // reportagens da semana primeiro
-  { const t = TP.news(Live.world(), Live.now()).at(-1); if (t) out.unshift({ img: t.img, tag: '⛈️ plantão do tempo', title: t.title, lead: t.lead }); }   // tempestade: o boletim mais novo abre o portal
+  { const t = [...TP.news(Live.world(), Live.now()), ...CB.news(Live.world(), Live.now())].sort((a, b) => a.at - b.at).at(-1); if (t) out.unshift({ img: t.img, tag: /ciber/.test(t.img) ? '💻 plantão policial' : '⛈️ plantão do tempo', title: t.title, lead: t.lead }); }   // tempestade: o boletim mais novo abre o portal
   return out;
 }
 // ranking ao vivo na página inicial (atualiza sozinho a cada 4 s, sem redesenhar a página toda)
@@ -136,6 +137,7 @@ export function render() {
   <header class="portal__mast"><div><span class="portal__brand">21 World <b>Notícias</b></span><span class="portal__date">${esc(W.monthName(m))}, ano ${year} · edição de hoje</span></div>
     <span class="portal__live"><i></i> ao vivo</span></header>
   ${(h => h && `<div class="portal__storm">${h}<button class="btn btn--glass btn--sm" type="button" data-loja-go="escudo">🛒 ir ao Wallmarte</button></div>`)(stormHead(s))}
+  ${(h => h && `<div class="portal__storm">${h}<button class="btn btn--glass btn--sm" type="button" data-tab-go="negocios">🛡️ ver minhas empresas</button></div>`)(cyberHead(s))}
   ${panelHTML(s)}
   <section class="gz" id="gz" aria-label="Gazeta 21, o jornal da cidade">${gazetaHTML()}</section>
   <div class="portal__top">${card(SOON[1], 'pn--hero')}<div class="portal__side">${card(SOON[2])}${card(SOON[3])}</div></div>

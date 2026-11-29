@@ -39,6 +39,7 @@ import * as PK from './perks.js';
 import * as FE from './feira.js';
 import * as W from './world.js';
 import * as TP from './tempestade.js';
+import * as CB from './ciber.js';
 import { on as gearOn, GEAR } from './gear.js';
 import * as RV from './rivals.js';
 import * as NPC from './npcs.js';
@@ -1773,6 +1774,8 @@ function worldMonths0() {
     for (const l of PE.monthly(s)) N(l);
     const tp = TP.month(s, Live.world());   // tempestade: apagão e raios neste mês do mundo
     if (tp) for (const l of tp.lines) { N(l); say(`${l.bolt ? '🔥' : '⚡'} ${l.txt}.`, true); if (l.news) G.stormNews?.(l.news, l.cost); }
+    const cb = CB.month(s, Live.world());   // ataque hacker (ciber.js): bancos, provedores e supermercados sem equipe pronta
+    if (cb) for (const l of cb.lines) { N(l); say(`${l.safe ? '🛡️' : '💻'} ${l.txt}.`, !l.safe); if (l.news) G.stormNews?.(l.news, 0); }
     for (const l of NG.monthly(s, Math.random, tp?.off)) N(l);
     for (const l of INV.monthly(s, Live.now())) N(l);   // investimentos do banco: rende e paga o que venceu
     for (const l of CTR.monthly(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '.', !l.ok); }   // contrato de exportação vencido
@@ -1860,7 +1863,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 345;
+const APP_VERSION = 346;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateShown = false, updateMsg = '';
 let checking = false, quickNext = false;

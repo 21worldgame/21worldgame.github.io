@@ -4095,6 +4095,8 @@ button, [data-act], [data-tab], .btn, .opt, .subtab { touch-action: manipulation
 @media (max-width: 40rem) { .vcard .ccard__body { padding: 12px; } .vpros, .vnotes { font-size: .8rem; } .cards--cars { grid-template-columns: 1fr; } }
 /* 📣 reivindicação dos funcionários */
 .biz-labor { margin: 8px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(250, 204, 21, .5); background: rgba(250, 204, 21, .1); }
+.biz-cyber { margin: 8px 0; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, .3); background: rgba(15, 23, 42, .35); }
+.biz-cyber p { margin: 0 0 6px; } .biz-cyber p:last-child { margin: 0; }
 .biz-labor p { margin: 0 0 8px; } .biz-labor__done { margin: 6px 0; }
 .dlg-labor { max-width: 30rem; border: 1px solid rgba(250, 204, 21, .5); border-radius: 16px; padding: 18px 20px; color: inherit; }
 .dlg-labor::backdrop { background: rgb(0 0 0 / .55); }
