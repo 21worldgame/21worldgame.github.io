@@ -12,7 +12,9 @@ import * as CY from './ciclo.js';
 
 export const CFG = { xp_mult: 1, daily_mult: 1, job_mult: 1, prize_mult: 1, maintenance: false, maintenance_msg: '', event: '' };
 const num = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.min(10, Number(v)) : d);
-let isAdmin = false, timer = 0, anns = [], clockOffset = 0;
+let isAdmin = false, timer = 0, anns = [], jor = [], clockOffset = 0;
+// aviso do tipo 'jornal' (painel > avisos, Copom, sindicatos): vai só para as notícias (news-ui.js), não para a faixa embaixo do menu
+export const jornal = () => jor;
 CFG.world = { ...W.DEFAULT };
 // só no seu computador (localhost) dá para simular o mundo em testes; no site publicado vale sempre a config do servidor
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -150,9 +152,9 @@ async function loadConfig(sb) {
 
 async function loadAnnouncements(sb) {
   await checkReopen(sb);
-  const { data, error } = await sb.from('announcements').select('id, text, kind').order('created_at', { ascending: false }).limit(5);
+  const { data, error } = await sb.from('announcements').select('id, text, kind, created_at').order('created_at', { ascending: false }).limit(8);
   if (error) return;
-  anns = data || [];
+  anns = (data || []).filter(a => a.kind !== 'jornal').slice(0, 5); jor = (data || []).filter(a => a.kind === 'jornal');
   let seen = [];
   try { seen = JSON.parse(localStorage.getItem('21world.ann') || '[]'); } catch {}
   for (const a of anns) if (!seen.includes(a.id)) { badge(a.kind === 'evento' ? 'Evento' : a.kind === 'alerta' ? 'Aviso importante' : 'Aviso', a.text, 'mission'); seen.push(a.id); }

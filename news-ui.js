@@ -124,10 +124,13 @@ setTimeout(() => npcTick(true), 1200); setInterval(npcTick, 5000);
 // tempestade (tempestade.js): boletim novo entra no ar e aparece na tela; os antigos entram quietos
 function stormTick() {
   if (!Live.worldReady) return;
+  for (const e of jornalNews()) if (!seen.has(e.id)) { const fresh = Live.now() - e.at < 20 * 60000; add(e, fresh); if (fresh) say(`📰 TV 21: ${e.title}`); }
   for (const e of [...TP.news(Live.world(), Live.now()), ...CB.news(Live.world(), Live.now())]) if (!seen.has(e.id)) { const fresh = Live.now() - e.at < 20 * 60000; add(e, fresh); if (fresh) { const cy = /ciber/.test(e.img); say(`${cy ? '💻' : '⛈️'} TV 21: ${e.title}`, true); boletim([e], { greet: new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite', name: cy ? 'Plantão Policial da TV 21' : 'Plantão do Tempo da TV 21', text: cy ? 'Interrompemos a programação para um alerta da Polícia Federal.' : 'Interrompemos a programação para um alerta de tempestade.' }); } }
 }
 setTimeout(stormTick, 3000); setInterval(stormTick, 20000);
 for (const e of N.editorial()) add(e, false);   // edição especial da redação
+// aviso 'jornal' do painel (Copom, sindicatos): entra como notícia da redação
+export const jornalNews = () => Live.jornal().map(a => ({ id: `ann-${a.id}`, kind: 'alerta', img: /Copom|Selic|banc/i.test(a.text) ? 'assets/biz/itai.webp' : 'assets/photo-vegas.webp', title: a.text, lead: '', at: Date.parse(a.created_at) || Date.now(), ed: true, real: false }));
 
 // abas da Resenha: conversa | TV 21
 export function tab(which) {

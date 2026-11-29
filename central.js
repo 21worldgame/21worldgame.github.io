@@ -1945,7 +1945,7 @@ async function ecoSelic(v) {
   e.selic = now >= (e.selic_at || 0) ? (e.selic_next ?? e.selic ?? 1) : (e.selic ?? 1); e.selic_next = v; e.selic_at = at; data.econ = e;
   const { error } = await sb.from('game_config').update({ data, updated_at: new Date().toISOString() }).eq('id', 1); if (error) return fail(error, 'mudar a Selic');
   cfg = data;
-  await sb.from('announcements').insert({ text: text.slice(0, 280), kind: 'alerta', ends_at: new Date(at + 6 * 36e5).toISOString() });
+  await sb.from('announcements').insert({ text: text.slice(0, 280), kind: 'jornal', ends_at: new Date(at + 6 * 36e5).toISOString() });
   await log('selic', null, { v, at }); toast('Copom anunciado no jornal.'); loadEco();
 }
 const ECO_ASK = { banks: ['bancários', 'dos juros'], isps: ['técnicos dos provedores', 'das mensalidades'], markets: ['funcionários dos supermercados', 'das vendas'], usinas: ['operários das usinas', 'do que as usinas vendem'] };
@@ -1957,7 +1957,7 @@ async function ecoGo(cat, share, quit) {
   const data = { ...(cur?.data || {}) }; data.labor = [...(data.labor || []), { id: `${cat}-${Date.now().toString(36)}`, cat, share, quit, at: Date.now(), until, title }];
   const { error } = await sb.from('game_config').update({ data, updated_at: new Date().toISOString() }).eq('id', 1); if (error) return fail(error, 'lançar a reivindicação');
   cfg = data;
-  await sb.from('announcements').insert({ text: `📣 ${title}. Donos têm até ${new Date(until).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} para responder: aumento ou demissões.`.slice(0, 280), kind: 'alerta', ends_at: new Date(until).toISOString() });
+  await sb.from('announcements').insert({ text: `📣 ${title}. Donos têm até ${new Date(until).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} para responder: aumento ou demissões.`.slice(0, 280), kind: 'jornal', ends_at: new Date(until).toISOString() });
   await log('labor', null, { cat, share, quit, until }); toast('Reivindicação lançada. Os donos recebem no jogo em até 1 minuto.'); loadEco();
 }
 async function ecoEnd(id) {
