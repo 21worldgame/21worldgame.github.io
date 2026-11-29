@@ -14,7 +14,7 @@ export const MINE = { name: 'Mineradora Serra Dourada', price: 120000000, upkeep
 // crew = equipe de ~25 mineiros: salário, periculosidade, encargos, alojamento e transporte. fleetCost = operadores, manutenção pesada, pneus e seguro da frota (FLEET_PCT do preço por mês)
 // upkeep = custos fixos (licenças ambientais, segurança, alojamento, administração e energia de base): ~25% do custo total por onça
 export const PLANT_T = 8000, CREW_T = 800, OPEX_T = 95, ROYALTY = 0.045, RECOVERY = 0.92;   // t/mês da usina · t/mês por equipe · R$/t (diesel, explosivo, reagentes, desgaste) · CFEM+impostos · recuperação
-// achar ouro é MUITO raro: só depois de WEEK (7 dias de vida real) sondando com a frota completa e só no GOLD_DAY (domingo, horário de Brasília);
+// achar ouro é MUITO raro: só depois de WEEK (7 dias de relógio) sondando com a frota completa e só no GOLD_DAY (domingo, horário de Brasília);
 // nesse dia cada equipe dá FIND de chance por mês. O veio é pequeno (poucos kg), mas o ouro vale o preço real do dia.
 export const FIND = 0.03, WEEK = 7 * 864e5, GOLD_DAY = 0, GOLD = 680000;   // chance por equipe por mês no dia do ouro · R$ por kg (preço de reserva se a internet falhar: ~R$ 680/g)
 export const KG_PER_CREW = +(CREW_T * 1.5 * RECOVERY / 1000).toFixed(2);   // ~1,1 kg por equipe/mês no teor médio (só para texto)
@@ -85,11 +85,12 @@ export function monthly(s, rng = Math.random, now = Date.now()) {
   if (m.phase === 'prospeccao') {
     if (!m.crews) out.push({ txt: `${MINE.name}: parada: sem equipes não se procura ouro`, val: 0 });
     else if (lack.length) out.push({ txt: `${MINE.name}: parada: para começar a minerar precisa da frota completa (faltam: ${lack.join(', ')}; loja 21, aba mineração)`, val: 0 });
-    else if (now - m.from < WEEK || !goldDay(now)) out.push({ txt: `${MINE.name}: sondagem continua, nada ainda`, val: 0 });
+    else if (now - m.from < WEEK) out.push({ txt: `${MINE.name}: perfuratrizes furando a rocha, ainda longe da camada do veio`, val: 0 });
+    else if (!goldDay(now)) out.push({ txt: `${MINE.name}: amostras no laboratório de geologia, o laudo sai no domingo`, val: 0 });
     else if (rng() < 1 - (1 - FIND) ** Math.min(m.crews, Math.ceil(f.furar / 1000))) {   // cada perfuratriz sonda com até 6 equipes
       m.phase = 'extracao'; m.vein = veinKg(rng); m.total = m.vein; m.grade = gradeOf(rng); m.found++;
       out.push({ txt: `${MINE.name}: ACHAMOS OURO! Veio com cerca de ${m.vein} kg (teor de ${String(m.grade).replace('.', ',')} g/t)`, val: 0, big: true });
-    } else out.push({ txt: `${MINE.name}: sondagem continua, nada ainda`, val: 0 });
+    } else out.push({ txt: `${MINE.name}: laudo das amostras: sem ouro nessa camada, a equipe continua furando`, val: 0 });
   } else if (lack.length || !m.crews) {
     out.push({ txt: `${MINE.name}: veio parado (${m.crews ? `faltam máquinas: ${lack.join(', ')}` : 'sem equipes'})`, val: 0 });
   } else {
