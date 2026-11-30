@@ -49,6 +49,12 @@ export function install(s, k, obj, price) {
   else (obj.gear ??= {})[k] = price;
   return null;
 }
+// rescisão: serviço contratado para a conta (usina solar, biossegurança, fisioterapia) pode ser cancelado; a prestadora fica com a multa
+// rescisória (o que passa de RESALE) e devolve o resto. É o mesmo valor que o serviço já contava no patrimônio: o patrimônio não muda.
+export function rescind(s, k) {
+  const G = GEAR[k]; if (!G || G.per !== 'conta' || !has(s, k)) return { err: 'esse contrato não está ativo.' };
+  const v = Math.round(paid(s.storm[k]) * RESALE); delete s.storm[k]; s.money += v; return { value: v };
+}
 // patrimônio: 70% do que foi pago (equipamento instalado não tem revenda)
 const paid = v => (typeof v === 'number' && v > 1000 ? v : 0);
 export function value(s) {

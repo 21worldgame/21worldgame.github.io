@@ -4253,4 +4253,10 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .aba-off__box { width: min(420px, 100%); display: grid; gap: 12px; padding: 22px; border-radius: 18px; border: var(--rule-hair) solid var(--glass-edge); background: var(--glass); color: var(--color-ink); text-align: center; box-shadow: 0 20px 50px -20px var(--shade); }
 .aba-off__box b { font-size: 1.1rem; }
 .aba-off__box p { margin: 0; line-height: 1.45; opacity: .9; }
-.aba-off__box .btn { justify-self: center; min-height: 44px; padding-inline: 22px; }
+.aba-off__box .btn { justify-self: center; min-height: 44px; padding-inline: 22px; }/* rentabilidade por tipo de preço (negocios-ui.js levelHTML) */
+.biz-lv { width: 100%; max-width: 720px; border-collapse: collapse; margin: 10px 0 4px; font-size: .84rem; }
+.biz-lv caption { text-align: left; padding-bottom: 6px; }
+.biz-lv th { text-align: left; font-weight: 600; color: var(--muted, #94a3b8); padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.biz-lv td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.biz-lv .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.biz-lv tr.is-cur td { background: rgba(245,196,81,.1); }

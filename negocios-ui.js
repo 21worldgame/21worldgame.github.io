@@ -2,7 +2,7 @@
 import * as NG from './negocios.js';
 import * as TP from './tempestade.js';
 import * as CB from './ciber.js';
-import { SECS, GEAR, STOCK, on, has, silos, priceOf, priceTxt, install } from './gear.js';
+import { SECS, GEAR, STOCK, on, has, silos, priceOf, priceTxt, install, rescind, RESALE } from './gear.js';
 import * as L from './logic.js';
 import * as Auth from './auth.js';
 import { G, $, esc, brl, int, say, save, note, confetti, profileOf, every } from './store.js';
@@ -184,14 +184,15 @@ export function render() {
   for (const [cat, S] of Object.entries(NG.SECTORS)) for (const b of s.biz[cat]) {
     const C = S.brands[b.brand]; if (!C) continue;
     const types = NG.unitTypes(cat, b.brand), sl = NG.slotsOf(cat, b), n = (b.units || []).length;
-    const fixed = C.price * NG.SECTOR_FIXED + (b.units || []).reduce((t, u) => t + S.units[u.t].cost, 0) * (cat === 'jewel' && s.mina ? 0.92 : 1);
+    const mm = s.month || 1, fixed = C.price * NG.SECTOR_FIXED + (b.units || []).reduce((t, u) => t + NG.unitNow(cat, u.t, mm).cost, 0) * (cat === 'jewel' && s.mina ? 0.92 : 1);   // custo de hoje (com a inflação do mundo)
     cards.push(`<article class="glass biz-own"><span class="biz-own__ph" style="--img:url(assets/biz/${b.brand}.webp)">${logo(C, C.name)}</span><div class="biz-own__b"><h4>${esc(C.name)} <small class="muted">${S.one}</small></h4>
       ${payBar(b.last)}${laborHTML(cat, b)}${shieldHTML(cat, b)}${burnHTML(cat, b)}
       <div class="biz-kpis"><span><small>unidades</small><b>${n} / ${S.max}</b></span>${sl.need ? `<span><small>vagas livres</small><b class="${sl.free ? '' : 'bad'}">${sl.free}</b></span>` : ''}<span><small>ocupação no último mês</small><b>${b.occ == null ? '—' : `${Math.round(b.occ * 100)}%`}</b></span><span><small>reputação</small><b>${Math.round((b.rep ?? 0.75) * 100)}%</b></span><span><small>custo fixo do mês</small><b class="bad">${brl(fixed)}</b></span><span><small>valor de venda</small><b>${brl(NG.saleValue(s, cat, b))}</b></span></div>
-      <div class="biz-units">${types.map(t => { const X = S.units[t], k = NG.unitCount(b, t); return `<div class="biz-unit"><b>${k}× ${esc(X.label)}</b><small>${X.rev ? `fatura até ${brl(X.rev)}/mês · custo ${brl(X.cost)}/mês` : `custo ${brl(X.cost)}/mês`}</small>
+      <div class="biz-units">${types.map(t => { const X = S.units[t], k = NG.unitCount(b, t); const V = NG.unitNow(cat, t, mm, b.level); return `<div class="biz-unit"><b>${k}× ${esc(X.label)}</b><small>${X.rev ? `fatura até ${brl(V.rev)}/mês com casa cheia · custo ${brl(V.cost)}/mês · empata com ${Math.round(V.cost / V.rev * 100)}% de ocupação` : `custo ${brl(V.cost)}/mês`}</small>
         <div class="row"><button class="btn btn--gold btn--sm" data-biz="unit" data-cat="${cat}" data-id="${b.id}" data-t="${t}">comprar · ${brl(X.price)}</button>${k ? `<button class="btn btn--glass btn--sm" data-biz="unitsell" data-cat="${cat}" data-id="${b.id}" data-t="${t}">vender 1 · ${brl(NG.unitValue(cat, b.units.filter(u => u.t === t).at(-1), s.month || 1))}</button>` : ''}</div></div>`; }).join('')}</div>
       <div class="row"><label class="field"><span>preços</span><select class="input" data-biz-level="${cat}:${b.id}">${Object.entries(NG.LEVELS).map(([k, x]) => `<option value="${k}" ${(b.level || 'normal') === k ? 'selected' : ''}>${x.label}</option>`).join('')}</select></label>
         <button class="btn btn--glass btn--sm" data-biz="sell" data-cat="${cat}" data-id="${b.id}">vender a marca e tudo</button></div>
+      ${n ? levelHTML(s, cat, b) : ''}
       <p class="small muted">${!n ? '<b class="bad">Sem unidades: a marca só tem despesa. Compre a primeira.</b> ' : sl.need && !sl.free && types.some(t => S.units[t].slot) ? '<b>Vagas cheias: compre mais um hangar / galpão para crescer.</b> ' : ''}${S.desc}${S.appreciate ? ' Imóvel vendido sai pelo valor de mercado (valoriza com o tempo).' : ' Unidade vendida sai por 60% do preço de compra.'}</p></div></article>`);
   }
   el.innerHTML = (CB.targets(s).length && cyberHead(s) ? `<article class="glass biz-own"><div class="biz-own__b">${cyberHead(s)}</div></article>` : '') + stormHTML(s) + (G.mineOwnCard?.() || '') + cards.join('') || '<p class="empty glass">Você ainda não tem negócios. Compre a marca de um banco, provedor ou supermercado na loja (categoria empresas). <button class="btn btn--gold btn--sm" data-loja-go="empresas">ir para a loja</button></p>';
@@ -226,6 +227,15 @@ function laborPop() {
   }
 }
 setInterval(laborPop, 8000);
+// rentabilidade de cada tipo de preço: previsão do próximo mês nas condições de hoje (setor, temporada, reputação e as suas unidades)
+function levelHTML(s, cat, b) {
+  const P = NG.levelPreview(s, cat, b), cur = b.level || 'normal', best = P.reduce((a, x) => (x.net > a.net ? x : a), P[0]);
+  return `<table class="biz-lv"><caption class="small muted">📊 rentabilidade de cada tipo de preço · previsão do próximo mês nas condições de hoje</caption>
+    <tr><th>preço</th><th class="num">ocupação</th><th class="num">faturamento</th><th class="num">custos</th><th class="num">resultado</th></tr>
+    ${P.map(x => `<tr class="${x.k === cur ? 'is-cur' : ''}"><td>${esc(NG.LEVELS[x.k].label)}${x.k === cur ? ' <small class="muted">(atual)</small>' : ''}${x.k === best.k && x.k !== cur ? ' <span class="tag tag--green">melhor agora</span>' : ''}</td>
+      <td class="num">${Math.round(x.occ * 100)}%</td><td class="num">${brl(x.rev)}</td><td class="num">${brl(x.cost)}</td><td class="num ${x.net >= 0 ? 'good' : 'bad'}"><b>${x.net >= 0 ? '+' : '−'}${brl(Math.abs(x.net))}</b>${x.floor ? ' <small class="muted" title="setor fraco: os clientes fiéis garantem os custos + 4%">piso</small>' : ''}</td></tr>`).join('')}</table>
+    <p class="small muted">Popular cobra 15% menos e atrai 18% mais clientes (a reputação sobe); premium cobra 22% mais e afasta 20% (a reputação cai). Com o setor fraco, os clientes fiéis garantem pelo menos os custos + 4% (piso).</p>`;
+}
 const burnHTML = (cat, b) => (b.burnt ? `<div class="biz-burnt"><p><b class="bad">🔥 ${esc(b.burnt.part[0].toUpperCase() + b.burnt.part.slice(1))} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} pelo raio da ${esc(b.burnt.storm)}.</b> A empresa está parada e não fatura até a troca. ${TP.PART[cat]?.why || ''}</p><button class="btn btn--danger btn--sm" data-biz="repair" data-cat="${cat}" data-id="${b.id}">comprar a peça nova e reparar (${brl(TP.fixCost(G.S, cat, b))})</button></div>` : '');
 // 🛡️ equipe de cibersegurança (ciber.js): contrata no cartão da empresa; leva 12 meses do mundo para ficar pronta
 function cyberHTML(cat, b) {
@@ -294,7 +304,7 @@ export function escudoHTML(refresh = true) {
     const owned = g.per === 'conta' ? has(s, k) : g.per === 'pilha' ? silos(s) : list.length - free.length;
     const stock = left == null ? '' : `<span class="wm-stock${out ? ' is-out' : left <= 2 ? ' is-low' : ''}">${out ? 'esgotado hoje' : `${left} de ${STOCK} em estoque hoje`}</span>`;
     let buy;
-    if (g.per === 'conta') buy = has(s, k) ? '<span class="wm-done">🛡️ instalado na sua conta</span>' : `<button class="btn btn--gold wm-buy" data-biz="wm" data-id="${k}" ${out ? 'disabled' : ''}>🛒 comprar e instalar</button>`;
+    if (g.per === 'conta') buy = has(s, k) ? `<span class="wm-done">🛡️ contrato ativo na sua conta</span><button class="btn btn--glass btn--sm" data-biz="wmoff" data-id="${k}">📄 rescindir o contrato</button>` : `<button class="btn btn--gold wm-buy" data-biz="wm" data-id="${k}" ${out ? 'disabled' : ''}>🛒 comprar e instalar</button>`;
     else if (g.per === 'pilha') buy = `<button class="btn btn--gold wm-buy" data-biz="wm" data-id="${k}" ${out ? 'disabled' : ''}>🛒 ${silos(s) ? 'comprar mais um' : 'comprar'}</button>`;
     else if (!list.length) buy = `<p class="small muted wm-none">Você não tem ${({ empresa: 'empresa que dependa de energia', mercado: 'supermercado', banco: 'banco', terra: 'terra própria', maquina: 'trator, caminhão ou máquina agrícola' })[g.per]}.</p>`;
     else if (!free.length) buy = `<span class="wm-done">🛡️ instalado em ${list.length === 1 ? list[0][1] : `todas as ${list.length}`}</span>`;
@@ -303,7 +313,7 @@ export function escudoHTML(refresh = true) {
     return `<article class="wm-card${owned ? ' is-own' : ''}"><div class="wm-card__ph" style="--img:${g.bg}"><span class="wm-card__ic" aria-hidden="true">${g.icon}</span>${owned ? `<span class="wm-card__badge">${g.per === 'pilha' ? `você tem ${owned}` : g.per === 'conta' ? 'instalado' : `em ${owned}`}</span>` : ''}</div>
       <div class="wm-card__b"><h4>${esc(g.name[0].toUpperCase() + g.name.slice(1))}</h4><p class="wm-price">${priceTxt(k)}</p>${stock}<p class="small muted">${g.does}</p><div class="wm-card__buy">${buy}</div></div></article>`;
   };
-  return `<div class="wm"><div><h3>🛒 Wallmarte</h3><p class="muted small">Equipamentos para a sua empresa e a sua fazenda. ${STOCK} de cada item por dia para a cidade inteira (volta à meia-noite). Instalado conta 70% do preço no patrimônio e não tem revenda.</p></div>
+  return `<div class="wm"><div><h3>🛒 Wallmarte</h3><p class="muted small">Equipamentos para a sua empresa e a sua fazenda. ${STOCK} de cada item por dia para a cidade inteira (volta à meia-noite). Instalado conta 70% do preço no patrimônio. Equipamento instalado numa empresa, terra ou máquina não tem revenda; serviço contratado para a conta pode ser rescindido (multa de 30%).</p></div>
     ${stormHead(s)}
     ${Object.entries(SECS).map(([sec, label]) => `<h3 class="wm-sec">${label}</h3><div class="wm-grid">${Object.entries(GEAR).filter(([, g]) => g.sec === sec).map(card).join('')}</div>`).join('')}
     <p class="small muted">Sem gerador, o apagão para a empresa (os custos continuam). Sem para-raios, o raio queima o equipamento principal (placa OLT do provedor, freezers da lanchonete, câmaras frias do supermercado, quadro de energia do hotel) e ela fica parada até você comprar a peça nova, cerca de 20% do valor dela. Imobiliárias, usinas e bancos não param.</p></div>`;
@@ -372,6 +382,13 @@ A equipe leva 12 meses do mundo para conhecer os sistemas e ficar pronta.`)) ret
   if (a === 'cyberoff') { const c = b.dataset.cat, x = NG.find(s, c, id); if (!x || !confirm('Dispensar a equipe de cibersegurança? A contratação não é devolvida e, para ter de novo, paga outra vez.')) return; err = CB.fire(s, c, id); if (!err) msg = 'Equipe dispensada.'; }
   if (a === 'repair') { const x = NG.find(s, b.dataset.cat, id); if (!x?.burnt || !confirm(`Comprar ${x.burnt.part} novos por ${brl(TP.fixCost(s, b.dataset.cat, x))}?\n\nA empresa volta a faturar no próximo mês.`)) return; const part = x.burnt.part, r = TP.repair(s, b.dataset.cat, id); if (typeof r === 'string') err = r; else { note(`reparo depois do raio: ${part} da ${NG.LISTS[b.dataset.cat]?.[x.brand]?.name || 'empresa'}`, -r.value); msg = 'Peça trocada. A empresa volta a faturar no próximo mês.'; } }
   if (a === 'wm') return wmBuy(id, b);
+  if (a === 'wmoff') {   // rescisão do contrato de serviço (fisioterapia, usina solar, biossegurança): multa de 30%, devolve 70%
+    const g = GEAR[id], paidV = Number(s.storm?.[id]) || g?.price || 0, back = Math.round(paidV * RESALE), fee = paidV - back;
+    if (!confirm(`Rescindir o contrato de ${g.name}?\n\nCláusula 9ª (rescisão antecipada): a prestadora retém ${brl(fee)} de multa rescisória (${Math.round((1 - RESALE) * 100)}%) e devolve ${brl(back)} para a sua carteira.\n\nA partir de agora você fica sem o serviço: ${g.does}`)) return;
+    const r = rescind(s, id); if (r.err) return say(r.err[0].toUpperCase() + r.err.slice(1), true);
+    note(`Wallmarte: rescisão do contrato de ${g.name} (multa rescisória de ${brl(fee)} retida pela prestadora)`, r.value);
+    say(`📄 Contrato de ${g.name} rescindido. ${brl(r.value)} voltaram para a sua carteira.`); save(); G.render(); return;
+  }
   if (a === 'buywh') { const p = NG.whPrice(id, s.month); if (!confirm(`Comprar ${NG.WAREHOUSES[id].label} por ${brl(p)}?`)) return; err = NG.buyWh(s, id); if (!err) { note(`compra de ${NG.WAREHOUSES[id].label}`, -p); msg = 'Galpão pronto: mais espaço no armazém.'; } }
   if (a === 'sellwh') { const v = NG.sellWh(s, id); if (v === -1) err = 'o estoque não cabe sem esse galpão: venda parte do estoque antes.'; else if (v) { note('venda de galpão', v); msg = `Galpão vendido por ${brl(v)}.`; } }
   if (a === 'dep' || a === 'wd') { const v = Number($(`#bk-${id}`).value); err = a === 'dep' ? NG.deposit(s, id, v) : NG.withdraw(s, id, v); if (!err) { note(a === 'dep' ? 'banco: dinheiro colocado no caixa' : 'banco: dinheiro tirado do caixa', a === 'dep' ? -v : v); msg = 'Feito.'; } }

@@ -81,7 +81,7 @@ export const SECTORS = {
   food: { label: 'redes de lanchonete', one: 'lanchonete', icon: '🍔', base: 0.95, max: 40,
     desc: 'Restaurantes de rua e drive-thru de rodovia: muito movimento, mas aluguel, funcionários e comida custam caro todo mês.',
     brands: { mcboi: { name: 'McBoi Burguer', price: 26000000, color: '#facc15' }, reiburguer: { name: 'Burguer Rei', price: 21000000, color: '#ef4444' }, habibao: { name: 'Habibão Esfihas', price: 12000000, color: '#16a34a' }, bobao: { name: "Bobão's Lanches", price: 8000000, color: '#dc2626' } },
-    units: { loja: { label: 'restaurante', price: 2400000, rev: 150000, cost: 114000 }, drive: { label: 'drive-thru de rodovia', price: 4800000, rev: 300000, cost: 228000 } } },
+    units: { loja: { label: 'restaurante', price: 2400000, rev: 150000, cost: 97000 }, drive: { label: 'drive-thru de rodovia', price: 4800000, rev: 300000, cost: 195000 } } },
   cars: { label: 'lojas de carro e importados', one: 'loja de carro', icon: '🚘', base: 0.85, max: 25,
     desc: 'Pátios de seminovos giram rápido; showrooms de importados vendem menos carros, mas cada venda dá muito mais margem.',
     brands: { feirao21: { name: 'Feirão Seminovos 21', price: 6000000, color: '#22c55e', units: ['patio'] }, rodao: { name: 'Rodão Seminovos', price: 9500000, color: '#0ea5e9', units: ['patio'] },
@@ -98,7 +98,7 @@ export const SECTORS = {
   auction: { label: 'casas de leilão', one: 'casa de leilão', icon: '🔨', base: 0.8, max: 15, season: [5, 6, 7, 8, 9], seasonPull: 1.25,
     desc: 'Pavilhões alugados para leilões de gado e cavalos. A temporada forte é de maio a setembro.',
     brands: { nelorepq: { name: 'Parque de Leilões Nelore', price: 7000000, color: '#a16207' }, leilaobr: { name: 'Leilão Rural Brasil', price: 14000000, color: '#15803d' } },
-    units: { pavilhao: { label: 'pavilhão de leilão', price: 2800000, rev: 175000, cost: 121000 } } },
+    units: { pavilhao: { label: 'pavilhão de leilão', price: 2800000, rev: 175000, cost: 113000 } } },
   air: { label: 'táxi aéreo e jatos', one: 'empresa de aviação', icon: '✈️', base: 0.78, max: 30,
     desc: 'Compre o hangar e os aviões, e alugue para os clientes do mundo por hora de voo. Cada hangar guarda 4 aviões. Avião parado custa caro (tripulação, seguro e manutenção).',
     brands: { azuu: { name: 'Azuu Táxi Aéreo', price: 15000000, color: '#2563eb' }, jatao: { name: 'Jatão Executive', price: 32000000, color: '#111827' }, brigadeiro: { name: 'Céu de Brigadeiro Aviação', price: 8000000, color: '#0284c7' } },
@@ -112,22 +112,23 @@ export const SECTORS = {
   hotel: { label: 'hotéis de luxo', one: 'rede de hotel', icon: '🏨', base: 0.82, max: 12, season: VAC, seasonPull: 1.25,
     desc: 'Os mais caros do setor: diárias altas, mas a folha, a manutenção e a energia não param. Férias de verão e de julho enchem os quartos.',
     brands: { copapalacio: { name: 'Copacabana Palácio', price: 85000000, color: '#f8fafc' }, fazzano: { name: 'Fazzano Hotéis', price: 60000000, color: '#78350f' }, tchai: { name: 'Tchai Resort', price: 34000000, color: '#065f46' } },
-    units: { boutique: { label: 'hotel boutique (40 quartos)', price: 26000000, rev: 1500000, cost: 1000000 }, resort: { label: 'resort (200 quartos)', price: 92000000, rev: 5200000, cost: 3450000 } } },
+    units: { boutique: { label: 'hotel boutique (40 quartos)', price: 26000000, rev: 1500000, cost: 975000 }, resort: { label: 'resort (200 quartos)', price: 92000000, rev: 5200000, cost: 3380000 } } },
   // adegas: loja e wine bar vendem no balcão; a logística (centro de distribuição + vans e caminhões refrigerados) entrega para
   // restaurantes, hotéis e clientes. Inverno (junho e julho) e fim de ano (dezembro) vendem mais vinho.
   adega: { label: 'adegas e distribuidoras de vinho', one: 'adega', icon: '🍷', base: 0.86, max: 40, season: [6, 7, 12], seasonPull: 1.25,
     desc: 'Adega de rua e wine bar vendem no balcão. A logística é outra frente: o centro de distribuição guarda 6 veículos, e cada van ou caminhão refrigerado entrega para restaurantes, hotéis e clientes. Inverno e fim de ano vendem mais.',
     brands: { serragaucha: { name: 'Adega Serra Gaúcha', price: 7000000, color: '#7f1d1d' }, portoimports: { name: 'Porto & Douro Importadora', price: 18000000, color: '#581c87' },
       emporiotannat: { name: 'Empório Tannat', price: 30000000, color: '#4c0519', units: ['winebar', 'cd', 'van', 'caminhao'] } },
-    units: { loja: { label: 'adega de rua', price: 1600000, rev: 105000, cost: 77000 }, winebar: { label: 'wine bar', price: 4200000, rev: 270000, cost: 198000 },
-      cd: { label: 'centro de distribuição (6 veículos)', price: 4500000, rev: 0, cost: 20000, slots: 6 }, van: { label: 'van de entrega', price: 260000, rev: 22000, cost: 16000, slot: 1 },
-      caminhao: { label: 'caminhão refrigerado', price: 850000, rev: 70000, cost: 51000, slot: 1 } } },
+    units: { loja: { label: 'adega de rua', price: 1600000, rev: 105000, cost: 68000 }, winebar: { label: 'wine bar', price: 4200000, rev: 270000, cost: 175000 },
+      cd: { label: 'centro de distribuição (6 veículos)', price: 4500000, rev: 0, cost: 20000, slots: 6 }, van: { label: 'van de entrega', price: 260000, rev: 22000, cost: 14000, slot: 1 },
+      caminhao: { label: 'caminhão refrigerado', price: 850000, rev: 70000, cost: 45000, slot: 1 } } },
 };
 export const LEVELS = { popular: { label: 'preço popular', mult: 0.85, pull: 1.18 }, normal: { label: 'preço normal', mult: 1, pull: 1 }, premium: { label: 'preço premium', mult: 1.22, pull: 0.8 } };
 export const SECTOR_FIXED = 0.0012;
 // piso de lucro: empresa com unidades funcionando fatura pelo menos os custos + 4%, mesmo com o setor em baixa ou em excesso
 // (antes o empate ficava em 62-76% de ocupação e, com o ciclo em excesso (×0,55), quase todo setor dava prejuízo todo mês: Buu 30/11)
-export const MIN_MARGIN = 0.04;   // sede, marketing e sistemas: % do preço da marca por mês
+export const MIN_MARGIN = 0.04;
+// v381: custos das unidades de lanchonete, adega, leilão e hotel baixados para empatar com ~65% de ocupação (era 67% a 76%: com a ocupação normal de 70% a 83% sobrava quase nada)   // sede, marketing e sistemas: % do preço da marca por mês
 export const unitTypes = (cat, brand) => { const S = SECTORS[cat]; return S.brands[brand]?.units || Object.keys(S.units); };
 export const unitCount = (b, t) => (b.units || []).filter(u => u.t === t).length;
 export const slotsOf = (cat, b) => { const U = SECTORS[cat].units; let free = 0, need = false; for (const u of b.units || []) { free += U[u.t].slots || 0; free -= U[u.t].slot || 0; if (U[u.t].slot) need = true; } return { free, need: need || Object.values(U).some(x => x.slots) }; };
@@ -185,18 +186,30 @@ export function analysis(cat, brand, m) {
   const risk = margin < 0.08 || S.season ? 'alto' : margin < 0.18 || unitAt(d ? DEAL.rep : 0.75) < 0 ? 'médio' : 'baixo';
   return { unit: U.label, units: n, price, deal: d, invest, fixed, trend: tr, unitNow: unitAt(d ? DEAL.rep : 0.75), unitTop: unitAt(1), firstProfit, payback, risk, seasonal: !!S.season, hub: hub?.label };
 }
-export function sectorMonth(s, cat, b, m, rng) {
-  const S = SECTORS[cat], L = LEVELS[b.level] || LEVELS.normal, moy = monthOfYear(m);
-  b.rep = Math.max(0.35, Math.min(1, (b.rep ?? 0.75) + (L.pull - 1) * 0.04 + 0.007 + (rng() - 0.5) * 0.03));
+// conta do mês de uma empresa de setor (a mesma regra no fechamento e na previsão da tela): jit = sorte do mês (0,82 a 1,12; média 0,97)
+const unitGrow = m => grow(m, 0.0004, 2);   // aluguel, salários e preços sobem com o tempo do mundo (até o dobro)
+export const unitNow = (cat, t, m, level = 'normal') => { const U = SECTORS[cat].units[t], L = LEVELS[level] || LEVELS.normal; return { rev: U.rev * L.mult * unitGrow(m), cost: U.cost * unitGrow(m) }; };
+export function sectorCalc(s, cat, b, m, level, rep, jit) {
+  const S = SECTORS[cat], L = LEVELS[level] || LEVELS.normal, moy = monthOfYear(m);
   const season = S.season ? (S.season.includes(moy) ? S.seasonPull : S.offPull || 1) : 1;
-  const tr = sectorTrend(cat, m), occ = Math.max(0.12, Math.min(1, S.base * b.rep * L.pull * season * tr * (0.82 + rng() * 0.3)));
-  b.vg = Math.max(0.6, Math.min(2.5, (b.vg ?? 1) * (1 + brandGrowth(b.rep, tr))));   // valor da marca acompanha a gestão
+  const tr = sectorTrend(cat, m), occ = Math.max(0.12, Math.min(1, S.base * rep * L.pull * season * tr * jit));
   let rev = 0, cost = (S.brands[b.brand]?.price || 0) * SECTOR_FIXED;
-  for (const u of b.units || []) { const U = S.units[u.t]; rev += U.rev * L.mult * occ * grow(m, 0.0004, 2); cost += U.cost * grow(m, 0.0004, 2); }
-  if (cat === 'jewel' && s.mina) cost *= 0.92;
-  let o = occ;
-  if (rev > 0 && rev < cost * (1 + MIN_MARGIN)) { o = Math.min(1, occ * cost * (1 + MIN_MARGIN) / rev); rev = rev * o / occ; }   // piso: clientes fiéis seguram a casa
-  b.occ = o; return { rev, cost, occ: o };
+  for (const u of b.units || []) { const U = S.units[u.t]; rev += U.rev * L.mult * occ * unitGrow(m); cost += U.cost * unitGrow(m); }
+  if (cat === 'jewel' && s?.mina) cost *= 0.92;
+  let o = occ, floor = false;
+  if (rev > 0 && rev < cost * (1 + MIN_MARGIN)) { o = Math.min(1, occ * cost * (1 + MIN_MARGIN) / rev); rev = rev * o / occ; floor = true; }   // piso: clientes fiéis seguram a casa
+  return { rev, cost, occ: o, tr, floor };
+}
+export function sectorMonth(s, cat, b, m, rng) {
+  const L = LEVELS[b.level] || LEVELS.normal;
+  b.rep = Math.max(0.35, Math.min(1, (b.rep ?? 0.75) + (L.pull - 1) * 0.04 + 0.007 + (rng() - 0.5) * 0.03));
+  const r = sectorCalc(s, cat, b, m, b.level, b.rep, 0.82 + rng() * 0.3);
+  b.vg = Math.max(0.6, Math.min(2.5, (b.vg ?? 1) * (1 + brandGrowth(b.rep, r.tr))));   // valor da marca acompanha a gestão
+  b.occ = r.occ; return { rev: r.rev, cost: r.cost, occ: r.occ };
+}
+// previsão do próximo mês em cada tipo de preço (popular, normal, premium), com a sorte média e o multiplicador de lucro do jogo
+export function levelPreview(s, cat, b, m = (s.month || 1) + 1) {
+  return Object.keys(LEVELS).map(k => { const r = sectorCalc(s, cat, b, m, k, b.rep ?? 0.75, 0.97), rev = r.rev * T.bizMult * mult(s, 'biz'); return { k, occ: r.occ, rev, cost: r.cost, net: rev - r.cost, floor: r.floor }; });
 }
 
 // ---------- galpões ----------
