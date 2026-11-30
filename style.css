@@ -4260,3 +4260,32 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .biz-lv td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.06); }
 .biz-lv .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .biz-lv tr.is-cur td { background: rgba(245,196,81,.1); }
+
+/* ---------- artilharia 21 (artilharia.js) ---------- */
+.ar-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 16px; margin-bottom: 14px; font-size: .9rem; }
+.ar-h { margin: 18px 0 10px; font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; opacity: .8; }
+.ar-arenas, .ar-vehs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 10px; }
+.ar-arena, .ar-veh { display: grid; gap: 4px; text-align: left; padding: 14px; border-radius: 14px; cursor: pointer; color: inherit; font: inherit; border: 1px solid rgba(255, 255, 255, .08); }
+.ar-arena.is-on, .ar-veh.is-on { border-color: var(--gold, #f5c451); box-shadow: 0 0 0 2px rgba(245, 196, 81, .35); }
+.ar-arena[aria-disabled="true"] { opacity: .55; }
+.ar-arena__in { font-weight: 800; }
+.ar-veh i { width: 34px; height: 8px; border-radius: 4px; }
+.ar-veh__st { font-size: .8rem; opacity: .8; }
+.ar-veh__sh { display: grid; gap: 2px; font-size: .78rem; } .ar-veh__sh em { font-style: normal; } .ar-veh__sh .ss { color: #e879f9; font-weight: 700; }
+.ar-go { margin: 16px 0 8px; width: min(100%, 22rem); }
+.ar-stage { display: flex; flex-direction: column; gap: 8px; background: #020617; border-radius: 16px; padding: 8px; }
+.ar-top { display: flex; justify-content: space-between; gap: 8px; }
+.ar-view { position: relative; display: grid; place-items: center; min-height: 0; }
+.ar-view canvas { display: block; border-radius: 10px; touch-action: none; }
+.ar-end { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(2, 6, 23, .55); }
+.ar-end__box { padding: 22px; border-radius: 16px; text-align: center; max-width: 24rem; } .ar-end__box h3 { font-size: 1.6rem; margin: 0 0 8px; }
+.ar-end__btns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.ar-pad { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; user-select: none; -webkit-user-select: none; touch-action: none; }
+.ar-pad__g { display: flex; gap: 6px; }
+.ar-pad .btn { min-width: 52px; min-height: 48px; font-size: 1.1rem; }
+.ar-pad [data-ar="shot"].is-on { background: rgba(245, 196, 81, .25); border-color: var(--gold, #f5c451); }
+.ar-ss:not(:disabled) { color: #e879f9; }
+.ar-fire { flex: 1; min-width: 9rem; font-weight: 900; }
+.ar-stage:fullscreen, .ar-stage.is-fs { position: fixed; inset: 0; z-index: 950; border-radius: 0; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.ar-stage:fullscreen .ar-view, .ar-stage.is-fs .ar-view { flex: 1; }
+@media (hover: hover) and (pointer: fine) { .ar-stage:not(:fullscreen):not(.is-fs) .ar-pad { display: none; } }
