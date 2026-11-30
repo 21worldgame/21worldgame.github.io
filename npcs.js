@@ -275,7 +275,7 @@ const smooth = t => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f
 export function onlineCount(now = Date.now()) {
   const h = ((now / 3600000 - 3) % 24 + 24) % 24, i = Math.floor(h), f = h - i;
   const base = CURVE[i] * (1 - f) + CURVE[(i + 1) % 24] * f;   // curva do dia (30 a 102) vira 70 a 138 jogadores: pico à noite, vale de madrugada
-  return Math.max(ONLINE_MIN, Math.min(ONLINE_MAX, Math.round(70 + Math.max(0, (base - 30) / 72) ** 0.55 * 68 + (smooth(now / 420000) - 0.5) * 16 + (smooth(now / 90000) - 0.5) * 6)));   // 70 de madrugada, 123 a 138 no pico; varia a cada poucos minutos   // gente entrando e saindo a cada poucos minutos
+  return Math.max(ONLINE_MIN, Math.min(ONLINE_MAX, Math.round(80 + Math.max(0, (base - 30) / 72) ** 0.55 * 46 + (smooth(now / 420000) - 0.5) * 26 + (smooth(now / 90000) - 0.5) * 12 + (smooth(now / 25000) - 0.5) * 5)));   // ~80 de madrugada, ~126 no pico, com ondas de ±13 (7 min), ±6 (1,5 min) e ±2 (25 s): gente entrando e saindo o tempo todo
 }
 export const ONLINE_MIN = 70, ONLINE_MAX = 138;
 // total que todas as telas mostram: bots online + jogadores de verdade (ranking, chat, salão)
