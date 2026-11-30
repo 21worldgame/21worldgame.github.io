@@ -1,7 +1,7 @@
 import { T, LABOR, ECON } from './tune.js';
 import { mult } from './perks.js';
 import * as CY from './ciclo.js';
-import { on as gearOn, silos, SILO_T } from './gear.js';   // ciclo do mercado: movimento das empresas
+import { on as gearOn, has as hasGear, silos, SILO_T } from './gear.js';   // ciclo do mercado: movimento das empresas
 // Negócios (regras puras): bancos, provedores de internet, supermercados e galpões de armazenagem.
 // Você compra só a MARCA (sem caixa); todos os custos mensais saem do seu bolso. Lucro baixo de propósito,
 // mas a marca valoriza devagar com o tempo do mundo: é investimento de longo prazo.
