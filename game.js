@@ -860,8 +860,13 @@ function renderLivro() {
   const s = S();
   const cal = m => (m ? `${W.monthName(m)}, ano ${W.yearOf(m)}` : '');   // mesmo calendário do relógio do mundo (não o número interno do mês)
   const when = t => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  // banco: os juros entram no caixa do próprio banco (o lançamento vale 0 no caixa do jogador), mas é ganho: mostra o valor lido do texto
+  const nb = x => Number(x.replace(/\./g, ''));
+  const bankV = e => { if (e.val) return 0; const t = String(e.txt || ''), j = /juros recebidos ([\d.]+)/.exec(t); if (j) return nb(j[1]);
+    return /pagos com o caixa do banco/.test(t) ? -[...t.matchAll(/(?:bancários|CSLL) ([\d.]+)/g)].reduce((a, m) => a + nb(m[1]), 0) : 0; };
+  const valTd = e => { const b = bankV(e), v = e.val || b; return `<td class="num ${v < 0 ? 'bad' : v > 0 ? 'good' : ''}">${v ? `${v > 0 && b ? '+' : ''}${brl(v)}${b ? '<small>no caixa do banco</small>' : ''}` : ''}</td>`; };
   const row = e => `<tr>
-    <td class="lg-when">${e.at ? `${when(e.at)}<small>${cal(e.m)}</small>` : `<small>${cal(e.m)}</small>`}</td><td>${esc(dots(e.txt))}${e.gid ? (e.appeal ? ' <span class="tag">recurso enviado</span>' : ` <button class="btn btn--glass btn--sm" data-appeal="${e.gid}">recorrer</button>`) : ''}</td><td class="num ${e.val < 0 ? 'bad' : e.val > 0 ? 'good' : ''}">${e.val ? brl(e.val) : ''}</td></tr>`;
+    <td class="lg-when">${e.at ? `${when(e.at)}<small>${cal(e.m)}</small>` : `<small>${cal(e.m)}</small>`}</td><td>${esc(dots(e.txt))}${e.gid ? (e.appeal ? ' <span class="tag">recurso enviado</span>' : ` <button class="btn btn--glass btn--sm" data-appeal="${e.gid}">recorrer</button>`) : ''}</td>${valTd(e)}</tr>`;
   const more = !Auth.account() ? '' : livroOld === null ? '<tr><td colspan="3" class="empty"><button class="btn btn--gold btn--sm" data-act="livro-all">📒 ver todo o histórico</button></td></tr>'
     : livroOld === 'load' ? '<tr><td colspan="3" class="empty">Buscando o histórico no banco...</td></tr>'
     : livroOld.length ? livroOld.map(row).join('') : '<tr><td colspan="3" class="empty">Não há lançamentos mais antigos.</td></tr>';
@@ -1881,7 +1886,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 377;
+const APP_VERSION = 378;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
