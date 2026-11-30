@@ -124,7 +124,10 @@ export const SECTORS = {
       caminhao: { label: 'caminhão refrigerado', price: 850000, rev: 70000, cost: 51000, slot: 1 } } },
 };
 export const LEVELS = { popular: { label: 'preço popular', mult: 0.85, pull: 1.18 }, normal: { label: 'preço normal', mult: 1, pull: 1 }, premium: { label: 'preço premium', mult: 1.22, pull: 0.8 } };
-export const SECTOR_FIXED = 0.0012;   // sede, marketing e sistemas: % do preço da marca por mês
+export const SECTOR_FIXED = 0.0012;
+// piso de lucro: empresa com unidades funcionando fatura pelo menos os custos + 4%, mesmo com o setor em baixa ou em excesso
+// (antes o empate ficava em 62-76% de ocupação e, com o ciclo em excesso (×0,55), quase todo setor dava prejuízo todo mês: Buu 30/11)
+export const MIN_MARGIN = 0.04;   // sede, marketing e sistemas: % do preço da marca por mês
 export const unitTypes = (cat, brand) => { const S = SECTORS[cat]; return S.brands[brand]?.units || Object.keys(S.units); };
 export const unitCount = (b, t) => (b.units || []).filter(u => u.t === t).length;
 export const slotsOf = (cat, b) => { const U = SECTORS[cat].units; let free = 0, need = false; for (const u of b.units || []) { free += U[u.t].slots || 0; free -= U[u.t].slot || 0; if (U[u.t].slot) need = true; } return { free, need: need || Object.values(U).some(x => x.slots) }; };
@@ -170,7 +173,8 @@ export function analysis(cat, brand, m) {
   const invest = price + n * U.price + (hub ? Math.ceil(n / hub.slots) * hub.price : 0);
   let rep = d ? DEAL.rep : 0.75, vg = 1, cash = 0, firstProfit = null, payback = null;
   for (let k = 1; k <= 600 && payback == null; k++) {
-    const trend = sectorTrend(cat, m + k), r = n * unitAt(rep, trend) - fixed - (hub ? hub.cost * Math.ceil(n / hub.slots) : 0);
+    const costM = n * U.cost * g + fixed + (hub ? hub.cost * Math.ceil(n / hub.slots) : 0), r = Math.max(n * unitAt(rep, sectorTrend(cat, m + k)) - fixed - (hub ? hub.cost * Math.ceil(n / hub.slots) : 0), Math.min(costM * MIN_MARGIN, n * U.rev * g - costM));   // mesmo piso de lucro do mês
+    const trend = sectorTrend(cat, m + k);
     cash += r; if (firstProfit == null && r > 0) firstProfit = k;
     vg = Math.max(0.6, Math.min(2.5, vg * (1 + brandGrowth(rep, trend))));
     const resale = S.brands[brand].price * (d ? 1 - d.off : 1) * vg * 0.85 + n * (S.appreciate ? U.price * grow(k, S.appreciate, 2.2) * 0.95 : U.price * 0.6);
@@ -190,7 +194,9 @@ export function sectorMonth(s, cat, b, m, rng) {
   let rev = 0, cost = (S.brands[b.brand]?.price || 0) * SECTOR_FIXED;
   for (const u of b.units || []) { const U = S.units[u.t]; rev += U.rev * L.mult * occ * grow(m, 0.0004, 2); cost += U.cost * grow(m, 0.0004, 2); }
   if (cat === 'jewel' && s.mina) cost *= 0.92;
-  b.occ = occ; return { rev, cost, occ };
+  let o = occ;
+  if (rev > 0 && rev < cost * (1 + MIN_MARGIN)) { o = Math.min(1, occ * cost * (1 + MIN_MARGIN) / rev); rev = rev * o / occ; }   // piso: clientes fiéis seguram a casa
+  b.occ = o; return { rev, cost, occ: o };
 }
 
 // ---------- galpões ----------
