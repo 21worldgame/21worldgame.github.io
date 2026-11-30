@@ -28,7 +28,50 @@ export const VEH = {
     shots: [{ n: 'obus', dmg: 300, r: 40, kind: 'single' }, { n: 'perfurante', dmg: 320, r: 36, kind: 'drill' }, { n: 'BOMBA DE SILO', dmg: 600, r: 82, kind: 'single' }] },
   colhe:    { label: 'Colheitadeira de Guerra', hp: 950, fuel: 100, col: '#eab308', txt: 'tiro que ignora o vento', a0: 15, a1: 88,
     shots: [{ n: 'grão', dmg: 245, r: 32, kind: 'single' }, { n: 'reta (sem vento)', dmg: 215, r: 28, kind: 'single', nowind: true }, { n: 'BROCA GIGANTE', dmg: 540, r: 62, kind: 'drill' }] },
+  // garagem: comprados uma vez com dinheiro do jogo (price); mount = montaria (dinossauro); climb = degrau que sobe andando
+  moto:     { label: 'Moto Bazuca', hp: 720, fuel: 190, col: '#f97316', txt: 'a mais rápida, pouca blindagem', a0: 10, a1: 80, price: 300e3,
+    shots: [{ n: 'foguete', dmg: 240, r: 30, kind: 'single' }, { n: 'quicante', dmg: 255, r: 32, kind: 'bounce' }, { n: 'FOGUETÃO', dmg: 560, r: 62, kind: 'single' }] },
+  caminhao: { label: 'Caminhão Canhão', hp: 1400, fuel: 60, col: '#0f766e', txt: 'o mais resistente, quase não anda', a0: 5, a1: 75, price: 600e3,
+    shots: [{ n: 'obus', dmg: 290, r: 38, kind: 'single' }, { n: 'carga de 5', dmg: 110, r: 24, kind: 'five' }, { n: 'CARGA DE CALCÁRIO', dmg: 640, r: 86, kind: 'single' }] },
+  raptor:   { label: 'Raptor', hp: 880, fuel: 175, col: '#65a30d', txt: 'dinossauro ágil: sobe degraus altos', a0: 15, a1: 88, price: 800e3, mount: true, climb: 9,
+    shots: [{ n: 'espinho', dmg: 250, r: 30, kind: 'single' }, { n: 'tripla', dmg: 120, r: 22, kind: 'triple' }, { n: 'BOTE DO RAPTOR', dmg: 540, r: 60, kind: 'bounce' }] },
+  tricera:  { label: 'Triceratops', hp: 1350, fuel: 90, col: '#b45309', txt: 'dinossauro tanque: chifres de aço', a0: 0, a1: 72, price: 1.2e6, mount: true, climb: 6,
+    shots: [{ n: 'chifrada', dmg: 300, r: 36, kind: 'single' }, { n: 'perfurante', dmg: 300, r: 34, kind: 'drill' }, { n: 'ESTOURO DA MANADA', dmg: 130, r: 30, kind: 'five' }] },
+  rex:      { label: 'T-Rex', hp: 1200, fuel: 120, col: '#15803d', txt: 'o rei: o especial mais forte do jogo', a0: 10, a1: 85, price: 2e6, mount: true, climb: 7,
+    shots: [{ n: 'rugido', dmg: 270, r: 34, kind: 'single' }, { n: 'quicante', dmg: 280, r: 34, kind: 'bounce' }, { n: 'METEORO', dmg: 660, r: 86, kind: 'single' }] },
 };
+export const owns = (a, k) => !!VEH[k] && (!VEH[k].price || !!a.own?.[k]);
+// equipamentos da garagem (visual: aparecem para você e para o adversário; não mudam a física, o duelo online fica igual nos dois aparelhos)
+export const GEAR = {
+  asas:     { label: 'asas', ic: '🪽', items: {
+    anjo: { n: 'Asas de anjo', price: 150e3, c: ['#ffffff', '#bae6fd'] }, morcego: { n: 'Asas de morcego', price: 250e3, c: ['#2e1065', '#7e22ce'], bat: true },
+    borboleta: { n: 'Asas de borboleta', price: 400e3, c: ['#f472b6', '#fde047'] }, dragao: { n: 'Asas de dragão', price: 900e3, c: ['#7f1d1d', '#f97316'], bat: true },
+    fenix: { n: 'Asas de fênix', price: 2e6, c: ['#f59e0b', '#ef4444'], glow: true } } },
+  pintura:  { label: 'pintura', ic: '🎨', items: {
+    gelo: { n: 'Azul gelo', price: 150e3, col: '#38bdf8' }, camuflado: { n: 'Camuflado', price: 120e3, col: '#4d5d2a' }, neon: { n: 'Neon rosa', price: 200e3, col: '#ec4899' },
+    carbono: { n: 'Fibra de carbono', price: 350e3, col: '#3f3f46' }, ouro: { n: 'Ouro 24k', price: 1.5e6, col: '#d4a017' } } },
+  bandeira: { label: 'bandeira', ic: '🚩', items: {
+    br: { n: 'Brasil', price: 50e3, f: ['#16a34a', '#facc15', '#1d4ed8'] }, t21: { n: '21 World', price: 80e3, f: ['#111827', '#fbbf24', '#fbbf24'] },
+    pirata: { n: 'Pirata', price: 120e3, f: ['#0a0a0a', '#0a0a0a', '#f5f5f5'] }, chamas: { n: 'Chamas', price: 200e3, f: ['#dc2626', '#f97316', '#fde047'] } } },
+  poder:    { label: 'poderes', ic: '✨', items: {
+    fogo: { n: 'Bola de fogo', price: 250e3, c: '249,115,22', c2: '254,240,138', txt: 'o tiro vira uma bola de fogo e explode em chamas' },
+    gelo: { n: 'Nova gélida', price: 250e3, c: '125,211,252', c2: '240,249,255', txt: 'orbe de gelo que estoura em cristais' },
+    raio: { n: 'Relâmpago', price: 500e3, c: '253,224,71', c2: '255,255,255', txt: 'orbe elétrico; a explosão solta raios em volta' },
+    veneno: { n: 'Nuvem tóxica', price: 500e3, c: '132,204,22', c2: '217,249,157', txt: 'bolha verde que estoura numa nuvem venenosa' },
+    estrelas: { n: 'Chuva de estrelas', price: 900e3, c: '196,181,253', c2: '255,255,255', txt: 'estrelas caem do céu em cima da explosão' },
+    meteoro: { n: 'Impacto de meteoro', price: 1.5e6, c: '239,68,68', c2: '253,186,116', txt: 'o tiro vira uma rocha em chamas e racha o chão com fogo' },
+    buraco: { n: 'Buraco negro', price: 3e6, c: '147,51,234', c2: '0,0,0', txt: 'orbe roxo que abre um vórtice e suga as faíscas' } } },
+  rastro:   { label: 'rastro do tiro', ic: '☄️', items: {
+    fogo: { n: 'Rastro de fogo', price: 100e3, c: '249,115,22' }, gelo: { n: 'Rastro de gelo', price: 100e3, c: '125,211,252' },
+    ouro: { n: 'Rastro de ouro', price: 300e3, c: '250,204,21' }, arco: { n: 'Arco-íris', price: 600e3, rainbow: true } } },
+};
+// compra de veículo, montaria ou equipamento: sai da carteira e vai para o livro-caixa
+export function buyGear(s, slot, k) {
+  const a = ensure(s), V = slot === 'veh' ? VEH[k] : GEAR[slot]?.items[k]; if (!V || !V.price) return 'item inválido.';
+  const own = slot === 'veh' ? (a.own ??= {}) : ((a.gear ??= {})[slot] ??= {}); if (own[k]) return 'você já tem.';
+  if (s.money < V.price) return `dinheiro insuficiente: ${brl(V.price)}.`;
+  s.money -= V.price; own[k] = 1; note(`artilharia: comprou ${(V.label || V.n).toLowerCase()} na garagem`, -V.price); return null;
+}
 // sky: céu de cima para baixo; hill: silhueta ao longe; grass/dirt/rock: chão; sea: água do fundo (cair nela = destruído)
 // shape: serra (morros), canyon (fenda no meio), ilhas (três ilhas soltas), ponte (dois penhascos e uma ponte de terra), degraus
 const MAPS = {
@@ -60,7 +103,8 @@ export function buyItem(s, k, n = 1) {
 export function ensure(s) {
   const a = (s.art ??= { day: '', paid: 0, net: 0, free: 0, w: 0, l: 0, earned: 0, streak: 0, best: 0 });
   if (a.day !== today()) Object.assign(a, { day: today(), paid: 0, net: 0, free: 0, onl: 0 });
-  a.inv ??= {}; a.bag ??= ['reparo', 'reforco', 'calmaria'];   // estoque de itens e os 3 da mochila
+  a.inv ??= {}; a.bag ??= ['reparo', 'reforco', 'calmaria'];
+  a.own ??= {}; a.gear ??= {}; a.eq ??= {};   // garagem: veículos comprados, equipamentos comprados e os equipados   // estoque de itens e os 3 da mochila
   if (a.pts == null) a.pts =Math.max(0, (a.ow || 0) * 25 - (a.ol || 0) * 10 + Math.max(0, (a.w || 0) - (a.ow || 0)) * 2);   // quem jogou antes do ranking começa com o que já ganhou
   return a;
 }
@@ -204,13 +248,16 @@ function useItem(t, i) {
   }
   return true;
 }
+const pickOf = o => { const k = Object.keys(o); return k[Math.random() * k.length | 0]; };
+const botLook = A => ({ ...Object.values(NPC_LOOKS)[Math.random() * Object.keys(NPC_LOOKS).length | 0], ar: A.entry ? Object.fromEntries(Object.keys(GEAR).filter(() => Math.random() < (A.entry >= 2e6 ? 0.8 : 0.45)).map(g => [g, pickOf(GEAR[g].items)])) : {} });
 const myName = () => G.S.avatar?.name || 'você';
+const myLook = () => ({ ...G.S.avatar, ar: { ...ensure(G.S).eq } });   // avatar + equipamentos da garagem (ar): aparece igual no aparelho do adversário
 export function start(arena, veh) {
   const s = G.S, err = enter(s, arena); if (err) return say(err, true);
   const A = ARENAS[arena];
   if (A.entry) note(`artilharia: entrada na ${A.label}`, -A.entry);
   save(); G.render?.();
-  begin(arena, (Math.random() * 2 ** 31) | 0, 0, [{ name: myName(), veh, look: G.S.avatar }, { name: A.bot, veh: Object.keys(VEH)[Math.random() * 4 | 0], bot: true, look: Object.values(NPC_LOOKS)[Math.random() * Object.keys(NPC_LOOKS).length | 0] }]);
+  begin(arena, (Math.random() * 2 ** 31) | 0, 0, [{ name: myName(), veh, look: myLook() }, { name: A.bot, veh: Object.keys(VEH)[Math.random() * Object.keys(VEH).length | 0], bot: true, look: botLook(A) }]);
 }
 // seats[0] fica à esquerda, seats[1] à direita; me = qual deles é este aparelho
 function begin(arena, seed, me, seats, room = null, mapKey = null) {
@@ -256,6 +303,7 @@ function explode(p, x, y) {
   const S = p.S; crater(x, y, S.r); M.shake = Math.min(18, S.r / 4); sfx.boom?.();
   for (let i = 0; i < 26; i++) M.parts.push({ x, y, vx: rnd(-4, 4), vy: rnd(-6, 1), life: rnd(0.5, 1.2), c: i % 3 ? `rgb(${M.map.dirt.join(',')})` : '#f97316', s: rnd(2, 5) });
   M.parts.push({ x, y, ring: true, life: 0.35, r: S.r });
+  boomFx(p, x, y, S.r);
   for (const t of M.t) {
     if (t.dead) continue;
     const d = Math.hypot(t.x - x, t.y - 12 - y), reach = S.r + 22;
@@ -301,8 +349,8 @@ function physics(t) {
 function move(t, dir) {
   if (t.fuel <= 0) return;
   t.dir = dir; const nx = t.x + dir * 1.1; if (nx < 12 || nx > W - 12) return;
-  let ny = t.y; if (isSolid(nx, ny)) { let k = 1; while (k <= 5 && isSolid(nx, ny - k)) k++; if (k > 5) return; ny -= k; }
-  t.x = nx; t.y = ny; t.fuel = Math.max(0, t.fuel - 0.55);
+  const up = VEH[t.veh].climb || 5; let ny = t.y; if (isSolid(nx, ny)) { let k = 1; while (k <= up && isSolid(nx, ny - k)) k++; if (k > up) return; ny -= k; }
+  t.ph = (t.ph || 0) + 0.16; t.x = nx; t.y = ny; t.fuel = Math.max(0, t.fuel - 0.55);
 }
 
 // ---------- bot: simula o tiro com o vento e o terreno de agora e erra conforme a arena ----------
@@ -347,7 +395,7 @@ function update(dt) {
   if (M.msgT > 0) M.msgT -= dt;
   M.shake = Math.max(0, M.shake - dt * 30);
   for (const t of M.t) { physics(t); t.flash = Math.max(0, t.flash - dt); if (t.emoT > 0) t.emoT -= dt; }
-  M.parts = M.parts.filter(p => { p.life -= dt; if (!p.ring) { p.vy += 0.25; p.x += p.vx; p.y += p.vy; } return p.life > 0; });
+  M.parts = M.parts.filter(p => { p.life -= dt; if (p.pull) { p.vx += (p.pull.x - p.x) * 0.02; p.vy += (p.pull.y - p.y) * 0.02; p.vx *= 0.92; p.vy *= 0.92; } if (!p.ring && !p.fx) { p.vy += 0.25 * (p.g ?? 1); p.x += p.vx; p.y += p.vy; } return p.life > 0; });
   M.nums = M.nums.filter(n => { n.life -= dt; n.y -= 0.6; return n.life > 0; });
   if (M.over) return;
   if (M.phase === 'wait') return;
@@ -416,7 +464,7 @@ function face(look) {
   const k = JSON.stringify(look); if (faces.has(k)) return faces.get(k);
   // o boneco usa as cores do tema (var(--skin-3)...): numa imagem elas não existem, então entram as cores de verdade
   const css = getComputedStyle(document.documentElement);
-  let svg = avatarSVG(look, {}).replace(/var\((--[\w-]+)\)/g, (m, v) => css.getPropertyValue(v).trim() || '#999');
+  let svg = avatarSVG(look, { full: true }).replace(/var\((--[\w-]+)\)/g, (m, v) => css.getPropertyValue(v).trim() || '#999');
   if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   faces.set(k, img); return img;
@@ -430,31 +478,113 @@ function wheel(c, x, y, r, rim = '#9ca3af') {
   c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { const a = i * 1.2566; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); c.stroke(); }
   c.fillStyle = '#e5e7eb'; c.beginPath(); c.arc(x, y, r * 0.14, 0, 7); c.fill();
 }
-// cabeça do piloto num círculo (sem imagem pronta: bolinha com a cor da pele)
+// piloto de corpo inteiro: da cintura para cima, sentado no banco (seatY = altura do banco); h = altura do tronco com a cabeça
+function rider(c, x, seatY, img, h = 30) {
+  c.save(); c.beginPath(); c.rect(x - h, seatY - h * 1.4, h * 2, h * 1.4); c.clip();
+  if (img?.complete && img.naturalWidth) { const k = h / 290; c.drawImage(img, x - 100 * k, seatY - 290 * k, 200 * k, 404 * k); }   // avatar inteiro: 200x404, cintura em y 290
+  else { c.fillStyle = '#d4a373'; c.beginPath(); c.arc(x, seatY - h * 0.72, h * 0.24, 0, 7); c.fill(); c.fillStyle = '#475569'; c.fillRect(x - h * 0.28, seatY - h * 0.48, h * 0.56, h * 0.48); }
+  c.restore();
+}
+// rosto do piloto num círculo (placa do HUD): recorta a cabeça do avatar inteiro (cabeça em ~100,85 de 200x404)
 function pilot(c, x, y, r, img) {
   c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip();
-  if (img?.complete && img.naturalWidth) c.drawImage(img, x - r * 1.5, y - r * 1.25, r * 3, r * 3.4);
+  if (img?.complete && img.naturalWidth) { const k = r / 48; c.drawImage(img, x - 100 * k, y - 88 * k, 200 * k, 404 * k); }
   else { c.fillStyle = '#d4a373'; c.fill(); }
   c.restore(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
 }
+// onde senta o piloto e de onde sai o canhão (só desenho: a física do tiro é a mesma para todos)
+const SEAT = { trator: [-9, -27], jipe: [-7, -24], blindado: [-2, -38], colhe: [8, -38], moto: [-4, -25], caminhao: [-14, -34], raptor: [-5, -37], tricera: [-9, -34], rex: [-7, -45] };
+const GUN = { raptor: [4, -36], tricera: [2, -32], rex: [3, -44], moto: [6, -22], caminhao: [8, -30] };
+const EQ = (look, slot) => GEAR[slot].items[look?.ar?.[slot]] || null;
+const trailCol = (c, R, x0, x1) => { if (!R.rainbow) return `rgb(${R.c})`; const g = c.createLinearGradient(x0, 0, x1, 0); ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'].forEach((h, i) => g.addColorStop(i / 4, h)); return g; };
+// asas presas nas costas do piloto, batendo devagar (ph = tempo)
+function wings(c, x, y, W0, ph) {
+  const f = Math.sin(ph * 4) * 0.22, [c0, c1] = W0.c;
+  for (const side of [-1, 1]) {
+    c.save(); c.translate(x, y); c.scale(side, 1); c.rotate(-0.35 + f);
+    const g = c.createLinearGradient(0, 0, 34, -20); g.addColorStop(0, c0); g.addColorStop(1, c1); c.fillStyle = g;
+    if (W0.glow) { c.shadowColor = c1; c.shadowBlur = 14; }
+    c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 0);
+    if (W0.bat) { c.quadraticCurveTo(14, -30, 36, -26); c.lineTo(30, -12); c.lineTo(24, -16); c.lineTo(20, -4); c.lineTo(12, -8); c.lineTo(8, 2); }
+    else { c.bezierCurveTo(6, -30, 30, -34, 38, -22); c.bezierCurveTo(30, -18, 34, -10, 26, -6); c.bezierCurveTo(22, 0, 12, 2, 0, 4); }
+    c.closePath(); c.fill(); c.shadowBlur = 0; c.stroke();
+    if (!W0.bat) { c.strokeStyle = 'rgba(255,255,255,.45)'; for (const k of [0.4, 0.65, 0.85]) { c.beginPath(); c.moveTo(4, 0); c.quadraticCurveTo(18 * k, -26 * k, 36 * k, -24 * k); c.stroke(); } }
+    c.restore();
+  }
+}
+// bandeira no mastro atrás do veículo, tremulando
+function flag(c, x, y, F0, ph) {
+  c.strokeStyle = '#1f2937'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 40); c.stroke();
+  const [b, m, e] = F0.f, wv = k => Math.sin(ph * 6 + k) * 2.2;
+  c.save(); c.beginPath(); c.moveTo(x, y - 40); for (let k = 0; k <= 4; k++) c.lineTo(x - k * 5.5, y - 40 + wv(k)); for (let k = 4; k >= 0; k--) c.lineTo(x - k * 5.5, y - 26 + wv(k)); c.closePath();
+  c.fillStyle = b; c.fill(); c.clip();
+  c.fillStyle = m; c.beginPath(); c.moveTo(x - 11, y - 39); c.lineTo(x - 21, y - 33); c.lineTo(x - 11, y - 27); c.lineTo(x - 1, y - 33); c.fill();
+  c.fillStyle = e; c.beginPath(); c.arc(x - 11, y - 33 + wv(2), 3.4, 0, 7); c.fill(); c.restore();
+}
+// dinossauros (montaria), virados para a direita, pés no chão em y = 0; ph anda as pernas
+function leg(c, x, y, len, a, col) {
+  const kx = x + Math.sin(a) * len * 0.5, ky = y + len * 0.5, fx = x + Math.sin(a) * len * 0.7, fy = 0;
+  c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = len * 0.32; c.beginPath(); c.moveTo(x, y); c.lineTo(kx, ky); c.lineTo(fx, fy - 1); c.stroke();
+  c.lineWidth = 2.5; c.strokeStyle = '#1c1917'; c.beginPath(); c.moveTo(fx - 3, fy - 1); c.lineTo(fx + 5, fy - 1); c.stroke(); c.lineCap = 'butt';
+}
+function dino(c, veh, col, ph) {
+  const dk = mix(col, 0, 0.35), lt = mix(col, 1, 0.35), st = Math.sin(ph), bob = Math.abs(Math.cos(ph)) * 1.2;
+  c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6; c.lineJoin = 'round';
+  if (veh === 'rex') {
+    leg(c, -6, -26, 26, -st * 0.5, dk);
+    c.save(); c.translate(0, -bob);
+    c.fillStyle = shade(c, col, -52, -14); c.beginPath(); c.moveTo(-44, -30); c.quadraticCurveTo(-22, -40, -6, -46); c.quadraticCurveTo(14, -50, 20, -40); c.quadraticCurveTo(18, -22, 2, -18); c.quadraticCurveTo(-20, -18, -44, -30); c.fill(); c.stroke();   // corpo e cauda
+    c.fillStyle = shade(c, col, -66, -42); c.beginPath(); c.moveTo(12, -44); c.quadraticCurveTo(16, -62, 30, -64); c.lineTo(44, -60); c.lineTo(44, -52); c.lineTo(32, -50); c.lineTo(42, -46); c.lineTo(30, -42); c.quadraticCurveTo(22, -40, 18, -36); c.fill(); c.stroke();   // cabeça com a boca aberta
+    c.fillStyle = '#fff'; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(32 + k * 3, -50); c.lineTo(33.5 + k * 3, -47); c.lineTo(35 + k * 3, -50); c.fill(); }
+    c.fillStyle = '#fde047'; c.beginPath(); c.arc(31, -58, 2, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(31.5, -58, 1, 0, 7); c.fill();
+    c.strokeStyle = dk; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(16, -34); c.lineTo(22, -30); c.lineTo(24, -32); c.stroke(); c.lineCap = 'butt';   // bracinho
+    c.fillStyle = lt; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(-34 + k * 8, -36 - k * 1.6); c.lineTo(-30 + k * 8, -42 - k * 1.6); c.lineTo(-27 + k * 8, -37 - k * 1.6); c.fill(); }   // espinhos
+    c.restore(); leg(c, 6, -26, 26, st * 0.5, col);
+  } else if (veh === 'tricera') {
+    leg(c, -18, -16, 16, -st * 0.4, dk); leg(c, 10, -16, 16, st * 0.4, dk);
+    c.save(); c.translate(0, -bob * 0.6);
+    c.fillStyle = shade(c, col, -36, -10); c.beginPath(); c.moveTo(-40, -18); c.quadraticCurveTo(-30, -36, -4, -36); c.quadraticCurveTo(18, -34, 22, -22); c.quadraticCurveTo(10, -10, -20, -12); c.quadraticCurveTo(-34, -12, -40, -18); c.fill(); c.stroke();
+    c.fillStyle = shade(c, lt, -44, -14); c.beginPath(); c.ellipse(22, -30, 9, 15, 0.3, 0, 7); c.fill(); c.stroke();   // babado
+    c.fillStyle = shade(c, col, -34, -14); c.beginPath(); c.moveTo(18, -30); c.quadraticCurveTo(34, -32, 40, -20); c.lineTo(28, -14); c.quadraticCurveTo(20, -16, 18, -24); c.fill(); c.stroke();   // cabeça
+    c.fillStyle = '#f5f5f4'; c.beginPath(); c.moveTo(26, -32); c.lineTo(46, -42); c.lineTo(30, -28); c.fill(); c.stroke(); c.beginPath(); c.moveTo(37, -25); c.lineTo(46, -30); c.lineTo(39, -21); c.fill();   // chifres
+    c.fillStyle = '#111'; c.beginPath(); c.arc(29, -25, 1.3, 0, 7); c.fill();
+    c.restore(); leg(c, -12, -16, 16, st * 0.4, col); leg(c, 16, -16, 16, -st * 0.4, col);
+  } else {
+    leg(c, -4, -20, 20, -st * 0.7, dk);
+    c.save(); c.translate(0, -bob);
+    c.fillStyle = shade(c, col, -40, -16); c.beginPath(); c.moveTo(-42, -34); c.quadraticCurveTo(-20, -30, -8, -36); c.quadraticCurveTo(8, -40, 14, -32); c.quadraticCurveTo(10, -20, -4, -20); c.quadraticCurveTo(-18, -22, -42, -34); c.fill(); c.stroke();
+    c.fillStyle = shade(c, col, -54, -36); c.beginPath(); c.moveTo(8, -34); c.quadraticCurveTo(12, -48, 22, -50); c.lineTo(36, -46); c.lineTo(34, -42); c.lineTo(22, -41); c.quadraticCurveTo(16, -38, 14, -30); c.fill(); c.stroke();
+    c.fillStyle = '#fde047'; c.beginPath(); c.arc(24, -47, 1.6, 0, 7); c.fill();
+    c.fillStyle = dk; for (let k = 0; k < 4; k++) c.fillRect(-26 + k * 7, -34 + k * 0.6, 4, 2);   // listras
+    c.restore(); leg(c, 4, -20, 20, st * 0.7, col);
+  }
+  c.fillStyle = '#7c2d12'; c.strokeStyle = 'rgba(0,0,0,.5)'; const [sx, sy] = SEAT[veh]; c.beginPath(); c.roundRect(sx - 11, sy - 2 - bob, 22, 7, 3); c.fill(); c.stroke();   // sela
+}
+// veículo completo: bandeira e asas atrás, corpo (ou dinossauro), piloto em cima
+function rig(c, veh, img, look, ph = 0) {
+  const V = VEH[veh], [sx, sy] = SEAT[veh] || [0, -30], A = EQ(look, 'asas'), F = EQ(look, 'bandeira'), col = EQ(look, 'pintura')?.col || V.col, bob = V.mount ? Math.abs(Math.cos(ph)) * 1.2 : 0;
+  if (F) flag(c, V.mount ? -30 : -27, V.mount ? -30 : -14, F, ph);
+  if (A) wings(c, sx, sy - 19 - bob, A, ph);
+  if (V.mount) dino(c, veh, col, ph); else body(c, veh, col);
+  rider(c, sx, sy - bob, img);
+}
 // corpo do veículo virado para a direita, chão em y = 0 (cabe em x -30..32, y -48..0)
-function body(c, veh, img) {
-  const col = VEH[veh].col; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
+function body(c, veh, col) {
+  c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
   if (veh === 'trator') {
     c.fillStyle = shade(c, col, -26, -10); c.beginPath(); c.roundRect(-4, -26, 26, 14, [3, 6, 3, 3]); c.fill(); c.stroke();   // capô
     c.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 4; i++) c.fillRect(8 + i * 3.4, -23, 1.6, 8);   // grade
     c.fillStyle = '#4b5563'; c.fillRect(13, -36, 3, 11); c.fillStyle = '#1f2937'; c.fillRect(12, -38, 5, 3);   // escapamento
-    c.fillStyle = shade(c, col, -46, -12); c.beginPath(); c.roundRect(-22, -44, 20, 32, 3); c.fill(); c.stroke();   // cabine
-    c.fillStyle = 'rgba(186,230,253,.55)'; c.beginPath(); c.roundRect(-19, -41, 14, 14, 2); c.fill();
-    pilot(c, -12, -34, 6.5, img);
-    c.fillStyle = '#111827'; c.fillRect(-24, -47, 24, 4);   // teto
+    c.fillStyle = shade(c, col, -28, -12); c.beginPath(); c.roundRect(-22, -28, 22, 16, 3); c.fill(); c.stroke();   // carroceria aberta: o piloto vai sentado em cima
+    c.fillStyle = '#111827'; c.beginPath(); c.roundRect(-20, -42, 5, 16, 2); c.fill();   // encosto do banco
+    c.strokeStyle = '#111827'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(0, -27); c.lineTo(-3, -33); c.stroke(); c.beginPath(); c.ellipse(-3, -33, 4.5, 1.6, -0.3, 0, 7); c.stroke();   // volante
+    c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
     wheel(c, -12, -13, 13, '#f59e0b'); wheel(c, 16, -8, 8, '#f59e0b');
   } else if (veh === 'jipe') {
     c.fillStyle = '#1f2937'; c.beginPath(); c.arc(-27, -18, 7, 0, 7); c.fill();   // estepe
     c.fillStyle = shade(c, col, -28, -8); c.beginPath(); c.moveTo(-25, -10); c.lineTo(-25, -24); c.lineTo(4, -24); c.lineTo(10, -20); c.lineTo(26, -18); c.lineTo(27, -10); c.closePath(); c.fill(); c.stroke();
     c.strokeStyle = '#111827'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-18, -24); c.lineTo(-16, -40); c.lineTo(2, -40); c.lineTo(4, -24); c.stroke();   // santantônio
     c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
-    pilot(c, -7, -31, 6.5, img);
     c.fillStyle = 'rgba(186,230,253,.6)'; c.beginPath(); c.moveTo(4, -24); c.lineTo(8, -34); c.lineTo(10, -34); c.lineTo(8, -24); c.fill();   // para-brisa
     c.fillStyle = '#fff'; c.font = 'bold 9px sans-serif'; c.fillText('★', -16, -13);
     c.fillStyle = '#fde68a'; c.beginPath(); c.arc(25, -16, 2.2, 0, 7); c.fill();   // farol
@@ -465,17 +595,30 @@ function body(c, veh, img) {
     c.fillStyle = shade(c, col, -28, -12); c.beginPath(); c.moveTo(-26, -13); c.lineTo(-20, -27); c.lineTo(20, -27); c.lineTo(28, -13); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = 'rgba(0,0,0,.2)'; for (let i = -14; i <= 14; i += 7) { c.beginPath(); c.arc(i, -20, 1.3, 0, 7); c.fill(); }   // rebites
     c.fillStyle = shade(c, col, -40, -26); c.beginPath(); c.ellipse(0, -28, 14, 11, 0, Math.PI, 0); c.fill(); c.stroke();   // torre
-    pilot(c, -2, -42, 6.5, img);
     c.fillStyle = '#374151'; c.beginPath(); c.ellipse(-2, -36, 9, 3, 0, 0, 7); c.fill();   // escotilha
+  } else if (veh === 'moto') {
+    c.fillStyle = '#374151'; c.fillRect(-20, -14, 36, 3);   // chassi
+    c.fillStyle = shade(c, col, -26, -12); c.beginPath(); c.moveTo(-16, -14); c.lineTo(-12, -24); c.lineTo(8, -26); c.lineTo(16, -18); c.lineTo(10, -12); c.closePath(); c.fill(); c.stroke();   // tanque
+    c.fillStyle = '#111827'; c.beginPath(); c.roundRect(-14, -26, 14, 4, 2); c.fill();   // banco
+    c.strokeStyle = '#9ca3af'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(12, -22); c.lineTo(18, -10); c.stroke(); c.beginPath(); c.moveTo(10, -26); c.lineTo(14, -32); c.lineTo(18, -32); c.stroke();   // garfo e guidão
+    c.fillStyle = '#9ca3af'; c.fillRect(-26, -16, 12, 3); c.fillStyle = '#fb923c'; c.beginPath(); c.arc(-27, -14.5, 2, 0, 7); c.fill();   // escapamento
+    c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
+    wheel(c, -16, -9, 9); wheel(c, 18, -9, 9);
+  } else if (veh === 'caminhao') {
+    c.fillStyle = shade(c, col, -34, -12); c.beginPath(); c.roundRect(-30, -34, 40, 22, 2); c.fill(); c.stroke();   // carroceria
+    c.fillStyle = 'rgba(0,0,0,.2)'; for (let i = -26; i < 8; i += 6) c.fillRect(i, -32, 2, 18);
+    c.fillStyle = shade(c, mix(col, 1, 0.15), -38, -12); c.beginPath(); c.moveTo(12, -12); c.lineTo(12, -36); c.lineTo(24, -36); c.lineTo(32, -24); c.lineTo(32, -12); c.closePath(); c.fill(); c.stroke();   // cabine
+    c.fillStyle = 'rgba(186,230,253,.6)'; c.beginPath(); c.moveTo(16, -33); c.lineTo(23, -33); c.lineTo(29, -25); c.lineTo(16, -25); c.fill();
+    c.fillStyle = '#fde68a'; c.fillRect(30, -18, 3, 4);
+    c.fillStyle = '#111827'; c.fillRect(-32, -14, 66, 3);
+    wheel(c, -22, -9, 9); wheel(c, -4, -9, 9); wheel(c, 22, -9, 9);
   } else {
     c.fillStyle = '#a16207'; c.beginPath(); c.roundRect(14, -20, 18, 14, 3); c.fill(); c.stroke();   // plataforma de corte
     c.strokeStyle = '#78350f'; c.lineWidth = 1.4; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(16 + i * 3.5, -20); c.lineTo(16 + i * 3.5, -6); c.stroke(); }
     c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
     c.fillStyle = shade(c, col, -36, -10); c.beginPath(); c.roundRect(-26, -36, 40, 26, 4); c.fill(); c.stroke();   // corpo
     c.fillStyle = '#4b5563'; c.beginPath(); c.moveTo(-22, -36); c.lineTo(-30, -46); c.lineTo(-27, -48); c.lineTo(-18, -36); c.fill();   // tubo de descarga
-    c.fillStyle = shade(c, col, -50, -34); c.beginPath(); c.roundRect(0, -50, 16, 16, 3); c.fill(); c.stroke();   // cabine
-    c.fillStyle = 'rgba(186,230,253,.55)'; c.fillRect(3, -47, 11, 10);
-    pilot(c, 8, -42, 5.5, img);
+    c.fillStyle = shade(c, col, -40, -34); c.beginPath(); c.roundRect(-2, -40, 20, 5, 2); c.fill(); c.stroke();   // plataforma do piloto
     c.fillStyle = '#111827'; c.fillRect(-22, -22, 30, 2);   // faixa
     wheel(c, 6, -11, 11, '#facc15'); wheel(c, -18, -7, 7, '#facc15');
   }
@@ -486,11 +629,13 @@ export function vehPic(veh, look) {
   if (typeof document === 'undefined') return '';
   const k = veh + JSON.stringify(look || {}); if (pics.has(k)) return pics.get(k);
   const img = face(look), make = () => {
-    const c = document.createElement('canvas'); c.width = 170; c.height = 118; const x = c.getContext('2d');
-    x.translate(82, 110); x.scale(1.85, 1.85);
+    const c = document.createElement('canvas'); c.width = 230; c.height = 200; const x = c.getContext('2d');
+    x.translate(112, 192); x.scale(1.7, 1.7);
     x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(0, 0, 30, 3.5, 0, 0, 7); x.fill();
-    x.save(); x.translate(4, -24); x.rotate(-0.6); x.fillStyle = '#1f2937'; x.fillRect(0, -2.5, 26, 5); x.fillStyle = '#9ca3af'; x.fillRect(22, -3.5, 6, 7); x.restore();
-    body(x, veh, img); return c.toDataURL();
+    const [gx, gy] = GUN[veh] || [4, -24], R = EQ(look, 'rastro');
+    if (R) { x.save(); x.lineWidth = 3; x.lineCap = 'round'; x.setLineDash([2, 5]); x.strokeStyle = trailCol(x, R, gx, 44); x.beginPath(); x.moveTo(gx + 26, gy - 16); x.quadraticCurveTo(38, gy - 40, 44, gy - 30); x.stroke(); x.restore(); }
+    x.save(); x.translate(gx, gy); x.rotate(-0.6); x.fillStyle = '#1f2937'; x.fillRect(0, -2.5, 26, 5); x.fillStyle = '#9ca3af'; x.fillRect(22, -3.5, 6, 7); x.restore();
+    rig(x, veh, img, look); return c.toDataURL();
   };
   let url = make(); pics.set(k, url);
   if (img && !img.complete) img.onload = () => { pics.set(k, make()); paintOnline(); paintRoom(); };
@@ -501,19 +646,21 @@ function drawVeh(t) {
   if (t.flash > 0) ctx.filter = 'brightness(2)';
   ctx.scale(t.dir, 1);
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, 1, 28, 3, 0, 0, 7); ctx.fill();
-  ctx.save(); ctx.translate(4, -24); ctx.rotate(-t.ang * Math.PI / 180 - t.tilt * t.dir);   // canhão no ângulo do mundo, como sai o tiro
+  const [gx, gy] = GUN[t.veh] || [4, -24];
+  ctx.save(); ctx.translate(gx, gy); ctx.rotate(-t.ang * Math.PI / 180 - t.tilt * t.dir);   // canhão no ângulo do mundo, como sai o tiro
   ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -3, 27, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(23, -4, 6, 8); ctx.restore();
-  body(ctx, t.veh, t.img);
+  rig(ctx, t.veh, t.img, t.look, VEH[t.veh].mount ? (t.ph || 0) : tSea);
   ctx.restore();
   if (t.shield) { ctx.strokeStyle = 'rgba(125,211,252,.85)'; ctx.fillStyle = 'rgba(125,211,252,.12)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(t.x, t.y - 22, 38, 0, 7); ctx.fill(); ctx.stroke(); }
   if (t.mul > 1 && M.t[M.turn] === t) { ctx.fillStyle = 'rgba(248,113,113,.25)'; ctx.beginPath(); ctx.arc(t.x, t.y - 22, 34 + Math.sin(tSea * 8) * 3, 0, 7); ctx.fill(); }
   // nome e vida em cima do veículo
   const bw = 74, f = t.hp / t.max;
-  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(t.x - bw / 2 - 1, t.y - 64, bw + 2, 10);
-  ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(t.x - bw / 2, t.y - 63, bw * f, 8);
+  const top = t.y - (VEH[t.veh].mount ? 92 : 80);   // acima do piloto
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(t.x - bw / 2 - 1, top, bw + 2, 10);
+  ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(t.x - bw / 2, top + 1, bw * f, 8);
   ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = t !== M.t[M.me] ? '#fecaca' : '#bbf7d0';
-  ctx.fillText(t.name.slice(0, 16), t.x, t.y - 70);
-  if (M.t[M.turn] === t && !M.over) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(t.x - 7, t.y - 104); ctx.lineTo(t.x + 7, t.y - 104); ctx.lineTo(t.x, t.y - 94); ctx.fill(); }
+  ctx.fillText(t.name.slice(0, 16), t.x, top - 6);
+  if (M.t[M.turn] === t && !M.over) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(t.x - 7, top - 40); ctx.lineTo(t.x + 7, top - 40); ctx.lineTo(t.x, top - 30); ctx.fill(); }
 }
 // transferidor em volta do veículo da vez: faixa de ângulo do veículo, linha da mira e o número
 function aimGuide() {
@@ -596,6 +743,73 @@ function sea() {
   ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 18; i++) { const x = (i * 97 + tSea * 22) % W; ctx.fillRect(x, SEA_Y + 14 + (i % 3) * 9, 18 + (i % 4) * 6, 2); }
 }
+// ---------- poderes (garagem > poderes): só visual, sorteios com rnd (não mexem na partida) ----------
+const glowC = (c, a) => `rgba(${c},${a})`;
+const isSS = p => p.S === VEH[p.from.veh]?.shots[2];   // especial: orbe brilhante mesmo sem poder
+// tiro no ar: rastro, orbe com brilho e faíscas
+function projFx(p) {
+  const P = EQ(p.from.look, 'poder'), R = EQ(p.from.look, 'rastro'), ss = isSS(p), r = p.S.r > 50 ? 7 : 5, t0 = p.trail[0] || p;
+  const tc = R ? null : P ? P.c : ss ? '186,230,253' : null;
+  if (R?.rainbow) ctx.strokeStyle = trailCol(ctx, R, t0.x, p.x);
+  else { const tr = ctx.createLinearGradient(t0.x, t0.y, p.x, p.y), c = R ? R.c : tc || '255,237,213'; tr.addColorStop(0, glowC(c, 0)); tr.addColorStop(1, glowC(c, 0.85)); ctx.strokeStyle = tr; }
+  ctx.lineWidth = P || ss || R ? 5 : 3; ctx.lineCap = 'round'; ctx.beginPath(); p.trail.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke(); ctx.lineCap = 'butt';
+  if (p.y < 0) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(p.x, 6); ctx.lineTo(p.x - 8, 20); ctx.lineTo(p.x + 8, 20); ctx.fill(); }
+  if (!P && !ss) {   // bala comum
+    ctx.fillStyle = p.mul > 1 ? '#7f1d1d' : '#111'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(p.x - r * 0.35, p.y - r * 0.35, r * 0.35, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f97316'; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(p.x - Math.sign(p.vx) * r, p.y - Math.sign(p.vy) * r * 0.5, 2.5, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    return;
+  }
+  const c = P?.c || '186,230,253', c2 = P?.c2 || '255,255,255', R0 = r * (ss ? 3.2 : 2.3), k = P && Object.keys(GEAR.poder.items).find(n => GEAR.poder.items[n] === P);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R0); g.addColorStop(0, glowC(c2, 1)); g.addColorStop(0.35, glowC(c, 0.9)); g.addColorStop(1, glowC(c, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, R0, 0, 7); ctx.fill(); ctx.restore();
+  if (k === 'meteoro') { ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.3, 0, 7); ctx.fill(); ctx.fillStyle = '#f97316'; ctx.fillRect(p.x - 2, p.y - 2, 3, 3); }
+  if (k === 'estrelas') star(ctx, p.x, p.y, r * 1.6, tSea * 6, '#fff');
+  if (k === 'buraco') { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); }
+  if (k === 'raio' && Math.random() < 0.5) bolt(ctx, p.x, p.y, p.x + rnd(-24, 24), p.y + rnd(-24, 24), c2, 1.5);
+  // faíscas que ficam pelo caminho
+  if (M.parts.length < 400) M.parts.push({ x: p.x + rnd(-3, 3), y: p.y + rnd(-3, 3), vx: rnd(-0.6, 0.6), vy: rnd(-0.6, 0.6), life: rnd(0.25, 0.5), glow: true, c: Math.random() < 0.5 ? c : c2, s: rnd(2, 4), g: k === 'fogo' || k === 'meteoro' ? -0.2 : 0.1 });
+}
+function star(c, x, y, r, a, col) {
+  c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, q = i * Math.PI / 5; c.lineTo(Math.sin(q) * rr, -Math.cos(q) * rr); }
+  c.closePath(); c.fill(); c.restore();
+}
+function bolt(c, x0, y0, x1, y1, col, w = 2.5) {
+  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgb(${col})`; c.shadowColor = `rgb(${col})`; c.shadowBlur = 12; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0);
+  for (let i = 1; i <= 6; i++) { const f = i / 6; c.lineTo(x0 + (x1 - x0) * f + (i < 6 ? rnd(-7, 7) : 0), y0 + (y1 - y0) * f + (i < 6 ? rnd(-7, 7) : 0)); }
+  c.stroke(); c.restore();
+}
+// explosão do poder: clarão colorido, anéis e partículas próprias de cada um
+function boomFx(p, x, y, r) {
+  const P = EQ(p.from.look, 'poder'), ss = isSS(p); if (!P && !ss) return;
+  const k = P ? Object.keys(GEAR.poder.items).find(n => GEAR.poder.items[n] === P) : 'orbe', c = P?.c || '186,230,253', c2 = P?.c2 || '255,255,255', big = ss ? 1.5 : 1;
+  M.parts.push({ x, y, fx: true, flash: true, r: r * 1.8 * big, life: 0.55, max: 0.55, c, c2 });
+  M.parts.push({ x, y, ring: true, life: 0.45, r: r * 1.3 * big, col: c }, { x, y, ring: true, life: 0.3, r: r * 0.8 * big, col: c2 });
+  const n = Math.round(30 * big), push = o => M.parts.push({ x, y, life: rnd(0.5, 1.1), glow: true, s: rnd(2, 5), ...o });
+  if (k === 'fogo' || k === 'meteoro' || k === 'orbe') for (let i = 0; i < n; i++) push({ vx: rnd(-5, 5), vy: rnd(-7, 1), c: i % 2 ? c : c2, g: -0.15 });
+  if (k === 'meteoro') { for (let i = 0; i < 14; i++) M.parts.push({ x, y, vx: rnd(-6, 6), vy: rnd(-9, -3), life: rnd(0.8, 1.4), c: '#44403c', s: rnd(4, 7) }); M.shake = Math.min(26, M.shake + 8); }
+  if (k === 'gelo') for (let i = 0; i < n; i++) push({ vx: rnd(-6, 6), vy: rnd(-6, 2), c: i % 3 ? c2 : c, shard: true, a: rnd(0, 6) });
+  if (k === 'raio') { M.parts.push({ x, y, fx: true, bolts: 7, r: r * 2.2, life: 0.4, c: c2 }); for (let i = 0; i < n; i++) push({ vx: rnd(-7, 7), vy: rnd(-7, 3), c }); }
+  if (k === 'veneno') for (let i = 0; i < 16; i++) M.parts.push({ x: x + rnd(-r, r), y: y + rnd(-r * 0.6, 0), vx: rnd(-0.6, 0.6), vy: rnd(-0.8, -0.2), life: rnd(1.2, 2), fx: true, cloud: true, r: rnd(12, 26), c, max: 2 });
+  if (k === 'estrelas') for (let i = 0; i < 14; i++) M.parts.push({ x: x + rnd(-r * 2, r * 2), y: y - rnd(180, 380), vx: rnd(-0.5, 0.5), vy: rnd(6, 10), life: rnd(0.9, 1.4), glow: true, starp: true, c: i % 2 ? c : c2, s: rnd(5, 9), g: 0.3 });
+  if (k === 'buraco') { M.parts.push({ x, y, fx: true, hole: true, r: r * 1.2, life: 1.2, max: 1.2 }); for (let i = 0; i < n * 1.5; i++) { const a = rnd(0, 6.28), d = rnd(r, r * 2.5); M.parts.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: -Math.sin(a) * 3, vy: Math.cos(a) * 3, life: rnd(0.8, 1.2), glow: true, fx: true, c: i % 2 ? c : '216,180,254', s: rnd(2, 4), pull: { x, y } }); } }
+}
+// partículas de efeito: brilho somado (lighter), cristais, nuvem, vórtice, raios
+function partFx(p) {
+  ctx.save(); ctx.globalCompositeOperation = p.cloud || p.hole ? 'source-over' : 'lighter';
+  if (p.pull) { p.x += p.vx; p.y += p.vy; }
+  if (p.flash) { const f = p.life / p.max, g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * (1.3 - f * 0.5)); g.addColorStop(0, glowC(p.c2, f)); g.addColorStop(0.4, glowC(p.c, f * 0.8)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.3, 0, 7); ctx.fill(); }
+  else if (p.bolts) for (let i = 0; i < p.bolts; i++) { const a = i / p.bolts * 6.28 + rnd(-0.3, 0.3); bolt(ctx, p.x, p.y, p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r, p.c, 2); }
+  else if (p.cloud) { ctx.globalAlpha = Math.min(0.55, p.life / p.max); p.x += p.vx; p.y += p.vy; p.r += 0.25; const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, glowC(p.c, 0.7)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+  else if (p.hole) { const f = p.life / p.max, rr = p.r * Math.sin(f * Math.PI); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr * 1.6); g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(0.55, 'rgba(59,7,100,.8)'); g.addColorStop(1, 'rgba(147,51,234,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rr * 1.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(216,180,254,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(p.x, p.y, rr * (0.6 + i * 0.3), tSea * 5 + i * 2, tSea * 5 + i * 2 + 2.2); ctx.stroke(); } }
+  else if (p.shard) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.translate(p.x, p.y); ctx.rotate(p.a += 0.2); ctx.fillStyle = `rgb(${p.c})`; ctx.beginPath(); ctx.moveTo(0, -p.s * 1.6); ctx.lineTo(p.s * 0.5, 0); ctx.lineTo(0, p.s * 1.6); ctx.lineTo(-p.s * 0.5, 0); ctx.fill(); }
+  else if (p.starp) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.shadowColor = `rgb(${p.c})`; ctx.shadowBlur = 10; star(ctx, p.x, p.y, p.s, p.life * 8, `rgb(${p.c})`); }
+  else { ctx.globalAlpha = Math.min(1, p.life * 2.2); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 2); g.addColorStop(0, glowC(p.c, 1)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 2, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
 function draw() {
   const k = cv._k || 1, m = M.map;
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -606,19 +820,12 @@ function draw() {
   ctx.drawImage(terr, 0, 0);
   aimGuide();
   for (const t of M.t) if (!t.dead) drawVeh(t);
-  for (const p of M.proj) {
-    if (p.wait > 0) continue;
-    const tr = ctx.createLinearGradient(p.trail[0]?.x ?? p.x, p.trail[0]?.y ?? p.y, p.x, p.y); tr.addColorStop(0, 'rgba(255,255,255,0)'); tr.addColorStop(1, 'rgba(255,237,213,.8)');
-    ctx.strokeStyle = tr; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); p.trail.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke(); ctx.lineCap = 'butt';
-    if (p.y < 0) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(p.x, 6); ctx.lineTo(p.x - 8, 20); ctx.lineTo(p.x + 8, 20); ctx.fill(); }
-    const r = p.S.r > 50 ? 7 : 5; ctx.fillStyle = p.mul > 1 ? '#7f1d1d' : '#111'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(p.x - r * 0.35, p.y - r * 0.35, r * 0.35, 0, 7); ctx.fill();
-    ctx.fillStyle = '#f97316'; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(p.x - Math.sign(p.vx) * r, p.y - Math.sign(p.vy) * r * 0.5, 2.5, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
-  }
+  for (const p of M.proj) { if (p.wait > 0) continue; projFx(p); }
   for (const p of M.parts) {
     if (p.ring) { ctx.strokeStyle = `rgba(${p.col || '253,224,71'},${p.life * 2.5})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.4 - p.life), 0, 7); ctx.stroke();
       if (!p.col) { ctx.fillStyle = `rgba(255,200,80,${p.life * 1.6})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8 * (1.2 - p.life), 0, 7); ctx.fill(); }   // clarão da explosão
       continue; }
+    if (p.fx || p.glow) { partFx(p); continue; }
     ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); ctx.globalAlpha = 1;
   }
   sea();
@@ -756,23 +963,25 @@ const pct = (w, l) => (w + l ? Math.round(w / (w + l) * 100) : 0);
 const bars = V => { const dmg = Math.max(...V.shots.map(S => S.dmg * (S.kind === 'triple' ? 3 : S.kind === 'five' ? 5 : 1))); return [['vida', V.hp / 1300], ['mobilidade', V.fuel / 160], ['poder', dmg / 700]]; };
 export function render() {
   const el = $('#ar-lobby'); if (!el || M) return;
+  { const a0 = ensure(G.S); if (!pick.vset) { pick.vset = 1; if (owns(a0, a0.veh)) pick.veh = a0.veh; } if (!owns(a0, pick.veh)) pick.veh = 'trator'; }
   if (!lobbyP && visible()) openLobby().then(paintOnline);
   if (!pushedOnce && visible() && (ensure(G.S).w + ensure(G.S).l)) { pushedOnce = true; pushRank(); }   // quem já jogou entra no ranking sem precisar de outra partida
   if (room) { el.innerHTML = roomHTML(); return; }
-  const s = G.S, a = ensure(s), on = pick.mode === 'online', rk = pick.mode === 'rank', shop = pick.mode === 'loja';
+  const s = G.S, a = ensure(s), on = pick.mode === 'online', rk = pick.mode === 'rank', shop = pick.mode === 'loja', gar = pick.mode === 'garagem';
   el.innerHTML = `<header class="ar-hero">
-      <div class="ar-me"><span class="ar-me__pic"><img src="${vehPic(pick.veh, G.S.avatar)}" alt=""></span><div><b>${esc(myName())}</b><small>nível ${int(s.level || 1)} · ${int(a.w)}V ${int(a.l)}D · ${pct(a.w, a.l)}% de vitórias</small>
+      <div class="ar-me"><span class="ar-me__pic"><img src="${vehPic(pick.veh, myLook())}" alt=""></span><div><b>${esc(myName())}</b><small>nível ${int(s.level || 1)} · ${int(a.w)}V ${int(a.l)}D · ${pct(a.w, a.l)}% de vitórias</small>
         <small>online: <b>${int(a.ow || 0)}V ${int(a.ol || 0)}D</b> · ganhou <b class="good">${brl(a.earned)}</b> no total</small></div></div>
       <div class="ar-live"><span class="ar-dot"></span><b id="ar-count">${lobby ? peers.size + 1 : '…'}</b> online na artilharia</div>
     </header>
     <div class="ar-modes" role="tablist">
       <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>salas, partida rápida e desafios</small></button>
       <button role="tab" class="ar-mode${pick.mode === 'bots' ? ' is-on' : ''}" aria-selected="${pick.mode === 'bots'}" data-ar="mode" data-id="bots">🤖 contra bots<small>treino e arenas com aposta</small></button>
+      <button role="tab" class="ar-mode${gar ? ' is-on' : ''}" aria-selected="${gar}" data-ar="mode" data-id="garagem">🧰 garagem<small>veículos, dinossauros, asas e poderes</small></button>
       <button role="tab" class="ar-mode${shop ? ' is-on' : ''}" aria-selected="${shop}" data-ar="mode" data-id="loja">🛒 loja<small>itens de batalha e mochila</small></button>
       <button role="tab" class="ar-mode${rk ? ' is-on' : ''}" aria-selected="${rk}" data-ar="mode" data-id="rank">🏆 ranking<small>os melhores artilheiros</small></button>
     </div>
-    ${shop ? shopHTML() : rk ? rankHTML() : `<section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>${bagHTML()}`}
-    ${rk || shop ? '' : on ? `<div class="ar-lob">
+    ${gar ? garageHTML() : shop ? shopHTML() : rk ? rankHTML() : `<section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>${bagHTML()}`}
+    ${rk || shop || gar ? '' : on ? `<div class="ar-lob">
       <section class="ar-lob__main">
         <div class="ar-quick" id="ar-quick">${quickHTML()}</div>
         <div class="ar-rhead"><h3 class="ar-h">salas abertas</h3><button class="btn btn--gold btn--sm" data-ar="room-new">＋ criar sala</button></div>
@@ -809,11 +1018,45 @@ function shopHTML() {
 }
 document.addEventListener('change', e => { const s = e.target.closest?.('[data-ar-bag]'); if (!s) return; const a = ensure(G.S); a.bag[+s.dataset.arBag] = s.value || null; save(); render(); });
 function vehsHTML() {
-  return `<div class="ar-vehs">${Object.entries(VEH).map(([k, V]) => `<button class="ar-veh${pick.veh === k ? ' is-on' : ''}" data-ar="veh" data-id="${k}" style="--c:${V.col}">
-    <span class="ar-veh__pic"><img src="${vehPic(k, G.S.avatar)}" alt=""></span>
+  const a = ensure(G.S);
+  return `<div class="ar-vehs">${Object.entries(VEH).filter(([k]) => owns(a, k)).map(([k, V]) => `<button class="ar-veh${pick.veh === k ? ' is-on' : ''}" data-ar="veh" data-id="${k}" style="--c:${V.col}">
+    <span class="ar-veh__pic"><img src="${vehPic(k, myLook())}" alt=""></span>
     <span class="ar-veh__top"><b>${esc(V.label)}</b><small class="muted">${esc(V.txt)}</small></span>
     <span class="ar-bars">${bars(V).map(([n, v]) => `<span><em>${n}</em><i><u style="width:${Math.round(Math.min(1, v) * 100)}%"></u></i></span>`).join('')}</span>
-    <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)} <small>${S.kind === 'triple' ? `3×${S.dmg}` : S.kind === 'five' ? `5×${S.dmg}` : S.dmg}</small></em>`).join('')}</span></button>`).join('')}</div>`;
+    <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)} <small>${S.kind === 'triple' ? `3×${S.dmg}` : S.kind === 'five' ? `5×${S.dmg}` : S.dmg}</small></em>`).join('')}</span></button>`).join('')}
+    <button class="ar-veh ar-veh--more" data-ar="mode" data-id="garagem"><span class="ar-veh__more">🧰</span><b>garagem</b><small class="muted">mais veículos, dinossauros, asas e poderes</small></button></div>`;
+}
+// ---------- garagem: inventário com prévia grande ----------
+const GTABS = [['veiculos', '🚜', 'veículos'], ['dinos', '🦖', 'dinossauros'], ['asas', '🪽', 'asas'], ['poder', '✨', 'poderes'], ['pintura', '🎨', 'pintura'], ['bandeira', '🚩', 'bandeira'], ['rastro', '☄️', 'rastro']];
+function garageHTML() {
+  const a = ensure(G.S), tab = pick.gtab || 'veiculos', V = VEH[pick.veh], look = myLook();
+  const veh = tab === 'veiculos' || tab === 'dinos', slot = veh ? 'veh' : tab;
+  const list = veh ? Object.entries(VEH).filter(([, X]) => !!X.mount === (tab === 'dinos')) : Object.entries(GEAR[tab].items);
+  const cards = list.map(([k, X]) => {
+    const own = veh ? owns(a, k) : !!a.gear[tab]?.[k], on = veh ? pick.veh === k : a.eq[tab] === k;
+    const pic = veh ? vehPic(k, look) : vehPic(pick.veh, { ...look, ar: { ...look.ar, [tab]: k } });
+    const sub = veh ? `${int(X.hp)} de vida · ${X.txt}` : X.txt || (tab === 'asas' ? 'nas costas do piloto, batendo' : tab === 'pintura' ? 'cor do veículo ou do dinossauro' : tab === 'bandeira' ? 'mastro atrás do veículo' : 'cor do caminho do tiro');
+    const btn = own ? (veh ? `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="veh" data-id="${k}" ${on ? 'disabled' : ''}>${on ? '✓ em uso' : 'usar'}</button>`
+      : `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="geq" data-slot="${tab}" data-id="${k}">${on ? '✓ equipado (tirar)' : 'equipar'}</button>`)
+      : `<button class="btn btn--gold btn--sm" data-ar="gbuy" data-slot="${slot}" data-id="${k}" ${G.S.money < X.price ? 'disabled' : ''}>comprar ${brl(X.price)}</button>`;
+    return `<article class="ar-gi${on ? ' is-on' : ''}${own ? ' is-own' : ''}"><span class="ar-gi__pic"><img src="${pic}" alt="" loading="lazy"></span>
+      <b>${esc(X.label || X.n)}</b><small class="muted">${esc(sub)}</small>${own ? '' : '<span class="ar-gi__lock">🔒</span>'}${btn}</article>`;
+  }).join('');
+  const eqList = Object.entries(GEAR).map(([g, G0]) => { const it = G0.items[a.eq[g]]; return `<li><span>${G0.ic} ${esc(G0.label)}</span><b>${it ? esc(it.n) : '<span class="muted">nada</span>'}</b></li>`; }).join('');
+  return `<section class="ar-gar">
+    <div class="ar-gar__stage" style="--c:${EQ(look, 'pintura')?.col || V.col}">
+      <div class="ar-gar__show"><img src="${vehPic(pick.veh, look)}" alt="${esc(V.label)} com ${esc(myName())}"></div>
+      <h3>${esc(V.label)} <small class="muted">${V.mount ? 'montaria' : 'veículo'}</small></h3>
+      <span class="ar-bars">${bars(V).map(([n, v]) => `<span><em>${n}</em><i><u style="width:${Math.round(Math.min(1, v) * 100)}%"></u></i></span>`).join('')}</span>
+      <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)}</em>`).join('')}</span>
+      <ul class="ar-gar__eq">${eqList}</ul>
+      <p class="muted small">Asas, poderes, pintura, bandeira e rastro são visuais: o adversário vê tudo, mas não mudam dano nem vida.</p>
+    </div>
+    <div class="ar-gar__inv">
+      <div class="ar-gar__tabs" role="tablist">${GTABS.map(([k, ic, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'is-on' : ''}" data-ar="gtab" data-id="${k}">${ic} ${n}</button>`).join('')}</div>
+      <p class="muted small">carteira: <b>${brl(G.S.money)}</b></p>
+      <div class="ar-gar__grid">${cards}</div>
+    </div></section>`;
 }
 function fsToggle() {
   const el = $('#ar-stage');
@@ -871,7 +1114,10 @@ document.addEventListener('click', e => {
   else if (a === 'quick-x') { quickStop(); }
   else if (a === 'rematch') rematch();
   else if (a === 'emo' && M?.room && !M.over) { emote(M.me, b.dataset.e); send({ k: 'emo', e: b.dataset.e }); }
-  else if (a === 'veh') { pick.veh = id; if (room) roomSet({ veh: id }); else render(); lobby?.hi.send(hello()); }
+  else if (a === 'gtab') { pick.gtab = id; render(); }
+  else if (a === 'gbuy') { const sl = b.dataset.slot, err = buyGear(G.S, sl, id); if (err) say(err, true); else { if (sl === 'veh') { pick.veh = id; ensure(G.S).veh = id; } else ensure(G.S).eq[sl] = id; save(); sfx.cash?.(); say(`${sl === 'veh' ? VEH[id].label : GEAR[sl].items[id].n}: comprado e equipado.`); G.render?.(); render(); lobby?.hi.send(hello()); } }
+  else if (a === 'geq') { const sl = b.dataset.slot, e = ensure(G.S).eq; if (e[sl] === id) delete e[sl]; else e[sl] = id; save(); render(); lobby?.hi.send(hello()); }
+  else if (a === 'veh') { if (!owns(ensure(G.S), id)) return; pick.veh = id; ensure(G.S).veh = id; save(); if (room) roomSet({ veh: id }); else render(); lobby?.hi.send(hello()); }
   else if (a === 'room-new') roomNew();
   else if (a === 'room-join') roomJoin(id);
   else if (a === 'room-leave') roomLeave();
@@ -895,8 +1141,8 @@ document.addEventListener('click', e => {
 const peers = new Map(), invites = new Map(), sentInv = new Map();
 let lobby = null, lobbyP = null, quick = 0, inviteTick = 0, room = null;
 function send(d) { try { M?.room?.g?.send(d); } catch {} }
-const meSeat = () => ({ name: myName(), veh: pick.veh, look: G.S.avatar, lv: G.S.level || 1 });
-const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, look: G.S.avatar, busy: !!M && !M.over, q: !!quick && !M, inRoom: !!room, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now(),
+const meSeat = () => ({ name: myName(), veh: pick.veh, look: myLook(), lv: G.S.level || 1 });
+const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, look: myLook(), busy: !!M && !M.over, q: !!quick && !M, inRoom: !!room, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now(),
   room: room && room.host === lobby?.selfId && !M ? { id: room.id, name: room.name, map: room.map, n: room.g ? 2 : 1, h: room.h.name } : null }; };
 const EMO = ['👍', '😂', '😮', '😡', 'boa!', 'gg'];
 function emote(seat, e) { if (!M || !EMO.includes(e)) return; const t = M.t[seat]; t.emo = e; t.emoT = 2.6; }
@@ -1093,14 +1339,14 @@ function paintRematch() {
 }
 async function invite(id, auto = false) {
   const l = await openLobby(); if (!l) return say('sem conexão com a sala online.', true);
-  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, look: G.S.avatar, auto, at: Date.now() };
+  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, look: myLook(), auto, at: Date.now() };
   sentInv.set(id, d); l.inv.send(d, { target: id }); paintOnline(); ensureTick();
 }
 function rematch() { if (!M?.peer) return; const p = M.peer; if (invites.has(p)) return accept(p); invite(p); paintRematch(); }
 async function accept(id) {
   const d = invites.get(id), l = await openLobby(); if (!d || !l) return;
   invites.clear(); sentInv.clear(); quick = 0;
-  l.acc.send({ id: d.id, name: myName(), veh: pick.veh, look: G.S.avatar }, { target: id });
+  l.acc.send({ id: d.id, name: myName(), veh: pick.veh, look: myLook() }, { target: id });
   match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh, look: d.look }, { ...meSeat() }], id);
 }
 // partida rápida: quem está na fila chama o outro da fila; só o de id menor chama, para os dois não se chamarem juntos
@@ -1149,7 +1395,7 @@ async function pushRank() {
   try {
     const Auth = await import('./auth.js'), sb = Auth.sbClient(), me = Auth.account(); if (!sb || !me) return;
     const a = ensure(G.S);
-    await sb.from('art_rank').upsert({ user_id: me.id, name: myName().slice(0, 24), look: G.S.avatar, veh: pick.veh, pts: Math.max(0, Math.round(a.pts || 0)), w: a.w, l: a.l, ow: a.ow || 0, ol: a.ol || 0, earned: Math.round(a.earned || 0), updated_at: new Date().toISOString() });
+    await sb.from('art_rank').upsert({ user_id: me.id, name: myName().slice(0, 24), look: myLook(), veh: pick.veh, pts: Math.max(0, Math.round(a.pts || 0)), w: a.w, l: a.l, ow: a.ow || 0, ol: a.ol || 0, earned: Math.round(a.earned || 0), updated_at: new Date().toISOString() });
     rankAt = 0;
   } catch {}
 }
