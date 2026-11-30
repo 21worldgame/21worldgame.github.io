@@ -28,7 +28,7 @@ import * as NGU from './negocios-ui.js';
 import * as SU from './suinos.js';
 import * as SUU from './suinos-ui.js';
 import * as PE from './pesca.js';
-import * as PEU from './pesca-ui.js';
+import * as PEU from './pesca-ui.js';
 import * as LEU from './leilao-ui.js';
 import * as MI from './mina.js';
 import * as MIU from './mina-ui.js';
@@ -1625,7 +1625,8 @@ const safe = (what, fn) => { try { fn(); } catch (e) { console.error(what, e); b
 // abrir o jogo cai no portal de notícias; recarregar a página mantém a aba onde estava
 safe('aba inicial', () => { let first = false; try { first = !sessionStorage.getItem('21world.opened'); sessionStorage.setItem('21world.opened', '1'); } catch {} show(first && !location.hash && !/[?&](mesa|truco|sinuca|poker)=/.test(location.search) ? 'inicio' : location.hash.slice(1)); });   // atalho do app (#mesa, #ranking) abre direto
 // aplicativo instalável e cache dos arquivos (só no site publicado, em https)
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// registra só depois que a página abriu: na primeira visita a cópia do jogo para o aparelho (4 MB) não disputa a internet com a abertura
+if ('serviceWorker' in navigator && location.protocol === 'https:') { const reg = () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000); if (document.readyState === 'complete') reg(); else addEventListener('load', reg, { once: true }); }
 window.__booted = true;   // a página sabe que o jogo abriu (ver o socorro da abertura no index.html)
 requestAnimationFrame(() => setTimeout(() => { $('#splash')?.classList.add('is-gone'); setTimeout(() => $('#splash')?.remove(), 600); }, 250));
 safe('corridas', () => RC.initRacing());
@@ -1886,7 +1887,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 384;
+const APP_VERSION = 385;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
