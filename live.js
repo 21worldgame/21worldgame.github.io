@@ -240,6 +240,11 @@ async function applyGrants(sb) {
       const i = (G.S.lands || []).findIndex(l => String(l.id) === String(g.item.id));
       if (i >= 0) { const l = G.S.lands.splice(i, 1)[0]; G.S.money += amt; note(`compra desfeita: ${l.ha} ha, ${l.region}${why}`, amt); badge('Administrador', `A compra de ${int(l.ha)} ha em ${l.region} foi desfeita e ${brl(amt)} voltaram para a sua carteira${why}.`, 'mission'); }
     }
+    if (g.kind === 'fix' && g.item?.id != null) {   // empresa queimada pelo raio consertada de graça (reparo.sql)
+      const x = Object.values(G.S.biz || {}).flatMap(v => (Array.isArray(v) ? v : [])).find(b => String(b.id) === String(g.item.id));
+      if (x?.burnt) { delete x.burnt; note(g.note || 'empresa consertada pelo administrador', 0); if (org) badge(org[1], g.note.slice(org[0].length), 'mission'); }
+      continue;
+    }
     if (g.kind === 'setmoney') { G.S.money = amt; note(`carteira zerada pelo administrador${why}`, amt); badge('Administrador', `Sua carteira agora tem ${brl(amt)}${why}.`, 'mission'); }
     if (g.kind === 'pioneer') { G.S.pioneer = true; badge('Pioneiro do 21 World', 'Você jogou no começo do game: seu perfil ganhou o selo de pioneiro.', 'mission'); }
     if (g.kind === 'reset') {
