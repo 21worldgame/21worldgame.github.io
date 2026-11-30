@@ -4289,3 +4289,8 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .ar-stage:fullscreen, .ar-stage.is-fs { position: fixed; inset: 0; z-index: 950; border-radius: 0; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 .ar-stage:fullscreen .ar-view, .ar-stage.is-fs .ar-view { flex: 1; }
 @media (hover: hover) and (pointer: fine) { .ar-stage:not(:fullscreen):not(.is-fs) .ar-pad { display: none; } }
+.ar-h small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.ar-online { padding: 12px 14px; display: grid; gap: 8px; }
+.ar-peers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ar-peers li, .ar-inv { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
+.ar-inv { background: rgba(245, 196, 81, .12); border: 1px solid rgba(245, 196, 81, .35); }

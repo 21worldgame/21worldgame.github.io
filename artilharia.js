@@ -261,7 +261,7 @@ function update(dt) {
       if (M.charging) { M.pow = Math.min(100, M.pow + 62 * dt); if (M.pow >= 100) fire(t, 100); }
       if (M.room && M.phase === 'aim' && performance.now() - M.sent > 120) { M.sent = performance.now(); send({ k: 'mv', x: t.x, ang: t.ang, dir: t.dir, shot: t.shot }); }
     }
-    if (M.left <= 0 && M.phase === 'aim') { if (M.charging) fire(t, M.pow); else { if (M.room) send({ k: 'skip' }); banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; } }
+    if (M.left <= 0 && M.phase === 'aim') { if (M.charging) fire(t, M.pow); else { if (M.room) send({ k: 'skip', x: t.x, y: t.y, ang: t.ang, dir: t.dir, shot: t.shot }); banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; } }
   } else if (M.phase === 'fly') {
     M.proj = M.proj.filter(p => !stepProj(p));
     if (!M.proj.length) { M.phase = 'settle'; M.settle = 1; }
@@ -298,7 +298,7 @@ function setup() {
 function resize() {
   if (!cv) return;
   const box = cv.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-  const full = !!document.fullscreenElement || cv.closest('.is-fs'), sc = Math.min(box.width / W, full ? box.height / H : Infinity);
+  const full = !!document.fullscreenElement || cv.closest('.is-fs'), sc = Math.min(box.width / W, (full ? box.height : Math.max(240, innerHeight - 150)) / H);   // fora da tela cheia: cabe na altura da janela (celular deitado)
   cv.width = W * sc * dpr; cv.height = H * sc * dpr; cv.style.width = `${W * sc}px`; cv.style.height = `${H * sc}px`;
   cv._k = sc * dpr;
 }
@@ -532,8 +532,9 @@ async function match(id, seed, me, seats) {
 function inbox(t) {
   while (M.inbox.length && M.phase === 'aim') {
     const d = M.inbox.shift();
-    if (d.k === 'mv' || d.k === 'fire') { t.x = d.x; t.ang = d.ang; t.dir = d.dir; t.shot = d.shot; if (d.k === 'mv') t.y = (groundY(t.x, t.y - 8) ?? t.y + 1) - 1; }
+    if (d.k !== 'bye') { t.x = d.x; t.ang = d.ang; t.dir = d.dir; t.shot = d.shot; if (d.k === 'mv') t.y = (groundY(t.x, t.y - 8) ?? t.y + 1) - 1; }
     if (d.k === 'fire') { t.y = d.y; fire(t, d.pow); }
+    if (d.k === 'skip') t.y = d.y;
     if (d.k === 'skip') { banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; }
   }
 }
