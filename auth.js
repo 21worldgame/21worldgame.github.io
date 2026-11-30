@@ -493,6 +493,8 @@ export async function boot() {
   if (recovering) { showRecovery(); return 'recovery'; }       // a conta só segue depois de definir a senha nova
   await afterLogin();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && user && dirty()) push().catch(() => {}); });
+  // celular: o sistema congela ou fecha a página em segundo plano sem esperar o envio; manda também nesses avisos
+  for (const ev of ['pagehide', 'freeze']) addEventListener(ev, () => { if (user && dirty()) push().catch(() => {}); });
   return 'ok';
 }
 export const MINPW = MIN_PASSWORD;
