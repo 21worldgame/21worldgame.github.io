@@ -140,6 +140,7 @@ function begin(arena, seed, me, seats, room = null) {
   M = { arena, map, mk, me, room, inbox: [], t: [L, R], turn: SR() < 0.5 ? 0 : 1, wind: 0, proj: [], parts: [], nums: [], shake: 0, phase: 'aim', left: TURN_S, pow: 0, charging: false, settle: 0, over: false, ai: null, msg: '', msgT: 0, round: 0, sent: 0 };
   newTurn(true);
   if (room) { M.phase = 'wait'; banner('esperando o adversário…'); }
+  $('#ar-stage')?.classList.toggle('is-online', !!room);
   show(true);
   if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
 }
@@ -243,7 +244,7 @@ function update(dt) {
   if (!M) return;
   if (M.msgT > 0) M.msgT -= dt;
   M.shake = Math.max(0, M.shake - dt * 30);
-  for (const t of M.t) { physics(t); t.flash = Math.max(0, t.flash - dt); }
+  for (const t of M.t) { physics(t); t.flash = Math.max(0, t.flash - dt); if (t.emoT > 0) t.emoT -= dt; }
   M.parts = M.parts.filter(p => { p.life -= dt; if (!p.ring) { p.vy += 0.25; p.x += p.vx; p.y += p.vy; } return p.life > 0; });
   M.nums = M.nums.filter(n => { n.life -= dt; n.y -= 0.6; return n.life > 0; });
   if (M.over) return;
@@ -281,11 +282,12 @@ function end(won) {
   if (M.room) { send({ k: 'bye' }); const rm = M.room; setTimeout(() => rm.leave?.(), 1500); }
   save(); G.render?.();
   if (won) { sfx.cash?.(v > 1e5); sfx.fanfare?.(); }
+  if (A.online) { const o = ensure(s); o.ow = (o.ow || 0) + (won ? 1 : 0); o.ol = (o.ol || 0) + (won ? 0 : 1); save(); }
   const a = ensure(s), el = $('#ar-end');
   el.innerHTML = `<div class="ar-end__box glass"><h3>${won ? '🏆 vitória!' : '💥 derrota'}</h3>
     <p>${won ? (v ? `Você recebeu <b class="good">${brl(v)}</b>${A.entry ? ` (entrada de ${brl(A.entry)})` : ''}.` : (A.online ? 'Vitória! Os prêmios dos duelos de hoje já acabaram.' : 'Treino vencido. Os prêmios do treino de hoje já acabaram.')) : A.entry ? `A entrada de ${brl(A.entry)} ficou com a arena.` : 'Faz parte do treino: ajuste a força com o vento.'}</p>
     <p class="muted small">${a.w} vitórias · ${a.l} derrotas${a.streak > 1 ? ` · ${a.streak} seguidas` : ''} · lucro de hoje ${brl(a.net)}</p>
-    <div class="ar-end__btns">${A.online ? '' : '<button class="btn btn--gold" data-ar="again">jogar de novo</button>'}<button class="btn btn--glass" data-ar="leave">voltar</button></div></div>`;
+    <div class="ar-end__btns">${A.online ? (M.peer ? '<button class="btn btn--gold" data-ar="rematch">⚔️ pedir revanche</button>' : '') : '<button class="btn btn--gold" data-ar="again">jogar de novo</button>'}<button class="btn btn--glass" data-ar="leave">voltar à sala</button></div><div class="ar-end__rm" id="ar-rm"></div></div>`;
   el.hidden = false;
 }
 
@@ -331,7 +333,7 @@ function drawVeh(t) {
   const bw = 74, f = t.hp / t.max;
   ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(t.x - bw / 2 - 1, t.y - 54, bw + 2, 10);
   ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(t.x - bw / 2, t.y - 53, bw * f, 8);
-  ctx.font = '800 19px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = t !== M.t[M.me] ? '#fecaca' : '#bbf7d0';
+  ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = t !== M.t[M.me] ? '#fecaca' : '#bbf7d0';
   ctx.fillText(t.name.slice(0, 16), t.x, t.y - 60);
   if (M.t[M.turn] === t && !M.over) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(t.x - 6, t.y - 96); ctx.lineTo(t.x + 6, t.y - 96); ctx.lineTo(t.x, t.y - 86); ctx.fill(); }
 }
@@ -359,16 +361,40 @@ function draw() {
   ctx.setTransform(k, 0, 0, k, 0, 0);
   hud();
 }
+// placa de jogador: nome, veículo, vida em número e barra, especial; brilha na vez dele
+function plate(p, x, turn, mine) {
+  const w = 380, h = 96, V = VEH[p.veh], f = Math.max(0, p.hp / p.max);
+  ctx.fillStyle = 'rgba(2,6,23,.78)'; ctx.beginPath(); ctx.roundRect(x, 14, w, h, 16); ctx.fill();
+  ctx.strokeStyle = turn ? '#fde047' : mine ? 'rgba(74,222,128,.45)' : 'rgba(248,113,113,.45)'; ctx.lineWidth = turn ? 4 : 2; ctx.stroke();
+  ctx.fillStyle = V.col; ctx.beginPath(); ctx.arc(x + 46, 62, 30, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(x + 46, 62, 30, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '900 26px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText((p.name[0] || '?').toUpperCase(), x + 46, 72); ctx.textAlign = 'left';
+  ctx.fillStyle = mine ? '#bbf7d0' : '#fecaca'; ctx.font = '900 21px system-ui, sans-serif'; ctx.fillText(p.name.slice(0, 16) + (mine ? '  (você)' : ''), x + 88, 42);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '700 14px system-ui, sans-serif'; ctx.fillText(V.label + (turn ? '  · na vez' : ''), x + 88, 62);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 88, 72, 230, 14);
+  ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(x + 88, 72, 230 * f, 14);
+  ctx.fillStyle = '#a855f7'; ctx.fillRect(x + 88, 90, 230 * p.ss / 100, 5);
+  ctx.fillStyle = '#f8fafc'; ctx.font = '800 14px system-ui, sans-serif'; ctx.fillText(`${Math.ceil(p.hp)}`, x + 326, 85);
+}
 function hud() {
   const t = M.t[M.turn], me = M.t[M.me];
-  // vento
-  ctx.fillStyle = 'rgba(2,6,23,.6)'; ctx.beginPath(); ctx.roundRect(W / 2 - 120, 14, 240, 72, 14); ctx.fill();
-  ctx.fillStyle = '#e2e8f0'; ctx.font = '900 22px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`VENTO ${Math.abs(M.wind)}`, W / 2, 40);
-  const wl = M.wind * 8; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W / 2 - wl, 64); ctx.lineTo(W / 2 + wl, 64); ctx.stroke();
-  if (M.wind) { ctx.fillStyle = '#38bdf8'; const s = Math.sign(M.wind); ctx.beginPath(); ctx.moveTo(W / 2 + wl + s * 12, 64); ctx.lineTo(W / 2 + wl, 56); ctx.lineTo(W / 2 + wl, 72); ctx.fill(); }
-  // tempo
-  if (!M.over && M.phase === 'aim') { ctx.font = '900 44px system-ui, sans-serif'; ctx.fillStyle = M.left < 6 ? '#ef4444' : '#f8fafc'; ctx.fillText(Math.ceil(M.left), W - 60, 60); }
-  ctx.font = '700 20px system-ui, sans-serif'; ctx.fillStyle = 'rgba(248,250,252,.85)'; ctx.textAlign = 'left'; ctx.fillText(`${M.map.label} · ${ARENAS[M.arena].label}`, 22, 38);
+  // placas dos jogadores (esquerda e direita) e, no meio, vento e tempo
+  M.t.forEach((p, i) => plate(p, i === 0 ? 18 : W - 18 - 380, i === M.turn && !M.over, p === me));
+  ctx.fillStyle = 'rgba(2,6,23,.78)'; ctx.beginPath(); ctx.roundRect(W / 2 - 150, 14, 300, 96, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8'; ctx.font = '800 15px system-ui, sans-serif'; ctx.fillText(`VENTO ${Math.abs(M.wind)}`, W / 2 - 70, 40);
+  const wl = M.wind * 5.5, wx = W / 2 - 70; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(wx - wl, 66); ctx.lineTo(wx + wl, 66); ctx.stroke(); ctx.lineCap = 'butt';
+  if (M.wind) { ctx.fillStyle = '#38bdf8'; const s = Math.sign(M.wind); ctx.beginPath(); ctx.moveTo(wx + wl + s * 12, 66); ctx.lineTo(wx + wl, 57); ctx.lineTo(wx + wl, 75); ctx.fill(); }
+  ctx.fillStyle = '#94a3b8'; ctx.font = '800 15px system-ui, sans-serif'; ctx.fillText('TEMPO', W / 2 + 75, 40);
+  ctx.font = '900 42px system-ui, sans-serif'; ctx.fillStyle = M.phase !== 'aim' || M.over ? '#475569' : M.left < 6 ? '#ef4444' : '#f8fafc'; ctx.fillText(M.phase === 'aim' && !M.over ? Math.max(0, Math.ceil(M.left)) : '–', W / 2 + 75, 84);
+  ctx.font = '700 13px system-ui, sans-serif'; ctx.fillStyle = 'rgba(148,163,184,.9)'; ctx.fillText(`${M.map.label} · ${ARENAS[M.arena].label}`, W / 2, 104);
+  ctx.textAlign = 'left';
+  // balões de emote em cima dos veículos
+  for (const p of M.t) if (p.emo && p.emoT > 0 && !p.dead) {
+    ctx.globalAlpha = Math.min(1, p.emoT * 2); ctx.font = '800 26px system-ui, sans-serif'; const w = ctx.measureText(p.emo).width + 28, bx = p.x - w / 2, byy = p.y - 150;
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(bx, byy, w, 44, 14); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x - 8, byy + 44); ctx.lineTo(p.x + 8, byy + 44); ctx.lineTo(p.x, byy + 56); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.fillText(p.emo, p.x, byy + 31); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+  }
   // painel de baixo: o seu veículo
   const by = H - 104; ctx.fillStyle = 'rgba(2,6,23,.72)'; ctx.beginPath(); ctx.roundRect(14, by, W - 28, 92, 14); ctx.fill();
   ctx.fillStyle = '#f8fafc'; ctx.font = '900 24px system-ui, sans-serif'; ctx.fillText(`ÂNGULO ${Math.round(me.ang)}°`, 32, by + 36);
@@ -408,25 +434,43 @@ function leave() {
   if (M && !M.over && !confirm(ARENAS[M.arena].entry ? 'Sair agora conta como derrota e a entrada fica com a arena. Sair?' : M.room ? 'Sair do duelo conta como derrota. Sair?' : 'Sair do treino?')) return;
   if (M && !M.over) { finish(G.S, M.arena, false); save(); }
   if (M?.room && !M.over) { send({ k: 'bye' }); M.room.leave?.(); }
-  M = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#ar-stage').classList.remove('is-fs'); show(false); G.render?.();
+  M = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#ar-stage').classList.remove('is-fs'); show(false); render(); G.render?.(); lobby?.hi.send(hello());
 }
-let pick = { arena: 'treino', veh: 'trator' };
+let pick = { arena: 'treino', veh: 'trator', mode: 'online' };
+const hue = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; };
+const ava = (name, cls = '') => `<i class="ar-ava ${cls}" style="--h:${hue(name)}" aria-hidden="true">${esc((name || '?')[0].toUpperCase())}</i>`;
+const pct = (w, l) => (w + l ? Math.round(w / (w + l) * 100) : 0);
+// barras de atributo do veículo (0 a 1)
+const bars = V => { const dmg = Math.max(...V.shots.map(S => S.dmg * (S.kind === 'triple' ? 3 : S.kind === 'five' ? 5 : 1))); return [['vida', V.hp / 1300], ['mobilidade', V.fuel / 160], ['poder', dmg / 700]]; };
 export function render() {
   const el = $('#ar-lobby'); if (!el || M) return;
   if (!lobbyP && visible()) openLobby().then(paintOnline);
-  const s = G.S, a = ensure(s);
-  el.innerHTML = `<div class="ar-stats glass"><span><b>${int(a.w)}</b> vitórias</span><span><b>${int(a.l)}</b> derrotas</span><span><b>${a.w + a.l ? Math.round(a.w / (a.w + a.l) * 100) : 0}%</b> aproveitamento</span><span>lucro hoje <b class="${a.net >= 0 ? 'good' : 'bad'}">${brl(a.net)}</b> <small class="muted">(teto ${brl(DAY_CAP)})</small></span><span><b>${a.paid}/${DAY_PAID}</b> partidas pagas hoje</span><span>ganhou no total <b class="good">${brl(a.earned)}</b></span></div>
-    <h3 class="ar-h">1. escolha a arena</h3>
-    <div class="ar-arenas">${Object.entries(ARENAS).filter(([, A]) => !A.online).map(([k, A]) => { const e = canEnter(s, k); return `<button class="ar-arena glass${pick.arena === k ? ' is-on' : ''}" data-ar="arena" data-id="${k}" ${e && A.entry ? 'aria-disabled="true"' : ''}>
-      <b>${esc(A.label)}</b><span class="ar-arena__in">${A.entry ? `entrada ${brl(A.entry)}` : 'grátis'}</span><span class="good">${A.entry ? `vitória paga ${brl(A.entry * A.pay)}` : `vitória: ${brl(A.prize)} (${Math.max(0, FREE_WINS - a.free)} hoje)`}</span>
-      <small class="muted">${esc(A.txt)} · contra ${esc(A.bot)}</small>${e && A.entry ? `<small class="bad">${esc(e)}</small>` : ''}</button>`; }).join('')}</div>
-    <h3 class="ar-h">2. escolha o veículo</h3>
-    <div class="ar-vehs">${Object.entries(VEH).map(([k, V]) => `<button class="ar-veh glass${pick.veh === k ? ' is-on' : ''}" data-ar="veh" data-id="${k}"><i style="background:${V.col}"></i><b>${esc(V.label)}</b><small class="muted">${esc(V.txt)}</small>
-      <span class="ar-veh__st">vida ${V.hp} · anda ${V.fuel}</span><span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★ ' : `${i + 1}: `}${esc(S.n)} (${S.kind === 'triple' ? `3×${S.dmg}` : S.kind === 'five' ? `5×${S.dmg}` : S.dmg})</em>`).join('')}</span></button>`).join('')}</div>
-    <h3 class="ar-h">duelo online <small class="muted">contra outro jogador · vitória paga ${brl(ARENAS.online.prize)} (${Math.max(0, FREE_WINS - (a.onl || 0))} hoje) · usa o veículo escolhido</small></h3>
-    <div class="ar-online glass" id="ar-online">${onlineHTML()}</div>
-    <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : 'treinar'}</button>
-    <p class="muted small">Teclado: ← → anda · ↑ ↓ ângulo · segure ESPAÇO para a força e solte para atirar · 1, 2 e 3 trocam o tiro. No celular, use os botões embaixo do campo. Sair no meio conta como derrota.</p>`;
+  const s = G.S, a = ensure(s), on = pick.mode === 'online';
+  el.innerHTML = `<header class="ar-hero">
+      <div class="ar-me">${ava(myName(), 'ar-ava--lg')}<div><b>${esc(myName())}</b><small>nível ${int(s.level || 1)} · ${int(a.w)}V ${int(a.l)}D · ${pct(a.w, a.l)}% de vitórias</small>
+        <small>online: <b>${int(a.ow || 0)}V ${int(a.ol || 0)}D</b> · ganhou <b class="good">${brl(a.earned)}</b> no total</small></div></div>
+      <div class="ar-live"><span class="ar-dot"></span><b id="ar-count">${lobby ? peers.size + 1 : '…'}</b> na sala agora</div>
+    </header>
+    <div class="ar-modes" role="tablist">
+      <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>contra jogadores de verdade</small></button>
+      <button role="tab" class="ar-mode${on ? '' : ' is-on'}" aria-selected="${!on}" data-ar="mode" data-id="bots">🤖 contra bots<small>treino e arenas com aposta</small></button>
+    </div>
+    <section class="ar-sec"><h3 class="ar-h">seu veículo</h3>
+      <div class="ar-vehs">${Object.entries(VEH).map(([k, V]) => `<button class="ar-veh${pick.veh === k ? ' is-on' : ''}" data-ar="veh" data-id="${k}" style="--c:${V.col}">
+        <span class="ar-veh__top"><i class="ar-veh__ico"></i><b>${esc(V.label)}</b></span><small class="muted">${esc(V.txt)}</small>
+        <span class="ar-bars">${bars(V).map(([n, v]) => `<span><em>${n}</em><i><u style="width:${Math.round(Math.min(1, v) * 100)}%"></u></i></span>`).join('')}</span>
+        <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)} <small>${S.kind === 'triple' ? `3×${S.dmg}` : S.kind === 'five' ? `5×${S.dmg}` : S.dmg}</small></em>`).join('')}</span></button>`).join('')}</div></section>
+    ${on ? `<section class="ar-sec">
+      <div class="ar-quick" id="ar-quick">${quickHTML()}</div>
+      <h3 class="ar-h">jogadores na sala <small class="muted">desafie quem estiver livre · vitória paga ${brl(ARENAS.online.prize)} (${Math.max(0, FREE_WINS - (a.onl || 0))} prêmios hoje)</small></h3>
+      <div id="ar-online">${onlineHTML()}</div></section>`
+    : `<section class="ar-sec"><h3 class="ar-h">arena</h3>
+      <div class="ar-arenas">${Object.entries(ARENAS).filter(([, A]) => !A.online).map(([k, A]) => { const e = canEnter(s, k); return `<button class="ar-arena${pick.arena === k ? ' is-on' : ''}" data-ar="arena" data-id="${k}" ${e && A.entry ? 'aria-disabled="true"' : ''}>
+        <b>${esc(A.label)}</b><span class="ar-arena__in">${A.entry ? `entrada ${brl(A.entry)}` : 'grátis'}</span><span class="good">${A.entry ? `vitória paga ${brl(A.entry * A.pay)}` : `vitória: ${brl(A.prize)} (${Math.max(0, FREE_WINS - a.free)} hoje)`}</span>
+        <small class="muted">${esc(A.txt)} · contra ${esc(A.bot)}</small>${e && A.entry ? `<small class="bad">${esc(e)}</small>` : ''}</button>`; }).join('')}</div>
+      <div class="ar-stats"><span>lucro hoje <b class="${a.net >= 0 ? 'good' : 'bad'}">${brl(a.net)}</b> <small class="muted">(teto ${brl(DAY_CAP)})</small></span><span><b>${a.paid}/${DAY_PAID}</b> partidas pagas hoje</span></div>
+      <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : 'treinar'}</button></section>`}
+    <p class="muted small ar-keys">⌨️ ← → anda · ↑ ↓ ângulo · segure ESPAÇO e solte para atirar · 1, 2, 3 trocam o tiro · no celular, botões embaixo do campo. Sair no meio conta como derrota.</p>`;
 }
 function fsToggle() {
   const el = $('#ar-stage');
@@ -462,69 +506,127 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-ar]'); if (!b) return;
   const a = b.dataset.ar, id = b.dataset.id;
   if (a === 'arena') { pick.arena = id; render(); }
-  else if (a === 'veh') { pick.veh = id; render(); }
+  else if (a === 'mode') { pick.mode = id; if (id !== 'online') quickStop(); render(); }
+  else if (a === 'quick') quickGo();
+  else if (a === 'quick-x') { quickStop(); }
+  else if (a === 'rematch') rematch();
+  else if (a === 'emo' && M?.room && !M.over) { emote(M.me, b.dataset.e); send({ k: 'emo', e: b.dataset.e }); }
+  else if (a === 'veh') { pick.veh = id; render(); lobby?.hi.send(hello()); }
   else if (a === 'go') start(pick.arena, pick.veh);
   else if (a === 'again') { M = null; start(pick.arena, pick.veh); if (!M) { show(false); render(); } }
   else if (a === 'leave') leave();
   else if (a === 'inv') invite(id);
   else if (a === 'acc') accept(id);
-  else if (a === 'rej') { invites.delete(id); paintOnline(); }
+  else if (a === 'rej') { const d = invites.get(id); invites.delete(id); if (d) lobby?.no.send({ id: d.id, why: 'recusou' }, { target: id }); paintOnline(); }
   else if (a === 'fs') fsToggle();
   else if (a === 'shot' && myTurn()) { const i = +id, me = M.t[M.me]; if (i < 2 || me.ss >= 100) me.shot = i; }
 });
 
-// ---------- duelo online: sala de espera (quem está nesta tela) e a partida ----------
+// ---------- duelo online: sala de espera (quem está nesta tela), partida rápida, convites e a partida ----------
 const peers = new Map(), invites = new Map(), sentInv = new Map();
-let lobby = null, lobbyP = null;
+let lobby = null, lobbyP = null, quick = 0, inviteTick = 0;
 function send(d) { try { M?.room?.g?.send(d); } catch {} }
-const hello = () => ({ name: myName(), veh: pick.veh, busy: !!M, at: Date.now() });
+const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, busy: !!M && !M.over, q: !!quick && !M, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now() }; };
+const EMO = ['👍', '😂', '😮', '😡', 'boa!', 'gg'];
+function emote(seat, e) { if (!M || !EMO.includes(e)) return; const t = M.t[seat]; t.emo = e; t.emoT = 2.6; }
 function openLobby() {
   lobbyP ??= (async () => {
     const { openTableRoom } = await import('./net.js');
-    const r = await openTableRoom('art-lobby'); if (!r) return null;
-    const hi = r.room.makeAction('hi'), inv = r.room.makeAction('inv'), acc = r.room.makeAction('acc');
-    hi.onMessage = (d, { peerId }) => { peers.set(peerId, { ...d, seen: Date.now() }); paintOnline(); };
-    inv.onMessage = (d, { peerId }) => { if (!d?.id || M) return; invites.set(peerId, d); paintOnline(); say(`⚔️ ${d.name} te desafiou na artilharia!`); };
-    acc.onMessage = (d, { peerId }) => {
-      const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id || M) return;
-      sentInv.delete(peerId);
-      match(mine.id, mine.seed, 0, [{ name: myName(), veh: mine.veh }, { name: d.name, veh: d.veh }]);
+    const r = await openTableRoom(/^(localhost|127\.)/.test(location.hostname) ? 'art-lobby-dev' : 'art-lobby'); if (!r) return null;   // teste no computador não cai na sala de verdade
+    const hi = r.room.makeAction('hi'), inv = r.room.makeAction('inv'), acc = r.room.makeAction('acc'), no = r.room.makeAction('no');
+    hi.onMessage = (d, { peerId }) => { if (!d?.name) return; peers.set(peerId, { ...d, seen: Date.now() }); paintOnline(); quickTry(); };
+    inv.onMessage = (d, { peerId }) => {
+      if (!d?.id || (M && !M.over)) return no.send({ id: d?.id, why: 'jogando' }, { target: peerId });
+      invites.set(peerId, { ...d, at: Date.now() });
+      if (d.auto && quick) return accept(peerId);   // partida rápida dos dois lados: entra direto
+      if (M?.over) paintRematch(); else { paintOnline(); say(`⚔️ ${d.name} te desafiou na artilharia!`); sfx.tick?.(0.7); }
+      ensureTick();
     };
+    acc.onMessage = (d, { peerId }) => {
+      const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id || (M && !M.over)) return;
+      sentInv.clear(); quick = 0;
+      match(mine.id, mine.seed, 0, [{ name: myName(), veh: mine.veh }, { name: d.name, veh: d.veh }], peerId);
+    };
+    no.onMessage = (d, { peerId }) => { const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id) return; sentInv.delete(peerId); paintOnline(); if (!mine.auto) say(d.why === 'jogando' ? 'Esse jogador está numa partida agora.' : 'Desafio recusado.'); };
     r.room.onPeerJoin = id => hi.send(hello(), { target: id });
-    r.room.onPeerLeave = id => { peers.delete(id); invites.delete(id); paintOnline(); };
-    setInterval(() => { hi.send(hello()); const old = Date.now() - 16000; for (const [k, p] of peers) if (p.seen < old) peers.delete(k); paintOnline(); }, 5000);
+    r.room.onPeerLeave = id => { peers.delete(id); invites.delete(id); sentInv.delete(id); paintOnline(); };
+    setInterval(() => { hi.send(hello()); const old = Date.now() - 16000; for (const [k, p] of peers) if (p.seen < old) peers.delete(k); paintOnline(); quickTry(); }, 5000);
     hi.send(hello());
-    return (lobby = { ...r, hi, inv, acc });
+    return (lobby = { ...r, hi, inv, acc, no });
   })().catch(() => null);
   return lobbyP;
 }
+// convites vencem em 30 s: um relógio só, que repinta as contagens
+function ensureTick() {
+  if (inviteTick) return;
+  inviteTick = setInterval(() => {
+    const now = Date.now();
+    for (const [k, d] of invites) if (now - d.at > 30000) invites.delete(k);
+    for (const [k, d] of sentInv) if (now - d.at > 30000) sentInv.delete(k);
+    paintOnline(); if (M?.over) paintRematch();
+    if (!invites.size && !sentInv.size && !quick) { clearInterval(inviteTick); inviteTick = 0; }
+  }, 1000);
+}
+const left = d => Math.max(0, 30 - Math.floor((Date.now() - d.at) / 1000));
+function quickHTML() {
+  if (!quick) return `<div><b>⚡ partida rápida</b><small>entra na fila e começa sozinho com o primeiro jogador que também estiver procurando</small></div><button class="btn btn--gold btn--lg" data-ar="quick" ${lobby ? '' : 'disabled'}>procurar adversário</button>`;
+  const secs = Math.floor((Date.now() - quick) / 1000), n = [...peers.values()].filter(p => p.q).length;
+  return `<div><b><span class="ar-spin"></span> procurando adversário… <span class="muted">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span></b><small>${n ? `${n} ${n === 1 ? 'jogador procurando' : 'jogadores procurando'}: conectando…` : 'ninguém mais na fila agora. Você também pode desafiar alguém da lista abaixo.'}</small></div><button class="btn btn--glass" data-ar="quick-x">cancelar</button>`;
+}
 function onlineHTML() {
-  if (!lobby) return '<p class="muted small">conectando à sala de espera…</p>';
-  const list = [...peers];
-  const inc = [...invites].map(([id, d]) => `<div class="ar-inv"><span>⚔️ <b>${esc(d.name)}</b> te desafiou (${esc(VEH[d.veh]?.label || '')})</span><button class="btn btn--gold btn--sm" data-ar="acc" data-id="${esc(id)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="rej" data-id="${esc(id)}">recusar</button></div>`).join('');
-  return inc + (list.length ? `<ul class="ar-peers">${list.map(([id, p]) => `<li><span><b>${esc(p.name)}</b> <small class="muted">${esc(VEH[p.veh]?.label || '')}${p.busy ? ' · jogando' : ''}</small></span>${sentInv.has(id) ? '<small class="muted">desafio enviado…</small>' : `<button class="btn btn--glass btn--sm" data-ar="inv" data-id="${esc(id)}" ${p.busy ? 'disabled' : ''}>desafiar</button>`}</li>`).join('')}</ul>`
-    : '<p class="muted small">Ninguém na sala agora. Quem abrir a artilharia aparece aqui na hora.</p>');
+  if (!lobby) return '<p class="ar-empty">conectando à sala…</p>';
+  const inc = [...invites].map(([id, d]) => `<div class="ar-inv">${ava(d.name)}<span><b>${esc(d.name)}</b> te desafiou<small>${esc(VEH[d.veh]?.label || '')} · ${left(d)} s para responder</small></span><i class="ar-inv__bar" style="--p:${left(d) / 30}"></i><button class="btn btn--gold btn--sm" data-ar="acc" data-id="${esc(id)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="rej" data-id="${esc(id)}">recusar</button></div>`).join('');
+  const list = [...peers].sort(([, x], [, y]) => (x.busy - y.busy) || (y.q - x.q) || x.name.localeCompare(y.name));
+  return inc + (list.length ? `<div class="ar-players">${list.map(([id, p]) => { const st = p.busy ? ['jogando', 'busy'] : p.q ? ['procurando partida', 'q'] : ['disponível', 'ok'], sent = sentInv.get(id);
+    return `<div class="ar-pl">${ava(p.name)}<div class="ar-pl__info"><b>${esc(p.name)}</b><small>nível ${int(p.lv || 1)} · ${int(p.w || 0)}V ${int(p.l || 0)}D online</small><small><span class="ar-st ar-st--${st[1]}">${st[0]}</span> ${esc(VEH[p.veh]?.label || '')}</small></div>
+      ${sent ? `<span class="ar-wait">aguardando… ${left(sent)} s</span>` : `<button class="btn btn--glass btn--sm" data-ar="inv" data-id="${esc(id)}" ${p.busy ? 'disabled' : ''}>⚔️ desafiar</button>`}</div>`; }).join('')}</div>`
+    : '<p class="ar-empty">Ninguém na sala agora. Fique nesta tela ou entre na partida rápida: quem abrir a artilharia aparece aqui na hora.</p>');
 }
-function paintOnline() { const el = $('#ar-online'); if (el && !M) el.innerHTML = onlineHTML(); }
-async function invite(id) {
+function paintOnline() {
+  if (M && !M.over) return;
+  const el = $('#ar-online'); if (el) el.innerHTML = onlineHTML();
+  const q = $('#ar-quick'); if (q) q.innerHTML = quickHTML();
+  const c = $('#ar-count'); if (c) c.textContent = lobby ? peers.size + 1 : '…';
+}
+function paintRematch() {
+  const el = $('#ar-rm'); if (!el || !M?.over) return;
+  const d = M.peer && invites.get(M.peer), mine = M.peer && sentInv.get(M.peer);
+  el.innerHTML = d ? `<p><b>${esc(d.name)}</b> quer revanche (${left(d)} s)</p><button class="btn btn--gold" data-ar="acc" data-id="${esc(M.peer)}">aceitar revanche</button>` : mine ? `<p class="muted small">revanche pedida… ${left(mine)} s</p>` : '';
+}
+async function invite(id, auto = false) {
   const l = await openLobby(); if (!l) return say('sem conexão com a sala online.', true);
-  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh };
-  sentInv.set(id, d); l.inv.send(d, { target: id }); paintOnline();
-  setTimeout(() => { if (sentInv.get(id) === d) { sentInv.delete(id); paintOnline(); } }, 30000);
+  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, auto, at: Date.now() };
+  sentInv.set(id, d); l.inv.send(d, { target: id }); paintOnline(); ensureTick();
 }
+function rematch() { if (!M?.peer) return; const p = M.peer; if (invites.has(p)) return accept(p); invite(p); paintRematch(); }
 async function accept(id) {
   const d = invites.get(id), l = await openLobby(); if (!d || !l) return;
-  invites.clear(); l.acc.send({ id: d.id, name: myName(), veh: pick.veh }, { target: id });
-  match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh }, { name: myName(), veh: pick.veh }]);
+  invites.clear(); sentInv.clear(); quick = 0;
+  l.acc.send({ id: d.id, name: myName(), veh: pick.veh }, { target: id });
+  match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh }, { name: myName(), veh: pick.veh }], id);
 }
-async function match(id, seed, me, seats) {
+// partida rápida: quem está na fila chama o outro da fila; só o de id menor chama, para os dois não se chamarem juntos
+function quickGo() { quick = Date.now(); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
+function quickStop() { if (!quick) return; quick = 0; lobby?.hi.send(hello()); paintOnline(); }
+function quickTry() {
+  if (!quick || !lobby || (M && !M.over) || [...sentInv.values()].some(d => d.auto)) return;
+  const other = [...peers].find(([id, p]) => p.q && !p.busy && lobby.selfId < id);
+  if (other) invite(other[0], true);
+}
+async function match(id, seed, me, seats, peer) {
   const { openTableRoom } = await import('./net.js');
   const r = await openTableRoom(`art-${id}`); if (!r) return say('não deu para abrir a partida online.', true);
   const g = r.room.makeAction('g'), room = { g, leave: () => r.room.leave() };
-  begin('online', seed, me, seats, room);
+  M = null;
+  begin('online', seed, me, seats, room); M.peer = peer;
   show(true); if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
   lobby?.hi.send(hello());
-  g.onMessage = d => { if (!M || M.room !== room || M.over) return; if (d?.k === 'bye') { banner('o adversário saiu'); return end(true); } M.inbox.push(d); };
+  g.onMessage = d => {
+    if (!M || M.room !== room || M.over) return;
+    if (d?.k === 'bye') { banner('o adversário saiu'); return end(true); }
+    if (d?.k === 'emo') return emote(1 - M.me, d.e);
+    M.inbox.push(d);
+  };
   r.room.onPeerJoin = () => { if (M?.room === room && M.phase === 'wait') { M.phase = 'aim'; M.left = TURN_S; banner(M.turn === M.me ? 'sua vez!' : `vez de ${M.t[M.turn].name}`); } };
   r.room.onPeerLeave = () => { if (M?.room === room && !M.over) { banner('o adversário caiu'); setTimeout(() => { if (M?.room === room && !M.over) end(true); }, 8000); } };
 }
@@ -532,9 +634,10 @@ async function match(id, seed, me, seats) {
 function inbox(t) {
   while (M.inbox.length && M.phase === 'aim') {
     const d = M.inbox.shift();
-    if (d.k !== 'bye') { t.x = d.x; t.ang = d.ang; t.dir = d.dir; t.shot = d.shot; if (d.k === 'mv') t.y = (groundY(t.x, t.y - 8) ?? t.y + 1) - 1; }
+    if (!['mv', 'fire', 'skip'].includes(d?.k)) continue;
+    t.x = d.x; t.ang = d.ang; t.dir = d.dir; t.shot = d.shot;
+    if (d.k === 'mv') t.y = (groundY(t.x, t.y - 8) ?? t.y + 1) - 1;
     if (d.k === 'fire') { t.y = d.y; fire(t, d.pow); }
-    if (d.k === 'skip') t.y = d.y;
-    if (d.k === 'skip') { banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; }
+    if (d.k === 'skip') { t.y = d.y; banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; }
   }
 }
