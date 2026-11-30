@@ -40,6 +40,7 @@ const MAPS = {
 export function ensure(s) {
   const a = (s.art ??= { day: '', paid: 0, net: 0, free: 0, w: 0, l: 0, earned: 0, streak: 0, best: 0 });
   if (a.day !== today()) Object.assign(a, { day: today(), paid: 0, net: 0, free: 0, onl: 0 });
+  if (a.pts == null) a.pts = Math.max(0, (a.ow || 0) * 25 - (a.ol || 0) * 10 + Math.max(0, (a.w || 0) - (a.ow || 0)) * 2);   // quem jogou antes do ranking começa com o que já ganhou
   return a;
 }
 // pode entrar? devolve o motivo do não
@@ -63,6 +64,7 @@ export function finish(s, k, won) {
   const A = ARENAS[k], a = ensure(s); let v = 0;
   if (won) { a.w++; a.streak++; if (A.entry) v = Math.floor(A.entry * A.pay); else if (A.online ? (a.onl || 0) < FREE_WINS : a.free < FREE_WINS) { v = A.prize; if (A.online) a.onl = (a.onl || 0) + 1; else a.free++; } }
   else { a.l++; a.streak = 0; }
+  a.pts = Math.max(0, (a.pts || 0) + (won ? (A.online ? PTS.online : PTS[k] || 0) : A.online ? PTS.onlineLoss : 0));
   if (v) { s.money += v; a.net += v; a.earned += v; a.best = Math.max(a.best, v - A.entry); }
   return v;
 }
@@ -286,6 +288,7 @@ function end(won) {
   save(); G.render?.();
   if (won) { sfx.cash?.(v > 1e5); sfx.fanfare?.(); }
   if (A.online) { const o = ensure(s); o.ow = (o.ow || 0) + (won ? 1 : 0); o.ol = (o.ol || 0) + (won ? 0 : 1); save(); }
+  pushRank();
   const a = ensure(s), el = $('#ar-end');
   el.innerHTML = `<div class="ar-end__box glass"><h3>${won ? '🏆 vitória!' : '💥 derrota'}</h3>
     <p>${won ? (v ? `Você recebeu <b class="good">${brl(v)}</b>${A.entry ? ` (entrada de ${brl(A.entry)})` : ''}.` : (A.online ? 'Vitória! Os prêmios dos duelos de hoje já acabaram.' : 'Treino vencido. Os prêmios do treino de hoje já acabaram.')) : A.entry ? `A entrada de ${brl(A.entry)} ficou com a arena.` : 'Faz parte do treino: ajuste a força com o vento.'}</p>
@@ -542,7 +545,7 @@ function loop(ts) {
 function show(play) { $('#ar-lobby').hidden = play; $('#ar-stage').hidden = !play; $('#ar-end').hidden = true; if (play) requestAnimationFrame(resize); }
 function leave() {
   if (M && !M.over && !confirm(ARENAS[M.arena].entry ? 'Sair agora conta como derrota e a entrada fica com a arena. Sair?' : M.room ? 'Sair do duelo conta como derrota. Sair?' : 'Sair do treino?')) return;
-  if (M && !M.over) { finish(G.S, M.arena, false); save(); }
+  if (M && !M.over) { finish(G.S, M.arena, false); if (M.room) { const o = ensure(G.S); o.ol = (o.ol || 0) + 1; } save(); pushRank(); }
   if (M?.room && !M.over) { send({ k: 'bye' }); M.room.leave?.(); }
   M = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#ar-stage').classList.remove('is-fs'); show(false); render(); G.render?.(); lobby?.hi.send(hello());
 }
@@ -555,8 +558,9 @@ const bars = V => { const dmg = Math.max(...V.shots.map(S => S.dmg * (S.kind ===
 export function render() {
   const el = $('#ar-lobby'); if (!el || M) return;
   if (!lobbyP && visible()) openLobby().then(paintOnline);
+  if (!pushedOnce && visible() && (ensure(G.S).w + ensure(G.S).l)) { pushedOnce = true; pushRank(); }   // quem já jogou entra no ranking sem precisar de outra partida
   if (room) { el.innerHTML = roomHTML(); return; }
-  const s = G.S, a = ensure(s), on = pick.mode === 'online';
+  const s = G.S, a = ensure(s), on = pick.mode === 'online', rk = pick.mode === 'rank';
   el.innerHTML = `<header class="ar-hero">
       <div class="ar-me"><span class="ar-me__pic"><img src="${vehPic(pick.veh, G.S.avatar)}" alt=""></span><div><b>${esc(myName())}</b><small>nível ${int(s.level || 1)} · ${int(a.w)}V ${int(a.l)}D · ${pct(a.w, a.l)}% de vitórias</small>
         <small>online: <b>${int(a.ow || 0)}V ${int(a.ol || 0)}D</b> · ganhou <b class="good">${brl(a.earned)}</b> no total</small></div></div>
@@ -564,10 +568,11 @@ export function render() {
     </header>
     <div class="ar-modes" role="tablist">
       <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>salas, partida rápida e desafios</small></button>
-      <button role="tab" class="ar-mode${on ? '' : ' is-on'}" aria-selected="${!on}" data-ar="mode" data-id="bots">🤖 contra bots<small>treino e arenas com aposta</small></button>
+      <button role="tab" class="ar-mode${pick.mode === 'bots' ? ' is-on' : ''}" aria-selected="${pick.mode === 'bots'}" data-ar="mode" data-id="bots">🤖 contra bots<small>treino e arenas com aposta</small></button>
+      <button role="tab" class="ar-mode${rk ? ' is-on' : ''}" aria-selected="${rk}" data-ar="mode" data-id="rank">🏆 ranking<small>os melhores artilheiros</small></button>
     </div>
-    <section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>
-    ${on ? `<div class="ar-lob">
+    ${rk ? rankHTML() : `<section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>`}
+    ${rk ? '' : on ? `<div class="ar-lob">
       <section class="ar-lob__main">
         <div class="ar-quick" id="ar-quick">${quickHTML()}</div>
         <div class="ar-rhead"><h3 class="ar-h">salas abertas</h3><button class="btn btn--gold btn--sm" data-ar="room-new">＋ criar sala</button></div>
@@ -895,4 +900,47 @@ function inbox(t) {
     if (d.k === 'fire') { t.y = d.y; fire(t, d.pow); }
     if (d.k === 'skip') { t.y = d.y; banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; }
   }
+}
+
+// ---------- ranking da artilharia (supabase/artilharia.sql: art_rank) ----------
+// Pontos: vitória online 25, derrota online -10; contra bots: treino 1, várzea 2, arena 21 5, coliseu 10.
+export const PTS = { online: 25, onlineLoss: -10, treino: 1, varzea: 2, arena: 5, coliseu: 10 };
+let pushedOnce = false, rankRows = null, rankAt = 0, rankMine = null, rankBusy = false, rankMeId = null;
+async function pushRank() {
+  try {
+    const Auth = await import('./auth.js'), sb = Auth.sbClient(), me = Auth.account(); if (!sb || !me) return;
+    const a = ensure(G.S);
+    await sb.from('art_rank').upsert({ user_id: me.id, name: myName().slice(0, 24), look: G.S.avatar, veh: pick.veh, pts: Math.max(0, Math.round(a.pts || 0)), w: a.w, l: a.l, ow: a.ow || 0, ol: a.ol || 0, earned: Math.round(a.earned || 0), updated_at: new Date().toISOString() });
+    rankAt = 0;
+  } catch {}
+}
+async function loadRank(force) {
+  if (rankBusy || (!force && rankRows && Date.now() - rankAt < 30000)) return;
+  rankBusy = true;
+  try {
+    const Auth = await import('./auth.js'), sb = Auth.sbClient(); if (!sb) return;
+    const { data } = await sb.from('art_rank').select('user_id,name,look,veh,pts,w,l,ow,ol,earned').order('pts', { ascending: false }).order('ow', { ascending: false }).limit(100);
+    rankRows = data || []; rankAt = Date.now();
+    const me = Auth.account(), mine = me ? rankRows.findIndex(r => r.user_id === me.id) : -1; rankMeId = me?.id || null;
+    if (me && mine < 0) {   // fora do top 100: conta quantos estão na frente
+      const pts = Math.round(ensure(G.S).pts || 0), { count } = await sb.from('art_rank').select('user_id', { count: 'exact', head: true }).gt('pts', pts);
+      rankMine = count != null ? count + 1 : null;
+    } else rankMine = me && mine >= 0 ? mine + 1 : null;
+  } catch {} finally { rankBusy = false; if (pick.mode === 'rank' && !M && !room) render(); }
+}
+function rankHTML() {
+  loadRank();
+  if (!rankRows) return '<p class="ar-empty">carregando o ranking…</p>';
+  const a = ensure(G.S), myId = rankMeId;
+  if (!rankRows.length) return '<p class="ar-empty">Ninguém pontuou ainda. Ganhe uma partida e seja o primeiro do ranking!</p>';
+  const winp = r => pct(r.w, r.l), top = rankRows.slice(0, 3), order = [1, 0, 2];
+  return `<div class="ar-rank">
+    <div class="ar-pod">${order.map(i => top[i] ? `<div class="ar-pod__p ar-pod__p--${i + 1}" style="--c:${VEH[top[i].veh]?.col || '#64748b'}">
+      <span class="ar-pod__medal">${['🥇', '🥈', '🥉'][i]}</span><span class="ar-pod__pic"><img src="${vehPic(VEH[top[i].veh] ? top[i].veh : 'trator', top[i].look)}" alt=""></span>
+      <b>${esc(top[i].name)}</b><span class="ar-pod__pts">${int(top[i].pts)} pts</span><small>${int(top[i].ow)}V ${int(top[i].ol)}D online · ${winp(top[i])}%</small><i class="ar-pod__base">${i + 1}</i></div>` : '<div></div>').join('')}</div>
+    <div class="ar-me-rank">sua posição: <b>${rankMine ? `${int(rankMine)}º` : '—'}</b> · <b>${int(a.pts || 0)} pts</b> · online ${int(a.ow || 0)}V ${int(a.ol || 0)}D · contra bots ${int(Math.max(0, a.w - (a.ow || 0)))}V</div>
+    <ol class="ar-rlist">${rankRows.map((r, i) => `<li class="${r.user_id === myId ? 'is-me' : ''}"><span class="ar-rlist__pos">${i + 1}</span><span class="ar-pl__pic"><img src="${vehPic(VEH[r.veh] ? r.veh : 'trator', r.look)}" alt=""></span>
+      <span class="ar-rlist__name"><b>${esc(r.name)}</b><small>${esc(VEH[r.veh]?.label || '')} · ${int(r.w)}V ${int(r.l)}D (${winp(r)}%)</small></span>
+      <span class="ar-rlist__on"><small>online</small>${int(r.ow)}V ${int(r.ol)}D</span><span class="ar-rlist__pts">${int(r.pts)}<small>pts</small></span></li>`).join('')}</ol>
+    <p class="muted small">Pontos: vitória online +${PTS.online}, derrota online ${PTS.onlineLoss}; contra bots: treino +${PTS.treino}, várzea +${PTS.varzea}, arena 21 +${PTS.arena}, coliseu +${PTS.coliseu}. Só jogadores de verdade. Atualiza a cada partida.</p></div>`;
 }
