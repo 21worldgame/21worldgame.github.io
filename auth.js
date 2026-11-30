@@ -260,7 +260,7 @@ function auditLoop() {
   return true;
 }
 const PUSH_GAP = 20000;
-let lastPushAt = 0, profKey = '', profAt = 0;
+let lastPushAt = 0, profKey = '', profAt = 0, profWorth = 0;
 export async function push() {
   if (!sb || !user || pushing || outdated || G.devtools) return false;   // devguard.js: modo desenvolvedor aberto
   pushing = true; lastPushAt = Date.now();
@@ -291,9 +291,9 @@ export async function push() {
     D.confirm(); D.flush(sb, user.id);
     try { bc?.send({ type: 'broadcast', event: 'saved', payload: { dev: DEV } })?.catch?.(() => {}); } catch {}   // avisa o outro aparelho na hora
     // perfil público: só regrava quando muda o que aparece (nome, nível, rank, visual) ou a cada 60 s (patrimônio do ranking)
-    let row = profileRow(); const pk = JSON.stringify([row.name, row.level, row.rank, row.look]);
-    if (pk === profKey && Date.now() - profAt < 60000) return true;
-    let r = await sb.from('public_profiles').upsert(row); if (!r.error) { profKey = pk; profAt = Date.now(); }
+    let row = profileRow(); const pk = JSON.stringify([row.name, row.level, row.rank, row.look]), wv = Number(row.worth) || 0;
+    if (pk === profKey && Date.now() - profAt < 60000 && Math.abs(wv - profWorth) <= profWorth * 0.05) return true;   // patrimônio mudou mais de 5% (crédito, venda grande): grava na hora
+    let r = await sb.from('public_profiles').upsert(row); if (!r.error) { profKey = pk; profAt = Date.now(); profWorth = wv; }
     if (r.error && /card/i.test(r.error.message || '')) { noCardUntil = Date.now() + 300000; row = profileRow(); r = await sb.from('public_profiles').upsert(row); }   // coluna card ainda não criada no servidor
     if (r.error && isNameTaken(r.error)) {                      // outro jogador já usa esse nome: troca por um com número
       G.S.avatar.name = withSuffix(row.name, Math.floor(10 + Math.random() * 90));
