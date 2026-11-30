@@ -179,7 +179,7 @@ const DEV = (() => { try { let d = localStorage.getItem('21world.dev'); if (!d) 
 let base = '', pushed = 0, pushing = false, outdated = false;   // outdated: a nuvem foi gravada por uma versão mais nova do jogo
 const metaKey = () => `21world.sync.${user?.id}`;
 function loadMeta() { try { const m = JSON.parse(localStorage.getItem(metaKey()) || 'null'); base = m?.base || ''; pushed = Number(m?.pushed) || 0; } catch { base = ''; pushed = 0; } }
-function saveMeta() { try { localStorage.setItem(metaKey(), JSON.stringify({ base, pushed })); } catch {} }
+function saveMeta() { if (G.frozen) return; try { localStorage.setItem(metaKey(), JSON.stringify({ base, pushed })); } catch {} }
 // cópia do save como estava na nuvem na última sincronização: é o ponto de partida para juntar o que cada aparelho fez
 // ---------- proteção contra perda ----------
 // progresso de um save: patrimônio + coisas que a pessoa tem. Serve para escolher entre duas versões (nunca pela hora do save)
@@ -211,7 +211,7 @@ export async function restore(i) {
 }
 let baseData = null;
 const baseKey = () => `21world.syncbase.${user?.id}`;
-function setBaseData(d) { try { baseData = d ? JSON.parse(typeof d === 'string' ? d : JSON.stringify(d)) : null; d ? localStorage.setItem(baseKey(), typeof d === 'string' ? d : JSON.stringify(d)) : localStorage.removeItem(baseKey()); } catch { baseData = null; } }
+function setBaseData(d) { if (G.frozen) return; try { baseData = d ? JSON.parse(typeof d === 'string' ? d : JSON.stringify(d)) : null; d ? localStorage.setItem(baseKey(), typeof d === 'string' ? d : JSON.stringify(d)) : localStorage.removeItem(baseKey()); } catch { baseData = null; } }
 function loadBaseData() { try { baseData = JSON.parse(localStorage.getItem(baseKey()) || 'null'); } catch { baseData = null; } }
 // o outro aparelho gravou enquanto este tinha coisa não enviada: junta os dois (nada é descartado) e envia o resultado
 function mergeRemote(row) {
@@ -262,7 +262,7 @@ function auditLoop() {
 const PUSH_GAP = 20000;
 let lastPushAt = 0, profKey = '', profAt = 0, profWorth = 0;
 export async function push() {
-  if (!sb || !user || pushing || outdated || G.devtools) return false;   // devguard.js: modo desenvolvedor aberto
+  if (!sb || !user || pushing || outdated || G.devtools || G.frozen) return false;   // G.frozen: aba encerrada (aba.js)   // devguard.js: modo desenvolvedor aberto
   pushing = true; lastPushAt = Date.now();
   try {
     try { D.take(G.S, user.id, G.now?.() ?? Date.now()); } catch {}   // diário do admin: o que mudou desde o último envio
@@ -279,6 +279,7 @@ export async function push() {
     if (res.error || !res.data?.length) {
       // outro aparelho gravou antes (ou a linha já existia): a nuvem vale; este aparelho se atualiza
       if (res.error && /sem explicacao/i.test(res.error.message || '')) { if (auditLoop()) return false; const r = await pull(); if (r) forceRestore(r, '🏦 Auditoria do Banco Central 21: uma movimentação do seu caixa não fechou com os livros e foi estornada. Sua conta voltou para o último balanço conferido. Se foi um engano, peça revisão no livro-caixa.'); return false; }   // trava de dinheiro (teto-dinheiro.sql)
+      if (res.error && /save velho/i.test(res.error.message || '')) { const r = await pull(); if (r) takeRemote(r); return false; }   // ordens.sql: este estado é de antes de uma ordem do administrador: vale a nuvem
       if (res.error && /restaurad/i.test(res.error.message || '')) { const r = await pull(); if (r?.restored) forceRestore(r); return false; }   // o servidor recusou: a conta foi voltada no tempo
       if (res.error && (base || !/duplicate|conflict|23505/i.test(`${res.error.code} ${res.error.message}`))) { lastErrAt = Date.now(); setTimeout(() => { if (dirty()) scheduleSync(); }, 8000); return false; }   // erro de rede: tenta de novo sozinho
       const row = await pull();

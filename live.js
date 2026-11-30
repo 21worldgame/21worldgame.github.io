@@ -216,6 +216,7 @@ export async function appeal(gid, msg) {
   e.appeal = 'enviado'; save(); say('Pedido de revisão protocolado. A resposta chega aqui no livro-caixa.'); return true;
 }
 async function applyGrants(sb) {
+  if (G.frozen) return;   // aba encerrada (aba.js): a ordem fica para a aba que está valendo
   const me = Auth.account().id;
   const { data: pend, error } = await sb.from('admin_grants').select('id').eq('user_id', me).is('applied_at', null).limit(50);
   if (error || !pend?.length) return;
@@ -254,6 +255,7 @@ async function applyGrants(sb) {
       say('O administrador reiniciou o seu progresso.', true);
     }
   }
+  G.S.gIds = [...new Set([...(G.S.gIds || []), ...rows.map(r => Number(r.id))])].slice(-200);   // ordens aplicadas: o servidor recusa save sem elas (ordens.sql)
   save(); G.render();
 }
 

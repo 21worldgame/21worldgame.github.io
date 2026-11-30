@@ -80,6 +80,7 @@ function load() {
 }
 export const G = { S: load(), render: () => {}, afterSave: null };
 export function save() {
+  if (G.frozen) return;   // aba.js: o jogo foi aberto em outra aba, esta não grava mais
   const now = Date.now(); G.S.savedAt = now;
   // livro-caixa com dia e hora: carimba os lançamentos novos (os de antes da v257 ficam com at 0 = sem hora conhecida)
   const lg = G.S.log || []; if (!G.S.logAt) { for (const e of lg) if (!('at' in e)) e.at = 0; G.S.logAt = 1; }
@@ -94,7 +95,7 @@ export const blockKey = (name, npcId) => (npcId ? `npc:${npcId}` : `name:${Strin
 export const isBlocked = (name, npcId) => (G.S?.blocked || []).includes(blockKey(name, npcId));
 export function setBlocked(key, on) { const b = new Set(G.S.blocked || []); on ? b.add(key) : b.delete(key); G.S.blocked = [...b]; }
 export function adopt(state) { G.S = normalize(state); try { localStorage.setItem(keyFor(uid), JSON.stringify(G.S)); } catch {} }
-export function writeSave(u, state) { try { localStorage.setItem(keyFor(u), JSON.stringify(state)); localStorage.setItem(UID_KEY, u); } catch {} }
+export function writeSave(u, state) { if (G.frozen) return; try { localStorage.setItem(keyFor(u), JSON.stringify(state)); localStorage.setItem(UID_KEY, u); } catch {} }
 export function forgetUser() { try { localStorage.removeItem(UID_KEY); } catch {} }
 export function reset() { G.S = blankState(G.S.avatar?.name && G.S.avatar.name !== 'você' ? G.S.avatar.name : ''); G.S.resetAt = Date.now(); save(); }   // resetAt: recomeço de verdade (auth.js deixa gravar por cima da nuvem)
 // números de 4 dígitos ou mais com ponto de milhar em qualquer texto do jogo (1000 sacas -> 1.000 sacas); ano (1900-2099) fica igual
