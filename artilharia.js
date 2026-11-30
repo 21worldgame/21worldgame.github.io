@@ -6,6 +6,7 @@
 // o que faz na sua vez (posição, ângulo, tiro); a física roda igual nos dois. Vitória online paga um prêmio fixo da casa.
 import * as sfx from './sfx.js';
 import { G, $, esc, brl, int, say, save, note, today } from './store.js';
+import { avatarSVG, NPC_LOOKS } from './avatar.js';
 
 // ---------- regras ----------
 export const ARENAS = {
@@ -28,10 +29,11 @@ export const VEH = {
     shots: [{ n: 'grão', dmg: 245, r: 32, kind: 'single' }, { n: 'reta (sem vento)', dmg: 215, r: 28, kind: 'single', nowind: true }, { n: 'BROCA GIGANTE', dmg: 540, r: 62, kind: 'drill' }] },
 };
 const MAPS = {
-  canavial: { label: 'Canavial ao pôr do sol', sky: ['#1e1b4b', '#9a3412', '#fdba74'], hill: '#3b2a4a', grass: [132, 204, 22], dirt: [120, 72, 40], shape: 'serra' },
-  mina:     { label: 'Mina a céu aberto', sky: ['#0c4a6e', '#38bdf8', '#e0f2fe'], hill: '#57534e', grass: [168, 162, 158], dirt: [146, 84, 52], shape: 'canyon' },
-  cafe:     { label: 'Serra do café', sky: ['#052e16', '#166534', '#bbf7d0'], hill: '#14532d', grass: [74, 222, 128], dirt: [92, 52, 32], shape: 'ilhas' },
-  salina:   { label: 'Salina de noite', sky: ['#020617', '#1e293b', '#475569'], hill: '#1e293b', grass: [226, 232, 240], dirt: [100, 116, 139], shape: 'serra' },
+  canavial: { label: 'Canavial ao pôr do sol', sky: ['#1e1b4b', '#9a3412', '#fdba74'], hill: '#3b2a4a', grass: [132, 204, 22], dirt: [120, 72, 40], shape: 'serra', deco: 'farm', sun: '#fb923c' },
+  mina:     { label: 'Mina a céu aberto', sky: ['#0c4a6e', '#38bdf8', '#e0f2fe'], hill: '#57534e', grass: [168, 162, 158], dirt: [146, 84, 52], shape: 'canyon', deco: 'mine' },
+  cafe:     { label: 'Serra do café', sky: ['#052e16', '#166534', '#bbf7d0'], hill: '#14532d', grass: [74, 222, 128], dirt: [92, 52, 32], shape: 'ilhas', deco: 'mountain', sun: '#fef9c3' },
+  salina:   { label: 'Salina de noite', sky: ['#020617', '#1e293b', '#475569'], hill: '#1e293b', grass: [226, 232, 240], dirt: [100, 116, 139], shape: 'serra', deco: 'night' },
+  avenida:  { label: 'Avenida 21 ao entardecer', sky: ['#0f172a', '#6d28d9', '#f472b6'], hill: '#1e1b4b', grass: [148, 163, 184], dirt: [71, 85, 105], shape: 'canyon', deco: 'city', sun: '#fda4af' },
 };
 
 // ---------- conta (s.art) ----------
@@ -126,17 +128,18 @@ export function start(arena, veh) {
   const A = ARENAS[arena];
   if (A.entry) note(`artilharia: entrada na ${A.label}`, -A.entry);
   save(); G.render?.();
-  begin(arena, (Math.random() * 2 ** 31) | 0, 0, [{ name: myName(), veh }, { name: A.bot, veh: Object.keys(VEH)[Math.random() * 4 | 0], bot: true }]);
+  begin(arena, (Math.random() * 2 ** 31) | 0, 0, [{ name: myName(), veh, look: G.S.avatar }, { name: A.bot, veh: Object.keys(VEH)[Math.random() * 4 | 0], bot: true, look: Object.values(NPC_LOOKS)[Math.random() * Object.keys(NPC_LOOKS).length | 0] }]);
 }
 // seats[0] fica à esquerda, seats[1] à direita; me = qual deles é este aparelho
-function begin(arena, seed, me, seats, room = null) {
+function begin(arena, seed, me, seats, room = null, mapKey = null) {
   SR = seeded(seed);
-  const mk = Object.keys(MAPS)[SR() * 4 | 0], map = MAPS[mk];
+  const keys = Object.keys(MAPS), rk = keys[SR() * keys.length | 0], mk = MAPS[mapKey] ? mapKey : rk, map = MAPS[mk];
   setup();
-  genTerrain(map);
+  genTerrain(map); buildBg(map);
   const L = tank(0, seats[0].name, seats[0].veh, srnd(180, 330), !!seats[0].bot), R = tank(1, seats[1].name, seats[1].veh, srnd(W - 330, W - 180), !!seats[1].bot);
   L.dir = 1; R.dir = -1; R.ang = 50;
   if (room) (me === 0 ? R : L).remote = true;
+  [L, R].forEach((t, i) => { t.look = seats[i].look || Object.values(NPC_LOOKS)[i * 3 % Object.keys(NPC_LOOKS).length]; t.img = face(t.look); });
   M = { arena, map, mk, me, room, inbox: [], t: [L, R], turn: SR() < 0.5 ? 0 : 1, wind: 0, proj: [], parts: [], nums: [], shake: 0, phase: 'aim', left: TURN_S, pow: 0, charging: false, settle: 0, over: false, ai: null, msg: '', msgT: 0, round: 0, sent: 0 };
   newTurn(true);
   if (room) { M.phase = 'wait'; banner('esperando o adversário…'); }
@@ -304,46 +307,152 @@ function resize() {
   cv.width = W * sc * dpr; cv.height = H * sc * dpr; cv.style.width = `${W * sc}px`; cv.style.height = `${H * sc}px`;
   cv._k = sc * dpr;
 }
+// ---------- arte: piloto (o boneco do jogador, avatar.js) e os veículos desenhados à mão ----------
+const faces = new Map();
+function face(look) {
+  if (typeof Image === 'undefined' || !look) return null;
+  const k = JSON.stringify(look); if (faces.has(k)) return faces.get(k);
+  // o boneco usa as cores do tema (var(--skin-3)...): numa imagem elas não existem, então entram as cores de verdade
+  const css = getComputedStyle(document.documentElement);
+  let svg = avatarSVG(look, {}).replace(/var\((--[\w-]+)\)/g, (m, v) => css.getPropertyValue(v).trim() || '#999');
+  if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  faces.set(k, img); return img;
+}
+const mix = (hex, to, a) => { const n = parseInt(hex.slice(1), 16), t = to ? 255 : 0, ch = v => Math.round(v + (t - v) * a); return `rgb(${ch(n >> 16 & 255)},${ch(n >> 8 & 255)},${ch(n & 255)})`; };
+const shade = (c, hex, y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, mix(hex, 1, 0.3)); g.addColorStop(1, mix(hex, 0, 0.35)); return g; };
+function wheel(c, x, y, r, rim = '#9ca3af') {
+  c.fillStyle = '#111827'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.strokeStyle = '#374151'; c.lineWidth = Math.max(1, r / 5); c.beginPath(); c.arc(x, y, r - r / 6, 0, 7); c.stroke();
+  c.fillStyle = rim; c.beginPath(); c.arc(x, y, r * 0.5, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { const a = i * 1.2566; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); c.stroke(); }
+  c.fillStyle = '#e5e7eb'; c.beginPath(); c.arc(x, y, r * 0.14, 0, 7); c.fill();
+}
+// cabeça do piloto num círculo (sem imagem pronta: bolinha com a cor da pele)
+function pilot(c, x, y, r, img) {
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip();
+  if (img?.complete && img.naturalWidth) c.drawImage(img, x - r * 1.5, y - r * 1.25, r * 3, r * 3.4);
+  else { c.fillStyle = '#d4a373'; c.fill(); }
+  c.restore(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
+}
+// corpo do veículo virado para a direita, chão em y = 0 (cabe em x -30..32, y -48..0)
+function body(c, veh, img) {
+  const col = VEH[veh].col; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
+  if (veh === 'trator') {
+    c.fillStyle = shade(c, col, -26, -10); c.beginPath(); c.roundRect(-4, -26, 26, 14, [3, 6, 3, 3]); c.fill(); c.stroke();   // capô
+    c.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 4; i++) c.fillRect(8 + i * 3.4, -23, 1.6, 8);   // grade
+    c.fillStyle = '#4b5563'; c.fillRect(13, -36, 3, 11); c.fillStyle = '#1f2937'; c.fillRect(12, -38, 5, 3);   // escapamento
+    c.fillStyle = shade(c, col, -46, -12); c.beginPath(); c.roundRect(-22, -44, 20, 32, 3); c.fill(); c.stroke();   // cabine
+    c.fillStyle = 'rgba(186,230,253,.55)'; c.beginPath(); c.roundRect(-19, -41, 14, 14, 2); c.fill();
+    pilot(c, -12, -34, 6.5, img);
+    c.fillStyle = '#111827'; c.fillRect(-24, -47, 24, 4);   // teto
+    wheel(c, -12, -13, 13, '#f59e0b'); wheel(c, 16, -8, 8, '#f59e0b');
+  } else if (veh === 'jipe') {
+    c.fillStyle = '#1f2937'; c.beginPath(); c.arc(-27, -18, 7, 0, 7); c.fill();   // estepe
+    c.fillStyle = shade(c, col, -28, -8); c.beginPath(); c.moveTo(-25, -10); c.lineTo(-25, -24); c.lineTo(4, -24); c.lineTo(10, -20); c.lineTo(26, -18); c.lineTo(27, -10); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#111827'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-18, -24); c.lineTo(-16, -40); c.lineTo(2, -40); c.lineTo(4, -24); c.stroke();   // santantônio
+    c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
+    pilot(c, -7, -31, 6.5, img);
+    c.fillStyle = 'rgba(186,230,253,.6)'; c.beginPath(); c.moveTo(4, -24); c.lineTo(8, -34); c.lineTo(10, -34); c.lineTo(8, -24); c.fill();   // para-brisa
+    c.fillStyle = '#fff'; c.font = 'bold 9px sans-serif'; c.fillText('★', -16, -13);
+    c.fillStyle = '#fde68a'; c.beginPath(); c.arc(25, -16, 2.2, 0, 7); c.fill();   // farol
+    wheel(c, -14, -8, 8.5); wheel(c, 16, -8, 8.5);
+  } else if (veh === 'blindado') {
+    c.fillStyle = '#1f2937'; c.beginPath(); c.roundRect(-28, -13, 56, 13, 6.5); c.fill(); c.stroke();   // esteira
+    for (let i = -22; i <= 22; i += 9) wheel(c, i, -6.5, 4.6, '#6b7280');
+    c.fillStyle = shade(c, col, -28, -12); c.beginPath(); c.moveTo(-26, -13); c.lineTo(-20, -27); c.lineTo(20, -27); c.lineTo(28, -13); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(0,0,0,.2)'; for (let i = -14; i <= 14; i += 7) { c.beginPath(); c.arc(i, -20, 1.3, 0, 7); c.fill(); }   // rebites
+    c.fillStyle = shade(c, col, -40, -26); c.beginPath(); c.ellipse(0, -28, 14, 11, 0, Math.PI, 0); c.fill(); c.stroke();   // torre
+    pilot(c, -2, -42, 6.5, img);
+    c.fillStyle = '#374151'; c.beginPath(); c.ellipse(-2, -36, 9, 3, 0, 0, 7); c.fill();   // escotilha
+  } else {
+    c.fillStyle = '#a16207'; c.beginPath(); c.roundRect(14, -20, 18, 14, 3); c.fill(); c.stroke();   // plataforma de corte
+    c.strokeStyle = '#78350f'; c.lineWidth = 1.4; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(16 + i * 3.5, -20); c.lineTo(16 + i * 3.5, -6); c.stroke(); }
+    c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
+    c.fillStyle = shade(c, col, -36, -10); c.beginPath(); c.roundRect(-26, -36, 40, 26, 4); c.fill(); c.stroke();   // corpo
+    c.fillStyle = '#4b5563'; c.beginPath(); c.moveTo(-22, -36); c.lineTo(-30, -46); c.lineTo(-27, -48); c.lineTo(-18, -36); c.fill();   // tubo de descarga
+    c.fillStyle = shade(c, col, -50, -34); c.beginPath(); c.roundRect(0, -50, 16, 16, 3); c.fill(); c.stroke();   // cabine
+    c.fillStyle = 'rgba(186,230,253,.55)'; c.fillRect(3, -47, 11, 10);
+    pilot(c, 8, -42, 5.5, img);
+    c.fillStyle = '#111827'; c.fillRect(-22, -22, 30, 2);   // faixa
+    wheel(c, 6, -11, 11, '#facc15'); wheel(c, -18, -7, 7, '#facc15');
+  }
+}
+// retrato do veículo com o piloto (cartões do lobby e das salas)
+const pics = new Map();
+export function vehPic(veh, look) {
+  if (typeof document === 'undefined') return '';
+  const k = veh + JSON.stringify(look || {}); if (pics.has(k)) return pics.get(k);
+  const img = face(look), make = () => {
+    const c = document.createElement('canvas'); c.width = 170; c.height = 118; const x = c.getContext('2d');
+    x.translate(82, 110); x.scale(1.85, 1.85);
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(0, 0, 30, 3.5, 0, 0, 7); x.fill();
+    x.save(); x.translate(4, -24); x.rotate(-0.6); x.fillStyle = '#1f2937'; x.fillRect(0, -2.5, 26, 5); x.fillStyle = '#9ca3af'; x.fillRect(22, -3.5, 6, 7); x.restore();
+    body(x, veh, img); return c.toDataURL();
+  };
+  let url = make(); pics.set(k, url);
+  if (img && !img.complete) img.onload = () => { pics.set(k, make()); paintOnline(); paintRoom(); };
+  return url;
+}
 function drawVeh(t) {
-  const V = VEH[t.veh];
   ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.tilt);
   if (t.flash > 0) ctx.filter = 'brightness(2)';
   ctx.scale(t.dir, 1);
-  ctx.save(); ctx.translate(0, -18); ctx.rotate(-t.ang * Math.PI / 180 - t.tilt * t.dir);   // canhão no ângulo do mundo, como sai o tiro
-  ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -3, 24, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(20, -4, 5, 8); ctx.restore();
-  ctx.fillStyle = V.col; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
-  if (t.veh === 'trator') {
-    ctx.beginPath(); ctx.roundRect(-16, -22, 30, 14, 3); ctx.fill(); ctx.stroke(); ctx.fillRect(-14, -32, 12, 11); ctx.fillStyle = '#bae6fd'; ctx.fillRect(-12, -30, 8, 6);
-    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-9, -9, 10, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(11, -5, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(-9, -9, 4, 0, 7); ctx.arc(11, -5, 2.5, 0, 7); ctx.fill();
-    ctx.fillStyle = '#374151'; ctx.fillRect(6, -30, 3, 9);
-  } else if (t.veh === 'jipe') {
-    ctx.beginPath(); ctx.roundRect(-18, -20, 36, 12, 4); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, -20); ctx.lineTo(-4, -28); ctx.lineTo(8, -28); ctx.lineTo(10, -20); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#111'; for (const wx of [-11, 11]) { ctx.beginPath(); ctx.arc(wx, -6, 6, 0, 7); ctx.fill(); } ctx.fillStyle = '#d6d3d1'; for (const wx of [-11, 11]) { ctx.beginPath(); ctx.arc(wx, -6, 2, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 7px sans-serif'; ctx.fillText('★', -15, -11);
-  } else if (t.veh === 'blindado') {
-    ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.roundRect(-20, -11, 40, 11, 5); ctx.fill(); ctx.fillStyle = '#4b5563'; for (let i = -16; i <= 16; i += 8) { ctx.beginPath(); ctx.arc(i, -5.5, 3.5, 0, 7); ctx.fill(); }
-    ctx.fillStyle = V.col; ctx.beginPath(); ctx.moveTo(-18, -11); ctx.lineTo(-14, -20); ctx.lineTo(16, -20); ctx.lineTo(19, -11); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-8, -28, 16, 9, 4); ctx.fill(); ctx.stroke();
-  } else {
-    ctx.beginPath(); ctx.roundRect(-18, -24, 32, 16, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#bae6fd'; ctx.fillRect(-14, -32, 10, 9); ctx.strokeRect(-14, -32, 10, 9);
-    ctx.fillStyle = '#a16207'; ctx.fillRect(12, -14, 10, 6); for (let i = 0; i < 4; i++) ctx.fillRect(13 + i * 2.6, -16, 1.4, 10);
-    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-8, -8, 8, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(8, -6, 6, 0, 7); ctx.fill();
-  }
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, 1, 28, 3, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(4, -24); ctx.rotate(-t.ang * Math.PI / 180 - t.tilt * t.dir);   // canhão no ângulo do mundo, como sai o tiro
+  ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -3, 27, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(23, -4, 6, 8); ctx.restore();
+  body(ctx, t.veh, t.img);
   ctx.restore();
-  // nome e vida
+  // nome e vida em cima do veículo
   const bw = 74, f = t.hp / t.max;
-  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(t.x - bw / 2 - 1, t.y - 54, bw + 2, 10);
-  ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(t.x - bw / 2, t.y - 53, bw * f, 8);
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(t.x - bw / 2 - 1, t.y - 64, bw + 2, 10);
+  ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(t.x - bw / 2, t.y - 63, bw * f, 8);
   ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = t !== M.t[M.me] ? '#fecaca' : '#bbf7d0';
-  ctx.fillText(t.name.slice(0, 16), t.x, t.y - 60);
-  if (M.t[M.turn] === t && !M.over) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(t.x - 6, t.y - 96); ctx.lineTo(t.x + 6, t.y - 96); ctx.lineTo(t.x, t.y - 86); ctx.fill(); }
+  ctx.fillText(t.name.slice(0, 16), t.x, t.y - 70);
+  if (M.t[M.turn] === t && !M.over) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(t.x - 7, t.y - 104); ctx.lineTo(t.x + 7, t.y - 104); ctx.lineTo(t.x, t.y - 94); ctx.fill(); }
+}
+// cenário de fundo de cada mapa: desenhado uma vez por partida
+let bgc = null;
+function buildBg(m) {
+  bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H; const c = bgc.getContext('2d'), R = seeded(7);
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, m.sky[0]); g.addColorStop(0.62, m.sky[1]); g.addColorStop(1, m.sky[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  if (m.deco === 'night') {
+    for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(255,255,255,${0.3 + R() * 0.7})`; c.fillRect(R() * W, R() * H * 0.55, R() < 0.1 ? 2.5 : 1.5, R() < 0.1 ? 2.5 : 1.5); }
+    c.fillStyle = '#f8fafc'; c.shadowColor = '#e2e8f0'; c.shadowBlur = 40; c.beginPath(); c.arc(W * 0.78, 170, 46, 0, 7); c.fill(); c.shadowBlur = 0;
+    c.fillStyle = m.sky[0]; c.beginPath(); c.arc(W * 0.78 + 18, 160, 42, 0, 7); c.fill();
+  } else {
+    c.fillStyle = m.sun || '#fde68a'; c.shadowColor = m.sun || '#fde68a'; c.shadowBlur = 60; c.globalAlpha = 0.9; c.beginPath(); c.arc(W * 0.72, m.deco === 'farm' ? 400 : 190, 70, 0, 7); c.fill(); c.shadowBlur = 0; c.globalAlpha = 1;
+    c.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 6; i++) { const x = R() * W, y = 90 + R() * 200, s = 40 + R() * 50; c.beginPath(); c.ellipse(x, y, s * 1.8, s * 0.45, 0, 0, 7); c.ellipse(x + s, y - s * 0.25, s, s * 0.5, 0, 0, 7); c.fill(); }
+  }
+  // morros ao longe (duas camadas)
+  for (const [a, base, amp, f] of [[0.35, 0.5, 70, 0.003], [0.6, 0.58, 45, 0.006]]) {
+    c.globalAlpha = a; c.fillStyle = m.hill; c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W; x += 16) c.lineTo(x, H * base + amp * Math.sin(x * f + base * 9) + amp * 0.4 * Math.sin(x * f * 3.1));
+    c.lineTo(W, H); c.fill();
+  }
+  c.globalAlpha = 0.55; c.fillStyle = m.hill;
+  const sil = (fn) => { c.beginPath(); fn(); c.fill(); };
+  if (m.deco === 'farm') {   // silos, celeiro e cata-vento
+    for (const [x, h] of [[220, 160], [262, 130]]) sil(() => { c.rect(x, H * 0.5 - h, 34, h); c.ellipse(x + 17, H * 0.5 - h, 17, 12, 0, Math.PI, 0); });
+    sil(() => { c.moveTo(1180, H * 0.53); c.lineTo(1180, H * 0.45); c.lineTo(1230, H * 0.4); c.lineTo(1280, H * 0.45); c.lineTo(1280, H * 0.53); });
+    sil(() => { c.rect(1400, H * 0.36, 6, H * 0.18); }); c.strokeStyle = m.hill; c.lineWidth = 5; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; c.beginPath(); c.moveTo(1403, H * 0.36); c.lineTo(1403 + Math.cos(a) * 46, H * 0.36 + Math.sin(a) * 46); c.stroke(); }
+  } else if (m.deco === 'mine') {   // escavadeira e torre de mina
+    sil(() => { c.rect(300, H * 0.3, 14, H * 0.25); c.moveTo(270, H * 0.3); c.lineTo(345, H * 0.3); c.lineTo(307, H * 0.22); });
+    sil(() => { c.rect(1150, H * 0.47, 120, 36); c.moveTo(1240, H * 0.47); c.lineTo(1330, H * 0.33); c.lineTo(1345, H * 0.35); c.lineTo(1262, H * 0.47); c.rect(1325, H * 0.33, 34, 34); });
+  } else if (m.deco === 'mountain') {   // picos com neve
+    for (const [x, h, w2] of [[260, 300, 260], [620, 360, 300], [1250, 330, 280]]) { c.globalAlpha = 0.85; c.fillStyle = mix(m.hill, 0, 0.25); sil(() => { c.moveTo(x - w2, H * 0.6); c.lineTo(x, H * 0.6 - h); c.lineTo(x + w2, H * 0.6); }); c.globalAlpha = 0.7; c.fillStyle = '#f1f5f9'; sil(() => { c.moveTo(x - 50, H * 0.6 - h + 60); c.lineTo(x, H * 0.6 - h); c.lineTo(x + 50, H * 0.6 - h + 60); }); c.fillStyle = m.hill; }
+  } else if (m.deco === 'city') {   // prédios com janelas acesas
+    for (let x = 0; x < W; x += 52 + R() * 40) { const w2 = 40 + R() * 46, h = 120 + R() * 260; c.globalAlpha = 0.75; c.fillStyle = m.hill; c.fillRect(x, H * 0.6 - h, w2, h);
+      c.globalAlpha = 0.6; c.fillStyle = '#fde68a'; for (let y = H * 0.6 - h + 12; y < H * 0.6 - 10; y += 16) for (let xx = x + 6; xx < x + w2 - 8; xx += 12) if (R() < 0.35) c.fillRect(xx, y, 5, 7); }
+  } else if (m.deco === 'night') {   // salinas: montes de sal
+    for (let i = 0; i < 7; i++) { const x = 120 + i * 220, h = 40 + R() * 50; c.globalAlpha = 0.45; c.fillStyle = '#cbd5e1'; sil(() => { c.moveTo(x - 60, H * 0.56); c.lineTo(x, H * 0.56 - h); c.lineTo(x + 60, H * 0.56); }); }
+  }
+  c.globalAlpha = 1;
 }
 function draw() {
   const k = cv._k || 1, m = M.map;
   ctx.setTransform(k, 0, 0, k, 0, 0);
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, m.sky[0]); g.addColorStop(0.6, m.sky[1]); g.addColorStop(1, m.sky[2]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = m.hill; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(0, H);
-  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H * 0.5 + 60 * Math.sin(x * 0.004 + 1) + 30 * Math.sin(x * 0.013)); ctx.lineTo(W, H); ctx.fill(); ctx.globalAlpha = 1;
+  if (bgc) ctx.drawImage(bgc, 0, 0); else { ctx.fillStyle = m.sky[1]; ctx.fillRect(0, 0, W, H); }
   if (M.shake) ctx.translate(rnd(-M.shake, M.shake), rnd(-M.shake, M.shake));
   ctx.drawImage(terr, 0, 0);
   for (const t of M.t) if (!t.dead) drawVeh(t);
@@ -363,12 +472,13 @@ function draw() {
 }
 // placa de jogador: nome, veículo, vida em número e barra, especial; brilha na vez dele
 function plate(p, x, turn, mine) {
+  ctx.textAlign = 'left';
   const w = 380, h = 96, V = VEH[p.veh], f = Math.max(0, p.hp / p.max);
   ctx.fillStyle = 'rgba(2,6,23,.78)'; ctx.beginPath(); ctx.roundRect(x, 14, w, h, 16); ctx.fill();
   ctx.strokeStyle = turn ? '#fde047' : mine ? 'rgba(74,222,128,.45)' : 'rgba(248,113,113,.45)'; ctx.lineWidth = turn ? 4 : 2; ctx.stroke();
-  ctx.fillStyle = V.col; ctx.beginPath(); ctx.arc(x + 46, 62, 30, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(x + 46, 62, 30, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = '900 26px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText((p.name[0] || '?').toUpperCase(), x + 46, 72); ctx.textAlign = 'left';
+  ctx.fillStyle = V.col; ctx.beginPath(); ctx.arc(x + 46, 62, 32, 0, 7); ctx.fill();
+  pilot(ctx, x + 46, 62, 29, p.img);
+  ctx.strokeStyle = V.col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 46, 62, 31, 0, 7); ctx.stroke();
   ctx.fillStyle = mine ? '#bbf7d0' : '#fecaca'; ctx.font = '900 21px system-ui, sans-serif'; ctx.fillText(p.name.slice(0, 16) + (mine ? '  (você)' : ''), x + 88, 42);
   ctx.fillStyle = '#94a3b8'; ctx.font = '700 14px system-ui, sans-serif'; ctx.fillText(V.label + (turn ? '  · na vez' : ''), x + 88, 62);
   ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 88, 72, 230, 14);
@@ -445,25 +555,27 @@ const bars = V => { const dmg = Math.max(...V.shots.map(S => S.dmg * (S.kind ===
 export function render() {
   const el = $('#ar-lobby'); if (!el || M) return;
   if (!lobbyP && visible()) openLobby().then(paintOnline);
+  if (room) { el.innerHTML = roomHTML(); return; }
   const s = G.S, a = ensure(s), on = pick.mode === 'online';
   el.innerHTML = `<header class="ar-hero">
-      <div class="ar-me">${ava(myName(), 'ar-ava--lg')}<div><b>${esc(myName())}</b><small>nível ${int(s.level || 1)} · ${int(a.w)}V ${int(a.l)}D · ${pct(a.w, a.l)}% de vitórias</small>
+      <div class="ar-me"><span class="ar-me__pic"><img src="${vehPic(pick.veh, G.S.avatar)}" alt=""></span><div><b>${esc(myName())}</b><small>nível ${int(s.level || 1)} · ${int(a.w)}V ${int(a.l)}D · ${pct(a.w, a.l)}% de vitórias</small>
         <small>online: <b>${int(a.ow || 0)}V ${int(a.ol || 0)}D</b> · ganhou <b class="good">${brl(a.earned)}</b> no total</small></div></div>
-      <div class="ar-live"><span class="ar-dot"></span><b id="ar-count">${lobby ? peers.size + 1 : '…'}</b> na sala agora</div>
+      <div class="ar-live"><span class="ar-dot"></span><b id="ar-count">${lobby ? peers.size + 1 : '…'}</b> online na artilharia</div>
     </header>
     <div class="ar-modes" role="tablist">
-      <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>contra jogadores de verdade</small></button>
+      <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>salas, partida rápida e desafios</small></button>
       <button role="tab" class="ar-mode${on ? '' : ' is-on'}" aria-selected="${!on}" data-ar="mode" data-id="bots">🤖 contra bots<small>treino e arenas com aposta</small></button>
     </div>
-    <section class="ar-sec"><h3 class="ar-h">seu veículo</h3>
-      <div class="ar-vehs">${Object.entries(VEH).map(([k, V]) => `<button class="ar-veh${pick.veh === k ? ' is-on' : ''}" data-ar="veh" data-id="${k}" style="--c:${V.col}">
-        <span class="ar-veh__top"><i class="ar-veh__ico"></i><b>${esc(V.label)}</b></span><small class="muted">${esc(V.txt)}</small>
-        <span class="ar-bars">${bars(V).map(([n, v]) => `<span><em>${n}</em><i><u style="width:${Math.round(Math.min(1, v) * 100)}%"></u></i></span>`).join('')}</span>
-        <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)} <small>${S.kind === 'triple' ? `3×${S.dmg}` : S.kind === 'five' ? `5×${S.dmg}` : S.dmg}</small></em>`).join('')}</span></button>`).join('')}</div></section>
-    ${on ? `<section class="ar-sec">
-      <div class="ar-quick" id="ar-quick">${quickHTML()}</div>
-      <h3 class="ar-h">jogadores na sala <small class="muted">desafie quem estiver livre · vitória paga ${brl(ARENAS.online.prize)} (${Math.max(0, FREE_WINS - (a.onl || 0))} prêmios hoje)</small></h3>
-      <div id="ar-online">${onlineHTML()}</div></section>`
+    <section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>
+    ${on ? `<div class="ar-lob">
+      <section class="ar-lob__main">
+        <div class="ar-quick" id="ar-quick">${quickHTML()}</div>
+        <div class="ar-rhead"><h3 class="ar-h">salas abertas</h3><button class="btn btn--gold btn--sm" data-ar="room-new">＋ criar sala</button></div>
+        <div id="ar-rooms">${roomsHTML()}</div>
+      </section>
+      <aside class="ar-lob__side"><h3 class="ar-h">jogadores online</h3><div id="ar-online">${onlineHTML()}</div>
+        <p class="muted small">Vitória online paga ${brl(ARENAS.online.prize)} (${Math.max(0, FREE_WINS - (a.onl || 0))} prêmios hoje).</p></aside>
+    </div>`
     : `<section class="ar-sec"><h3 class="ar-h">arena</h3>
       <div class="ar-arenas">${Object.entries(ARENAS).filter(([, A]) => !A.online).map(([k, A]) => { const e = canEnter(s, k); return `<button class="ar-arena${pick.arena === k ? ' is-on' : ''}" data-ar="arena" data-id="${k}" ${e && A.entry ? 'aria-disabled="true"' : ''}>
         <b>${esc(A.label)}</b><span class="ar-arena__in">${A.entry ? `entrada ${brl(A.entry)}` : 'grátis'}</span><span class="good">${A.entry ? `vitória paga ${brl(A.entry * A.pay)}` : `vitória: ${brl(A.prize)} (${Math.max(0, FREE_WINS - a.free)} hoje)`}</span>
@@ -471,6 +583,13 @@ export function render() {
       <div class="ar-stats"><span>lucro hoje <b class="${a.net >= 0 ? 'good' : 'bad'}">${brl(a.net)}</b> <small class="muted">(teto ${brl(DAY_CAP)})</small></span><span><b>${a.paid}/${DAY_PAID}</b> partidas pagas hoje</span></div>
       <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : 'treinar'}</button></section>`}
     <p class="muted small ar-keys">⌨️ ← → anda · ↑ ↓ ângulo · segure ESPAÇO e solte para atirar · 1, 2, 3 trocam o tiro · no celular, botões embaixo do campo. Sair no meio conta como derrota.</p>`;
+}
+function vehsHTML() {
+  return `<div class="ar-vehs">${Object.entries(VEH).map(([k, V]) => `<button class="ar-veh${pick.veh === k ? ' is-on' : ''}" data-ar="veh" data-id="${k}" style="--c:${V.col}">
+    <span class="ar-veh__pic"><img src="${vehPic(k, G.S.avatar)}" alt=""></span>
+    <span class="ar-veh__top"><b>${esc(V.label)}</b><small class="muted">${esc(V.txt)}</small></span>
+    <span class="ar-bars">${bars(V).map(([n, v]) => `<span><em>${n}</em><i><u style="width:${Math.round(Math.min(1, v) * 100)}%"></u></i></span>`).join('')}</span>
+    <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)} <small>${S.kind === 'triple' ? `3×${S.dmg}` : S.kind === 'five' ? `5×${S.dmg}` : S.dmg}</small></em>`).join('')}</span></button>`).join('')}</div>`;
 }
 function fsToggle() {
   const el = $('#ar-stage');
@@ -511,7 +630,13 @@ document.addEventListener('click', e => {
   else if (a === 'quick-x') { quickStop(); }
   else if (a === 'rematch') rematch();
   else if (a === 'emo' && M?.room && !M.over) { emote(M.me, b.dataset.e); send({ k: 'emo', e: b.dataset.e }); }
-  else if (a === 'veh') { pick.veh = id; render(); lobby?.hi.send(hello()); }
+  else if (a === 'veh') { pick.veh = id; if (room) roomSet({ veh: id }); else render(); lobby?.hi.send(hello()); }
+  else if (a === 'room-new') roomNew();
+  else if (a === 'room-join') roomJoin(id);
+  else if (a === 'room-leave') roomLeave();
+  else if (a === 'room-ready') { const me = isHost() ? room?.h : room?.g; if (me) roomSet({ ready: !me.ready }); }
+  else if (a === 'room-map' && isHost()) { room.map = id; pushRoom(); lobby?.hi.send(hello()); }
+  else if (a === 'room-go') roomGo();
   else if (a === 'go') start(pick.arena, pick.veh);
   else if (a === 'again') { M = null; start(pick.arena, pick.veh); if (!M) { show(false); render(); } }
   else if (a === 'leave') leave();
@@ -522,21 +647,27 @@ document.addEventListener('click', e => {
   else if (a === 'shot' && myTurn()) { const i = +id, me = M.t[M.me]; if (i < 2 || me.ss >= 100) me.shot = i; }
 });
 
-// ---------- duelo online: sala de espera (quem está nesta tela), partida rápida, convites e a partida ----------
+// ---------- duelo online: sala de espera (quem está nesta tela), salas, partida rápida, convites e a partida ----------
+// Tudo passa pelo canal art-lobby (net.js). Sala: quem cria é o dono e manda no estado (vagas, pronto, mapa); o outro só pede.
 const peers = new Map(), invites = new Map(), sentInv = new Map();
-let lobby = null, lobbyP = null, quick = 0, inviteTick = 0;
+let lobby = null, lobbyP = null, quick = 0, inviteTick = 0, room = null;
 function send(d) { try { M?.room?.g?.send(d); } catch {} }
-const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, busy: !!M && !M.over, q: !!quick && !M, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now() }; };
+const meSeat = () => ({ name: myName(), veh: pick.veh, look: G.S.avatar, lv: G.S.level || 1 });
+const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, look: G.S.avatar, busy: !!M && !M.over, q: !!quick && !M, inRoom: !!room, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now(),
+  room: room && room.host === lobby?.selfId && !M ? { id: room.id, name: room.name, map: room.map, n: room.g ? 2 : 1, h: room.h.name } : null }; };
 const EMO = ['👍', '😂', '😮', '😡', 'boa!', 'gg'];
 function emote(seat, e) { if (!M || !EMO.includes(e)) return; const t = M.t[seat]; t.emo = e; t.emoT = 2.6; }
+const isHost = () => room && lobby && room.host === lobby.selfId;
+const other = () => (room ? (isHost() ? room.g?.id : room.host) : null);
 function openLobby() {
   lobbyP ??= (async () => {
     const { openTableRoom } = await import('./net.js');
     const r = await openTableRoom(/^(localhost|127\.)/.test(location.hostname) ? 'art-lobby-dev' : 'art-lobby'); if (!r) return null;   // teste no computador não cai na sala de verdade
-    const hi = r.room.makeAction('hi'), inv = r.room.makeAction('inv'), acc = r.room.makeAction('acc'), no = r.room.makeAction('no');
+    const A = n => r.room.makeAction(n);
+    const hi = A('hi'), inv = A('inv'), acc = A('acc'), no = A('no'), rj = A('rj'), rs = A('rs'), rset = A('rset'), rchat = A('rchat'), rbye = A('rbye'), rgo = A('rgo');
     hi.onMessage = (d, { peerId }) => { if (!d?.name) return; peers.set(peerId, { ...d, seen: Date.now() }); paintOnline(); quickTry(); };
     inv.onMessage = (d, { peerId }) => {
-      if (!d?.id || (M && !M.over)) return no.send({ id: d?.id, why: 'jogando' }, { target: peerId });
+      if (!d?.id || (M && !M.over) || room) return no.send({ id: d?.id, why: 'jogando' }, { target: peerId });
       invites.set(peerId, { ...d, at: Date.now() });
       if (d.auto && quick) return accept(peerId);   // partida rápida dos dois lados: entra direto
       if (M?.over) paintRematch(); else { paintOnline(); say(`⚔️ ${d.name} te desafiou na artilharia!`); sfx.tick?.(0.7); }
@@ -545,17 +676,140 @@ function openLobby() {
     acc.onMessage = (d, { peerId }) => {
       const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id || (M && !M.over)) return;
       sentInv.clear(); quick = 0;
-      match(mine.id, mine.seed, 0, [{ name: myName(), veh: mine.veh }, { name: d.name, veh: d.veh }], peerId);
+      match(mine.id, mine.seed, 0, [{ ...meSeat(), veh: mine.veh }, { name: d.name, veh: d.veh, look: d.look }], peerId);
     };
-    no.onMessage = (d, { peerId }) => { const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id) return; sentInv.delete(peerId); paintOnline(); if (!mine.auto) say(d.why === 'jogando' ? 'Esse jogador está numa partida agora.' : 'Desafio recusado.'); };
+    no.onMessage = (d, { peerId }) => {
+      if (d?.why === 'cheia' || d?.why === 'fechada') { joining = null; paintOnline(); return say(d.why === 'cheia' ? 'Essa sala acabou de encher.' : 'Essa sala fechou.'); }
+      const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id) return; sentInv.delete(peerId); paintOnline(); if (!mine.auto) say(d.why === 'jogando' ? 'Esse jogador está numa partida agora.' : 'Desafio recusado.');
+    };
+    // salas: o dono recebe os pedidos e manda o estado inteiro (rs) para o convidado
+    rj.onMessage = (d, { peerId }) => {
+      if (!isHost() || room.id !== d?.rid) return no.send({ why: 'fechada' }, { target: peerId });
+      if (room.g && room.g.id !== peerId) return no.send({ why: 'cheia' }, { target: peerId });
+      room.g = { id: peerId, name: String(d.name || '?').slice(0, 18), veh: VEH[d.veh] ? d.veh : 'trator', look: d.look, lv: d.lv || 1, ready: false };
+      room.h.ready = false; chatSys(`${room.g.name} entrou na sala.`); pushRoom(); hi.send(hello()); sfx.tick?.(0.6);
+    };
+    rs.onMessage = (d, { peerId }) => {
+      if (!d?.id || (room && room.id !== d.id) || (!room && joining !== d.id)) return;
+      const chat = room?.chat || []; joining = null;
+      room = { ...d, host: peerId, chat }; paintRoom(true);
+    };
+    rset.onMessage = (d, { peerId }) => { if (!isHost() || room.g?.id !== peerId) return; if (VEH[d.veh]) room.g.veh = d.veh; room.g.ready = !!d.ready; pushRoom(); };
+    rchat.onMessage = (d, { peerId }) => { if (!room || other() !== peerId || !d?.t) return; room.chat.push({ n: d.n, t: String(d.t).slice(0, 140) }); room.chat = room.chat.slice(-40); paintRoom(); };
+    rbye.onMessage = (d, { peerId }) => {
+      if (!room) return;
+      if (isHost() && room.g?.id === peerId) { chatSys(`${room.g.name} saiu da sala.`); room.g = null; room.h.ready = false; pushRoom(); hi.send(hello()); }
+      else if (!isHost() && room.host === peerId) { room = null; say('O dono fechou a sala.'); render(); }
+    };
+    rgo.onMessage = (d, { peerId }) => {
+      if (!room || isHost() || room.host !== peerId || !d?.id) return;
+      const h = room.h, g = room.g; room = null;
+      match(d.id, d.seed, 1, [{ name: h.name, veh: h.veh, look: h.look }, { ...meSeat() }], peerId, d.map);
+    };
     r.room.onPeerJoin = id => hi.send(hello(), { target: id });
-    r.room.onPeerLeave = id => { peers.delete(id); invites.delete(id); sentInv.delete(id); paintOnline(); };
+    r.room.onPeerLeave = id => {
+      peers.delete(id); invites.delete(id); sentInv.delete(id);
+      if (room && isHost() && room.g?.id === id) { chatSys(`${room.g.name} caiu.`); room.g = null; room.h.ready = false; pushRoom(); }
+      else if (room && !isHost() && room.host === id) { room = null; say('O dono da sala caiu.'); render(); }
+      paintOnline();
+    };
     setInterval(() => { hi.send(hello()); const old = Date.now() - 16000; for (const [k, p] of peers) if (p.seen < old) peers.delete(k); paintOnline(); quickTry(); }, 5000);
     hi.send(hello());
-    return (lobby = { ...r, hi, inv, acc, no });
+    return (lobby = { ...r, hi, inv, acc, no, rj, rs, rset, rchat, rbye, rgo });
   })().catch(() => null);
   return lobbyP;
 }
+let joining = null;
+// ---------- salas ----------
+const MAP_KEYS = () => Object.keys(MAPS);
+function mapThumb(k) { const m = MAPS[k] || MAPS.canavial; return `background:linear-gradient(180deg, ${m.sky[0]}, ${m.sky[1]} 55%, ${m.sky[2]} 70%, rgb(${m.dirt.join(',')}) 71%, rgb(${m.dirt.map(v => v * 0.6 | 0).join(',')}))`; }
+function roomsHTML() {
+  if (!lobby) return '<p class="ar-empty">conectando…</p>';
+  const list = [...peers].filter(([, p]) => p.room);
+  if (!list.length) return '<p class="ar-empty">Nenhuma sala aberta. Crie a sua: quem estiver online vê na hora e entra com um toque.</p>';
+  return `<div class="ar-rooms">${list.map(([id, p]) => { const full = p.room.n >= 2 || p.busy; return `<div class="ar-room${full ? ' is-full' : ''}">
+    <span class="ar-room__map" style="${mapThumb(p.room.map)}"><small>${esc(MAPS[p.room.map]?.label || 'mapa aleatório')}</small></span>
+    <div class="ar-room__info"><b>${esc(p.room.name)}</b><small>dono: ${esc(p.room.h)} · nível ${int(p.lv || 1)}</small><span class="ar-room__slots"><i class="on"></i><i class="${p.room.n >= 2 ? 'on' : ''}"></i> ${p.room.n}/2</span></div>
+    ${full ? '<span class="ar-wait">cheia</span>' : `<button class="btn btn--gold btn--sm" data-ar="room-join" data-id="${esc(id)}" ${joining ? 'disabled' : ''}>${joining === p.room.id ? 'entrando…' : 'entrar'}</button>`}</div>`; }).join('')}</div>`;
+}
+async function roomNew() {
+  if (!(await openLobby())) return say('sem conexão com a sala online.', true);
+  const nm = (prompt('Nome da sala:', `sala de ${myName()}`) || '').trim().slice(0, 28); if (!nm) return;
+  quickStop();
+  room = { id: Math.random().toString(36).slice(2, 10), name: nm, map: 'aleatorio', host: lobby.selfId, h: { ...meSeat(), ready: false }, g: null, chat: [] };
+  chatSys('Sala criada. Espere alguém entrar, escolha o mapa e aperte começar quando os dois estiverem prontos.');
+  lobby.hi.send(hello()); render();
+}
+function roomJoin(hostId) {
+  const p = peers.get(hostId); if (!p?.room || !lobby) return;
+  quickStop(); joining = p.room.id; paintOnline();
+  lobby.rj.send({ rid: p.room.id, ...meSeat() }, { target: hostId });
+  setTimeout(() => { if (joining === p.room.id) { joining = null; paintOnline(); say('A sala não respondeu.'); } }, 8000);
+}
+function pushRoom() { if (!isHost()) return; const { chat, host, ...st } = room; if (room.g) lobby.rs.send(st, { target: room.g.id }); paintRoom(); }
+function chatSys(t) { if (!room) return; room.chat.push({ sys: true, t }); room.chat = room.chat.slice(-40); }
+function roomLeave() {
+  if (!room) return;
+  const o = other(); if (o) lobby?.rbye.send({ rid: room.id }, { target: o });
+  room = null; lobby?.hi.send(hello()); render();
+}
+function roomSet(patch) {
+  if (!room) return;
+  const mine = isHost() ? room.h : room.g; if (!mine) return;
+  Object.assign(mine, patch);
+  if (isHost()) pushRoom(); else { lobby.rset.send({ ready: mine.ready, veh: mine.veh }, { target: room.host }); paintRoom(); }
+}
+function roomGo() {
+  if (!isHost() || !room.g || !room.g.ready || !room.h.ready) return;
+  const id = Math.random().toString(36).slice(2, 10), seed = (Math.random() * 2 ** 31) | 0, map = room.map === 'aleatorio' ? null : room.map, g = room.g;
+  lobby.rgo.send({ id, seed, map }, { target: g.id });
+  room = null;
+  match(id, seed, 0, [{ ...meSeat() }, { name: g.name, veh: g.veh, look: g.look }], g.id, map);
+}
+function slotHTML(s, mine, hostSlot) {
+  if (!s) return `<div class="ar-slot is-empty"><span class="ar-slot__pic">?</span><b>vaga livre</b><small>esperando adversário…</small></div>`;
+  return `<div class="ar-slot${s.ready ? ' is-ready' : ''}${mine ? ' is-me' : ''}" style="--c:${VEH[s.veh].col}">
+    <span class="ar-slot__badge">${hostSlot ? '👑 dono' : 'convidado'}</span>
+    <span class="ar-slot__pic"><img src="${vehPic(s.veh, s.look)}" alt=""></span>
+    <b>${esc(s.name)}${mine ? ' <small>(você)</small>' : ''}</b><small>nível ${int(s.lv || 1)} · ${esc(VEH[s.veh].label)}</small>
+    <span class="ar-slot__st">${s.ready ? '✔ PRONTO' : 'escolhendo…'}</span></div>`;
+}
+function roomHTML() {
+  const host = isHost(), me = host ? room.h : room.g, both = room.h?.ready && room.g?.ready;
+  return `<div class="ar-roomv">
+    <header class="ar-roomv__top"><div><small class="muted">sala online</small><h3>${esc(room.name)}</h3></div><button class="btn btn--glass btn--sm" data-ar="room-leave">sair da sala</button></header>
+    <div class="ar-roomv__grid">
+      <div class="ar-vs">${slotHTML(room.h, host, true)}<span class="ar-vs__x">VS</span>${slotHTML(room.g, !host && !!room.g, false)}</div>
+      <aside class="ar-roomv__side">
+        <h4>mapa ${host ? '' : '<small class="muted">(o dono escolhe)</small>'}</h4>
+        <div class="ar-maps">${['aleatorio', ...MAP_KEYS()].map(k => `<button class="ar-mapb${room.map === k ? ' is-on' : ''}" ${host ? `data-ar="room-map" data-id="${k}"` : 'disabled'} style="${k === 'aleatorio' ? 'background:linear-gradient(135deg,#334155,#0f172a)' : mapThumb(k)}"><span>${k === 'aleatorio' ? '🎲 aleatório' : esc(MAPS[k].label)}</span></button>`).join('')}</div>
+        <h4>chat da sala</h4>
+        <div class="ar-chat" id="ar-chat">${room.chat.map(c => (c.sys ? `<p class="sys">${esc(c.t)}</p>` : `<p><b>${esc(c.n)}:</b> ${esc(c.t)}</p>`)).join('')}</div>
+        <form class="ar-chatf" data-ar-chat><input class="input" name="t" maxlength="140" placeholder="mensagem…" autocomplete="off"><button class="btn btn--glass btn--sm">enviar</button></form>
+      </aside>
+    </div>
+    <h4 class="ar-h">seu veículo</h4>${vehsHTML()}
+    <div class="ar-roomv__act">
+      <button class="btn ${me?.ready ? 'btn--glass' : 'btn--gold'} btn--lg" data-ar="room-ready">${me?.ready ? 'cancelar pronto' : '✔ estou pronto'}</button>
+      ${host ? `<button class="btn btn--gold btn--lg" data-ar="room-go" ${both ? '' : 'disabled'}>⚔️ começar partida</button><small class="muted">${room.g ? (both ? 'os dois prontos: pode começar!' : 'esperando os dois ficarem prontos') : 'esperando alguém entrar'}</small>` : `<small class="muted">${both ? 'esperando o dono começar…' : 'marque pronto; o dono começa a partida'}</small>`}
+    </div></div>`;
+}
+function paintRoom(force) {
+  if (M && !M.over) return;
+  const el = $('#ar-lobby'); if (!el || (!room && !force)) return;
+  const chat = $('#ar-chat'), typing = document.activeElement?.closest?.('[data-ar-chat]') ? document.activeElement.value : null;
+  el.innerHTML = room ? roomHTML() : el.innerHTML;
+  const c2 = $('#ar-chat'); if (c2) c2.scrollTop = c2.scrollHeight;
+  if (typing !== null) { const i = $('[data-ar-chat] input'); if (i) { i.value = typing; i.focus(); } }
+  void chat;
+}
+document.addEventListener('submit', e => {
+  const f = e.target.closest?.('[data-ar-chat]'); if (!f) return; e.preventDefault();
+  const t = f.t.value.trim().slice(0, 140); if (!t || !room) return;
+  room.chat.push({ n: myName(), t }); room.chat = room.chat.slice(-40);
+  const o = other(); if (o) lobby?.rchat.send({ n: myName(), t }, { target: o });
+  f.t.value = ''; paintRoom();
+});
 // convites vencem em 30 s: um relógio só, que repinta as contagens
 function ensureTick() {
   if (inviteTick) return;
@@ -571,21 +825,22 @@ const left = d => Math.max(0, 30 - Math.floor((Date.now() - d.at) / 1000));
 function quickHTML() {
   if (!quick) return `<div><b>⚡ partida rápida</b><small>entra na fila e começa sozinho com o primeiro jogador que também estiver procurando</small></div><button class="btn btn--gold btn--lg" data-ar="quick" ${lobby ? '' : 'disabled'}>procurar adversário</button>`;
   const secs = Math.floor((Date.now() - quick) / 1000), n = [...peers.values()].filter(p => p.q).length;
-  return `<div><b><span class="ar-spin"></span> procurando adversário… <span class="muted">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span></b><small>${n ? `${n} ${n === 1 ? 'jogador procurando' : 'jogadores procurando'}: conectando…` : 'ninguém mais na fila agora. Você também pode desafiar alguém da lista abaixo.'}</small></div><button class="btn btn--glass" data-ar="quick-x">cancelar</button>`;
+  return `<div><b><span class="ar-spin"></span> procurando adversário… <span class="muted">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span></b><small>${n ? `${n} ${n === 1 ? 'jogador procurando' : 'jogadores procurando'}: conectando…` : 'ninguém mais na fila agora. Você também pode entrar numa sala ou desafiar alguém.'}</small></div><button class="btn btn--glass" data-ar="quick-x">cancelar</button>`;
 }
 function onlineHTML() {
   if (!lobby) return '<p class="ar-empty">conectando à sala…</p>';
   const inc = [...invites].map(([id, d]) => `<div class="ar-inv">${ava(d.name)}<span><b>${esc(d.name)}</b> te desafiou<small>${esc(VEH[d.veh]?.label || '')} · ${left(d)} s para responder</small></span><i class="ar-inv__bar" style="--p:${left(d) / 30}"></i><button class="btn btn--gold btn--sm" data-ar="acc" data-id="${esc(id)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="rej" data-id="${esc(id)}">recusar</button></div>`).join('');
   const list = [...peers].sort(([, x], [, y]) => (x.busy - y.busy) || (y.q - x.q) || x.name.localeCompare(y.name));
-  return inc + (list.length ? `<div class="ar-players">${list.map(([id, p]) => { const st = p.busy ? ['jogando', 'busy'] : p.q ? ['procurando partida', 'q'] : ['disponível', 'ok'], sent = sentInv.get(id);
-    return `<div class="ar-pl">${ava(p.name)}<div class="ar-pl__info"><b>${esc(p.name)}</b><small>nível ${int(p.lv || 1)} · ${int(p.w || 0)}V ${int(p.l || 0)}D online</small><small><span class="ar-st ar-st--${st[1]}">${st[0]}</span> ${esc(VEH[p.veh]?.label || '')}</small></div>
-      ${sent ? `<span class="ar-wait">aguardando… ${left(sent)} s</span>` : `<button class="btn btn--glass btn--sm" data-ar="inv" data-id="${esc(id)}" ${p.busy ? 'disabled' : ''}>⚔️ desafiar</button>`}</div>`; }).join('')}</div>`
-    : '<p class="ar-empty">Ninguém na sala agora. Fique nesta tela ou entre na partida rápida: quem abrir a artilharia aparece aqui na hora.</p>');
+  return inc + (list.length ? `<div class="ar-players">${list.map(([id, p]) => { const st = p.busy ? ['jogando', 'busy'] : p.inRoom ? ['numa sala', 'busy'] : p.q ? ['procurando', 'q'] : ['disponível', 'ok'], sent = sentInv.get(id);
+    return `<div class="ar-pl"><span class="ar-pl__pic"><img src="${vehPic(VEH[p.veh] ? p.veh : 'trator', p.look)}" alt=""></span><div class="ar-pl__info"><b>${esc(p.name)}</b><small>nível ${int(p.lv || 1)} · ${int(p.w || 0)}V ${int(p.l || 0)}D online</small><small><span class="ar-st ar-st--${st[1]}">${st[0]}</span></small></div>
+      ${sent ? `<span class="ar-wait">${left(sent)} s…</span>` : `<button class="btn btn--glass btn--sm" data-ar="inv" data-id="${esc(id)}" ${p.busy || p.inRoom ? 'disabled' : ''} title="desafiar">⚔️</button>`}</div>`; }).join('')}</div>`
+    : '<p class="ar-empty">Só você por aqui agora. Crie uma sala ou entre na partida rápida: quem abrir a artilharia aparece aqui na hora.</p>');
 }
 function paintOnline() {
-  if (M && !M.over) return;
+  if ((M && !M.over) || room) return;
   const el = $('#ar-online'); if (el) el.innerHTML = onlineHTML();
   const q = $('#ar-quick'); if (q) q.innerHTML = quickHTML();
+  const rr = $('#ar-rooms'); if (rr) rr.innerHTML = roomsHTML();
   const c = $('#ar-count'); if (c) c.textContent = lobby ? peers.size + 1 : '…';
 }
 function paintRematch() {
@@ -595,40 +850,40 @@ function paintRematch() {
 }
 async function invite(id, auto = false) {
   const l = await openLobby(); if (!l) return say('sem conexão com a sala online.', true);
-  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, auto, at: Date.now() };
+  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, look: G.S.avatar, auto, at: Date.now() };
   sentInv.set(id, d); l.inv.send(d, { target: id }); paintOnline(); ensureTick();
 }
 function rematch() { if (!M?.peer) return; const p = M.peer; if (invites.has(p)) return accept(p); invite(p); paintRematch(); }
 async function accept(id) {
   const d = invites.get(id), l = await openLobby(); if (!d || !l) return;
   invites.clear(); sentInv.clear(); quick = 0;
-  l.acc.send({ id: d.id, name: myName(), veh: pick.veh }, { target: id });
-  match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh }, { name: myName(), veh: pick.veh }], id);
+  l.acc.send({ id: d.id, name: myName(), veh: pick.veh, look: G.S.avatar }, { target: id });
+  match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh, look: d.look }, { ...meSeat() }], id);
 }
 // partida rápida: quem está na fila chama o outro da fila; só o de id menor chama, para os dois não se chamarem juntos
 function quickGo() { quick = Date.now(); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
 function quickStop() { if (!quick) return; quick = 0; lobby?.hi.send(hello()); paintOnline(); }
 function quickTry() {
-  if (!quick || !lobby || (M && !M.over) || [...sentInv.values()].some(d => d.auto)) return;
-  const other = [...peers].find(([id, p]) => p.q && !p.busy && lobby.selfId < id);
-  if (other) invite(other[0], true);
+  if (!quick || !lobby || (M && !M.over) || room || [...sentInv.values()].some(d => d.auto)) return;
+  const o = [...peers].find(([id, p]) => p.q && !p.busy && lobby.selfId < id);
+  if (o) invite(o[0], true);
 }
-async function match(id, seed, me, seats, peer) {
+async function match(id, seed, me, seats, peer, map = null) {
   const { openTableRoom } = await import('./net.js');
   const r = await openTableRoom(`art-${id}`); if (!r) return say('não deu para abrir a partida online.', true);
-  const g = r.room.makeAction('g'), room = { g, leave: () => r.room.leave() };
+  const g = r.room.makeAction('g'), rm = { g, leave: () => r.room.leave() };
   M = null;
-  begin('online', seed, me, seats, room); M.peer = peer;
+  begin('online', seed, me, seats, rm, map); M.peer = peer;
   show(true); if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
   lobby?.hi.send(hello());
   g.onMessage = d => {
-    if (!M || M.room !== room || M.over) return;
+    if (!M || M.room !== rm || M.over) return;
     if (d?.k === 'bye') { banner('o adversário saiu'); return end(true); }
     if (d?.k === 'emo') return emote(1 - M.me, d.e);
     M.inbox.push(d);
   };
-  r.room.onPeerJoin = () => { if (M?.room === room && M.phase === 'wait') { M.phase = 'aim'; M.left = TURN_S; banner(M.turn === M.me ? 'sua vez!' : `vez de ${M.t[M.turn].name}`); } };
-  r.room.onPeerLeave = () => { if (M?.room === room && !M.over) { banner('o adversário caiu'); setTimeout(() => { if (M?.room === room && !M.over) end(true); }, 8000); } };
+  r.room.onPeerJoin = () => { if (M?.room === rm && M.phase === 'wait') { M.phase = 'aim'; M.left = TURN_S; banner(M.turn === M.me ? 'sua vez!' : `vez de ${M.t[M.turn].name}`); } };
+  r.room.onPeerLeave = () => { if (M?.room === rm && !M.over) { banner('o adversário caiu'); setTimeout(() => { if (M?.room === rm && !M.over) end(true); }, 8000); } };
 }
 // vez do adversário: aplica o que ele mandou (movimento, tiro ou tempo esgotado)
 function inbox(t) {
