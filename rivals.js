@@ -27,7 +27,7 @@ export const RETREAT = Date.UTC(2026, 10, 26, 4, 0), RETREAT_DAYS = 4;
 const h01 = k => { const x = Math.sin(k * 91.17 + 7.3) * 43758.5453; return x - Math.floor(x); };
 export const retreatOf = (id, t = Date.now()) => { const k = Number(String(id).replace(/\D/g, '')) || 0, D = RETREAT_DAYS * 864e5; return ss((t - RETREAT - h01(k) * 0.6 * D) / (0.4 * D)); };   // cada um larga em ~1,6 dia
 export const hunted = SHOWN;   // id do npc -> fortuna mostrada no ranking (worthAt devolve esta: nível e perfil batem em todas as telas)
-export function rivals(month, leader = 0, me = 0, t = Date.now()) {
+export function rivals(month, leader = 0, me = 0, t = Date.now(), reals = []) {
   const rows = NPCS.filter(n => month >= startMonth(n)).map(n => { const worth = npcWorth(n, month, t, true); return { away: isAway(n) || (FALLEN.has(n.id) && t >= FALL), fresh: !!n.arriveAt, pid: `npc:${n.id}`, id: n.id, name: n.nick, worth, look: n.look }; });
   hunted.clear();
   const pull = (r, to) => { r.worth = Math.round(r.worth + (to - r.worth) * (1 - retreatOf(r.id, t))); hunted.set(r.id, r.worth); };   // RETREAT: o puxão some aos poucos
@@ -50,8 +50,16 @@ export function rivals(month, leader = 0, me = 0, t = Date.now()) {
       pull(r, w * (1 + 0.004 * Math.sin(t / 36e5 * 1.7 + (r.id === 'n1' ? 2 : 0))));
     }
   }
+  if (t >= TOP3 && reals.length >= 3) {   // 30/11/2026: bots tomam da 4ª à 10ª posição, logo abaixo dos 3 maiores jogadores (sobem em ~3 h)
+    const R = [...reals].sort((a, b) => b - a), hi = R[2] * 0.97, lo = Math.min(hi * 0.95, Math.max((R[3] || 0) * 1.03, R[2] * 0.55)), u = ss((t - TOP3) / (3 * 36e5));
+    const set = (r, to) => { r.worth = Math.round(r.worth + (to - r.worth) * u); hunted.set(r.id, r.worth); };
+    const lad = rows.filter(r => !r.away && !r.fresh).sort((a, b) => b.worth - a.worth).slice(0, 7);
+    lad.forEach((r, k) => set(r, hi * (lo / hi) ** (k / 6) * (1 + 0.004 * Math.sin(t / 36e5 * 1.3 + k * 2))));
+    rows.filter(r => !lad.includes(r)).sort((a, b) => b.worth - a.worth).forEach((r, k) => { const cap = lo * 0.97 * 0.995 ** k; if (r.worth > cap) set(r, cap); });   // o resto fica abaixo da escada
+  }
   return rows.map(({ id, away, fresh, ...r }) => ({ ...r, level: npcLevel(r.worth), rank: rank(r.worth) }));
 }
+export const TOP3 = Date.UTC(2026, 10, 30, 2, 45);
 // ranking final: jogadores reais da nuvem (com o seu valor sempre ao vivo), vizinhos online e os concorrentes do mundo
 export const START = 10000, SHOW_MIN = 25000;   // bots só entram no ranking e nos destaques a partir de R$ 25 mil
 export function merge({ cloud = [], me, peers = [], rivalRows = [], limit = 10 }) {
