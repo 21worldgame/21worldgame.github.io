@@ -18,29 +18,50 @@ export const ARENAS = {
 };
 export const DAY_PAID = 20, DAY_CAP = 2e6, FREE_WINS = 10;
 // tiros: dmg = dano no centro; r = raio da cratera; kind: single, triple, five, bounce, drill; nowind = vento não pega
+// a0..a1 = ângulo mínimo e máximo do canhão
 export const VEH = {
-  trator:   { label: 'Trator Bombarda', hp: 1000, fuel: 100, col: '#dc2626', txt: 'equilibrado',
+  trator:   { label: 'Trator Bombarda', hp: 1000, fuel: 100, col: '#dc2626', txt: 'equilibrado', a0: 5, a1: 85,
     shots: [{ n: 'bala', dmg: 260, r: 34, kind: 'single' }, { n: 'tripla', dmg: 115, r: 22, kind: 'triple' }, { n: 'SAFRA EXPLOSIVA', dmg: 520, r: 66, kind: 'single' }] },
-  jipe:     { label: 'Jipe Morteiro', hp: 820, fuel: 160, col: '#4d7c0f', txt: 'leve e rápido, anda muito',
+  jipe:     { label: 'Jipe Morteiro', hp: 820, fuel: 160, col: '#4d7c0f', txt: 'leve e rápido, anda muito', a0: 20, a1: 90,
     shots: [{ n: 'morteiro', dmg: 235, r: 30, kind: 'single' }, { n: 'quicante', dmg: 270, r: 34, kind: 'bounce' }, { n: 'RAJADA DE 5', dmg: 125, r: 26, kind: 'five' }] },
-  blindado: { label: 'Blindado Rural', hp: 1280, fuel: 70, col: '#64748b', txt: 'muita vida, anda pouco',
+  blindado: { label: 'Blindado Rural', hp: 1280, fuel: 70, col: '#64748b', txt: 'muita vida, anda pouco', a0: 0, a1: 70,
     shots: [{ n: 'obus', dmg: 300, r: 40, kind: 'single' }, { n: 'perfurante', dmg: 320, r: 36, kind: 'drill' }, { n: 'BOMBA DE SILO', dmg: 600, r: 82, kind: 'single' }] },
-  colhe:    { label: 'Colheitadeira de Guerra', hp: 950, fuel: 100, col: '#eab308', txt: 'tiro que ignora o vento',
+  colhe:    { label: 'Colheitadeira de Guerra', hp: 950, fuel: 100, col: '#eab308', txt: 'tiro que ignora o vento', a0: 15, a1: 88,
     shots: [{ n: 'grão', dmg: 245, r: 32, kind: 'single' }, { n: 'reta (sem vento)', dmg: 215, r: 28, kind: 'single', nowind: true }, { n: 'BROCA GIGANTE', dmg: 540, r: 62, kind: 'drill' }] },
 };
+// sky: céu de cima para baixo; hill: silhueta ao longe; grass/dirt/rock: chão; sea: água do fundo (cair nela = destruído)
+// shape: serra (morros), canyon (fenda no meio), ilhas (três ilhas soltas), ponte (dois penhascos e uma ponte de terra), degraus
 const MAPS = {
-  canavial: { label: 'Canavial ao pôr do sol', sky: ['#1e1b4b', '#9a3412', '#fdba74'], hill: '#3b2a4a', grass: [132, 204, 22], dirt: [120, 72, 40], shape: 'serra', deco: 'farm', sun: '#fb923c' },
-  mina:     { label: 'Mina a céu aberto', sky: ['#0c4a6e', '#38bdf8', '#e0f2fe'], hill: '#57534e', grass: [168, 162, 158], dirt: [146, 84, 52], shape: 'canyon', deco: 'mine' },
-  cafe:     { label: 'Serra do café', sky: ['#052e16', '#166534', '#bbf7d0'], hill: '#14532d', grass: [74, 222, 128], dirt: [92, 52, 32], shape: 'ilhas', deco: 'mountain', sun: '#fef9c3' },
-  salina:   { label: 'Salina de noite', sky: ['#020617', '#1e293b', '#475569'], hill: '#1e293b', grass: [226, 232, 240], dirt: [100, 116, 139], shape: 'serra', deco: 'night' },
-  avenida:  { label: 'Avenida 21 ao entardecer', sky: ['#0f172a', '#6d28d9', '#f472b6'], hill: '#1e1b4b', grass: [148, 163, 184], dirt: [71, 85, 105], shape: 'canyon', deco: 'city', sun: '#fda4af' },
+  canavial: { label: 'Canavial ao pôr do sol', sky: ['#312e81', '#c2410c', '#fed7aa'], hill: '#4c1d95', grass: [132, 204, 22], dirt: [133, 77, 40], rock: [87, 60, 46], sea: ['#7c2d12', '#431407'], shape: 'serra', deco: 'farm', sun: '#fb923c' },
+  mina:     { label: 'Mina a céu aberto', sky: ['#075985', '#38bdf8', '#e0f2fe'], hill: '#475569', grass: [190, 160, 110], dirt: [150, 88, 52], rock: [100, 90, 84], sea: ['#1c1917', '#0c0a09'], shape: 'canyon', deco: 'mine', sun: '#fef3c7' },
+  cafe:     { label: 'Ilhas da serra do café', sky: ['#0369a1', '#7dd3fc', '#ecfeff'], hill: '#15803d', grass: [74, 222, 128], dirt: [110, 62, 34], rock: [80, 70, 64], sea: ['#0ea5e9', '#075985'], shape: 'ilhas', deco: 'mountain', sun: '#fef9c3' },
+  salina:   { label: 'Salina de noite', sky: ['#020617', '#1e293b', '#475569'], hill: '#1e293b', grass: [226, 232, 240], dirt: [100, 116, 139], rock: [71, 85, 105], sea: ['#1e3a8a', '#0b1336'], shape: 'degraus', deco: 'night' },
+  avenida:  { label: 'Avenida 21 ao entardecer', sky: ['#1e1b4b', '#7e22ce', '#f9a8d4'], hill: '#2e1065', grass: [148, 163, 184], dirt: [82, 82, 110], rock: [55, 65, 81], sea: ['#581c87', '#1e0b3a'], shape: 'ponte', deco: 'city', sun: '#fda4af' },
+  pomar:    { label: 'Pomar das laranjeiras', sky: ['#0e7490', '#67e8f9', '#fefce8'], hill: '#3f6212', grass: [101, 196, 60], dirt: [146, 90, 48], rock: [120, 98, 80], sea: ['#14b8a6', '#115e59'], shape: 'ilhas', deco: 'orchard', sun: '#fde047' },
 };
+// itens de batalha: comprados na loja do lobby, 3 na mochila, 1 por turno; gasta 1 da mochila quando usa
+export const ITEMS = {
+  reparo:   { n: 'Kit de reparo', ic: '🔧', price: 40e3, txt: 'recupera 300 de vida' },
+  duplo:    { n: 'Tiro duplo', ic: '⏩', price: 70e3, txt: 'o mesmo tiro sai duas vezes neste turno' },
+  reforco:  { n: 'Pólvora reforçada', ic: '💥', price: 50e3, txt: '+35% de dano neste turno' },
+  calmaria: { n: 'Calmaria', ic: '🍃', price: 30e3, txt: 'zera o vento neste turno' },
+  escudo:   { n: 'Escudo de chapa', ic: '🛡️', price: 45e3, txt: 'o próximo dano que você levar cai pela metade' },
+  tanque:   { n: 'Galão extra', ic: '⛽', price: 20e3, txt: 'enche o combustível de novo neste turno' },
+};
+export const SLOTS = 3;
+// compra na loja: dinheiro sai da carteira na hora
+export function buyItem(s, k, n = 1) {
+  const I = ITEMS[k], a = ensure(s); if (!I || n < 1) return 'item inválido.';
+  const cost = I.price * n; if (s.money < cost) return `dinheiro insuficiente: ${brl(cost)}.`;
+  s.money -= cost; a.inv[k] = (a.inv[k] || 0) + n; return null;
+}
 
 // ---------- conta (s.art) ----------
 export function ensure(s) {
   const a = (s.art ??= { day: '', paid: 0, net: 0, free: 0, w: 0, l: 0, earned: 0, streak: 0, best: 0 });
   if (a.day !== today()) Object.assign(a, { day: today(), paid: 0, net: 0, free: 0, onl: 0 });
-  if (a.pts == null) a.pts = Math.max(0, (a.ow || 0) * 25 - (a.ol || 0) * 10 + Math.max(0, (a.w || 0) - (a.ow || 0)) * 2);   // quem jogou antes do ranking começa com o que já ganhou
+  a.inv ??= {}; a.bag ??= ['reparo', 'reforco', 'calmaria'];   // estoque de itens e os 3 da mochila
+  if (a.pts == null) a.pts =Math.max(0, (a.ow || 0) * 25 - (a.ol || 0) * 10 + Math.max(0, (a.w || 0) - (a.ow || 0)) * 2);   // quem jogou antes do ranking começa com o que já ganhou
   return a;
 }
 // pode entrar? devolve o motivo do não
@@ -70,7 +91,7 @@ export function finish(s, k, won) {
 }
 
 // ---------- mundo ----------
-const W = 1600, H = 900, GRAV = 0.2, VMAX = 18.5, WIND_K = 0.0032, TURN_S = 20;
+const W = 1600, H = 900, GRAV = 0.2, VMAX = 18.5, WIND_K = 0.0032, TURN_S = 20, SEA_Y = H - 46;
 let M = null;                       // partida em andamento
 let cv, ctx, terr, tctx, solid, raf = 0, last = 0, acc = 0;
 const keys = {};
@@ -82,34 +103,73 @@ const srnd = (a, b) => a + SR() * (b - a);
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 const isSolid = (x, y) => { x |= 0; y |= 0; return x >= 0 && x < W && y >= 0 && y < H && solid[y * W + x] === 1; };
 
+// colunas de chão de cada formato: lista de [topo, fundo] por x (tudo da semente: igual nos dois aparelhos)
+function columns(map) {
+  const p = [srnd(0, 6), srnd(0, 6), srnd(0, 6), srnd(0, 6)];
+  const wave = (x, a0, a1, a2) => a0 * Math.sin(x * 0.0045 + p[0]) + a1 * Math.sin(x * 0.011 + p[1]) + a2 * Math.sin(x * 0.031 + p[2]);
+  const lump = (x, c, w, top, th) => { const u = (x - c) / w; if (Math.abs(u) >= 1) return null; const k = Math.sqrt(1 - u * u);   // ilha: topo levemente abaulado, fundo em ponta de rocha
+    return [top - 26 * k + wave(x, 12, 8, 4), top + th * Math.pow(k, 0.8) * (0.8 + 0.2 * Math.sin(x * 0.013 + p[3])) + (16 * Math.sin(x * 0.045 + p[3]) + 7 * Math.sin(x * 0.17)) * k]; };
+  const clamp = t => Math.max(H * 0.28, Math.min(SEA_Y - 30, t));
+  return x => {
+    if (map.shape === 'ilhas') return [lump(x, W * 0.16, W * 0.17, H * 0.58, 260), lump(x, W * 0.5, W * 0.13, H * 0.42, 150), lump(x, W * 0.84, W * 0.17, H * 0.58, 260)].filter(Boolean);
+    if (map.shape === 'ponte') {
+      const d = Math.abs(x - W / 2);
+      if (d > W * 0.13) { const t = clamp(H * 0.55 + wave(x, 55, 30, 10) - Math.max(0, 140 - (d - W * 0.13)) * 0.35); return [[t, H]]; }
+      const sag = Math.cos(d / (W * 0.13) * Math.PI / 2) * 24; return [[H * 0.5 + sag, H * 0.5 + sag + 30]];   // ponte de terra fina: dá para derrubar
+    }
+    let t = clamp(H * 0.6 + wave(x, map.shape === 'serra' ? 95 : 60, 45, 16));
+    if (map.shape === 'degraus') t = clamp(Math.round((H * 0.6 + wave(x, 120, 30, 0)) / 56) * 56 + wave(x, 0, 0, 5));
+    if (map.shape === 'canyon') { const d = Math.abs(x - W / 2); if (d < 55) return []; if (d < 190) t += (190 - d) * 0.85; }   // fenda no meio: cair aqui é morte
+    return [[t, H]];
+  };
+}
 function genTerrain(map) {
   solid = new Uint8Array(W * H);
-  const p = [srnd(0, 6), srnd(0, 6), srnd(0, 6)], amp = map.shape === 'serra' ? [90, 45, 18] : [60, 35, 14];
-  const top = x => Math.max(H * 0.3, Math.min(H * 0.86, H * 0.6 + amp[0] * Math.sin(x * 0.0045 + p[0]) + amp[1] * Math.sin(x * 0.011 + p[1]) + amp[2] * Math.sin(x * 0.031 + p[2])));
+  const col = columns(map);
+  for (let x = 0; x < W; x++) for (const [a, b] of col(x)) for (let y = Math.max(0, a | 0); y < Math.min(H, b); y++) solid[y * W + x] = 1;
+  // textura: grama com brilho em cima, terra em camadas que escurece com a profundidade, rocha embaixo das ilhas e contorno escuro
+  const img = tctx.createImageData(W, H), d = img.data, [gr, gg, gb] = map.grass, [dr, dg, db] = map.dirt, [rr, rg, rb] = map.rock;
+  const run = new Uint16Array(H + 1);
   for (let x = 0; x < W; x++) {
-    let t = top(x);
-    if (map.shape === 'canyon' && Math.abs(x - W / 2) < 45) continue;   // fenda: cair aqui é morte
-    if (map.shape === 'canyon' && Math.abs(x - W / 2) < 160) t += (160 - Math.abs(x - W / 2)) * 0.9;
-    for (let y = t | 0; y < H; y++) solid[y * W + x] = 1;
-  }
-  if (map.shape === 'ilhas') {   // ilha flutuante no meio e um buraco embaixo
-    for (let x = W / 2 - 150; x < W / 2 + 150; x++) { const th = 40 + 20 * Math.sin((x - W / 2 + 150) / 300 * Math.PI); for (let y = H * 0.36; y < H * 0.36 + th; y++) solid[(y | 0) * W + (x | 0)] = 1; }
-    for (let x = W / 2 - 70; x < W / 2 + 70; x++) for (let y = 0; y < H; y++) solid[y * W + x] = 0;
-  }
-  // textura: grama no alto, terra com faixas e ruído
-  const img = tctx.createImageData(W, H), d = img.data, [gr, gg, gb] = map.grass, [dr, dg, db] = map.dirt;
-  for (let x = 0; x < W; x++) {
+    run[H] = 999; for (let y = H - 1; y >= 0; y--) run[y] = solid[y * W + x] ? Math.min(999, run[y + 1] + 1) : 0;   // distância até o fundo (ilhas)
     let air = -1;
     for (let y = 0; y < H; y++) {
       const i = y * W + x; if (!solid[i]) { air = y; continue; }
-      const dep = y - air, n = (Math.sin(x * 0.7 + y * 1.3) + Math.sin(x * 0.13 - y * 0.21)) * 8 + rnd(-6, 6), o = i * 4;
-      if (dep < 7) { d[o] = gr + n; d[o + 1] = gg + n; d[o + 2] = gb + n; }
-      else if (dep < 11) { d[o] = gr * 0.55 + n; d[o + 1] = gg * 0.55 + n; d[o + 2] = gb * 0.5 + n; }
-      else { const band = Math.sin(dep * 0.08) * 10 - Math.min(40, dep * 0.08); d[o] = dr + band + n; d[o + 1] = dg + band + n; d[o + 2] = db + band + n; }
-      d[o + 3] = 255;
+      const below = run[y] - 1, dep = y - air, o = i * 4;
+      const n = 5 * Math.sin(x * 0.045 + y * 0.018) + 4 * Math.sin(x * 0.012 - y * 0.06 + 1.3) + 3 * Math.sin((x + y * 0.5) * 0.11) * Math.sin(y * 0.09 - x * 0.03) + rnd(-4, 4);   // manchas suaves, sem listra
+      const tuft = 11 + 3 * Math.sin(x * 0.21) + 2 * Math.sin(x * 0.057 + 2);   // borda da grama ondulada
+      let r, g, b;
+      if (dep < 2) { r = gr + 60; g = gg + 50; b = gb + 40; }
+      else if (dep < tuft) { r = gr + n; g = gg + n; b = gb + n; }
+      else if (dep < tuft + 4) { r = gr * 0.5 + n; g = gg * 0.5 + n; b = gb * 0.45 + n; }
+      else {
+        const sh = Math.max(0.42, 1 - dep * 0.0022), band = Math.sin(dep * 0.09 + Math.sin(x * 0.01) * 2) * 9;
+        const rk = below < 30 ? 1 - below / 30 : 0;   // perto do fundo vira rocha
+        r = ((dr + band) * (1 - rk) + rr * rk) * sh + n; g = ((dg + band) * (1 - rk) + rg * rk) * sh + n; b = ((db + band) * (1 - rk) + rb * rk) * sh + n;
+      }
+      if (below < 3) { r *= 0.45; g *= 0.45; b *= 0.45; }   // contorno de baixo
+      if (x > 0 && x < W - 1 && (!solid[i - 1] || !solid[i + 1])) { r *= 0.55; g *= 0.55; b *= 0.55; }   // contorno dos lados
+      d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
     }
   }
   tctx.putImageData(img, 0, 0);
+  // pedras enterradas e tufos de capim (só enfeite: o chão de verdade é o solid)
+  const R = seeded(99);
+  tctx.save(); tctx.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < 140; i++) {
+    const x = R() * W, y = R() * H, s = 4 + R() * 12; if (!isSolid(x, y - 20)) continue;
+    tctx.fillStyle = `rgba(${map.rock.map(v => v * 0.8 | 0).join(',')},.85)`; tctx.beginPath(); tctx.ellipse(x, y, s, s * 0.7, R() * 3, 0, 7); tctx.fill();
+    tctx.fillStyle = 'rgba(255,255,255,.14)'; tctx.beginPath(); tctx.ellipse(x - s * 0.25, y - s * 0.25, s * 0.45, s * 0.25, 0, 0, 7); tctx.fill();
+  }
+  tctx.restore();
+  const tc = `rgb(${map.grass.map(v => Math.min(255, v + 40)).join(',')})`;
+  for (let x = 3; x < W - 3; x += 5 + R() * 9) {
+    const y = groundY(x, 0); if (y == null || y > SEA_Y) continue;
+    tctx.strokeStyle = tc; tctx.lineWidth = 1.6; tctx.beginPath();
+    for (let k = -1; k <= 1; k++) { tctx.moveTo(x + k * 2, y + 1); tctx.lineTo(x + k * 3.5 + R() * 2 - 1, y - 4 - R() * 6); }
+    tctx.stroke();
+    if (R() < 0.06) { tctx.fillStyle = ['#f472b6', '#facc15', '#f8fafc', '#fb923c'][R() * 4 | 0]; tctx.beginPath(); tctx.arc(x, y - 7, 2.6, 0, 7); tctx.fill(); }   // florzinha
+  }
 }
 // buraco da explosão: tira o chão e queima a borda
 function crater(x, y, r) {
@@ -122,7 +182,27 @@ const groundY = (x, from) => { for (let y = Math.max(0, from | 0); y < H; y++) i
 
 // ---------- partida ----------
 function tank(id, name, veh, x, bot) {
-  const V = VEH[veh]; return { id, name, veh, x, y: (groundY(x, 0) ?? H) - 1, vy: 0, hp: V.hp, max: V.hp, fuel: V.fuel, ang: 45, dir: 1, ss: 0, bot, dead: false, shot: 0, tilt: 0, lastPow: null, flash: 0 };
+  const V = VEH[veh]; return { id, name, veh, x, y: (groundY(x, 0) ?? H) - 1, vy: 0, hp: V.hp, max: V.hp, fuel: V.fuel, ang: 45, dir: 1, ss: 0, bot, dead: false, shot: 0, tilt: 0, lastPow: null, flash: 0,
+    bag: [], used: false, mul: 1, dual: false, shield: false };
+}
+const splash = x => { for (let i = 0; i < 30; i++) M.parts.push({ x: x + rnd(-14, 14), y: SEA_Y, vx: rnd(-2.5, 2.5), vy: rnd(-8, -3), life: rnd(0.6, 1.1), c: i % 2 ? '#e0f2fe' : M.map.sea[0], s: rnd(2, 5) }); sfx.boom?.(); };
+// usa o item do espaço i da mochila (1 por turno). Também chega do adversário no duelo online.
+function useItem(t, i) {
+  const k = t.bag[i]; if (!k || t.used || M.phase !== 'aim' || M.t[M.turn] !== t) return false;
+  t.bag[i] = null; t.used = true;
+  if (k === 'reparo') { const v = Math.min(300, t.max - t.hp); t.hp += v; M.nums.push({ x: t.x, y: t.y - 40, v: `+${Math.round(v)}`, life: 1.2, heal: true }); }
+  if (k === 'duplo') t.dual = true;
+  if (k === 'reforco') t.mul = 1.35;
+  if (k === 'calmaria') M.wind = 0;
+  if (k === 'escudo') t.shield = true;
+  if (k === 'tanque') t.fuel = VEH[t.veh].fuel;
+  M.parts.push({ x: t.x, y: t.y - 20, ring: true, life: 0.35, r: 30, col: '125,211,252' });
+  banner(`${t.name}: ${ITEMS[k].n.toLowerCase()}`); sfx.tick?.(0.8);
+  if (t === M.t[M.me] && !t.bot) {   // gasta da mochila de verdade
+    const a = ensure(G.S); a.inv[k] = Math.max(0, (a.inv[k] || 0) - 1); save();
+    if (M.room) send({ k: 'item', it: k, x: t.x, ang: t.ang, dir: t.dir, shot: t.shot });
+  }
+  return true;
 }
 const myName = () => G.S.avatar?.name || 'você';
 export function start(arena, veh) {
@@ -142,16 +222,22 @@ function begin(arena, seed, me, seats, room = null, mapKey = null) {
   L.dir = 1; R.dir = -1; R.ang = 50;
   if (room) (me === 0 ? R : L).remote = true;
   [L, R].forEach((t, i) => { t.look = seats[i].look || Object.values(NPC_LOOKS)[i * 3 % Object.keys(NPC_LOOKS).length]; t.img = face(t.look); });
+  // mochila: a minha sai do estoque (cada espaço precisa de uma unidade); bot de arena paga leva itens; o do adversário online chega no uso
+  const mine = me === 0 ? L : R, a = ensure(G.S), left = { ...a.inv };
+  mine.bag = a.bag.slice(0, SLOTS).map(k => (k && left[k] > 0 ? (left[k]--, k) : null));
+  for (const t of [L, R]) if (t.bot) t.bag = ARENAS[arena].entry ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.random() * 3 | 0], 'calmaria'] : [];
   M = { arena, map, mk, me, room, inbox: [], t: [L, R], turn: SR() < 0.5 ? 0 : 1, wind: 0, proj: [], parts: [], nums: [], shake: 0, phase: 'aim', left: TURN_S, pow: 0, charging: false, settle: 0, over: false, ai: null, msg: '', msgT: 0, round: 0, sent: 0 };
   newTurn(true);
   if (room) { M.phase = 'wait'; banner('esperando o adversário…'); }
   $('#ar-stage')?.classList.toggle('is-online', !!room);
   show(true);
+  if (!a.help) { a.help = 1; save(); help(true); }   // primeira partida: mostra as teclas
   if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
 }
 function newTurn(first) {
   if (!first) M.turn = 1 - M.turn;
   const t = M.t[M.turn]; t.fuel = VEH[t.veh].fuel; t.shot = 0; M.round++;
+  Object.assign(t, { used: false, mul: 1, dual: false, shield: false });   // o escudo vale até a próxima vez do dono
   M.wind = Math.round(srnd(-10, 10)); M.left = TURN_S; M.pow = 0; M.charging = false; M.phase = 'aim'; M.ai = t.bot ? planAI(t) : null;
   banner(t === M.t[M.me] ? 'sua vez!' : `vez de ${t.name}`);
 }
@@ -162,7 +248,7 @@ function fire(t, pow) {
   if (M.room && t === M.t[M.me]) send({ k: 'fire', x: t.x, y: t.y, ang: t.ang, dir: t.dir, shot: t.shot, pow });
   const S = VEH[t.veh].shots[t.shot], v = Math.max(0.05, pow / 100) * VMAX;
   const angs = S.kind === 'triple' ? [-4, 0, 4] : S.kind === 'five' ? [-6, -3, 0, 3, 6] : [0];
-  for (const da of angs) { const a = (t.ang + da) * Math.PI / 180; M.proj.push({ x: t.x + t.dir * 14 * Math.cos(a), y: t.y - 16 - 14 * Math.sin(a), vx: t.dir * Math.cos(a) * v, vy: -Math.sin(a) * v, S, from: t, bounced: false, drill: 0, trail: [] }); }
+  for (const wait of t.dual ? [0, 45] : [0]) for (const da of angs) { const a = (t.ang + da) * Math.PI / 180; M.proj.push({ x: t.x + t.dir * 14 * Math.cos(a), y: t.y - 16 - 14 * Math.sin(a), vx: t.dir * Math.cos(a) * v, vy: -Math.sin(a) * v, S, from: t, mul: t.mul, wait, bounced: false, drill: 0, trail: [] }); }
   if (t.shot === 2) t.ss = 0;
   t.lastPow = pow; M.phase = 'fly'; M.charging = false; sfx.tick?.(0.4);
 }
@@ -174,14 +260,18 @@ function explode(p, x, y) {
     if (t.dead) continue;
     const d = Math.hypot(t.x - x, t.y - 12 - y), reach = S.r + 22;
     if (d >= reach) continue;
-    const dmg = Math.round(S.dmg * Math.pow(1 - d / reach, 0.6));
+    const direct = d < 14 && t !== p.from;   // acerto em cheio: +20%
+    let dmg = Math.round(S.dmg * (p.mul || 1) * (direct ? 1.2 : 1) * Math.pow(1 - d / reach, 0.6));
+    if (t.shield && dmg > 0) { dmg = Math.round(dmg / 2); t.shield = false; }
     if (dmg <= 0) continue;
     t.hp = Math.max(0, t.hp - dmg); t.flash = 0.3;
     M.nums.push({ x: t.x, y: t.y - 40, v: dmg, life: 1.2, self: t === p.from });
+    if (direct) banner('acerto em cheio!');
     if (t !== p.from) { p.from.ss = Math.min(100, p.from.ss + dmg / 5); t.ss = Math.min(100, t.ss + dmg / 4); }
   }
 }
 function stepProj(p) {
+  if (p.wait > 0) { p.wait--; return false; }   // segundo tiro do tiro duplo
   const wind = p.S.nowind ? 0 : M.wind * WIND_K;
   for (let k = 0; k < 2; k++) {
     p.vx += wind / 2; p.vy += GRAV / 2; p.x += p.vx / 2; p.y += p.vy / 2;
@@ -193,6 +283,7 @@ function stepProj(p) {
       if (p.S.kind === 'drill' && p.drill < 46) { p.drill += 1; crater(p.x, p.y, 7); continue; }
       explode(p, p.x, p.y); return true;
     }
+    if (p.y > SEA_Y + 4) { for (let i = 0; i < 12; i++) M.parts.push({ x: p.x, y: SEA_Y, vx: rnd(-2, 2), vy: rnd(-6, -2), life: rnd(0.4, 0.8), c: '#e0f2fe', s: rnd(2, 4) }); return true; }   // caiu na água
   }
   if (p.trail.push({ x: p.x, y: p.y }) > 40) p.trail.shift();
   return false;
@@ -202,7 +293,7 @@ function physics(t) {
   if (t.dead) return;
   if (!isSolid(t.x, t.y + 1)) { t.vy = Math.min(9, t.vy + GRAV * 1.4); t.y += t.vy; const gy = groundY(t.x, t.y - t.vy); if (gy !== null && gy <= t.y + 1) { t.y = gy - 1; t.vy = 0; } }
   else { t.vy = 0; while (isSolid(t.x, t.y) && t.y > 0) t.y--; }
-  if (t.y > H + 30) { t.dead = true; t.hp = 0; banner(`${t.name} caiu no buraco!`); }
+  if (t.y > SEA_Y + 10) { t.dead = true; t.hp = 0; banner(`${t.name} caiu na água!`); splash(t.x); }
   if (t.hp <= 0) t.dead = true;
   const a = groundY(t.x - 12, t.y - 25) ?? t.y, b = groundY(t.x + 12, t.y - 25) ?? t.y;
   t.tilt += (Math.atan2(b - a, 24) - t.tilt) * 0.3;
@@ -228,16 +319,22 @@ function planAI(t) {
   t.shot = t.ss >= 100 ? 2 : Math.random() < 0.35 ? 1 : 0;
   const S = VEH[t.veh].shots[t.shot];
   let best = null;
-  for (const ang of [30, 40, 48, 55, 62, 70]) for (let pow = 25; pow <= 100; pow += 1) {
+  const V = VEH[t.veh];
+  for (const ang of [30, 40, 48, 55, 62, 70].map(a => Math.max(V.a0 + 3, Math.min(V.a1 - 3, a)))) for (let pow = 25; pow <= 100; pow += 1) {
     const h = simulate(t, ang, pow, S), c = Math.hypot(h.x - foe.x, h.y - foe.y + 10);
     if (!best || c < best.c) best = { ang, pow, c };
   }
   const ang = Math.round(best.ang + gauss() * err * 0.6), pow = Math.max(10, Math.min(100, best.pow + gauss() * err));
-  return { ang: Math.max(5, Math.min(85, ang)), pow, wait: rnd(0.8, 1.6), walk: Math.random() < 0.3 ? rnd(-30, 30) : 0 };
+  return { ang: Math.max(V.a0, Math.min(V.a1, ang)), pow, wait: rnd(0.8, 1.6), walk: Math.random() < 0.3 ? rnd(-30, 30) : 0 };
 }
 function runAI(t, dt) {
   const ai = M.ai; if (!ai) return fire(t, 50);
   if (ai.wait > 0) { ai.wait -= dt; return; }
+  if (!t.used && t.bag.length) {   // bot de arena: conserta quando está mal, senão às vezes reforça o tiro
+    const want = t.hp < t.max * 0.45 ? 'reparo' : Math.random() < 0.3 ? t.bag.find(k => k && k !== 'reparo' && k !== 'calmaria') : null, i = want ? t.bag.indexOf(want) : -1;
+    if (i >= 0) { useItem(t, i); ai.wait = 0.5; return; }
+    t.used = true;   // decidiu não usar neste turno
+  }
   if (Math.abs(ai.walk) > 1 && t.fuel > 0) { const d = Math.sign(ai.walk); move(t, d); ai.walk -= d * 1.1; t.dir = M.t[1 - M.turn].x > t.x ? 1 : -1; if (Math.abs(ai.walk) <= 1) M.ai = { ...planAI(t), wait: 0.4, walk: 0 }; return; }
   if (Math.abs(t.ang - ai.ang) > 0.5) { t.ang += Math.sign(ai.ang - t.ang) * 1.2; return; }
   M.charging = true; M.pow = Math.min(100, M.pow + 70 * dt);
@@ -262,8 +359,10 @@ function update(dt) {
     else {
       if (keys.left) move(t, -1);
       if (keys.right) move(t, 1);
-      if (keys.up) t.ang = Math.min(90, t.ang + 40 * dt);
-      if (keys.down) t.ang = Math.max(0, t.ang - 40 * dt);
+      const V = VEH[t.veh], sp = keys.fine ? 8 : 40;   // SHIFT segurado: ajuste fino
+      if (keys.up) t.ang = Math.min(V.a1, t.ang + sp * dt);
+      if (keys.down) t.ang = Math.max(V.a0, t.ang - sp * dt);
+      t.ang = Math.max(V.a0, Math.min(V.a1, t.ang));
       if (M.charging) { M.pow = Math.min(100, M.pow + 62 * dt); if (M.pow >= 100) fire(t, 100); }
       if (M.room && M.phase === 'aim' && performance.now() - M.sent > 120) { M.sent = performance.now(); send({ k: 'mv', x: t.x, ang: t.ang, dir: t.dir, shot: t.shot }); }
     }
@@ -406,6 +505,8 @@ function drawVeh(t) {
   ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -3, 27, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(23, -4, 6, 8); ctx.restore();
   body(ctx, t.veh, t.img);
   ctx.restore();
+  if (t.shield) { ctx.strokeStyle = 'rgba(125,211,252,.85)'; ctx.fillStyle = 'rgba(125,211,252,.12)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(t.x, t.y - 22, 38, 0, 7); ctx.fill(); ctx.stroke(); }
+  if (t.mul > 1 && M.t[M.turn] === t) { ctx.fillStyle = 'rgba(248,113,113,.25)'; ctx.beginPath(); ctx.arc(t.x, t.y - 22, 34 + Math.sin(tSea * 8) * 3, 0, 7); ctx.fill(); }
   // nome e vida em cima do veículo
   const bw = 74, f = t.hp / t.max;
   ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(t.x - bw / 2 - 1, t.y - 64, bw + 2, 10);
@@ -413,6 +514,25 @@ function drawVeh(t) {
   ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = t !== M.t[M.me] ? '#fecaca' : '#bbf7d0';
   ctx.fillText(t.name.slice(0, 16), t.x, t.y - 70);
   if (M.t[M.turn] === t && !M.over) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(t.x - 7, t.y - 104); ctx.lineTo(t.x + 7, t.y - 104); ctx.lineTo(t.x, t.y - 94); ctx.fill(); }
+}
+// transferidor em volta do veículo da vez: faixa de ângulo do veículo, linha da mira e o número
+function aimGuide() {
+  if (M.over || M.phase !== 'aim') return;
+  const t = M.t[M.turn], V = VEH[t.veh]; if (t.dead) return;
+  const cx = t.x + t.dir * 4, cy = t.y - 24, R = 62, wa = a => (t.dir > 0 ? -a : Math.PI + a) * 1;   // ângulo do mundo (canvas: y para baixo)
+  const rad = d => d * Math.PI / 180;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 10; ctx.beginPath();
+  t.dir > 0 ? ctx.arc(cx, cy, R, wa(rad(V.a1)), wa(rad(V.a0))) : ctx.arc(cx, cy, R, wa(rad(V.a0)), wa(rad(V.a1)));
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+  for (let a = Math.ceil(V.a0 / 10) * 10; a <= V.a1; a += 10) { const w = wa(rad(a)); ctx.beginPath(); ctx.moveTo(cx + Math.cos(w) * (R - 5), cy + Math.sin(w) * (R - 5)); ctx.lineTo(cx + Math.cos(w) * (R + 5), cy + Math.sin(w) * (R + 5)); ctx.stroke(); }
+  const w = wa(rad(t.ang));
+  ctx.setLineDash([6, 6]); ctx.strokeStyle = t === M.t[M.me] ? '#fde047' : 'rgba(254,202,202,.8)'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cx + Math.cos(w) * 30, cy + Math.sin(w) * 30); ctx.lineTo(cx + Math.cos(w) * (R + 34), cy + Math.sin(w) * (R + 34)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = '900 17px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
+  const lx = cx + Math.cos(w) * (R + 52), ly = cy + Math.sin(w) * (R + 52); ctx.strokeText(`${Math.round(t.ang)}°`, lx, ly + 6); ctx.fillStyle = '#fff'; ctx.fillText(`${Math.round(t.ang)}°`, lx, ly + 6);
+  ctx.restore();
 }
 // cenário de fundo de cada mapa: desenhado uma vez por partida
 let bgc = null;
@@ -425,14 +545,16 @@ function buildBg(m) {
     c.fillStyle = m.sky[0]; c.beginPath(); c.arc(W * 0.78 + 18, 160, 42, 0, 7); c.fill();
   } else {
     c.fillStyle = m.sun || '#fde68a'; c.shadowColor = m.sun || '#fde68a'; c.shadowBlur = 60; c.globalAlpha = 0.9; c.beginPath(); c.arc(W * 0.72, m.deco === 'farm' ? 400 : 190, 70, 0, 7); c.fill(); c.shadowBlur = 0; c.globalAlpha = 1;
-    c.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 6; i++) { const x = R() * W, y = 90 + R() * 200, s = 40 + R() * 50; c.beginPath(); c.ellipse(x, y, s * 1.8, s * 0.45, 0, 0, 7); c.ellipse(x + s, y - s * 0.25, s, s * 0.5, 0, 0, 7); c.fill(); }
   }
-  // morros ao longe (duas camadas)
-  for (const [a, base, amp, f] of [[0.35, 0.5, 70, 0.003], [0.6, 0.58, 45, 0.006]]) {
-    c.globalAlpha = a; c.fillStyle = m.hill; c.beginPath(); c.moveTo(0, H);
-    for (let x = 0; x <= W; x += 16) c.lineTo(x, H * base + amp * Math.sin(x * f + base * 9) + amp * 0.4 * Math.sin(x * f * 3.1));
+  // morros ao longe (três camadas: a de trás clareia na névoa do horizonte)
+  for (const [a, base, amp, f, haze] of [[0.5, 0.46, 80, 0.0025, 0.55], [0.7, 0.53, 60, 0.0045, 0.32], [0.85, 0.6, 40, 0.008, 0.12]]) {
+    c.globalAlpha = a; c.fillStyle = mix(m.hill, 1, haze); c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W; x += 12) c.lineTo(x, H * base + amp * Math.sin(x * f + base * 9) + amp * 0.4 * Math.sin(x * f * 3.1) + 6 * Math.sin(x * 0.05));
     c.lineTo(W, H); c.fill();
   }
+  c.globalAlpha = 1;
+  const hz = c.createLinearGradient(0, H * 0.42, 0, H * 0.75); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, mix(m.sky[2], 1, 0.2).replace('rgb', 'rgba').replace(')', ',.35)'));
+  c.fillStyle = hz; c.fillRect(0, H * 0.42, W, H * 0.58);
   c.globalAlpha = 0.55; c.fillStyle = m.hill;
   const sil = (fn) => { c.beginPath(); fn(); c.fill(); };
   if (m.deco === 'farm') {   // silos, celeiro e cata-vento
@@ -449,27 +571,59 @@ function buildBg(m) {
       c.globalAlpha = 0.6; c.fillStyle = '#fde68a'; for (let y = H * 0.6 - h + 12; y < H * 0.6 - 10; y += 16) for (let xx = x + 6; xx < x + w2 - 8; xx += 12) if (R() < 0.35) c.fillRect(xx, y, 5, 7); }
   } else if (m.deco === 'night') {   // salinas: montes de sal
     for (let i = 0; i < 7; i++) { const x = 120 + i * 220, h = 40 + R() * 50; c.globalAlpha = 0.45; c.fillStyle = '#cbd5e1'; sil(() => { c.moveTo(x - 60, H * 0.56); c.lineTo(x, H * 0.56 - h); c.lineTo(x + 60, H * 0.56); }); }
+  } else if (m.deco === 'orchard') {   // laranjeiras ao longe
+    for (let x = 30; x < W; x += 70 + R() * 50) { const y = H * 0.58 + R() * 20, s = 26 + R() * 16; c.globalAlpha = 0.6; c.fillStyle = mix(m.hill, 0, 0.2); c.fillRect(x - 3, y - 4, 6, 26); sil(() => c.arc(x, y - s * 0.6, s, 0, 7));
+      c.globalAlpha = 0.75; c.fillStyle = '#fb923c'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + (R() - 0.5) * s * 1.4, y - s * 0.6 + (R() - 0.5) * s * 1.2, 3.2, 0, 7); c.fill(); } }
   }
   c.globalAlpha = 1;
+  // nuvens: desenhadas uma vez e andam com o vento no draw
+  clouds = Array.from({ length: 7 }, (_, i) => ({ x: R() * W, y: 60 + R() * 220, s: 30 + R() * 40, a: m.deco === 'night' ? 0.08 : 0.5 + R() * 0.3, z: 0.4 + i / 10 }));
+}
+let clouds = [], tSea = 0;
+function cloud(x, y, s, a) {
+  ctx.globalAlpha = a; ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.ellipse(x, y, s * 1.9, s * 0.55, 0, 0, 7); ctx.arc(x - s * 0.7, y - s * 0.25, s * 0.6, 0, 7); ctx.arc(x + s * 0.2, y - s * 0.5, s * 0.8, 0, 7); ctx.arc(x + s * 1.0, y - s * 0.2, s * 0.55, 0, 7); ctx.fill();
+  ctx.globalAlpha = a * 0.35; ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(x, y + s * 0.3, s * 1.7, s * 0.25, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+}
+// água do fundo com ondas que andam
+function sea() {
+  const m = M.map, g = ctx.createLinearGradient(0, SEA_Y, 0, H); g.addColorStop(0, m.sea[0]); g.addColorStop(1, m.sea[1]);
+  ctx.globalAlpha = 0.92; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 10) ctx.lineTo(x, SEA_Y + 4 * Math.sin(x * 0.02 + tSea * 2) + 2 * Math.sin(x * 0.05 - tSea * 3));
+  ctx.lineTo(W, H); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let x = 0; x <= W; x += 10) { const y = SEA_Y + 4 * Math.sin(x * 0.02 + tSea * 2) + 2 * Math.sin(x * 0.05 - tSea * 3); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 18; i++) { const x = (i * 97 + tSea * 22) % W; ctx.fillRect(x, SEA_Y + 14 + (i % 3) * 9, 18 + (i % 4) * 6, 2); }
 }
 function draw() {
   const k = cv._k || 1, m = M.map;
   ctx.setTransform(k, 0, 0, k, 0, 0);
   if (bgc) ctx.drawImage(bgc, 0, 0); else { ctx.fillStyle = m.sky[1]; ctx.fillRect(0, 0, W, H); }
+  tSea += 1 / 60;
+  for (const c of clouds) { c.x += (0.05 + M.wind * 0.04) * c.z; if (c.x > W + 120) c.x = -120; if (c.x < -120) c.x = W + 120; cloud(c.x, c.y, c.s, c.a); }   // nuvens andam com o vento
   if (M.shake) ctx.translate(rnd(-M.shake, M.shake), rnd(-M.shake, M.shake));
   ctx.drawImage(terr, 0, 0);
+  aimGuide();
   for (const t of M.t) if (!t.dead) drawVeh(t);
   for (const p of M.proj) {
-    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); p.trail.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke();
+    if (p.wait > 0) continue;
+    const tr = ctx.createLinearGradient(p.trail[0]?.x ?? p.x, p.trail[0]?.y ?? p.y, p.x, p.y); tr.addColorStop(0, 'rgba(255,255,255,0)'); tr.addColorStop(1, 'rgba(255,237,213,.8)');
+    ctx.strokeStyle = tr; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); p.trail.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke(); ctx.lineCap = 'butt';
     if (p.y < 0) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(p.x, 6); ctx.lineTo(p.x - 8, 20); ctx.lineTo(p.x + 8, 20); ctx.fill(); }
-    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(p.x, p.y, p.S.r > 50 ? 7 : 5, 0, 7); ctx.fill(); ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill();
+    const r = p.S.r > 50 ? 7 : 5; ctx.fillStyle = p.mul > 1 ? '#7f1d1d' : '#111'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(p.x - r * 0.35, p.y - r * 0.35, r * 0.35, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f97316'; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(p.x - Math.sign(p.vx) * r, p.y - Math.sign(p.vy) * r * 0.5, 2.5, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
   }
   for (const p of M.parts) {
-    if (p.ring) { ctx.strokeStyle = `rgba(253,224,71,${p.life * 2.5})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.4 - p.life), 0, 7); ctx.stroke(); continue; }
+    if (p.ring) { ctx.strokeStyle = `rgba(${p.col || '253,224,71'},${p.life * 2.5})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.4 - p.life), 0, 7); ctx.stroke();
+      if (!p.col) { ctx.fillStyle = `rgba(255,200,80,${p.life * 1.6})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8 * (1.2 - p.life), 0, 7); ctx.fill(); }   // clarão da explosão
+      continue; }
     ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); ctx.globalAlpha = 1;
   }
+  sea();
   ctx.textAlign = 'center';
-  for (const n of M.nums) { ctx.font = '900 22px system-ui, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText(`-${n.v}`, n.x, n.y); ctx.fillStyle = n.self ? '#fca5a5' : '#fde047'; ctx.fillText(`-${n.v}`, n.x, n.y); }
+  for (const n of M.nums) { const s = n.heal ? n.v : `-${n.v}`; ctx.font = '900 24px system-ui, sans-serif'; ctx.lineWidth = 5; ctx.strokeStyle = '#000'; ctx.strokeText(s, n.x, n.y); ctx.fillStyle = n.heal ? '#86efac' : n.self ? '#fca5a5' : '#fde047'; ctx.fillText(s, n.x, n.y); }
   ctx.setTransform(k, 0, 0, k, 0, 0);
   hud();
 }
@@ -490,17 +644,30 @@ function plate(p, x, turn, mine) {
   ctx.fillStyle = '#f8fafc'; ctx.font = '800 14px system-ui, sans-serif'; ctx.fillText(`${Math.ceil(p.hp)}`, x + 326, 85);
 }
 function hud() {
-  const t = M.t[M.turn], me = M.t[M.me];
-  // placas dos jogadores (esquerda e direita) e, no meio, vento e tempo
+  const t = M.t[M.turn], me = M.t[M.me], V = VEH[me.veh], mine = t === me && !M.over;
+  // placas dos jogadores (esquerda e direita)
   M.t.forEach((p, i) => plate(p, i === 0 ? 18 : W - 18 - 380, i === M.turn && !M.over, p === me));
-  ctx.fillStyle = 'rgba(2,6,23,.78)'; ctx.beginPath(); ctx.roundRect(W / 2 - 150, 14, 300, 96, 16); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8'; ctx.font = '800 15px system-ui, sans-serif'; ctx.fillText(`VENTO ${Math.abs(M.wind)}`, W / 2 - 70, 40);
-  const wl = M.wind * 5.5, wx = W / 2 - 70; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(wx - wl, 66); ctx.lineTo(wx + wl, 66); ctx.stroke(); ctx.lineCap = 'butt';
-  if (M.wind) { ctx.fillStyle = '#38bdf8'; const s = Math.sign(M.wind); ctx.beginPath(); ctx.moveTo(wx + wl + s * 12, 66); ctx.lineTo(wx + wl, 57); ctx.lineTo(wx + wl, 75); ctx.fill(); }
-  ctx.fillStyle = '#94a3b8'; ctx.font = '800 15px system-ui, sans-serif'; ctx.fillText('TEMPO', W / 2 + 75, 40);
-  ctx.font = '900 42px system-ui, sans-serif'; ctx.fillStyle = M.phase !== 'aim' || M.over ? '#475569' : M.left < 6 ? '#ef4444' : '#f8fafc'; ctx.fillText(M.phase === 'aim' && !M.over ? Math.max(0, Math.ceil(M.left)) : '–', W / 2 + 75, 84);
-  ctx.font = '700 13px system-ui, sans-serif'; ctx.fillStyle = 'rgba(148,163,184,.9)'; ctx.fillText(`${M.map.label} · ${ARENAS[M.arena].label}`, W / 2, 104);
+  // meio: bússola do vento e relógio do turno
+  ctx.fillStyle = 'rgba(2,6,23,.8)'; ctx.beginPath(); ctx.roundRect(W / 2 - 150, 14, 300, 100, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 2; ctx.stroke();
+  const wx = W / 2 - 72, wy = 58;
+  ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.arc(wx, wy, 32, 0, 7); ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.stroke();
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ctx.strokeStyle = 'rgba(148,163,184,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(wx + Math.cos(a) * 26, wy + Math.sin(a) * 26); ctx.lineTo(wx + Math.cos(a) * 30, wy + Math.sin(a) * 30); ctx.stroke(); }
+  if (M.wind) {
+    const s = Math.sign(M.wind), L = 6 + Math.abs(M.wind) * 1.4, wc = Math.abs(M.wind) > 6 ? '#f87171' : Math.abs(M.wind) > 3 ? '#fbbf24' : '#38bdf8';
+    ctx.strokeStyle = wc; ctx.fillStyle = wc; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(wx - s * L, wy); ctx.lineTo(wx + s * L, wy); ctx.stroke(); ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(wx + s * (L + 9), wy); ctx.lineTo(wx + s * (L - 2), wy - 8); ctx.lineTo(wx + s * (L - 2), wy + 8); ctx.fill();
+  }
+  ctx.textAlign = 'center'; ctx.font = '900 12px system-ui, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText('VENTO', wx, 22);
+  ctx.font = '900 15px system-ui, sans-serif'; ctx.fillStyle = '#f8fafc'; ctx.fillText(M.wind ? String(Math.abs(M.wind)) : 'calmo', wx, 106);
+  // relógio em anel
+  const cx = W / 2 + 72, cy = 58, f = M.phase === 'aim' && !M.over ? Math.max(0, M.left) / TURN_S : 0;
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, 30, 0, 7); ctx.stroke();
+  ctx.strokeStyle = M.left < 6 ? '#ef4444' : '#22c55e'; ctx.beginPath(); ctx.arc(cx, cy, 30, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke();
+  ctx.font = '900 28px system-ui, sans-serif'; ctx.fillStyle = f ? (M.left < 6 ? '#ef4444' : '#f8fafc') : '#475569'; ctx.fillText(f ? String(Math.ceil(M.left)) : '–', cx, cy + 10);
+  ctx.font = '900 12px system-ui, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText('TEMPO', cx, 106);
+  ctx.font = '700 13px system-ui, sans-serif'; ctx.fillStyle = 'rgba(241,245,249,.85)'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.5)';
+  const lab = `${M.map.label} · ${ARENAS[M.arena].label}`; ctx.strokeText(lab, W / 2, 134); ctx.fillText(lab, W / 2, 134);
   ctx.textAlign = 'left';
   // balões de emote em cima dos veículos
   for (const p of M.t) if (p.emo && p.emoT > 0 && !p.dead) {
@@ -508,27 +675,59 @@ function hud() {
     ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(bx, byy, w, 44, 14); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x - 8, byy + 44); ctx.lineTo(p.x + 8, byy + 44); ctx.lineTo(p.x, byy + 56); ctx.fill();
     ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.fillText(p.emo, p.x, byy + 31); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
   }
-  // painel de baixo: o seu veículo
-  const by = H - 104; ctx.fillStyle = 'rgba(2,6,23,.72)'; ctx.beginPath(); ctx.roundRect(14, by, W - 28, 92, 14); ctx.fill();
-  ctx.fillStyle = '#f8fafc'; ctx.font = '900 24px system-ui, sans-serif'; ctx.fillText(`ÂNGULO ${Math.round(me.ang)}°`, 32, by + 36);
-  ctx.font = '700 17px system-ui, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText('COMBUSTÍVEL', 32, by + 72);
-  ctx.fillStyle = '#334155'; ctx.fillRect(160, by + 60, 120, 14); ctx.fillStyle = '#f59e0b'; ctx.fillRect(160, by + 60, 120 * me.fuel / VEH[me.veh].fuel, 14);
-  // força
-  const px = 300, pw = W - 640;
-  ctx.fillStyle = '#94a3b8'; ctx.fillText('FORÇA', px, by + 26);
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(px, by + 38, pw, 30);
-  const pg = ctx.createLinearGradient(px, 0, px + pw, 0); pg.addColorStop(0, '#22c55e'); pg.addColorStop(0.6, '#eab308'); pg.addColorStop(1, '#ef4444');
-  const pv = t === me || M.charging ? M.pow : 0; ctx.fillStyle = pg; ctx.fillRect(px, by + 38, pw * pv / 100, 30);
-  for (let i = 1; i < 10; i++) { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(px + pw * i / 10, by + 38, 1, 30); }
-  if (me.lastPow != null) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(px + pw * me.lastPow / 100 - 1, by + 32, 3, 40); }
-  // especial
-  const sx = W - 320; ctx.fillStyle = '#94a3b8'; ctx.fillText(`ESPECIAL ${Math.floor(me.ss)}%`, sx, by + 26);
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(sx, by + 38, 290, 30); ctx.fillStyle = me.ss >= 100 ? '#e879f9' : '#a855f7'; ctx.fillRect(sx, by + 38, 290 * me.ss / 100, 30);
-  ctx.fillStyle = '#f8fafc'; ctx.font = '800 17px system-ui, sans-serif'; ctx.fillText(`tiro: ${VEH[me.veh].shots[me.shot].n}`, sx + 8, by + 59);
+  // console de baixo: tiros | força | itens | motor e ângulo
+  const by = H - 118, bh = 106;
+  const pg0 = ctx.createLinearGradient(0, by, 0, by + bh); pg0.addColorStop(0, 'rgba(15,23,42,.94)'); pg0.addColorStop(1, 'rgba(2,6,23,.97)');
+  ctx.fillStyle = pg0; ctx.beginPath(); ctx.roundRect(14, by, W - 28, bh, 16); ctx.fill();
+  ctx.strokeStyle = mine ? 'rgba(253,224,71,.6)' : 'rgba(255,255,255,.1)'; ctx.lineWidth = 2; ctx.stroke();
+  const key = (k, x, y) => { ctx.font = '900 12px system-ui, sans-serif'; const w = Math.max(18, ctx.measureText(k).width + 10); ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(x, y, w, 18, 4); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.fillText(k, x + w / 2, y + 13); ctx.textAlign = 'left'; return w; };
+  // tiros 1 2 3
+  V.shots.forEach((S, i) => {
+    const x = 30 + i * 128, y = by + 12, on = me.shot === i, lock = i === 2 && me.ss < 100;
+    ctx.fillStyle = on ? 'rgba(253,224,71,.18)' : 'rgba(255,255,255,.04)'; ctx.beginPath(); ctx.roundRect(x, y, 120, 54, 10); ctx.fill();
+    ctx.strokeStyle = on ? '#fde047' : i === 2 ? 'rgba(232,121,249,.5)' : 'rgba(255,255,255,.12)'; ctx.lineWidth = on ? 2.5 : 1.5; ctx.stroke();
+    key(String(i + 1), x + 6, y + 6);
+    ctx.font = '800 13px system-ui, sans-serif'; ctx.fillStyle = lock ? '#64748b' : i === 2 ? '#f0abfc' : '#f8fafc'; ctx.fillText(S.n.length > 12 ? S.n.slice(0, 11) + '…' : S.n, x + 30, y + 20);
+    ctx.font = '700 12px system-ui, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(lock ? `carrega ${Math.floor(me.ss)}%` : `dano ${S.kind === 'triple' ? `3×${S.dmg}` : S.kind === 'five' ? `5×${S.dmg}` : S.dmg}`, x + 8, y + 44);
+  });
+  // barra do especial embaixo dos tiros
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(30, by + 76, 376, 8); ctx.fillStyle = me.ss >= 100 ? '#e879f9' : '#a855f7'; ctx.fillRect(30, by + 76, 376 * me.ss / 100, 8);
+  ctx.font = '700 11px system-ui, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`ESPECIAL ${Math.floor(me.ss)}% · enche com o dano que você dá e leva`, 30, by + 99);
+  // força: régua 0..100 com a marca do último tiro
+  const px = 432, pw = W - 432 - 528, py = by + 38;
+  ctx.font = '900 14px system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText('FORÇA', px, by + 25);
+  key('segure ESPAÇO', px + 58, by + 11);
+  ctx.textAlign = 'right'; ctx.font = '900 18px system-ui, sans-serif'; ctx.fillStyle = M.charging ? '#fde047' : '#64748b'; ctx.fillText(M.charging || mine ? String(Math.round(M.pow)) : '', px + pw, by + 27); ctx.textAlign = 'left';
+  ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.roundRect(px, py, pw, 30, 8); ctx.fill();
+  const pg = ctx.createLinearGradient(px, 0, px + pw, 0); pg.addColorStop(0, '#22c55e'); pg.addColorStop(0.55, '#eab308'); pg.addColorStop(1, '#ef4444');
+  const pv = t === me || M.charging ? M.pow : 0;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(px, py, pw, 30, 8); ctx.clip(); ctx.fillStyle = pg; ctx.fillRect(px, py, pw * pv / 100, 30); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(px, py, pw * pv / 100, 10); ctx.restore();
+  ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+  for (let i = 0; i <= 10; i++) { const x = px + pw * i / 10; ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x, py + (i % 5 ? 20 : 14), 1, i % 5 ? 10 : 16); if (i % 2 === 0) { ctx.fillStyle = '#64748b'; ctx.fillText(String(i * 10), x, py + 46); } }
+  ctx.textAlign = 'left';
+  if (me.lastPow != null) { const x = px + pw * me.lastPow / 100; ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(x - 6, py - 8); ctx.lineTo(x + 6, py - 8); ctx.lineTo(x, py - 1); ctx.fill(); ctx.fillRect(x - 1, py, 2, 30); }
+  ctx.font = '700 11px system-ui, sans-serif'; ctx.fillStyle = '#64748b'; ctx.fillText('▼ branco = força do seu último tiro', px, by + 99);
+  // itens Q W E
+  const ix = W - 506;
+  ctx.font = '900 14px system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText('ITENS', ix, by + 25); ctx.font = '700 11px system-ui, sans-serif'; ctx.fillStyle = '#64748b'; ctx.fillText(me.used ? 'já usou neste turno' : '1 por turno', ix + 52, by + 25);
+  for (let i = 0; i < SLOTS; i++) {
+    const k = me.bag[i], x = ix + i * 74, y = by + 36, I = ITEMS[k], ok = I && !me.used && mine;
+    ctx.fillStyle = I ? (ok ? 'rgba(125,211,252,.14)' : 'rgba(255,255,255,.05)') : 'rgba(255,255,255,.02)'; ctx.beginPath(); ctx.roundRect(x, y, 66, 58, 10); ctx.fill();
+    ctx.strokeStyle = ok ? 'rgba(125,211,252,.65)' : 'rgba(255,255,255,.1)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.globalAlpha = I ? (ok ? 1 : 0.4) : 0.25; ctx.font = '28px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(I ? I.ic : '·', x + 33, y + 42); ctx.globalAlpha = 1; ctx.textAlign = 'left';
+    key('QWE'[i], x + 3, y + 3);
+  }
+  // motor e ângulo
+  const fx = W - 274;
+  ctx.font = '900 14px system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText('MOTOR', fx, by + 25); key('← →', fx + 60, by + 11);
+  ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.roundRect(fx, by + 34, 236, 16, 6); ctx.fill(); ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(fx, by + 34, Math.max(0, 236 * me.fuel / V.fuel), 16, 6); ctx.fill();
+  ctx.font = '900 14px system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText(`ÂNGULO ${Math.round(me.ang)}°`, fx, by + 78); key('↑ ↓', fx + 116, by + 64); key('SHIFT fino', fx + 152, by + 64);
+  ctx.font = '700 11px system-ui, sans-serif'; ctx.fillStyle = '#64748b'; ctx.fillText(`faixa do veículo: ${V.a0}° a ${V.a1}° · H = ajuda`, fx, by + 99);
   // aviso no meio
-  if (M.msgT > 0) { ctx.globalAlpha = Math.min(1, M.msgT * 2); ctx.textAlign = 'center'; ctx.font = '900 44px system-ui, sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(M.msg.toUpperCase(), W / 2, H * 0.3); ctx.fillStyle = '#fde047'; ctx.fillText(M.msg.toUpperCase(), W / 2, H * 0.3); ctx.globalAlpha = 1; }
-  // botões de tiro (HTML) acompanham
+  if (M.msgT > 0) { ctx.globalAlpha = Math.min(1, M.msgT * 2); ctx.textAlign = 'center'; ctx.font = '900 44px system-ui, sans-serif'; ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(M.msg.toUpperCase(), W / 2, H * 0.3); ctx.fillStyle = '#fde047'; ctx.fillText(M.msg.toUpperCase(), W / 2, H * 0.3); ctx.globalAlpha = 1; ctx.textAlign = 'left'; }
+  // botões de toque acompanham
   document.querySelectorAll('[data-ar="shot"]').forEach(b => { const i = +b.dataset.id; b.classList.toggle('is-on', me.shot === i); b.disabled = i === 2 && me.ss < 100; });
+  document.querySelectorAll('[data-ar="item"]').forEach(b => { const k = me.bag[+b.dataset.id]; b.textContent = k ? ITEMS[k].ic : '·'; b.disabled = !k || me.used || !mine; b.title = k ? ITEMS[k].n : 'vazio'; });
 }
 function visible() { const p = $('#p-artilharia'); return p && !p.hidden; }
 function loop(ts) {
@@ -542,7 +741,7 @@ function loop(ts) {
 }
 
 // ---------- tela ----------
-function show(play) { $('#ar-lobby').hidden = play; $('#ar-stage').hidden = !play; $('#ar-end').hidden = true; if (play) requestAnimationFrame(resize); }
+function show(play) { $('#ar-lobby').hidden = play; $('#ar-stage').hidden = !play; $('#ar-end').hidden = true; if (!play && $('#ar-help')) $('#ar-help').hidden = true; if (play) requestAnimationFrame(resize); }
 function leave() {
   if (M && !M.over && !confirm(ARENAS[M.arena].entry ? 'Sair agora conta como derrota e a entrada fica com a arena. Sair?' : M.room ? 'Sair do duelo conta como derrota. Sair?' : 'Sair do treino?')) return;
   if (M && !M.over) { finish(G.S, M.arena, false); if (M.room) { const o = ensure(G.S); o.ol = (o.ol || 0) + 1; } save(); pushRank(); }
@@ -560,7 +759,7 @@ export function render() {
   if (!lobbyP && visible()) openLobby().then(paintOnline);
   if (!pushedOnce && visible() && (ensure(G.S).w + ensure(G.S).l)) { pushedOnce = true; pushRank(); }   // quem já jogou entra no ranking sem precisar de outra partida
   if (room) { el.innerHTML = roomHTML(); return; }
-  const s = G.S, a = ensure(s), on = pick.mode === 'online', rk = pick.mode === 'rank';
+  const s = G.S, a = ensure(s), on = pick.mode === 'online', rk = pick.mode === 'rank', shop = pick.mode === 'loja';
   el.innerHTML = `<header class="ar-hero">
       <div class="ar-me"><span class="ar-me__pic"><img src="${vehPic(pick.veh, G.S.avatar)}" alt=""></span><div><b>${esc(myName())}</b><small>nível ${int(s.level || 1)} · ${int(a.w)}V ${int(a.l)}D · ${pct(a.w, a.l)}% de vitórias</small>
         <small>online: <b>${int(a.ow || 0)}V ${int(a.ol || 0)}D</b> · ganhou <b class="good">${brl(a.earned)}</b> no total</small></div></div>
@@ -569,10 +768,11 @@ export function render() {
     <div class="ar-modes" role="tablist">
       <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>salas, partida rápida e desafios</small></button>
       <button role="tab" class="ar-mode${pick.mode === 'bots' ? ' is-on' : ''}" aria-selected="${pick.mode === 'bots'}" data-ar="mode" data-id="bots">🤖 contra bots<small>treino e arenas com aposta</small></button>
+      <button role="tab" class="ar-mode${shop ? ' is-on' : ''}" aria-selected="${shop}" data-ar="mode" data-id="loja">🛒 loja<small>itens de batalha e mochila</small></button>
       <button role="tab" class="ar-mode${rk ? ' is-on' : ''}" aria-selected="${rk}" data-ar="mode" data-id="rank">🏆 ranking<small>os melhores artilheiros</small></button>
     </div>
-    ${rk ? rankHTML() : `<section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>`}
-    ${rk ? '' : on ? `<div class="ar-lob">
+    ${shop ? shopHTML() : rk ? rankHTML() : `<section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>${bagHTML()}`}
+    ${rk || shop ? '' : on ? `<div class="ar-lob">
       <section class="ar-lob__main">
         <div class="ar-quick" id="ar-quick">${quickHTML()}</div>
         <div class="ar-rhead"><h3 class="ar-h">salas abertas</h3><button class="btn btn--gold btn--sm" data-ar="room-new">＋ criar sala</button></div>
@@ -587,8 +787,27 @@ export function render() {
         <small class="muted">${esc(A.txt)} · contra ${esc(A.bot)}</small>${e && A.entry ? `<small class="bad">${esc(e)}</small>` : ''}</button>`; }).join('')}</div>
       <div class="ar-stats"><span>lucro hoje <b class="${a.net >= 0 ? 'good' : 'bad'}">${brl(a.net)}</b> <small class="muted">(teto ${brl(DAY_CAP)})</small></span><span><b>${a.paid}/${DAY_PAID}</b> partidas pagas hoje</span></div>
       <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : 'treinar'}</button></section>`}
-    <p class="muted small ar-keys">⌨️ ← → anda · ↑ ↓ ângulo · segure ESPAÇO e solte para atirar · 1, 2, 3 trocam o tiro · no celular, botões embaixo do campo. Sair no meio conta como derrota.</p>`;
+    <section class="ar-keys"><h3 class="ar-h">teclas</h3><div class="ar-keys__g">${KEYS_HELP.map(([k, v]) => `<span>${k.split('  ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')}<small>${esc(v)}</small></span>`).join('')}</div>
+      <p class="muted small">No celular, os botões ficam embaixo do campo. Sair no meio da partida conta como derrota.</p></section>`;
 }
+// mochila: 3 espaços com o item escolhido e quantos tem
+function bagHTML() {
+  const a = ensure(G.S);
+  return `<section class="ar-sec"><div class="ar-rhead"><h3 class="ar-h">mochila <small class="muted">(teclas Q W E na partida, 1 item por turno)</small></h3><button class="btn btn--glass btn--sm" data-ar="mode" data-id="loja">🛒 comprar itens</button></div>
+    <div class="ar-bag">${Array.from({ length: SLOTS }, (_, i) => { const k = a.bag[i], I = ITEMS[k], n = a.inv[k] || 0, need = a.bag.slice(0, i + 1).filter(x => x === k).length;
+      return `<label class="ar-bag__s${I && n >= need ? '' : ' is-empty'}"><kbd>${'QWE'[i]}</kbd><span class="ar-bag__ic">${I ? I.ic : '·'}</span>
+        <select data-ar-bag="${i}" aria-label="item do espaço ${'QWE'[i]}"><option value="">vazio</option>${Object.entries(ITEMS).map(([key, J]) => `<option value="${key}"${key === k ? ' selected' : ''}>${J.ic} ${esc(J.n)} (${int(a.inv[key] || 0)})</option>`).join('')}</select>
+        <small>${I ? (n >= need ? `${int(n)} no estoque` : '<b class="bad">sem estoque: compre na loja</b>') : 'escolha um item'}</small></label>`; }).join('')}</div></section>`;
+}
+function shopHTML() {
+  const a = ensure(G.S);
+  return `<section class="ar-sec"><div class="ar-rhead"><h3 class="ar-h">loja de itens de batalha</h3><span class="muted small">carteira: <b>${brl(G.S.money)}</b></span></div>
+    <div class="ar-shop">${Object.entries(ITEMS).map(([k, I]) => `<article class="ar-item"><span class="ar-item__ic">${I.ic}</span><div><b>${esc(I.n)}</b><small class="muted">${esc(I.txt)}</small></div>
+      <span class="ar-item__own">no estoque: <b>${int(a.inv[k] || 0)}</b></span>
+      <div class="ar-item__buy"><button class="btn btn--gold btn--sm" data-ar="buy" data-id="${k}" data-n="1" ${G.S.money < I.price ? 'disabled' : ''}>${brl(I.price)}</button><button class="btn btn--glass btn--sm" data-ar="buy" data-id="${k}" data-n="5" ${G.S.money < I.price * 5 ? 'disabled' : ''}>5 por ${brl(I.price * 5)}</button></div></article>`).join('')}</div>
+    <p class="muted small">O item só sai do estoque quando você usa na partida. Vale contra bots e no duelo online; o adversário também pode levar os dele.</p></section>${bagHTML()}`;
+}
+document.addEventListener('change', e => { const s = e.target.closest?.('[data-ar-bag]'); if (!s) return; const a = ensure(G.S); a.bag[+s.dataset.arBag] = s.value || null; save(); render(); });
 function vehsHTML() {
   return `<div class="ar-vehs">${Object.entries(VEH).map(([k, V]) => `<button class="ar-veh${pick.veh === k ? ' is-on' : ''}" data-ar="veh" data-id="${k}" style="--c:${V.col}">
     <span class="ar-veh__pic"><img src="${vehPic(k, G.S.avatar)}" alt=""></span>
@@ -615,8 +834,25 @@ addEventListener('keydown', e => {
   if (KEYMAP[e.key]) { keys[KEYMAP[e.key]] = myTurn(); e.preventDefault(); }
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) chargeOn(); }
   if (['1', '2', '3'].includes(e.key) && myTurn()) { const i = +e.key - 1, me = M.t[M.me]; if (i < 2 || me.ss >= 100) me.shot = i; }
+  const slot = { KeyQ: 0, KeyW: 1, KeyE: 2 }[e.code]; if (slot != null && myTurn() && !e.repeat) useItem(M.t[M.me], slot);
+  if (e.key === 'Shift') keys.fine = true;
+  if (e.code === 'KeyH' && !e.repeat) help();
+  if (e.code === 'KeyF' && !e.repeat) fsToggle();
+  if (e.key === 'Escape' && !$('#ar-help')?.hidden) help(false);
 });
-addEventListener('keyup', e => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; if (e.code === 'Space' && M && visible()) { e.preventDefault(); chargeOff(); } });
+addEventListener('keyup', e => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; if (e.key === 'Shift') keys.fine = false; if (e.code === 'Space' && M && visible()) { e.preventDefault(); chargeOff(); } });
+// ajuda com as teclas: tecla H, botão ❔ e sozinha na primeira partida
+const KEYS_HELP = [['← →', 'anda (gasta o combustível do turno)'], ['↑ ↓', 'sobe e desce o canhão'], ['SHIFT + ↑ ↓', 'ajuste fino do ângulo'], ['ESPAÇO', 'segure para encher a força, solte para atirar'],
+  ['1  2  3', 'troca o tiro (o 3 é o especial ★: enche com o dano)'], ['Q  W  E', 'usa o item da mochila (1 por turno)'], ['F', 'tela cheia'], ['H', 'abre e fecha esta ajuda']];
+function help(open) {
+  const el = $('#ar-help'); if (!el) return;
+  open ??= el.hidden;
+  if (open) el.innerHTML = `<div class="ar-help__box glass"><h3>⌨️ teclas e regras</h3><dl>${KEYS_HELP.map(([k, v]) => `<dt>${k.split('  ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <ul class="ar-help__tips"><li>A seta do <b>vento</b> no alto mostra o lado e a força; as nuvens andam junto. Vento contra = mais força.</li><li>O <b>transferidor</b> em volta do veículo mostra a faixa de ângulo dele; a marca branca na régua é a força do seu último tiro.</li>
+    <li>Tiro no veículo em cheio dá <b>+20%</b> de dano. Tire o chão debaixo do inimigo: <b>cair na água</b> é derrota na hora.</li><li>No celular use os botões embaixo do campo.</li></ul>
+    <button class="btn btn--gold" data-ar="help">entendi</button></div>`;
+  el.hidden = !open;
+}
 // botões de toque: segurar = repetir
 const holdKey = { 'mv-l': 'left', 'mv-r': 'right', 'an-u': 'up', 'an-d': 'down' };
 document.addEventListener('pointerdown', e => {
@@ -650,7 +886,9 @@ document.addEventListener('click', e => {
   else if (a === 'rej') { const d = invites.get(id); invites.delete(id); if (d) lobby?.no.send({ id: d.id, why: 'recusou' }, { target: id }); paintOnline(); }
   else if (a === 'fs') fsToggle();
   else if (a === 'shot' && myTurn()) { const i = +id, me = M.t[M.me]; if (i < 2 || me.ss >= 100) me.shot = i; }
-});
+  else if (a === 'item' && myTurn()) useItem(M.t[M.me], +id);
+  else if (a === 'help') help();
+  else if (a === 'buy') { const err = buyItem(G.S, id, +b.dataset.n || 1); if (err) say(err, true); else { const I = ITEMS[id], n = +b.dataset.n || 1; note(`artilharia: compra de ${n}× ${I.n.toLowerCase()}`, -I.price * n); save(); sfx.cash?.(); say(`${n}× ${I.n} na sua mochila.`); G.render?.(); render(); } }});
 
 // ---------- duelo online: sala de espera (quem está nesta tela), salas, partida rápida, convites e a partida ----------
 // Tudo passa pelo canal art-lobby (net.js). Sala: quem cria é o dono e manda no estado (vagas, pronto, mapa); o outro só pede.
@@ -894,8 +1132,9 @@ async function match(id, seed, me, seats, peer, map = null) {
 function inbox(t) {
   while (M.inbox.length && M.phase === 'aim') {
     const d = M.inbox.shift();
-    if (!['mv', 'fire', 'skip'].includes(d?.k)) continue;
+    if (!['mv', 'fire', 'skip', 'item'].includes(d?.k)) continue;
     t.x = d.x; t.ang = d.ang; t.dir = d.dir; t.shot = d.shot;
+    if (d.k === 'item' && ITEMS[d.it]) { t.bag = [d.it]; useItem(t, 0); continue; }
     if (d.k === 'mv') t.y = (groundY(t.x, t.y - 8) ?? t.y + 1) - 1;
     if (d.k === 'fire') { t.y = d.y; fire(t, d.pow); }
     if (d.k === 'skip') { t.y = d.y; banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; }

@@ -4,7 +4,7 @@
 // (game.js: ao voltar para o jogo ou parado), nunca no meio da partida. Nada de versões misturadas: a página e todos os
 // arquivos dela saem da mesma versão guardada.
 // Nunca guarda chamadas do servidor (login, saves), version.json nem o mapa: essas sempre vão para a rede.
-const VERSION = '21world-v389';
+const VERSION = '21world-v390';
 const NEVER = /version\.json|files\.json|\/realtime\/|\/storage\/|arcgisonline|tile|nostr|relay|\/rest\/|\/auth\//;
 const LIBS = /cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/;
 const scope = p => new URL(p, self.registration.scope).href;
