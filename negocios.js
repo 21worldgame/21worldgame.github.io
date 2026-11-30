@@ -325,10 +325,10 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
   for (const b of s.biz.isps) {
     const C = ISPS[b.brand], P = PLANS[b.plan] || PLANS[69];
     const free = Math.max(0, b.ports - b.subs), left = Math.max(0, C.homes * 0.32 * compF('isps') - b.subs);   // concorrência: menos casas para cada provedor
-    const join = Math.min(free, Math.round(left * 0.06 * P.growth * hackF(b, m) * (0.8 + rng() * 0.4))), quit = Math.round(b.subs * P.churn * (0.8 + rng() * 0.4));
+    const join = b.burnt ? 0 : Math.min(free, Math.round(left * 0.06 * P.growth * hackF(b, m) * (0.8 + rng() * 0.4))), quit = Math.round(b.subs * P.churn * (0.8 + rng() * 0.4));   // provedor queimado não pega cliente novo
     b.subs = Math.max(0, b.subs + join - quit);
     if (b.burnt) b.subs = Math.round(b.subs * 0.95);   // placa queimada (tempestade.js): sem internet, 5% dos assinantes cancelam por mês
-    const dark = off?.has(b.id) || !!b.burnt, rev = dark ? 0 : b.subs * b.plan * (1 - TAX_ISP), cost = b.subs * (LINK + SUPPORT) + Math.ceil(b.subs / TECH_PER) * TECH + ISP_FIXED * TECH + b.net * MAINT;
+    const dark = off?.has(b.id) || !!b.burnt, rev = dark ? 0 : b.subs * b.plan * (1 - TAX_ISP), cost = (b.burnt ? 0 : b.subs * (LINK + SUPPORT)) + Math.ceil(b.subs / TECH_PER) * TECH + ISP_FIXED * TECH + b.net * MAINT;   // queimado: sem tráfego, não paga link nem suporte por assinante
     if (b.burnt) out.push({ txt: `${C.name}: parada, ${b.burnt.part} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} no raio. Sem faturamento até comprar a peça nova na aba negócios`, val: 0 });
     else if (dark) out.push({ txt: `${C.name}: fora do ar no apagão, ${b.subs} assinantes sem internet e sem mensalidade no mês`, val: 0 });
     else add(`${C.name}: ${b.subs} assinantes (+${join} / −${quit}), mensalidades menos impostos${compF('isps') < 1 ? ` · ${ECON.isps} provedores disputando a cidade` : ''}`, rev);
