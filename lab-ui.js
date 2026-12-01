@@ -12,6 +12,7 @@ async function market() {
   try { const { data } = await Auth.sbClient().rpc('lab_street_stock'); if (data) mk = { price: Number(data.price) || 0, stock: data.stock || {} }; } catch {}
 }
 export async function refresh() {
+  if (Auth.HIDDEN.on) { st = { loaded: true, ok: true, v: G.S?.lab ? 'mine' : 'free' }; await market(); return st; }   // conta de teste: o ponto é só do save dela
   const sb = Auth.sbClient(); if (!sb || !Auth.account()) { st = { loaded: true, ok: false, v: 'login' }; return st; }
   try { const { data, error } = await sb.rpc('lab_status'); st = error ? { loaded: true, ok: false, v: null } : { loaded: true, ok: true, v: data }; }
   catch { st = { loaded: true, ok: false, v: null }; }
@@ -225,9 +226,9 @@ document.addEventListener('click', async e => {
     if (s.money < price) return say(`Você precisa de ${brl(price)} para comprar o ponto.`, true);
     if (!confirm(`Comprar o Laboratório Clandestino por ${brl(price)}?\n\nVocê recebe o ${LB.LEVELS[1].name} (${LB.LEVELS[1].cap} galões por mês). Ninguém vai saber que é seu, mas a Federal vai farejar.\n\nRISCOS E CUSTOS\n${risks().map((r, i) => `${i + 1}. ${r}`).join('\n')}`)) return;
     b.disabled = true; await Auth.push();
-    const { data, error } = await sb.rpc('claim_lab');
+    const { data, error } = Auth.HIDDEN.on ? { data: 'ok' } : await sb.rpc('claim_lab');
     if (error || data !== 'ok') { b.disabled = false; await refresh(); G.render?.(); return say(data === 'taken' ? 'Alguém pegou o ponto antes de você.' : data === 'money' ? 'O dinheiro não apareceu na sua conta da nuvem. Espere o jogo salvar e tente de novo.' : 'O contato não atendeu. Tente de novo.', true); }
-    const err = LB.buy(s, price); if (err) { await sb.rpc('release_lab'); return say(err[0].toUpperCase() + err.slice(1), true); }
+    const err = LB.buy(s, price); if (err) { if (!Auth.HIDDEN.on) await sb.rpc('release_lab'); return say(err[0].toUpperCase() + err.slice(1), true); }
     note('compra do laboratório', -price); say('Negócio fechado. O ponto é seu: entre na Cozinha (aba negócios) e acerte o primeiro lote.');
     await refresh(); save(); G.render?.(); return;
   }
@@ -236,7 +237,7 @@ document.addEventListener('click', async e => {
     if (!LB.GRADES[g] || q < 1) return say('Quantidade inválida.', true);
     if (s.money < cost) return say(`Você precisa de ${brl(cost)} para levar ${int(q)} galões.`, true);
     b.disabled = true; await Auth.push();   // o servidor confere o dinheiro na nuvem
-    const { data, error } = await sb.rpc('lab_street_buy', { p_grade: g, p_qty: q });
+    const { data, error } = Auth.HIDDEN.on ? { data: 'ok' } : await sb.rpc('lab_street_buy', { p_grade: g, p_qty: q });
     await market(); b.disabled = false;
     if (error || data !== 'ok') { G.render?.(); return say(data === 'stock' ? 'Alguém levou antes: o estoque não tem tudo isso agora.' : data === 'money' ? 'O dinheiro não apareceu na nuvem. Espere o jogo salvar e tente de novo.' : 'O Atravessador não atendeu. Tente de novo.', true); }
     s.money -= cost; LB.addGal(s, g, q);
@@ -251,12 +252,12 @@ document.addEventListener('click', async e => {
   if (a === 'street') {
     const g = b.dataset.g, q = Number($(`#lab-q-${g}`)?.value) || 0, r = LB.sellStreet(s, g, q);
     if (r.err) return say(r.err[0].toUpperCase() + r.err.slice(1), true);
-    sb?.rpc('lab_street_put', { p_grade: g, p_qty: q }).then(market, () => {});   // o que ele compra vai para o mercado paralelo
+    Auth.world()?.rpc('lab_street_put', { p_grade: g, p_qty: q }).then(market, () => {});   // o que ele compra vai para o mercado paralelo
     note(`laboratório: ${int(q)} galões de ${LB.GRADES[g].name} ao Atravessador (${brl(r.value)} em grana quente)`, 0); say(`O Atravessador carregou ${int(q)} galões e deixou ${brl(r.value)} em grana quente. A Lavanderia cuida do resto.`); save(); return G.render?.();
   }
   if (a === 'sell') {
     if (!s.lab || !confirm(`Passar o ponto? Você recebe ${brl(Math.round(s.lab.invested * LB.RESALE))} em grana quente (a Lavanderia esquenta aos poucos) e o laboratório volta a ficar livre para qualquer um.`)) return;
-    const { data } = await sb.rpc('release_lab'); if (data !== 'ok' && data !== 'not-owner') return say('O contato não atendeu. Tente de novo.', true);
+    const { data } = Auth.HIDDEN.on ? { data: 'ok' } : await sb.rpc('release_lab'); if (data !== 'ok' && data !== 'not-owner') return say('O contato não atendeu. Tente de novo.', true);
     const v = LB.sell(s); note('laboratório: ponto repassado', 0); say(`Ponto repassado. ${brl(v)} em grana quente entram na Lavanderia.`); await refresh(); save(); G.render?.();
   }
 });

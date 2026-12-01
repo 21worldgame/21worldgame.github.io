@@ -64,6 +64,7 @@ async function send() {
   if (!to) return say('Escolha para quem vai mandar.', true);
   if (v < 1) return say('Digite o valor.', true);
   if (kind === 'pagamento' && !memo) return say('Diga o que está pagando (ex.: 30 bois gordos).', true);
+  if (Auth.HIDDEN.on) return say('Conta de teste: o Pix e os pagamentos para outros jogadores ficam desligados.', true);
   if (v > G.S.money) return say(`Você só tem ${brl(G.S.money)} em dinheiro.`, true);
   if (!confirm(`${kind === 'pagamento' ? 'Pagar' : 'Mandar Pix de'} ${brl(v)} para ${to.name}?${memo ? `\n"${memo}"` : ''}\n\nO dinheiro sai agora e não volta.`)) return;
   while (claiming) await new Promise(ok => setTimeout(ok, 100));   // não envia no meio da conferência (desconto em dobro)

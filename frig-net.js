@@ -9,7 +9,7 @@ import { G, say, note, save, brl, int, profileOf, every } from './store.js';
 export let plants = [];   // frigoríficos abertos de outros jogadores, com vagas do mês
 const bucket = () => W.current(Live.world(), Live.now());   // o mês do mundo, igual ao servidor (world_month)
 export async function refresh() {
-  const sb = Auth.sbClient(); if (!sb) return;
+  const sb = Auth.world(); if (!sb) { plants = []; return; }
   const { data, error } = await sb.from('abate_plant').select('owner, owner_name, fee, cap, used, bucket').eq('open', true);
   if (error) { plants = []; return; }
   const me = Auth.account()?.id, b = bucket();
@@ -21,10 +21,10 @@ export const best = heads => options(heads)[0] || null;
 
 // dono: publica taxa e se está aberto
 export async function publish() {
-  const sb = Auth.sbClient(), s = G.S; if (!sb || !Auth.account() || !s?.abate?.owned) return;
+  const sb = Auth.world(), s = G.S; if (!sb || !Auth.account() || !s?.abate?.owned) return;
   await sb.rpc('set_abate', { p_name: profileOf().name, p_fee: s.abate.fee ?? AB.PLAYER.fee, p_open: s.abate.open ?? true });
 }
-export async function close() { const sb = Auth.sbClient(); if (sb && Auth.account()) await sb.rpc('close_abate'); }
+export async function close() { const sb = Auth.world(); if (sb && Auth.account()) await sb.rpc('close_abate'); }
 // dono: recebe o que os outros pagaram
 // Só no aparelho em uso e com o save já sincronizado: se outro aparelho gravasse logo depois do crédito, o dinheiro sumiria
 // (a nuvem vence e o servidor já marcou como recebido). Por isso sincroniza antes e manda para a nuvem logo depois.

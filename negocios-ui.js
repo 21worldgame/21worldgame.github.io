@@ -17,7 +17,7 @@ let owners = { ok: false, map: {} };
 const listOf = cat => CATS[cat].list;
 const catOfBrand = brand => Object.keys(CATS).find(c => listOf(c)[brand]);
 export async function refreshOwners() {
-  const sb = Auth.sbClient(); if (!sb) return;
+  const sb = Auth.world(); if (!sb) { owners = { ok: false, map: {} }; return; }
   try {
     const { data, error } = await sb.from('company_owner').select('brand, owner, owner_name');
     if (error) { owners = { ok: false, map: {} }; return; }
@@ -269,7 +269,7 @@ function targets(s, k) {
 const wm = { left: {}, at: 0, busy: false };
 const todayBR = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
 async function wmStock() {
-  const sb = Auth.sbClient(); if (!sb || Date.now() - wm.at < 30000) return; wm.at = Date.now();
+  const sb = Auth.world(); if (!sb || Date.now() - wm.at < 30000) return; wm.at = Date.now();
   const { data, error } = await sb.from('gear_stock').select('id, sold').eq('day', todayBR()); if (error) return;
   const left = Object.fromEntries(Object.keys(GEAR).map(k => [k, STOCK])); for (const r of data || []) left[r.id] = Math.max(0, STOCK - r.sold);
   const changed = JSON.stringify(left) !== JSON.stringify(wm.left); wm.left = left;
@@ -333,8 +333,8 @@ async function wmBuy(k, b) {
   if (!confirm(`Comprar ${g.name} ${where} por ${brl(price)}?\n\n${g.does}`)) return;
   wm.busy = true; b.disabled = true;
   try {
-    if (Auth.account()) {
-      const { data, error } = await Auth.sbClient().rpc('take_gear', { p_id: k });
+    if (Auth.account() && Auth.world()) {
+      const { data, error } = await Auth.world().rpc('take_gear', { p_id: k });
       if (error && !/take_gear/.test(error.message || '')) return say('Não deu para falar com o Wallmarte agora. Tente de novo em instantes.', true);
       if (data === -1) { wm.left[k] = 0; G.render(); return say(`${g.name[0].toUpperCase() + g.name.slice(1)} esgotou hoje no Wallmarte. Volta à meia-noite.`, true); }
       if (typeof data === 'number' && data >= 0) wm.left[k] = data;

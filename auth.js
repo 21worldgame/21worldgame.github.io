@@ -429,7 +429,14 @@ function renderAccount() {
 // registro de acessos (supabase/acessos.sql, Marco Civil art. 15): entrou, saiu, voltou, login e logout. O IP o servidor tira da própria requisição.
 // keepalive: o 'saiu' ainda chega com a aba fechando. O mesmo tipo repetido no mesmo minuto é cortado no servidor.
 let tok = null, hidAt = 0, watching = false;
-export const HIDDEN = { on: false };   // conta invisível do administrador (supabase/emigra.sql): não aparece online nem no ranking
+// a marca fica guardada no aparelho: na abertura, antes de o servidor responder, a mina e o laboratório dela não são "devolvidos" por engano
+const TK = '21world.teste';
+export const HIDDEN = {
+  get on() { if (this.v != null) return this.v; try { return !!user && localStorage.getItem(TK) === user.id; } catch { return false; } },
+  set on(v) { this.v = !!v; try { if (v && user) localStorage.setItem(TK, user.id); else localStorage.removeItem(TK); } catch {} },
+};   // conta invisível de teste do administrador (supabase/emigra.sql, conta-teste.sql): não aparece online nem no ranking
+// o que é do mundo inteiro (donos únicos, estoques, frigoríficos, ranking): a conta de teste joga só no próprio save, sem tirar nada de ninguém
+export const world = () => (HIDDEN.on ? null : sb);
 export function acesso(kind) {
   if (!tok || !SRV.url) return Promise.resolve();
   return fetch(`${SRV.url}/rest/v1/rpc/log_acesso`, { method: 'POST', keepalive: true, headers: { apikey: SRV.anonKey, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },

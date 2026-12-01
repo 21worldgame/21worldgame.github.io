@@ -10,7 +10,7 @@ export const leftOf = id => left[id];   // undefined = ainda não sabemos
 
 // lê o estoque (no máximo a cada 30 s) e avisa quando chegar
 export async function refresh(onChange) {
-  const sb = Auth.sbClient(); if (!sb || Date.now() - at < 30000) return;
+  const sb = Auth.world(); if (!sb || Date.now() - at < 30000) return;
   at = Date.now();
   const { data, error } = await sb.from('acc_stock').select('id,left_qty');
   if (error) return;
@@ -18,7 +18,7 @@ export async function refresh(onChange) {
   onChange?.();
 }
 const call = async (fn, id) => {
-  const sb = Auth.sbClient(); if (!sb || !Auth.account()) return null;
+  const sb = Auth.world(); if (!sb || !Auth.account()) return null;
   const { data, error } = await sb.rpc(fn, { p_id: id });
   return error ? null : data;
 };

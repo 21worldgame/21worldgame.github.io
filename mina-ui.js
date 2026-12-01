@@ -6,6 +6,7 @@ import { G, $, esc, brl, int, say, save, note, confetti, profileOf, every } from
 
 let owner = { loaded: false, ok: false, id: null, name: null, since: null };
 export async function refresh() {
+  if (Auth.HIDDEN.on) { owner = { loaded: true, ok: true, id: G.S.mina ? Auth.account()?.id : null, name: null, since: null }; return owner; }   // conta de teste: a mina é só do save dela
   const sb = Auth.sbClient(); if (!sb) { owner = { loaded: true, ok: false }; return owner; }
   try {
     const { data, error } = await sb.from('gold_mine').select('owner, owner_name, since').eq('id', 1).maybeSingle();
@@ -118,16 +119,16 @@ document.addEventListener('click', async e => {
     if (!confirm(`Comprar a ${MI.MINE.name} por ${brl(MI.MINE.price)}? É a única do jogo.\n\nREQUISITOS PARA COMEÇAR A MINERAR\n${reqLines().map((l, i) => `${i + 1}. ${l}`).join('\n')}`)) return;
     b.disabled = true;
     await Auth.push();   // o servidor confere o dinheiro do save da nuvem (compras-servidor.sql)
-    const { data, error } = await sb.rpc('claim_gold_mine', { p_name: profileOf().name });
+    const { data, error } = Auth.HIDDEN.on ? { data: 'ok' } : await sb.rpc('claim_gold_mine', { p_name: profileOf().name });
     if (error || data !== 'ok') { b.disabled = false; await refresh(); G.render(); return say(data === 'taken' ? 'Alguém comprou a mina antes de você!' : data === 'money' ? 'O Banco Central não encontrou esse dinheiro na sua conta. Espere o jogo salvar e tente de novo.' : 'Não deu para registrar a mina agora. Tente de novo.', true); }
-    const err = MI.buy(s); if (err) { await sb.rpc('release_gold_mine'); return say(err[0].toUpperCase() + err.slice(1), true); }
+    const err = MI.buy(s); if (err) { if (!Auth.HIDDEN.on) await sb.rpc('release_gold_mine'); return say(err[0].toUpperCase() + err.slice(1), true); }
     note(`compra da ${MI.MINE.name}`, -MI.MINE.price); confetti(200); say('A única mina de ouro do 21 World agora é sua! Contrate equipes na aba negócios.');
     await refresh(); save(); G.render(); return;
   }
   if (a === 'crews') { MI.setCrews(s, Number($('#mina-crews').value)); save(); say(`Agora são ${s.mina.crews} equipes na mina.`); G.render(); return; }
   if (a === 'sell') {
     if (!confirm(`Vender a mina por ${brl(MI.saleValue(s))}? Ela volta a ficar à venda para todo mundo.`)) return;
-    const { data } = await sb.rpc('release_gold_mine');
+    const { data } = Auth.HIDDEN.on ? { data: 'ok' } : await sb.rpc('release_gold_mine');
     if (data !== 'ok' && data !== 'not-owner') return say('Não deu para registrar a venda agora.', true);
     const v = MI.sell(s); note(`venda da ${MI.MINE.name}`, v); say(`Mina vendida por ${brl(v)}. Ela está à venda de novo para o jogo inteiro.`); await refresh(); save(); G.render();
   }

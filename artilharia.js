@@ -1648,7 +1648,7 @@ function emote(seat, e) { if (!M || !EMO.includes(e)) return; talk(seat, e); }
 const isHost = () => room && lobby && room.host === lobby.selfId;
 function openLobby() {
   lobbyP ??= (async () => {
-    const { openTableRoom } = await import('./net.js');
+    const { openTableRoom } = await import('./net.js'); if ((await import('./auth.js')).HIDDEN.on) return null;   // conta de teste: ninguém vê no saguão
     const r = await openTableRoom(/^(localhost|127\.)/.test(location.hostname) ? 'art-lobby-dev' : 'art-lobby'); if (!r) return null;   // teste no computador não cai na sala de verdade
     const A = n => r.room.makeAction(n);
     const hi = A('hi'), inv = A('inv'), acc = A('acc'), no = A('no'), rj = A('rj'), rs = A('rs'), rset = A('rset'), rchat = A('rchat'), rbye = A('rbye'), rgo = A('rgo');
@@ -2107,7 +2107,7 @@ const RSORT = { pts: ['pts', '🏆 geral', 'pontos'], ow: ['ow', '⚔️ online'
 let pushedOnce = false, rankRows = null, rankAt = 0, rankMine = null, rankBusy = false, rankMeId = null, rankSort = 'pts', rankQ = '';
 async function pushRank() {
   try {
-    const Auth = await import('./auth.js'), sb = Auth.sbClient(), me = Auth.account(); if (!sb || !me) return;
+    const Auth = await import('./auth.js'), sb = Auth.world(), me = Auth.account(); if (!sb || !me) return;
     const a = ensure(G.S);
     await sb.from('art_rank').upsert({ user_id: me.id, name: myName().slice(0, 24), look: myLook(), veh: pick.veh, pts: Math.max(0, Math.round(a.pts || 0)), w: a.w, l: a.l, ow: a.ow || 0, ol: a.ol || 0, earned: Math.round(a.earned || 0), updated_at: new Date().toISOString() });
     rankAt = 0;

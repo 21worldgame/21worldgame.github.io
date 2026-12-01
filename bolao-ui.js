@@ -84,6 +84,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.bo === 'fechar' || (e.target.id === 'bo-ov')) { cancelAnimationFrame(anim); $('#bo-ov')?.remove(); return; }
   if (b.dataset.bo === 'entrar') {
     const s = G.S, B = cur; if (!B || B.status !== 'aberto' || busy) return;
+    if (Auth.HIDDEN.on) return say('Conta de teste: o bolão é com dinheiro de jogadores de verdade e fica de fora.', true);
     if (s.money < B.cota) return say(`Você precisa de ${brl(B.cota)} na carteira para entrar no bolão.`, true);
     busy = true; paint();
     try {
