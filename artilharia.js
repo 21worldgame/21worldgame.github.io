@@ -15,8 +15,11 @@ export const ARENAS = {
   arena:   { label: 'arena 21',        entry: 200e3, pay: 1.8, err: 3,  txt: 'adversário bom de mira', bot: 'Sargento Bigode' },
   coliseu: { label: 'coliseu',         entry: 2e6,  pay: 1.8, err: 1.4, txt: 'adversário de elite: erra pouco', bot: 'Coronel Ferraz' },
   online:  { label: 'duelo online',    entry: 0,    pay: 0,   prize: 10000, online: true },
+  rk1:     { label: 'ranqueada bronze', entry: 100e3, pay: 1.9, online: true, rank: true, err: 3.2 },
+  rk2:     { label: 'ranqueada ouro',   entry: 1e6,   pay: 1.9, online: true, rank: true, err: 2.4 },
+  rk3:     { label: 'ranqueada diamante', entry: 10e6, pay: 1.9, online: true, rank: true, err: 1.7 },
 };
-export const DAY_PAID = 20, DAY_CAP = 2e6, FREE_WINS = 10;
+export const DAY_PAID = 20, DAY_CAP = 2e6, FREE_WINS = 10, RANK_DAY = 30;
 // tiros: dmg = dano no centro; r = raio da cratera; kind: single, triple, five, bounce, drill; nowind = vento não pega
 // a0..a1 = ângulo mínimo e máximo do canhão
 export const VEH = {
@@ -28,6 +31,12 @@ export const VEH = {
     shots: [{ n: 'obus', dmg: 300, r: 40, kind: 'single' }, { n: 'perfurante', dmg: 320, r: 36, kind: 'drill' }, { n: 'BOMBA DE SILO', dmg: 600, r: 82, kind: 'single' }] },
   colhe:    { label: 'Colheitadeira de Guerra', hp: 950, fuel: 100, col: '#eab308', txt: 'tiro que ignora o vento', a0: 15, a1: 88,
     shots: [{ n: 'grão', dmg: 245, r: 32, kind: 'single' }, { n: 'reta (sem vento)', dmg: 215, r: 28, kind: 'single', nowind: true }, { n: 'BROCA GIGANTE', dmg: 540, r: 62, kind: 'drill' }] },
+  monster:  { label: 'Monster Truck', hp: 1250, fuel: 110, col: '#7c3aed', txt: 'rodas gigantes: passa por cima de tudo', a0: 10, a1: 80, price: 3e6, climb: 10,
+    shots: [{ n: 'pneu bomba', dmg: 280, r: 34, kind: 'bounce' }, { n: 'tripla', dmg: 120, r: 24, kind: 'triple' }, { n: 'ESMAGADOR', dmg: 600, r: 76, kind: 'single' }] },
+  hover:    { label: 'Aerobarco', hp: 900, fuel: 200, col: '#0891b2', txt: 'flutua e corre muito', a0: 15, a1: 88, price: 5e6, climb: 12,
+    shots: [{ n: 'torpedo', dmg: 250, r: 30, kind: 'single', nowind: true }, { n: 'rajada', dmg: 110, r: 22, kind: 'five' }, { n: 'ONDA DE CHOQUE', dmg: 560, r: 80, kind: 'single' }] },
+  mecha:    { label: 'Robô Ceifador', hp: 1500, fuel: 70, col: '#475569', txt: 'o mais blindado do jogo', a0: 0, a1: 80, price: 8e6, climb: 7,
+    shots: [{ n: 'canhão', dmg: 300, r: 36, kind: 'single' }, { n: 'perfurante', dmg: 330, r: 34, kind: 'drill' }, { n: 'LASER CEIFADOR', dmg: 640, r: 84, kind: 'drill' }] },
   // garagem: comprados uma vez com dinheiro do jogo (price); mount = montaria (dinossauro); climb = degrau que sobe andando
   moto:     { label: 'Moto Bazuca', hp: 720, fuel: 190, col: '#f97316', txt: 'a mais rápida, pouca blindagem', a0: 10, a1: 80, price: 900e3,
     shots: [{ n: 'foguete', dmg: 240, r: 30, kind: 'single' }, { n: 'quicante', dmg: 255, r: 32, kind: 'bounce' }, { n: 'FOGUETÃO', dmg: 560, r: 62, kind: 'single' }] },
@@ -54,28 +63,47 @@ export const GEAR = {
     morcego: { n: 'Asas de morcego', price: 1.2e6, c: ['#2e1065', '#7e22ce'], bat: true, fx: { c: '168,85,247', k: 'mist' }, txt: 'membrana roxa que solta névoa sombria' },
     borboleta: { n: 'Asas de borboleta', price: 1.8e6, c: ['#f472b6', '#fde047'], fx: { c: '244,114,182', k: 'spark' }, txt: 'pó de fada cor-de-rosa e dourado' },
     dragao: { n: 'Asas de dragão', price: 4e6, c: ['#7f1d1d', '#f97316'], bat: true, fx: { c: '249,115,22', k: 'ember' }, txt: 'membrana de dragão soltando brasas' },
+    cristal: { n: 'Asas de cristal', price: 10e6, c: ['#e0f2fe', '#67e8f9'], glow: true, fx: { c: '165,243,252', k: 'spark' }, txt: 'cristais de gelo brilhando a cada batida' },
+    trovao: { n: 'Asas do trovão', price: 14e6, c: ['#1e3a8a', '#facc15'], bat: true, glow: true, fx: { c: '253,224,71', k: 'spark', big: true }, txt: 'membrana elétrica soltando faíscas' },
+    trevas: { n: 'Asas das trevas', price: 16e6, c: ['#030712', '#4c1d95'], glow: true, fx: { c: '139,92,246', k: 'mist', big: true }, txt: 'penas negras envoltas em névoa roxa' },
+    arcoiris: { n: 'Asas arco-íris', price: 20e6, c: ['#f43f5e', '#22d3ee'], glow: true, fx: { c: '244,114,182', k: 'spark', big: true }, txt: 'penas de todas as cores com pó brilhante' },
     fenix: { n: 'Asas de fênix', price: 8e6, c: ['#f59e0b', '#ef4444'], glow: true, fx: { c: '251,146,60', k: 'ember', big: true }, txt: 'asas de fogo vivo: chamas e brasas o tempo todo' } } },
   pintura:  { label: 'pintura', ic: '🎨', items: {
-    gelo: { snd: 'ice', n: 'Azul gelo', price: 150e3, col: '#38bdf8' }, camuflado: { n: 'Camuflado', price: 120e3, col: '#4d5d2a' }, neon: { n: 'Neon rosa', price: 200e3, col: '#ec4899' },
-    carbono: { n: 'Fibra de carbono', price: 350e3, col: '#3f3f46' }, ouro: { n: 'Ouro 24k', price: 1.5e6, col: '#d4a017' } } },
+    gelo: { n: 'Azul gelo', price: 500e3, col: '#38bdf8' }, camuflado: { n: 'Camuflado', price: 400e3, col: '#4d5d2a' }, neon: { n: 'Neon rosa', price: 700e3, col: '#ec4899' },
+    carbono: { n: 'Fibra de carbono', price: 1e6, col: '#3f3f46' }, ouro: { n: 'Ouro 24k', price: 5e6, col: '#d4a017' },
+    lava: { n: 'Lava', price: 2e6, col: '#b91c1c' }, esmeralda: { n: 'Esmeralda', price: 2e6, col: '#059669' }, real: { n: 'Roxo real', price: 2.5e6, col: '#6d28d9' },
+    cromado: { n: 'Cromado', price: 4e6, col: '#cbd5e1' }, galaxia: { n: 'Galáxia', price: 6e6, col: '#312e81' }, arcoiris: { n: 'Arco-íris animado', price: 10e6, col: '#ef4444', anim: true } } },
+  aura:     { label: 'auras', ic: '🔥', items: {   // efeito em volta do veículo na partida (tira do ParticleFX em loop)
+    anel: { n: 'Anel de fogo', price: 3e6, txt: 'chamas girando em volta do veículo', fx: { n: 'fireShieldBuff', ay: 0.56, s: 150 } },
+    dourada: { n: 'Aura dourada', price: 6e6, txt: 'energia dourada subindo como chama', fx: { n: 'animeGoldenAura', ay: 0.74, s: 170 } },
+    azul: { n: 'Aura espiritual azul', price: 6e6, txt: 'chamas azuis de energia', fx: { n: 'animeBlueSpiritAura', ay: 0.74, s: 170 } },
+    furia: { n: 'Aura de fúria', price: 8e6, txt: 'fogo vermelho com raios', fx: { n: 'animeRedRageAura', ay: 0.74, s: 170 } },
+    infernal: { n: 'Fogueira infernal', price: 12e6, txt: 'o chão em chamas por onde passa', fx: { n: 'darkPactAura', ay: 0.7, s: 170 } },
+    pilar: { n: 'Pilar de poder', price: 15e6, txt: 'coluna de luz verde e branca', fx: { n: 'animePowerUpPillar', ay: 0.82, s: 170, f0: 1, f1: 6 } } } },
   bandeira: { label: 'bandeira', ic: '🚩', items: {
-    br: { n: 'Brasil', price: 50e3, f: ['#16a34a', '#facc15', '#1d4ed8'] }, t21: { n: '21 World', price: 80e3, f: ['#111827', '#fbbf24', '#fbbf24'] },
-    pirata: { n: 'Pirata', price: 120e3, f: ['#0a0a0a', '#0a0a0a', '#f5f5f5'] }, chamas: { n: 'Chamas', price: 200e3, f: ['#dc2626', '#f97316', '#fde047'] } } },
+    br: { n: 'Brasil', price: 200e3, f: ['#16a34a', '#facc15', '#1d4ed8'] }, t21: { n: '21 World', price: 300e3, f: ['#111827', '#fbbf24', '#fbbf24'] },
+    pirata: { n: 'Pirata', price: 500e3, f: ['#0a0a0a', '#0a0a0a', '#f5f5f5'] }, chamas: { n: 'Chamas', price: 800e3, f: ['#dc2626', '#f97316', '#fde047'] } } },
   poder:    { label: 'poderes', ic: '✨', items: {   // fx: tira em assets/fx (quadros f0..f1, ay = altura do ponto de impacto no quadro, s = tamanho x raio, d = duração)
-    fogo: { snd: 'boom', n: 'Bola de fogo', price: 250e3, c: '249,115,22', hue: 190, txt: 'orbe de fogo que explode em chamas', fx: { n: 'fireball', f0: 4, f1: 7, ay: 0.62, s: 3.4, d: 0.5 } },
-    gelo: { n: 'Nova gélida', price: 250e3, c: '125,211,252', hue: 0, txt: 'anel de cristais de gelo no impacto', fx: { n: 'frostNova', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 0.8 } },
-    veneno: { snd: 'slime', n: 'Nuvem pestilenta', price: 400e3, c: '132,204,22', hue: 260, txt: 'nuvem verde que borbulha no chão', fx: { n: 'plagueCloud', f0: 0, f1: 7, ay: 0.62, s: 3.4, d: 1.4, loop: 2 } },
-    raio: { snd: 'zap', n: 'Golpe do deus do trovão', price: 600e3, c: '147,197,253', hue: 20, txt: 'um raio cai do céu em cima da explosão', fx: { n: 'thunderGod', f0: 2, f1: 7, ay: 0.84, s: 4.2, d: 0.75 } },
-    estrelas: { snd: 'star', n: 'Chuva de estrelas', price: 900e3, c: '196,181,253', hue: 65, txt: 'estrelas despencam em cima do alvo', fx: { n: 'starfallBarrage', f0: 2, f1: 7, ay: 0.72, s: 4.2, d: 0.9 } },
-    espirito: { snd: 'boomBig', n: 'Bomba espiritual', price: 1.2e6, c: '125,211,252', hue: 0, txt: 'esfera de energia que estoura em onda', fx: { n: 'spiritBomb', f0: 2, f1: 7, ay: 0.68, s: 4, d: 0.85 } },
-    meteoro: { snd: 'boomBig', n: 'Impacto de meteoro', price: 1.5e6, c: '239,68,68', hue: 165, txt: 'meteoro em chamas cai e explode', fx: { n: 'meteorStrike', f0: 1, f1: 7, ay: 0.74, s: 4.4, d: 0.9 } },
-    fenix: { n: 'Mergulho da fênix', price: 1.8e6, c: '251,146,60', hue: 190, txt: 'a fênix mergulha e incendeia o chão', fx: { n: 'phoenixDive', f0: 1, f1: 7, ay: 0.78, s: 4.4, d: 0.9 } },
-    chamas: { snd: 'boom', n: 'Inferno de chamas negras', price: 2.5e6, c: '168,85,247', hue: 80, txt: 'fogo roxo e negro que sobe do chão', fx: { n: 'blackFlame', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
-    abismo: { snd: 'boomBig', n: 'Erupção do abismo', price: 2.5e6, c: '217,70,239', hue: 110, txt: 'espinhos de energia rasgam o chão', fx: { n: 'abyssEruption', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
-    buraco: { snd: 'void', n: 'Vórtice de buraco negro', price: 3e6, c: '147,51,234', hue: 85, txt: 'abre um buraco negro girando no alvo', fx: { n: 'blackHoleVortex', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 1.3, loop: 2 } } } },
+    fogo: { snd: 'boom', n: 'Bola de fogo', price: 1e6, c: '249,115,22', hue: 190, txt: 'orbe de fogo que explode em chamas', fx: { n: 'fireball', f0: 4, f1: 7, ay: 0.62, s: 3.4, d: 0.5 } },
+    gelo: { snd: 'ice', n: 'Nova gélida', price: 1e6, c: '125,211,252', hue: 0, txt: 'anel de cristais de gelo no impacto', fx: { n: 'frostNova', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 0.8 } },
+    veneno: { snd: 'slime', n: 'Nuvem pestilenta', price: 1.5e6, c: '132,204,22', hue: 260, txt: 'nuvem verde que borbulha no chão', fx: { n: 'plagueCloud', f0: 0, f1: 7, ay: 0.62, s: 3.4, d: 1.4, loop: 2 } },
+    raio: { snd: 'zap', n: 'Golpe do deus do trovão', price: 2e6, c: '147,197,253', hue: 20, txt: 'um raio cai do céu em cima da explosão', fx: { n: 'thunderGod', f0: 2, f1: 7, ay: 0.84, s: 4.2, d: 0.75 } },
+    estrelas: { snd: 'star', n: 'Chuva de estrelas', price: 3e6, c: '196,181,253', hue: 65, txt: 'estrelas despencam em cima do alvo', fx: { n: 'starfallBarrage', f0: 2, f1: 7, ay: 0.72, s: 4.2, d: 0.9 } },
+    espirito: { snd: 'boomBig', n: 'Bomba espiritual', price: 4e6, c: '125,211,252', hue: 0, txt: 'esfera de energia que estoura em onda', fx: { n: 'spiritBomb', f0: 2, f1: 7, ay: 0.68, s: 4, d: 0.85 } },
+    meteoro: { snd: 'boomBig', n: 'Impacto de meteoro', price: 5e6, c: '239,68,68', hue: 165, txt: 'meteoro em chamas cai e explode', fx: { n: 'meteorStrike', f0: 1, f1: 7, ay: 0.74, s: 4.4, d: 0.9 } },
+    fenix: { snd: 'boomBig', n: 'Mergulho da fênix', price: 6e6, c: '251,146,60', hue: 190, txt: 'a fênix mergulha e incendeia o chão', fx: { n: 'phoenixDive', f0: 1, f1: 7, ay: 0.78, s: 4.4, d: 0.9 } },
+    chamas: { snd: 'boom', n: 'Inferno de chamas negras', price: 8e6, c: '168,85,247', hue: 80, txt: 'fogo roxo e negro que sobe do chão', fx: { n: 'blackFlame', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
+    abismo: { snd: 'boomBig', n: 'Erupção do abismo', price: 8e6, c: '217,70,239', hue: 110, txt: 'espinhos de energia rasgam o chão', fx: { n: 'abyssEruption', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
+    divino: { snd: 'zap', n: 'Golpe divino', price: 4e6, c: '253,224,71', hue: 230, txt: 'um raio dourado desce do céu no alvo', fx: { n: 'divineSmite', f0: 1, f1: 7, ay: 0.8, s: 4.4, d: 0.8 } },
+    pilares: { snd: 'boomBig', n: 'Pilares do inferno', price: 5e6, c: '239,68,68', hue: 165, txt: 'colunas de fogo explodem do chão', fx: { n: 'infernoPillars', f0: 1, f1: 7, ay: 0.64, s: 4.4, d: 0.95 } },
+    kaboom: { snd: 'boomBig', n: 'KABOOM!', price: 3.5e6, c: '251,146,60', hue: 190, txt: 'explosão de gibi com letreiro', fx: { n: 'comicKaboom', f0: 0, f1: 7, ay: 0.56, s: 3.8, d: 0.9 } },
+    dragao: { snd: 'ice', n: 'Dragão de água', price: 6e6, c: '103,232,249', hue: 0, txt: 'um dragão de água mergulha no alvo', fx: { n: 'animeWaterDragon', f0: 1, f1: 6, ay: 0.76, s: 4.2, d: 0.85 } },
+    vazio: { snd: 'void', n: 'Colapso do vazio', price: 7e6, c: '192,132,252', hue: 80, txt: 'o espaço implode num globo roxo', fx: { n: 'voidCollapse', f0: 1, f1: 7, ay: 0.5, s: 3.8, d: 0.95 } },
+    ultimate: { snd: 'boomBig', n: 'Meteoro supremo', price: 12e6, c: '249,115,22', hue: 190, txt: 'o golpe final: meteoro gigante em chamas', fx: { n: 'animeMeteorUltimate', f0: 1, f1: 6, ay: 0.74, s: 4.8, d: 0.95 } },
+    buraco: { snd: 'void', n: 'Vórtice de buraco negro', price: 10e6, c: '147,51,234', hue: 85, txt: 'abre um buraco negro girando no alvo', fx: { n: 'blackHoleVortex', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 1.3, loop: 2 } } } },
   rastro:   { label: 'rastro do tiro', ic: '☄️', items: {
-    fogo: { n: 'Rastro de fogo', price: 100e3, c: '249,115,22' }, gelo: { n: 'Rastro de gelo', price: 100e3, c: '125,211,252' },
-    ouro: { n: 'Rastro de ouro', price: 300e3, c: '250,204,21' }, arco: { n: 'Arco-íris', price: 600e3, rainbow: true } } },
+    fogo: { n: 'Rastro de fogo', price: 400e3, c: '249,115,22' }, gelo: { n: 'Rastro de gelo', price: 400e3, c: '125,211,252' },
+    ouro: { n: 'Rastro de ouro', price: 1.2e6, c: '250,204,21' }, arco: { n: 'Arco-íris', price: 2.5e6, rainbow: true } } },
 };
 // compra de veículo, montaria ou equipamento: sai da carteira e vai para o livro-caixa
 export function buyGear(s, slot, k) {
@@ -92,16 +120,29 @@ const MAPS = {
   cafe:     { label: 'Ilhas da serra do café', sky: ['#0369a1', '#7dd3fc', '#ecfeff'], hill: '#15803d', grass: [74, 222, 128], dirt: [110, 62, 34], rock: [80, 70, 64], sea: ['#0ea5e9', '#075985'], shape: 'ilhas', deco: 'mountain', sun: '#fef9c3' },
   salina:   { label: 'Salina de noite', sky: ['#020617', '#1e293b', '#475569'], hill: '#1e293b', grass: [226, 232, 240], dirt: [100, 116, 139], rock: [71, 85, 105], sea: ['#1e3a8a', '#0b1336'], shape: 'degraus', deco: 'night' },
   avenida:  { label: 'Avenida 21 ao entardecer', sky: ['#1e1b4b', '#7e22ce', '#f9a8d4'], hill: '#2e1065', grass: [148, 163, 184], dirt: [82, 82, 110], rock: [55, 65, 81], sea: ['#581c87', '#1e0b3a'], shape: 'ponte', deco: 'city', sun: '#fda4af' },
+  deserto:  { label: 'Dunas do deserto', sky: ['#9a3412', '#f59e0b', '#fef3c7'], hill: '#b45309', grass: [234, 196, 120], dirt: [196, 140, 80], rock: [140, 92, 52], sea: ['#a16207', '#713f12'], shape: 'serra', deco: 'desert', sun: '#fff7ed', amb: 'sand' },
+  vulcao:   { label: 'Vulcão em erupção', sky: ['#1c0a0a', '#7f1d1d', '#ea580c'], hill: '#3f0d0d', grass: [87, 83, 78], dirt: [92, 55, 42], rock: [41, 37, 36], sea: ['#f97316', '#7c2d12'], shape: 'canyon', deco: 'volcano', amb: 'ash' },
+  geleira:  { label: 'Geleira ártica', sky: ['#0c4a6e', '#7dd3fc', '#f0f9ff'], hill: '#94a3b8', grass: [241, 245, 249], dirt: [148, 163, 184], rock: [100, 116, 139], sea: ['#38bdf8', '#0c4a6e'], shape: 'ilhas', deco: 'ice', sun: '#ffffff', amb: 'snow' },
+  pantano:  { label: 'Pântano assombrado', sky: ['#020617', '#14532d', '#4d7c0f'], hill: '#052e16', grass: [77, 124, 15], dirt: [63, 47, 32], rock: [41, 37, 30], sea: ['#4d7c0f', '#1a2e05'], shape: 'degraus', deco: 'swamp', amb: 'fireflies' },
+  praia:    { label: 'Praia tropical', sky: ['#0369a1', '#38bdf8', '#fef9c3'], hill: '#0e7490', grass: [250, 224, 140], dirt: [214, 170, 100], rock: [161, 110, 50], sea: ['#06b6d4', '#155e75'], shape: 'ilhas', deco: 'beach', sun: '#fef08a' },
+  canion:   { label: 'Cânion vermelho', sky: ['#7c2d12', '#fb923c', '#fed7aa'], hill: '#9a3412', grass: [217, 92, 40], dirt: [160, 60, 25], rock: [120, 45, 22], sea: ['#451a03', '#1c0a00'], shape: 'canyon', deco: 'mesa', sun: '#ffedd5', amb: 'sand' },
+  tempestade: { label: 'Tempestade elétrica', sky: ['#020617', '#1e1b4b', '#4c1d95'], hill: '#1e1b4b', grass: [52, 211, 153], dirt: [55, 48, 80], rock: [30, 27, 50], sea: ['#312e81', '#0b1336'], shape: 'serra', deco: 'storm', amb: 'rain', vort: 2 },
+  outono:   { label: 'Floresta de outono', sky: ['#1e3a8a', '#f59e0b', '#fde68a'], hill: '#7c2d12', grass: [217, 119, 6], dirt: [120, 53, 15], rock: [87, 45, 20], sea: ['#0e7490', '#164e63'], shape: 'ponte', deco: 'autumn', sun: '#fef3c7', amb: 'leaves' },
   pomar:    { label: 'Pomar das laranjeiras', sky: ['#0e7490', '#67e8f9', '#fefce8'], hill: '#3f6212', grass: [101, 196, 60], dirt: [146, 90, 48], rock: [120, 98, 80], sea: ['#14b8a6', '#115e59'], shape: 'ilhas', deco: 'orchard', sun: '#fde047' },
 };
 // itens de batalha: comprados na loja do lobby, 3 na mochila, 1 por turno; gasta 1 da mochila quando usa
 export const ITEMS = {
-  reparo:   { n: 'Kit de reparo', ic: '🔧', price: 40e3, txt: 'recupera 300 de vida' },
-  duplo:    { n: 'Tiro duplo', ic: '⏩', price: 70e3, txt: 'o mesmo tiro sai duas vezes neste turno' },
-  reforco:  { n: 'Pólvora reforçada', ic: '💥', price: 50e3, txt: '+35% de dano neste turno' },
-  calmaria: { n: 'Calmaria', ic: '🍃', price: 30e3, txt: 'zera o vento neste turno' },
-  escudo:   { n: 'Escudo de chapa', ic: '🛡️', price: 45e3, txt: 'o próximo dano que você levar cai pela metade' },
-  tanque:   { n: 'Galão extra', ic: '⛽', price: 20e3, txt: 'enche o combustível de novo neste turno' },
+  reparo:   { n: 'Kit de reparo', ic: '🔧', price: 120e3, txt: 'recupera 300 de vida' },
+  grande:   { n: 'Kit de reparo grande', ic: '🧰', price: 300e3, txt: 'recupera 600 de vida' },
+  duplo:    { n: 'Tiro duplo', ic: '⏩', price: 200e3, txt: 'o mesmo tiro sai duas vezes neste turno' },
+  reforco:  { n: 'Pólvora reforçada', ic: '💥', price: 150e3, txt: '+35% de dano neste turno' },
+  furia:    { n: 'Pólvora de fúria', ic: '🔥', price: 400e3, txt: '+70% de dano neste turno' },
+  carga:    { n: 'Carga especial', ic: '⚡', price: 350e3, txt: 'enche o especial ★ na hora' },
+  escudo:   { n: 'Escudo de chapa', ic: '🛡️', price: 130e3, txt: 'o próximo dano que você levar cai pela metade' },
+  bunker:   { n: 'Bunker', ic: '🏰', price: 450e3, txt: 'o próximo dano que você levar é anulado' },
+  calmaria: { n: 'Calmaria', ic: '🍃', price: 90e3, txt: 'zera o vento neste turno' },
+  favor:    { n: 'Vento a favor', ic: '🌬️', price: 180e3, txt: 'vira o vento a seu favor neste turno' },
+  tanque:   { n: 'Galão extra', ic: '⛽', price: 60e3, txt: 'enche o combustível de novo neste turno' },
 };
 export const SLOTS = 3;
 // compra na loja: dinheiro sai da carteira na hora
@@ -114,9 +155,10 @@ export function buyItem(s, k, n = 1) {
 // ---------- conta (s.art) ----------
 export function ensure(s) {
   const a = (s.art ??= { day: '', paid: 0, net: 0, free: 0, w: 0, l: 0, earned: 0, streak: 0, best: 0 });
-  if (a.day !== today()) Object.assign(a, { day: today(), paid: 0, net: 0, free: 0, onl: 0 });
+  if (a.day !== today()) Object.assign(a, { day: today(), paid: 0, net: 0, free: 0, onl: 0, rk: 0, fw: 0 });
   a.inv ??= {}; a.bag ??= ['reparo', 'reforco', 'calmaria'];
-  a.own ??= {}; a.gear ??= {}; a.eq ??= {};   // garagem: veículos comprados, equipamentos comprados e os equipados   // estoque de itens e os 3 da mochila
+  a.own ??= {}; a.gear ??= {}; a.eq ??= {};
+  for (const k of ['w', 'l', 'earned', 'streak', 'best', 'paid', 'net', 'free']) a[k] = Number(a[k]) || 0;   // garagem: veículos comprados, equipamentos comprados e os equipados   // estoque de itens e os 3 da mochila
   if (a.pts == null) a.pts =Math.max(0, (a.ow || 0) * 25 - (a.ol || 0) * 10 + Math.max(0, (a.w || 0) - (a.ow || 0)) * 2);   // quem jogou antes do ranking começa com o que já ganhou
   return a;
 }
@@ -124,6 +166,7 @@ export function ensure(s) {
 export function canEnter(s, k) {
   const A = ARENAS[k], a = ensure(s); if (!A) return 'arena inválida.';
   if (!A.entry) return null;
+  if (A.rank) return (a.rk || 0) >= RANK_DAY ? `limite de ${RANK_DAY} ranqueadas por dia: volte amanhã.` : s.money < A.entry ? `dinheiro insuficiente: a entrada é ${brl(A.entry)}.` : null;
   if (a.paid >= DAY_PAID) return `limite de ${DAY_PAID} partidas pagas por dia: volte amanhã.`;
   if (a.net >= DAY_CAP) return `você já lucrou ${brl(a.net)} hoje (teto de ${brl(DAY_CAP)}): as arenas pagas abrem amanhã.`;
   if (s.money < A.entry) return `dinheiro insuficiente: a entrada é ${brl(A.entry)}.`;
@@ -133,7 +176,7 @@ export function canEnter(s, k) {
 export function enter(s, k) {
   const e = canEnter(s, k); if (e) return e;
   const A = ARENAS[k], a = ensure(s);
-  if (A.entry) { s.money -= A.entry; a.paid++; a.net -= A.entry; }
+  if (A.entry) { s.money -= A.entry; if (A.rank) a.rk = (a.rk || 0) + 1; else a.paid++; a.net -= A.entry; }
   return null;
 }
 // fim da partida: paga a vitória
@@ -141,7 +184,8 @@ export function finish(s, k, won) {
   const A = ARENAS[k], a = ensure(s); let v = 0;
   if (won) { a.w++; a.streak++; if (A.entry) v = Math.floor(A.entry * A.pay); else if (A.online ? (a.onl || 0) < FREE_WINS : a.free < FREE_WINS) { v = A.prize; if (A.online) a.onl = (a.onl || 0) + 1; else a.free++; } }
   else { a.l++; a.streak = 0; }
-  a.pts = Math.max(0, (a.pts || 0) + (won ? (A.online ? PTS.online : PTS[k] || 0) : A.online ? PTS.onlineLoss : 0));
+  a.pts = Math.max(0, (a.pts || 0) + (won ? (A.rank ? PTS.rank : A.online ? PTS.online : PTS[k] || 0) : A.rank ? PTS.rankLoss : A.online ? PTS.onlineLoss : 0));
+  if (won && !a.fw && k !== 'treino') { a.fw = 1; const b = 50e3; s.money += b; a.earned += b; note('artilharia: bônus da primeira vitória do dia', b); }
   if (v) { s.money += v; a.net += v; a.earned += v; a.best = Math.max(a.best, v - A.entry); }
   return v;
 }
@@ -249,9 +293,13 @@ const splash = x => { for (let i = 0; i < 30; i++) M.parts.push({ x: x + rnd(-14
 function useItem(t, i) {
   const k = t.bag[i]; if (!k || t.used || M.phase !== 'aim' || M.t[M.turn] !== t) return false;
   t.bag[i] = null; t.used = true;
-  if (k === 'reparo') { const v = Math.min(300, t.max - t.hp); t.hp += v; M.nums.push({ x: t.x, y: t.y - 40, v: `+${Math.round(v)}`, life: 1.2, heal: true }); }
+  if (k === 'reparo' || k === 'grande') { const v = Math.min(k === 'grande' ? 600 : 300, t.max - t.hp); t.hp += v; M.nums.push({ x: t.x, y: t.y - 40, v: `+${Math.round(v)}`, life: 1.2, heal: true }); }
   if (k === 'duplo') t.dual = true;
   if (k === 'reforco') t.mul = 1.35;
+  if (k === 'furia') t.mul = 1.7;
+  if (k === 'carga') t.ss = 100;
+  if (k === 'bunker') t.shield = 2;
+  if (k === 'favor') M.wind = Math.abs(M.wind || 6) * t.dir;
   if (k === 'calmaria') M.wind = 0;
   if (k === 'escudo') t.shield = true;
   if (k === 'tanque') t.fuel = VEH[t.veh].fuel;
@@ -294,7 +342,8 @@ function begin(arena, seed, me, seats, room = null, mapKey = null) {
   const mine = T[me], a = ensure(G.S), left = { ...a.inv };
   mine.bag = a.bag.slice(0, SLOTS).map(k => (k && left[k] > 0 ? (left[k]--, k) : null));
   for (const t of T) if (t.bot) t.bag = ARENAS[arena].entry || t.relay ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.random() * 3 | 0], 'calmaria'] : [];
-  M = { arena, map, mk, me, room, inbox: [], t: T, turn: T.length === 2 ? (SR() < 0.5 ? 0 : 1) : SR() * T.length | 0, wind: 0, proj: [], parts: [], nums: [], shake: 0, phase: 'aim', left: TURN_S, pow: 0, charging: false, settle: 0, over: false, ai: null, msg: '', msgT: 0, round: 0, sent: 0 };
+  const nV = map.vort ?? (SR() < 0.45 ? 1 : 0), vort = Array.from({ length: nV }, (_, i) => { const x = nV === 1 ? srnd(W * 0.38, W * 0.62) : srnd(W * (0.28 + i * 0.3), W * (0.42 + i * 0.3)); return { i, x, top: 60, bot: Math.min(SEA_Y, (groundY(x, 0) ?? SEA_Y) - 4) }; });
+  M = { vort, arena, map, mk, me, room, inbox: [], t: T, turn: T.length === 2 ? (SR() < 0.5 ? 0 : 1) : SR() * T.length | 0, wind: 0, proj: [], parts: [], nums: [], shake: 0, phase: 'aim', left: TURN_S, pow: 0, charging: false, settle: 0, over: false, ai: null, msg: '', msgT: 0, round: 0, sent: 0 };
   newTurn(true);
   if (room) { M.phase = 'wait'; banner('esperando os jogadores…'); }
   $('#ar-stage')?.classList.toggle('is-online', !!room);
@@ -338,7 +387,7 @@ function explode(p, x, y) {
     if (d >= reach) continue;
     const direct = d < 14 && t !== p.from;   // acerto em cheio: +20%
     let dmg = Math.round(S.dmg * (p.mul || 1) * (direct ? 1.2 : 1) * Math.pow(1 - d / reach, 0.6));
-    if (t.shield && dmg > 0) { dmg = Math.round(dmg / 2); t.shield = false; }
+    if (t.shield && dmg > 0) { dmg = t.shield === 2 ? 0 : Math.round(dmg / 2); t.shield = false; }
     if (dmg <= 0) continue;
     t.hp = Math.max(0, t.hp - dmg); t.flash = 0.3; if (dmg > 40) sfx.play(VEH[t.veh].mount ? 'punch' : 'metal', 0.5);
     M.nums.push({ x: t.x, y: t.y - 40, v: dmg, life: 1.2, self: t === p.from });
@@ -352,6 +401,7 @@ function stepProj(p) {
   for (let k = 0; k < 2; k++) {
     p.vx += wind / 2; p.vy += GRAV / 2; p.x += p.vx / 2; p.y += p.vy / 2;
     if (p.x < -300 || p.x > W + 300 || p.y > H + 20) return true;
+    if (M.vort?.length && vortexHit(p, p.x, p.y)) { sfx.play('zap', 0.4); continue; }
     // acertou um veículo
     for (const t of M.t) if (!t.dead && (t !== p.from || p.trail.length > 12) && hitD(t, p.x, p.y) < 18) { explode(p, p.x, p.y); return true; }
     if (isSolid(p.x, p.y)) {
@@ -385,7 +435,8 @@ function move(t, dir) {
 function simulate(t, ang, pow, S) {
   const a = ang * Math.PI / 180, v = pow / 100 * VMAX, wind = S.nowind ? 0 : M.wind * WIND_K;
   let x = t.x + t.dir * 14 * Math.cos(a), y = t.y - OY(t) - 14 * Math.sin(a), vx = t.dir * Math.cos(a) * v, vy = -Math.sin(a) * v;
-  for (let i = 0; i < 1600; i++) { vx += wind; vy += GRAV; x += vx; y += vy; if (x < -300 || x > W + 300 || y > H) return { x, y }; if (isSolid(x, y) && i > 4) return { x, y }; }
+  const sp = { inV: null };
+  for (let i = 0; i < 1600; i++) { vx += wind; vy += GRAV; x += vx; y += vy; if (M.vort?.length) { const q = { vx, vy, inV: sp.inV }; if (vortexHit(q, x, y)) { vx = q.vx; vy = q.vy; } sp.inV = q.inV; } if (x < -300 || x > W + 300 || y > H) return { x, y }; if (isSolid(x, y) && i > 4) return { x, y }; }
   return { x, y };
 }
 function planAI(t) {
@@ -460,7 +511,7 @@ function end(won) {
   setTimeout(() => botTalk(won ? 'lose' : 'win', 1), 700);
   const s = G.S, A = ARENAS[M.arena], v = finish(s, M.arena, won);
   if (v) note(`artilharia: vitória ${A.online ? `${A.label} contra ${M.t.filter(x => x.team !== M.t[M.me].team).map(x => x.name).join(', ')}` : `na ${A.label}`}`, v);
-  if (M.room) { send({ k: 'bye' }); const rm = M.room; setTimeout(() => rm.leave?.(), 1500); }
+  if (M.room) { send({ k: 'bye', s: M.me }); const rm = M.room; setTimeout(() => rm.leave?.(), 1500); }
   save(); G.render?.();
   if (won) { sfx.cash?.(v > 1e5); sfx.fanfare?.(); }
   if (A.online) { const o = ensure(s); o.ow = (o.ow || 0) + (won ? 1 : 0); o.ol = (o.ol || 0) + (won ? 0 : 1); save(); }
@@ -568,14 +619,14 @@ function pilot(c, x, y, r, img) {
 }
 // onde senta o piloto (no veículo) e de onde sai o canhão (só desenho: a física do tiro é a mesma para todos)
 const DINO_K = 1.45;   // dinossauros maiores que os veículos
-const SEAT = { escorpiao: [-12, -22], aranha: [-16, -40], cobra: [-22, -18], trator: [-12, -26], jipe: [-9, -22], blindado: [-4, -36], colhe: [6, -38], moto: [-6, -24], caminhao: [-16, -34], raptor: [-6, -38], tricera: [-10, -36], rex: [-8, -47] };
-const GUN = { escorpiao: [2, -42], aranha: [2, -66], cobra: [0, -40], raptor: [6, -60], tricera: [4, -58], rex: [6, -74], moto: [8, -22], caminhao: [8, -30] };
+const SEAT = { monster: [-8, -40], hover: [-6, -30], mecha: [-4, -52], escorpiao: [-12, -22], aranha: [-16, -40], cobra: [-22, -18], trator: [-12, -26], jipe: [-9, -22], blindado: [-4, -36], colhe: [6, -38], moto: [-6, -24], caminhao: [-16, -34], raptor: [-6, -38], tricera: [-10, -36], rex: [-8, -47] };
+const GUN = { monster: [8, -36], hover: [8, -26], mecha: [8, -46], escorpiao: [2, -42], aranha: [2, -66], cobra: [0, -40], raptor: [6, -60], tricera: [4, -58], rex: [6, -74], moto: [8, -22], caminhao: [8, -30] };
 const seatOf = veh => { const [x, y] = SEAT[veh] || [0, -30]; return VEH[veh]?.mount ? [x * DINO_K, y * DINO_K] : [x, y]; };
 const EQ = (look, slot) => GEAR[slot].items[look?.ar?.[slot]] || null;
 const trailCol = (c, R, x0, x1) => { if (!R.rainbow) return `rgb(${R.c})`; const g = c.createLinearGradient(x0, 0, x1, 0); ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'].forEach((h, i) => g.addColorStop(i / 4, h)); return g; };
 // asa de lado: presa nas costas, abre para trás e para cima, bate (far = a asa do outro lado, mais escura e atrás)
 function wing(c, x, y, W0, ph, far) {
-  const f = Math.sin(ph * 5 + (far ? 0.5 : 0)) * 0.32, [c0, c1] = W0.c;
+  const f = Math.sin(ph * 5 + (far ? 0.5 : 0)) * 0.32, [c0, c1] = far ? W0.c.map(h => mixH(h, 0, 0.3)) : W0.c;
   c.save(); c.translate(x, y); c.rotate(-0.15 + f - (far ? 0.25 : 0)); c.scale(far ? 0.88 : 1, far ? 0.88 : 1);
   const g = c.createLinearGradient(0, 0, -46, -30); g.addColorStop(0, c0); g.addColorStop(1, c1); c.fillStyle = g;
   c.shadowColor = c1; c.shadowBlur = W0.glow ? 18 : 9;
@@ -589,7 +640,6 @@ function wing(c, x, y, W0, ph, far) {
       c.quadraticCurveTo(-6 - i * 3 + Math.cos(Math.PI + a0) * L * 0.55, -6 - i * 3.2 + Math.sin(Math.PI + a0) * L * 0.55 + 5, -2 - i * 3, -2 - i * 3.2); c.closePath(); c.fill(); c.stroke(); }
     c.beginPath(); c.moveTo(2, 2); c.quadraticCurveTo(-6, -26, -26, -30); c.quadraticCurveTo(-20, -14, -4, 4); c.closePath(); c.fill(); c.shadowBlur = 0; c.stroke();   // cobertura (ombro da asa)
   }
-  if (far) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(-60, -50, 70, 60); }
   c.restore();
 }
 // bandeira no mastro atrás do veículo, tremulando
@@ -613,6 +663,7 @@ function dleg(c, x, y, len, a, col, dk, w = 1) {
   c.strokeStyle = '#f5f5f4'; c.lineWidth = 1.4; for (const d of [-2, 2.5, 7]) { c.beginPath(); c.moveTo(ax + d, -1.5); c.lineTo(ax + d + 2.5, 0); c.stroke(); }   // garras
   c.lineCap = 'butt';
 }
+const hslHex = h => { const f = n => { const k = (n + h / 30) % 12, a = 0.65 * Math.min(0.5, 1 - 0.5); return Math.round(255 * (0.5 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return `#${f(0)}${f(8)}${f(4)}`; };
 const mixH = (hex, to, a) => { const n = parseInt(hex.slice(1), 16), t = to ? 255 : 0, ch = v => Math.round(v + (t - v) * a).toString(16).padStart(2, '0'); return `#${ch(n >> 16 & 255)}${ch(n >> 8 & 255)}${ch(n & 255)}`; };   // como mix, mas devolve #hex (shade precisa de hex)
 const dots = (c, pts, col) => { c.fillStyle = col; for (const [x, y, r] of pts) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } };
 function dino(c, veh, col, ph) {
@@ -720,7 +771,7 @@ function dino(c, veh, col, ph) {
 }
 // veículo completo: bandeira e asa de trás, corpo (ou dinossauro), asa da frente, piloto em cima
 function rig(c, veh, img, look, ph = 0) {
-  const V = VEH[veh], [sx, sy0] = seatOf(veh), A = EQ(look, 'asas'), F = EQ(look, 'bandeira'), col = EQ(look, 'pintura')?.col || V.col, bob = V.mount ? Math.abs(Math.cos(ph)) * 1.2 * DINO_K : 0, sy = sy0 - bob;
+  const V = VEH[veh], [sx, sy0] = seatOf(veh), A = EQ(look, 'asas'), F = EQ(look, 'bandeira'), P0 = EQ(look, 'pintura'), col = P0?.anim ? hslHex((Date.now() / 12) % 360) : P0?.col || V.col, bob = V.mount ? Math.abs(Math.cos(ph)) * 1.2 * DINO_K : 0, sy = sy0 - bob;
   if (F) flag(c, V.mount ? -40 : -28, V.mount ? -40 : -14, F, ph);
   if (A) wing(c, sx - 3, sy - 15, A, ph, true);
   if (V.mount) { c.save(); c.scale(DINO_K, DINO_K); dino(c, veh, col, ph); c.restore(); } else body(c, veh, col);
@@ -755,6 +806,26 @@ function body(c, veh, col) {
     c.fillStyle = 'rgba(0,0,0,.2)'; for (let i = -14; i <= 14; i += 7) { c.beginPath(); c.arc(i, -20, 1.3, 0, 7); c.fill(); }   // rebites
     c.fillStyle = shade(c, col, -40, -26); c.beginPath(); c.ellipse(0, -28, 14, 11, 0, Math.PI, 0); c.fill(); c.stroke();   // torre
     c.fillStyle = '#374151'; c.beginPath(); c.ellipse(-2, -36, 9, 3, 0, 0, 7); c.fill();   // escotilha
+  } else if (veh === 'monster') {   // carroceria alta e quatro rodas gigantes
+    for (const x of [-18, 18]) { wheel(c, x, -14, 14, '#a3a3a3'); c.strokeStyle = '#111'; c.lineWidth = 2; for (let k = 0; k < 8; k++) { const a = k * 0.785; c.beginPath(); c.moveTo(x + Math.cos(a) * 12, -14 + Math.sin(a) * 12); c.lineTo(x + Math.cos(a) * 15, -14 + Math.sin(a) * 15); c.stroke(); } }
+    c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
+    c.fillStyle = '#374151'; c.fillRect(-20, -32, 40, 5);
+    c.fillStyle = shade(c, col, -46, -28); c.beginPath(); c.moveTo(-28, -30); c.lineTo(-26, -42); c.lineTo(4, -44); c.lineTo(14, -38); c.lineTo(30, -36); c.lineTo(30, -28); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(186,230,253,.6)'; c.beginPath(); c.moveTo(4, -43); c.lineTo(13, -38); c.lineTo(4, -37); c.fill();
+    c.fillStyle = '#fde047'; for (const x of [-20, -12]) { c.beginPath(); c.arc(x, -46, 2.2, 0, 7); c.fill(); }
+    c.fillStyle = '#fff'; c.font = 'bold 8px sans-serif'; c.fillText('⚡', -10, -33);
+  } else if (veh === 'hover') {   // casco sobre colchão de ar e hélice atrás
+    c.fillStyle = 'rgba(186,230,253,.35)'; c.beginPath(); c.ellipse(0, -5, 34, 6, 0, 0, 7); c.fill();
+    c.fillStyle = '#1f2937'; c.beginPath(); c.roundRect(-30, -14, 60, 9, 4.5); c.fill(); c.stroke();
+    c.fillStyle = shade(c, col, -30, -12); c.beginPath(); c.moveTo(-28, -14); c.lineTo(-22, -26); c.lineTo(16, -26); c.lineTo(30, -16); c.lineTo(30, -14); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#334155'; c.lineWidth = 3; c.beginPath(); c.arc(-26, -36, 10, 0, 7); c.stroke(); c.strokeStyle = 'rgba(148,163,184,.7)'; c.lineWidth = 2; const a = Date.now() / 40; c.beginPath(); c.moveTo(-26 + Math.cos(a) * 9, -36 + Math.sin(a) * 9); c.lineTo(-26 - Math.cos(a) * 9, -36 - Math.sin(a) * 9); c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6;
+  } else if (veh === 'mecha') {   // robô bípede com cabine aberta
+    c.fillStyle = '#334155'; for (const x of [-10, 10]) { c.beginPath(); c.roundRect(x - 5, -24, 10, 22, 3); c.fill(); c.stroke(); c.fillStyle = '#1f2937'; c.beginPath(); c.roundRect(x - 8, -4, 16, 4, 2); c.fill(); c.fillStyle = '#334155'; }
+    c.fillStyle = shade(c, col, -52, -22); c.beginPath(); c.roundRect(-20, -50, 40, 28, 6); c.fill(); c.stroke();
+    c.fillStyle = '#ef4444'; c.shadowColor = '#ef4444'; c.shadowBlur = 8; c.fillRect(8, -44, 8, 3); c.shadowBlur = 0;
+    c.fillStyle = 'rgba(0,0,0,.25)'; for (let i = -14; i <= 4; i += 6) c.fillRect(i, -32, 3, 8);
+    c.fillStyle = '#64748b'; c.beginPath(); c.roundRect(-28, -46, 8, 20, 3); c.fill(); c.stroke();
   } else if (veh === 'moto') {
     c.fillStyle = '#374151'; c.fillRect(-20, -14, 36, 3);   // chassi
     c.fillStyle = shade(c, col, -26, -12); c.beginPath(); c.moveTo(-16, -14); c.lineTo(-12, -24); c.lineTo(8, -26); c.lineTo(16, -18); c.lineTo(10, -12); c.closePath(); c.fill(); c.stroke();   // tanque
@@ -808,6 +879,7 @@ function drawVeh(t) {
   const [gx, gy] = GUN[t.veh] || [4, -24];
   ctx.save(); ctx.translate(gx, gy); ctx.rotate(-t.ang * Math.PI / 180 - t.tilt * t.dir);   // canhão no ângulo do mundo, como sai o tiro
   ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -3, 27, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(23, -4, 6, 8); ctx.restore();
+  { const U = EQ(t.look, 'aura'); if (U) { const f0 = U.fx.f0 || 0, n = (U.fx.f1 ?? 7) - f0 + 1; sprite(ctx, U.fx.n, f0 + Math.floor(tSea * 14) % n, t.x, t.y + 6, U.fx.s * (VEH[t.veh].mount ? 1.25 : 1), U.fx.ay, 0.85); } }
   { const A = EQ(t.look, 'asas'); if (A?.fx && M.parts.length < 420 && Math.random() < (A.fx.big ? 0.9 : 0.45)) {
     const [sx, sy] = seatOf(t.veh), wx = t.x + t.dir * (sx - 5 + rnd(-38, -6)), wy = t.y + sy - 14 + rnd(-34, -2), F = A.fx;
     M.parts.push({ x: wx, y: wy, vx: rnd(-0.4, 0.4) - t.dir * 0.3, vy: F.k === 'ember' ? rnd(-1.4, -0.4) : rnd(-0.5, 0.3), life: rnd(0.4, F.k === 'mist' ? 1.1 : 0.8), glow: F.k !== 'mist', fxmist: F.k === 'mist', c: F.c, s: F.k === 'mist' ? rnd(5, 9) : rnd(1.5, F.big ? 4 : 3), g: F.k === 'ember' ? -0.05 : 0 }); } }
@@ -880,13 +952,40 @@ function buildBg(m) {
       c.globalAlpha = 0.6; c.fillStyle = '#fde68a'; for (let y = H * 0.6 - h + 12; y < H * 0.6 - 10; y += 16) for (let xx = x + 6; xx < x + w2 - 8; xx += 12) if (R() < 0.35) c.fillRect(xx, y, 5, 7); }
   } else if (m.deco === 'night') {   // salinas: montes de sal
     for (let i = 0; i < 7; i++) { const x = 120 + i * 220, h = 40 + R() * 50; c.globalAlpha = 0.45; c.fillStyle = '#cbd5e1'; sil(() => { c.moveTo(x - 60, H * 0.56); c.lineTo(x, H * 0.56 - h); c.lineTo(x + 60, H * 0.56); }); }
+  } else if (m.deco === 'desert') {   // mesas de pedra, pirâmide e cactos
+    c.globalAlpha = 0.6; for (const [x, w2, h] of [[260, 220, 120], [1260, 260, 150]]) sil(() => { c.moveTo(x - w2 / 2, H * 0.58); c.lineTo(x - w2 / 2 + 30, H * 0.58 - h); c.lineTo(x + w2 / 2 - 30, H * 0.58 - h); c.lineTo(x + w2 / 2, H * 0.58); });
+    sil(() => { c.moveTo(640, H * 0.58); c.lineTo(760, H * 0.58 - 150); c.lineTo(880, H * 0.58); });
+    c.globalAlpha = 0.75; c.fillStyle = mix(m.hill, 0, 0.35); for (const x of [120, 470, 1000, 1480]) { c.fillRect(x, H * 0.5, 10, 60); c.fillRect(x - 14, H * 0.52, 14, 6); c.fillRect(x - 14, H * 0.48, 6, 26); c.fillRect(x + 10, H * 0.54, 12, 6); c.fillRect(x + 16, H * 0.5, 6, 26); }
+  } else if (m.deco === 'volcano') {   // vulcão com lava escorrendo e brilho
+    c.globalAlpha = 0.95; c.fillStyle = '#1c0a0a'; sil(() => { c.moveTo(500, H * 0.62); c.lineTo(760, H * 0.22); c.lineTo(840, H * 0.22); c.lineTo(1100, H * 0.62); });
+    const gl = c.createRadialGradient(800, H * 0.22, 0, 800, H * 0.22, 220); gl.addColorStop(0, 'rgba(251,146,60,.9)'); gl.addColorStop(1, 'rgba(251,146,60,0)'); c.fillStyle = gl; c.fillRect(560, 0, 480, H * 0.5);
+    c.strokeStyle = '#f97316'; c.lineWidth = 6; c.globalAlpha = 0.8; for (const dx of [-20, 18]) { c.beginPath(); c.moveTo(800 + dx, H * 0.23); c.quadraticCurveTo(800 + dx * 4, H * 0.4, 800 + dx * 7, H * 0.6); c.stroke(); }
+  } else if (m.deco === 'ice') {   // icebergs e aurora
+    c.globalAlpha = 0.35; for (let i = 0; i < 3; i++) { const g2 = c.createLinearGradient(0, 60 + i * 40, W, 120 + i * 30); g2.addColorStop(0, 'rgba(74,222,128,0)'); g2.addColorStop(0.5, i % 2 ? 'rgba(167,139,250,.7)' : 'rgba(74,222,128,.7)'); g2.addColorStop(1, 'rgba(74,222,128,0)'); c.fillStyle = g2; c.beginPath(); c.moveTo(0, 90 + i * 40); for (let x = 0; x <= W; x += 40) c.lineTo(x, 90 + i * 40 + 30 * Math.sin(x * 0.006 + i)); c.lineTo(W, 150 + i * 40); c.lineTo(0, 150 + i * 40); c.fill(); }
+    c.globalAlpha = 0.8; c.fillStyle = '#e0f2fe'; for (const [x, w2, h] of [[200, 160, 120], [760, 120, 90], [1340, 200, 150]]) sil(() => { c.moveTo(x - w2 / 2, H * 0.6); c.lineTo(x - w2 / 4, H * 0.6 - h); c.lineTo(x + w2 / 6, H * 0.6 - h * 0.8); c.lineTo(x + w2 / 2, H * 0.6); });
+  } else if (m.deco === 'swamp') {   // árvores mortas e névoa
+    c.globalAlpha = 0.7; c.strokeStyle = '#020617'; for (const x of [140, 420, 900, 1220, 1500]) { c.lineWidth = 9; c.beginPath(); c.moveTo(x, H * 0.62); c.lineTo(x + 8, H * 0.36); c.stroke(); c.lineWidth = 4; for (const [dx, dy] of [[-40, -30], [36, -46], [-24, -70], [30, -84]]) { c.beginPath(); c.moveTo(x + 6, H * 0.46 + dy * 0.3); c.quadraticCurveTo(x + dx * 0.4, H * 0.46 + dy * 0.6, x + dx, H * 0.46 + dy); c.stroke(); } }
+    c.globalAlpha = 0.25; c.fillStyle = '#a3e635'; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(R() * W, H * 0.56 + R() * 40, 220, 22, 0, 0, 7); c.fill(); }
+  } else if (m.deco === 'beach') {   // coqueiros e veleiro
+    c.globalAlpha = 0.85; for (const x of [130, 330, 1270, 1480]) { c.strokeStyle = '#78350f'; c.lineWidth = 8; c.beginPath(); c.moveTo(x, H * 0.62); c.quadraticCurveTo(x + 20, H * 0.48, x + 8, H * 0.38); c.stroke();
+      c.fillStyle = '#166534'; for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k - 2.5) * 0.55; c.beginPath(); c.moveTo(x + 8, H * 0.38); c.quadraticCurveTo(x + 8 + Math.cos(a) * 40, H * 0.38 + Math.sin(a) * 40 - 10, x + 8 + Math.cos(a) * 70, H * 0.38 + Math.sin(a) * 50 + 20); c.lineTo(x + 8 + Math.cos(a) * 30, H * 0.38 + Math.sin(a) * 26); c.fill(); } }
+    c.globalAlpha = 0.6; c.fillStyle = '#f8fafc'; sil(() => { c.moveTo(800, H * 0.47); c.lineTo(800, H * 0.36); c.lineTo(850, H * 0.47); }); c.fillStyle = '#7c2d12'; sil(() => { c.moveTo(770, H * 0.47); c.lineTo(860, H * 0.47); c.lineTo(845, H * 0.49); c.lineTo(785, H * 0.49); });
+  } else if (m.deco === 'mesa') {   // mesas vermelhas em camadas
+    for (const [x, w2, h, a] of [[200, 300, 200, 0.5], [800, 360, 260, 0.6], [1380, 300, 180, 0.5]]) { c.globalAlpha = a; c.fillStyle = mix(m.hill, 0, 0.15); sil(() => { c.moveTo(x - w2 / 2, H * 0.6); c.lineTo(x - w2 / 2 + 20, H * 0.6 - h); c.lineTo(x + w2 / 2 - 20, H * 0.6 - h); c.lineTo(x + w2 / 2, H * 0.6); });
+      c.fillStyle = 'rgba(0,0,0,.15)'; for (let y = H * 0.6 - h + 30; y < H * 0.6; y += 34) c.fillRect(x - w2 / 2 + 10, y, w2 - 20, 6); }
+  } else if (m.deco === 'storm') {   // torres de energia e nuvens carregadas
+    c.globalAlpha = 0.7; c.strokeStyle = '#0f172a'; c.lineWidth = 4; for (const x of [260, 820, 1380]) { c.beginPath(); c.moveTo(x - 30, H * 0.6); c.lineTo(x, H * 0.3); c.lineTo(x + 30, H * 0.6); c.moveTo(x - 40, H * 0.36); c.lineTo(x + 40, H * 0.36); c.stroke(); }
+    c.globalAlpha = 0.5; c.fillStyle = '#0f0a2e'; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(R() * W, 40 + R() * 120, 160, 50, 0, 0, 7); c.fill(); }
+  } else if (m.deco === 'autumn') {   // árvores de outono
+    for (let x = 20; x < W; x += 80 + R() * 60) { const y = H * 0.58 + R() * 24, s0 = 34 + R() * 22; c.globalAlpha = 0.7; c.fillStyle = '#451a03'; c.fillRect(x - 4, y - 6, 8, 36);
+      c.fillStyle = ['#c2410c', '#d97706', '#b91c1c', '#ca8a04'][(R() * 4) | 0]; c.beginPath(); c.arc(x, y - s0 * 0.7, s0, 0, 7); c.arc(x - s0 * 0.6, y - s0 * 0.3, s0 * 0.7, 0, 7); c.arc(x + s0 * 0.6, y - s0 * 0.3, s0 * 0.7, 0, 7); c.fill(); }
   } else if (m.deco === 'orchard') {   // laranjeiras ao longe
     for (let x = 30; x < W; x += 70 + R() * 50) { const y = H * 0.58 + R() * 20, s = 26 + R() * 16; c.globalAlpha = 0.6; c.fillStyle = mix(m.hill, 0, 0.2); c.fillRect(x - 3, y - 4, 6, 26); sil(() => c.arc(x, y - s * 0.6, s, 0, 7));
       c.globalAlpha = 0.75; c.fillStyle = '#fb923c'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + (R() - 0.5) * s * 1.4, y - s * 0.6 + (R() - 0.5) * s * 1.2, 3.2, 0, 7); c.fill(); } }
   }
   c.globalAlpha = 1;
   // nuvens: desenhadas uma vez e andam com o vento no draw
-  clouds = Array.from({ length: 7 }, (_, i) => ({ x: R() * W, y: 60 + R() * 220, s: 30 + R() * 40, a: m.deco === 'night' ? 0.08 : 0.5 + R() * 0.3, z: 0.4 + i / 10 }));
+  clouds = Array.from({ length: 7 }, (_, i) => ({ x: R() * W, y: 60 + R() * 220, s: 30 + R() * 40, a: ['night', 'storm', 'swamp', 'volcano'].includes(m.deco) ? 0.08 : 0.5 + R() * 0.3, z: 0.4 + i / 10 }));
 }
 let clouds = [], tSea = 0;
 function cloud(x, y, s, a) {
@@ -957,14 +1056,66 @@ function partFx(p) {
   else { ctx.globalAlpha = Math.min(1, p.life * 2.2); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 2); g.addColorStop(0, glowC(p.c, 1)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 2, 0, 7); ctx.fill(); }
   ctx.restore();
 }
+// ---------- vida no mapa: clima (partículas), redemoinho de raios e câmera ----------
+// redemoinho: coluna de vento elétrico que devolve o tiro para cima e para trás (igual em todo aparelho: depende só da posição do tiro)
+function vortexHit(p, x, y) {
+  for (const v of M.vort || []) if (!p.inV?.includes(v.i) && Math.abs(x - v.x) < 34 && y > v.top && y < v.bot) {
+    (p.inV ??= []).push(v.i); p.vx = -p.vx * 0.65; p.vy = -Math.abs(p.vy) * 0.55 - 3.2; return true;
+  }
+  return false;
+}
+function drawVortex() {
+  for (const v of M.vort || []) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 14; k++) { const y = v.top + (v.bot - v.top) * (k / 13), w = 16 + k * 2.6 + Math.sin(tSea * 3 + k) * 3, a = tSea * 6 + k * 0.7;
+      ctx.strokeStyle = `rgba(${k % 2 ? '125,211,252' : '196,181,253'},${0.16 + 0.1 * Math.sin(a)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(v.x + Math.sin(a * 0.5) * 6, y, w, 5, 0, a % 6.28, a % 6.28 + 4); ctx.stroke(); }
+    if (Math.random() < 0.35) { ctx.strokeStyle = 'rgba(224,242,254,.9)'; ctx.shadowColor = '#7dd3fc'; ctx.shadowBlur = 12; ctx.lineWidth = 2; ctx.beginPath(); let x = v.x + rnd(-16, 16), y = v.top; ctx.moveTo(x, y);
+      while (y < v.bot) { y += rnd(16, 34); x = v.x + rnd(-30, 30); ctx.lineTo(x, Math.min(y, v.bot)); } ctx.stroke(); }
+    ctx.restore();
+  }
+}
+// clima: partículas de fundo (só visual), conforme o mapa
+function ambient() {
+  const m = M.map, k = m.amb; if (!k) return;
+  M.amb ??= [];
+  const want = k === 'rain' ? 110 : k === 'fireflies' ? 26 : 70;
+  while (M.amb.length < want) M.amb.push({ x: rnd(0, W), y: rnd(-H, H), s: rnd(0.6, 1.4), o: rnd(0, 6) });
+  ctx.save();
+  for (const q of M.amb) {
+    const w = M.wind * 0.12;
+    if (k === 'snow') { q.y += 0.9 * q.s; q.x += w + Math.sin(tSea + q.o) * 0.4; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(q.x, q.y, 2.2 * q.s, 0, 7); ctx.fill(); }
+    else if (k === 'ash') { q.y -= 0.7 * q.s; q.x += w * 0.6 + Math.sin(tSea * 2 + q.o) * 0.5; ctx.fillStyle = `rgba(251,${120 + q.s * 60 | 0},60,${0.5 + 0.4 * Math.sin(tSea * 5 + q.o)})`; ctx.fillRect(q.x, q.y, 2.4 * q.s, 2.4 * q.s); if (q.y < -10) { q.y = H + 10; q.x = rnd(0, W); } continue; }
+    else if (k === 'rain') { q.y += 14 * q.s; q.x += w * 3; ctx.strokeStyle = 'rgba(186,230,253,.45)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - w * 4, q.y - 16 * q.s); ctx.stroke(); }
+    else if (k === 'leaves') { q.y += 0.8 * q.s; q.x += w + Math.sin(tSea * 1.5 + q.o) * 1.2; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(tSea * 2 + q.o); ctx.fillStyle = ['#ea580c', '#f59e0b', '#b91c1c'][q.o | 0 % 3] || '#ea580c'; ctx.beginPath(); ctx.ellipse(0, 0, 5 * q.s, 2.4 * q.s, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    else if (k === 'fireflies') { q.x += Math.sin(tSea * 0.7 + q.o) * 0.6; q.y += Math.cos(tSea * 0.5 + q.o) * 0.4; const a = 0.4 + 0.6 * Math.max(0, Math.sin(tSea * 2 + q.o * 3)); ctx.fillStyle = `rgba(217,249,157,${a})`; ctx.shadowColor = '#bef264'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, 7); ctx.fill(); ctx.shadowBlur = 0; if (q.y > H || q.y < 0) q.y = rnd(100, SEA_Y); continue; }
+    else if (k === 'sand') { q.x += 3 * q.s + w * 3; q.y += Math.sin(tSea + q.o) * 0.3; ctx.strokeStyle = 'rgba(253,230,138,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - 14 * q.s, q.y); ctx.stroke(); if (q.x > W + 20) { q.x = -20; q.y = rnd(0, SEA_Y); } continue; }
+    if (q.y > H + 10) { q.y = -10; q.x = rnd(-50, W + 50); } if (q.x > W + 60) q.x = -50; if (q.x < -60) q.x = W + 50;
+  }
+  ctx.restore();
+  if (m.deco === 'storm' && Math.random() < 0.006) M.flash = 0.25;   // relâmpago ao longe
+  if (M.flash > 0) { ctx.fillStyle = `rgba(224,231,255,${M.flash})`; ctx.fillRect(0, 0, W, H); M.flash -= 0.02; }
+}
+// câmera: o jogador escolhe a distância (mapa inteiro, médio ou perto); perto e médio seguem o tiro ou o veículo da vez
+const ZOOMS = [[1, 'mapa inteiro'], [1.25, 'médio'], [1.55, 'perto']];
+function zoomNext() { const a = ensure(G.S); a.zoom = ((a.zoom || 0) + 1) % ZOOMS.length; save(); if (M) { M.cam = null; banner(`câmera: ${ZOOMS[a.zoom][1]}`); } }
+function camera() {
+  const z = ZOOMS[ensure(G.S).zoom || 0]?.[0] || 1; if (z === 1) return [1, 0, 0];
+  const p = M.proj.find(q => !q.wait), t = M.t[M.turn], fx = p ? p.x : t.x, fy = p ? p.y : t.y - 60;
+  M.cam ??= { x: fx, y: fy }; M.cam.x += (fx - M.cam.x) * 0.08; M.cam.y += (fy - M.cam.y) * 0.08;
+  const vw = W / z, vh = H / z, x = Math.max(0, Math.min(W - vw, M.cam.x - vw / 2)), y = Math.max(0, Math.min(H - vh, M.cam.y - vh / 2));
+  return [z, x, y];
+}
 function draw() {
   const k = cv._k || 1, m = M.map;
   ctx.setTransform(k, 0, 0, k, 0, 0);
   if (bgc) ctx.drawImage(bgc, 0, 0); else { ctx.fillStyle = m.sky[1]; ctx.fillRect(0, 0, W, H); }
   tSea += 1 / 60;
   for (const c of clouds) { c.x += (0.05 + M.wind * 0.04) * c.z; if (c.x > W + 120) c.x = -120; if (c.x < -120) c.x = W + 120; cloud(c.x, c.y, c.s, c.a); }   // nuvens andam com o vento
+  { const [z, cx, cy] = camera(); if (z !== 1) { ctx.setTransform(k * z, 0, 0, k * z, -cx * k * z, -cy * k * z); if (bgc) ctx.drawImage(bgc, 0, 0); } }
+  ambient();
   if (M.shake) ctx.translate(rnd(-M.shake, M.shake), rnd(-M.shake, M.shake));
   ctx.drawImage(terr, 0, 0);
+  drawVortex();
   aimGuide();
   for (const t of M.t) if (!t.dead) drawVeh(t);
   for (const p of M.proj) { if (p.wait > 0) continue; projFx(p); }
@@ -1120,41 +1271,55 @@ export function render() {
   { const a0 = ensure(G.S); if (!pick.vset) { pick.vset = 1; if (owns(a0, a0.veh)) pick.veh = a0.veh; } if (!owns(a0, pick.veh)) pick.veh = 'trator'; }
   if (!lobbyP && visible()) openLobby().then(paintOnline);
   if (!pushedOnce && visible() && (ensure(G.S).w + ensure(G.S).l)) { pushedOnce = true; pushRank(); }   // quem já jogou entra no ranking sem precisar de outra partida
+  paintBag();
   if (room) { el.innerHTML = roomHTML(); return; }
-  const s = G.S, a = ensure(s), on = pick.mode === 'online', rk = pick.mode === 'rank', shop = pick.mode === 'loja', gar = pick.mode === 'garagem';
-  el.innerHTML = `<header class="ar-hero">
-      <div class="ar-me"><span class="ar-me__pic"><img src="${vehPic(pick.veh, myLook())}" alt=""></span><div><b>${esc(myName())}</b><small>nível ${int(s.level || 1)} · ${int(a.w)}V ${int(a.l)}D · ${pct(a.w, a.l)}% de vitórias</small>
-        <small>online: <b>${int(a.ow || 0)}V ${int(a.ol || 0)}D</b> · ganhou <b class="good">${brl(a.earned)}</b> no total</small></div></div>
-      <div class="ar-live"><span class="ar-dot"></span><b id="ar-count">${lobby ? peers.size + 1 : '…'}</b> online na artilharia</div>
+  const s = G.S, a = ensure(s), md = pick.mode === 'loja' ? 'online' : pick.mode, pts = Math.round(a.pts || 0), pi = patOf(pts), [, patN, patC] = PATS[pi];
+  const tiles = [['vitórias', int(a.w)], ['derrotas', int(a.l)], ['aproveitamento', `${pct(a.w, a.l)}%`], ['online', `${int(a.ow || 0)}V ${int(a.ol || 0)}D`], ['sequência', `${int(a.streak || 0)}🔥`], ['ganhos', brl(a.earned)]];
+  const MODES = [['online', '⚔️', 'normal', 'grátis · prêmio por vitória'], ['ranked', '🏆', 'ranqueada', 'vale dinheiro e pontos'], ['salas', '🏠', 'salas', '1x1 até 5x5, duo e times'], ['bots', '🎯', 'treino', 'treino e arenas']];
+  const UTIL = [['garagem', '🧰', 'garagem'], ['bag', '🎒', 'mochila'], ['rank', '🏆', 'ranking']];
+  el.innerHTML = `<header class="ar-prof" style="--pc:${patC}">
+      <div class="ar-prof__pic"><img src="${vehPic(pick.veh, myLook())}" alt="${esc(myName())} no ${esc(VEH[pick.veh].label)}"></div>
+      <div class="ar-prof__id"><b>${esc(myName())}</b>${patTag(pts)}<small>nível ${int(s.level || 1)} · ${int(pts)} pontos · ${esc(VEH[pick.veh].label)}</small>
+        <div class="ar-prof__live"><span class="ar-dot"></span><b id="ar-count">${lobby ? peers.size + 1 : '…'}</b> online na artilharia</div></div>
+      <div class="ar-prof__tiles">${tiles.map(([k, v]) => `<span><b>${v}</b><small>${k}</small></span>`).join('')}</div>
+      <nav class="ar-util" aria-label="garagem, mochila e ranking">${UTIL.map(([k, ic, n]) => `<button class="ar-util__b${md === k ? ' is-on' : ''}" data-ar="${k === 'bag' ? 'bag' : 'mode'}" data-id="${k}" aria-label="${n}"><span>${ic}</span><small>${n}</small>${k === 'bag' ? `<i class="ar-util__n">${Object.values(a.inv).reduce((t, n) => t + n, 0)}</i>` : ''}</button>`).join('')}</nav>
     </header>
-    <div class="ar-modes" role="tablist">
-      <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>salas, partida rápida e desafios</small></button>
-      <button role="tab" class="ar-mode${pick.mode === 'bots' ? ' is-on' : ''}" aria-selected="${pick.mode === 'bots'}" data-ar="mode" data-id="bots">🎯 treino e arenas<small>campo de treino e arenas com aposta</small></button>
-      <button role="tab" class="ar-mode${gar ? ' is-on' : ''}" aria-selected="${gar}" data-ar="mode" data-id="garagem">🧰 garagem<small>veículos, dinossauros, asas e poderes</small></button>
-      <button role="tab" class="ar-mode${shop ? ' is-on' : ''}" aria-selected="${shop}" data-ar="mode" data-id="loja">🎒 mochila<small>itens de batalha por categoria</small></button>
-      <button role="tab" class="ar-mode${rk ? ' is-on' : ''}" aria-selected="${rk}" data-ar="mode" data-id="rank">🏆 ranking<small>os melhores artilheiros</small></button>
-    </div>
-    ${gar ? garageHTML() : shop ? shopHTML() : rk ? rankHTML() : `<section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>${bagHTML()}`}
-    ${rk || shop || gar ? '' : on ? `<div class="ar-lob">
-      <section class="ar-lob__main">
-        <div class="ar-quick" id="ar-quick">${quickHTML()}</div>
-        <div class="ar-rhead"><h3 class="ar-h">salas abertas</h3><button class="btn btn--gold btn--sm" data-ar="room-new">＋ criar sala</button></div>
-        <div id="ar-rooms">${roomsHTML()}</div>
-      </section>
-      <aside class="ar-lob__side"><h3 class="ar-h">jogadores online</h3><div id="ar-online">${onlineHTML()}</div>
-        <p class="muted small">Vitória online paga ${brl(ARENAS.online.prize)} (${Math.max(0, FREE_WINS - (a.onl || 0))} prêmios hoje).</p></aside>
-    </div>`
-    : `<section class="ar-sec"><h3 class="ar-h">arena</h3>
+    <div class="ar-modes2" role="tablist">${MODES.map(([k, ic, n, t]) => `<button role="tab" aria-selected="${md === k}" class="ar-mode2 ar-mode2--${k}${md === k ? ' is-on' : ''}" data-ar="mode" data-id="${k}"><span class="ar-mode2__ic">${ic}</span><b>${n}</b><small>${t}</small></button>`).join('')}</div>
+    ${md === 'garagem' ? garageHTML() : md === 'rank' ? rankHTML() : `<section class="ar-sec"><div class="ar-rhead"><h3 class="ar-h">seu veículo</h3><button class="btn btn--glass btn--sm" data-ar="mode" data-id="garagem">🧰 trocar na garagem</button></div>${vehsHTML()}</section>${modeHTML(md, a, s)}`}`;
+}
+function modeHTML(md, a, s) {
+  const side = `<aside class="ar-lob__side"><h3 class="ar-h">jogadores online</h3><div id="ar-online">${onlineHTML()}</div></aside>`;
+  if (md === 'online') return `<div class="ar-lob"><section class="ar-lob__main"><div class="ar-quick" id="ar-quick">${quickHTML()}</div>
+      <p class="muted small">Partida normal: grátis. Vitória paga ${brl(ARENAS.online.prize)} (${Math.max(0, FREE_WINS - (a.onl || 0))} prêmios hoje), +${PTS.online} pontos. Primeira vitória do dia: bônus de ${brl(50e3)}.</p></section>${side}</div>`;
+  if (md === 'ranked') { const tk = RANKS.includes(pick.tier) ? pick.tier : 'rk1';
+    return `<div class="ar-lob"><section class="ar-lob__main">
+      <div class="ar-tiers">${RANKS.map((k, i) => { const A = ARENAS[k], e = canEnter(s, k); return `<button class="ar-tier ar-tier--${i}${tk === k ? ' is-on' : ''}" data-ar="tier" data-id="${k}"><span class="ar-tier__ic">${['🥉', '🥇', '💎'][i]}</span><b>${esc(A.label.replace('ranqueada ', ''))}</b><span>entrada <b>${brl(A.entry)}</b></span><span class="good">vitória paga ${brl(A.entry * A.pay)}</span>${e ? `<small class="bad">${esc(e)}</small>` : ''}</button>`; }).join('')}</div>
+      <div class="ar-quick" id="ar-quick">${quickHTML(tk)}</div>
+      <p class="muted small">Ranqueada vale dinheiro: a entrada sai da carteira quando a partida começa e a vitória paga ${ARENAS.rk1.pay}x. Vitória +${PTS.rank} pontos, derrota ${PTS.rankLoss}. Até ${RANK_DAY} por dia (${int(a.rk || 0)} hoje).</p></section>${side}</div>`; }
+  if (md === 'salas') return `<div class="ar-lob"><section class="ar-lob__main"><h3 class="ar-h">criar sala</h3>${roomFormHTML()}
+      <h3 class="ar-h">salas abertas</h3><div id="ar-rooms">${roomsHTML()}</div></section>${side}</div>`;
+  return `<section class="ar-sec"><h3 class="ar-h">arena</h3>
       <div class="ar-arenas">${Object.entries(ARENAS).filter(([, A]) => !A.online).map(([k, A]) => { const e = canEnter(s, k); return `<button class="ar-arena${pick.arena === k ? ' is-on' : ''}" data-ar="arena" data-id="${k}" ${e && A.entry ? 'aria-disabled="true"' : ''}>
         <b>${esc(A.label)}</b><span class="ar-arena__in">${A.entry ? `entrada ${brl(A.entry)}` : 'grátis'}</span><span class="good">${A.entry ? `vitória paga ${brl(A.entry * A.pay)}` : `vitória: ${brl(A.prize)} (${Math.max(0, FREE_WINS - a.free)} hoje)`}</span>
         <small class="muted">${esc(A.txt)} · contra ${esc(A.bot)}</small>${e && A.entry ? `<small class="bad">${esc(e)}</small>` : ''}</button>`; }).join('')}</div>
       <div class="ar-stats"><span>lucro hoje <b class="${a.net >= 0 ? 'good' : 'bad'}">${brl(a.net)}</b> <small class="muted">(teto ${brl(DAY_CAP)})</small></span><span><b>${a.paid}/${DAY_PAID}</b> partidas pagas hoje</span></div>
-      <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : 'treinar'}</button></section>`}
-`;
+      <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : 'treinar'}</button></section>`;
+}
+// mochila numa janela própria (ícone 🎒), fora da tela principal
+function paintBag() {
+  const d = document.getElementById('ar-bagdlg'); if (!d?.open) return;
+  const sc = d.querySelector('.ar-bagdlg__body')?.scrollTop || 0;
+  d.innerHTML = `<div class="ar-bagdlg__head"><b>🎒 mochila de batalha</b><button class="btn btn--glass btn--sm" data-ar="bag-x" aria-label="fechar">✕</button></div><div class="ar-bagdlg__body">${shopHTML()}</div>`;
+  d.querySelector('.ar-bagdlg__body').scrollTop = sc;
+}
+function openBag() {
+  let d = document.getElementById('ar-bagdlg');
+  if (!d) { d = Object.assign(document.createElement('dialog'), { id: 'ar-bagdlg', className: 'ar-bagdlg' }); d.addEventListener('click', e => { if (e.target === d) d.close(); }); document.body.append(d); }
+  if (!d.open) d.showModal(); paintBag();
 }
 // mochila: 3 espaços (Q W E) em cima e o estoque separado por categoria embaixo; comprar e equipar no mesmo cartão
 const ICATS = [['ataque', '⚔️', 'ataque', 'mais dano ou mais tiros neste turno'], ['defesa', '🛡️', 'defesa', 'segura o próximo golpe'], ['cura', '❤️', 'cura', 'recupera vida'], ['tatica', '🧭', 'tática', 'vento e combustível a seu favor']];
-const ICAT = { duplo: 'ataque', reforco: 'ataque', escudo: 'defesa', reparo: 'cura', calmaria: 'tatica', tanque: 'tatica' };
+const ICAT = { duplo: 'ataque', reforco: 'ataque', furia: 'ataque', carga: 'ataque', escudo: 'defesa', bunker: 'defesa', reparo: 'cura', grande: 'cura', calmaria: 'tatica', favor: 'tatica', tanque: 'tatica' };
 function slotsHTML(compact) {
   const a = ensure(G.S), sel = pick.slot ?? 0;
   return `<div class="ar-slots${compact ? ' is-compact' : ''}">${Array.from({ length: SLOTS }, (_, i) => { const k = a.bag[i], I = ITEMS[k], n = a.inv[k] || 0, need = a.bag.slice(0, i + 1).filter(x => x === k).length, ok = I && n >= need;
@@ -1189,7 +1354,7 @@ function vehsHTML() {
     <button class="ar-veh ar-veh--more" data-ar="mode" data-id="garagem"><span class="ar-veh__more">🧰</span><b>garagem</b><small class="muted">mais veículos, dinossauros, asas e poderes</small></button></div>`;
 }
 // ---------- garagem: inventário com prévia grande ----------
-const GTABS = [['veiculos', '🚜', 'veículos'], ['dinos', '🦖', 'montarias'], ['asas', '🪽', 'asas'], ['poder', '✨', 'poderes'], ['pintura', '🎨', 'pintura'], ['bandeira', '🚩', 'bandeira'], ['rastro', '☄️', 'rastro']];
+const GTABS = [['veiculos', '🚜', 'veículos'], ['dinos', '🦖', 'montarias'], ['asas', '🪽', 'asas'], ['poder', '✨', 'poderes'], ['aura', '🔥', 'auras'], ['pintura', '🎨', 'pintura'], ['bandeira', '🚩', 'bandeira'], ['rastro', '☄️', 'rastro']];
 function garageHTML() {
   const a = ensure(G.S), tab = pick.gtab || 'veiculos', V = VEH[pick.veh], look = myLook();
   const veh = tab === 'veiculos' || tab === 'dinos', slot = veh ? 'veh' : tab;
@@ -1201,7 +1366,7 @@ function garageHTML() {
     const btn = own ? (veh ? `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="veh" data-id="${k}" ${on ? 'disabled' : ''}>${on ? '✓ em uso' : 'usar'}</button>`
       : `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="geq" data-slot="${tab}" data-id="${k}">${on ? '✓ equipado (tirar)' : 'equipar'}</button>`)
       : `<button class="btn btn--gold btn--sm" data-ar="gbuy" data-slot="${slot}" data-id="${k}" ${G.S.money < X.price ? 'disabled' : ''}>comprar ${brl(X.price)}</button>`;
-    return `<article class="ar-gi${on ? ' is-on' : ''}${own ? ' is-own' : ''}"><span class="ar-gi__pic">${tab === 'poder' ? `<i class="ar-gi__fx" style="background-image:url(assets/fx/${X.fx.n}.webp)"></i>` : `<img src="${pic}" alt="" loading="lazy">`}</span>
+    return `<article class="ar-gi${on ? ' is-on' : ''}${own ? ' is-own' : ''}"><span class="ar-gi__pic">${tab === 'poder' || tab === 'aura' ? `<i class="ar-gi__fx" style="background-image:url(assets/fx/${X.fx.n}.webp)"></i>` : `<img src="${pic}" alt="" loading="lazy">`}</span>
       <b>${esc(X.label || X.n)}</b><small class="muted">${esc(sub)}</small>${own ? '' : '<span class="ar-gi__lock">🔒</span>'}${btn}</article>`;
   }).join('');
   const eqList = Object.entries(GEAR).map(([g, G0]) => { const it = G0.items[a.eq[g]]; return `<li><span>${G0.ic} ${esc(G0.label)}</span><b>${it ? esc(it.n) : '<span class="muted">nada</span>'}</b></li>`; }).join('');
@@ -1244,12 +1409,13 @@ addEventListener('keydown', e => {
   if (e.key === 'Enter' && (M.room || M.botp) && !M.over) { e.preventDefault(); $('#ar-say-in')?.focus(); }
   if (e.code === 'KeyH' && !e.repeat) help();
   if (e.code === 'KeyF' && !e.repeat) fsToggle();
+  if (e.code === 'KeyZ' && !e.repeat) zoomNext();
   if (e.key === 'Escape' && !$('#ar-help')?.hidden) help(false);
 });
 addEventListener('keyup', e => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; if (e.key === 'Shift') keys.fine = false; if (e.code === 'Space' && M && visible()) { e.preventDefault(); chargeOff(); } });
 // ajuda com as teclas: tecla H, botão ❔ e sozinha na primeira partida
 const KEYS_HELP = [['← →', 'anda (gasta o combustível do turno)'], ['↑ ↓', 'sobe e desce o canhão'], ['SHIFT + ↑ ↓', 'ajuste fino do ângulo'], ['ESPAÇO', 'segure para encher a força, solte para atirar'],
-  ['1  2  3', 'troca o tiro (o 3 é o especial ★: enche com o dano)'], ['Q  W  E', 'usa o item da mochila (1 por turno)'], ['F', 'tela cheia'], ['H', 'abre e fecha esta ajuda']];
+  ['1  2  3', 'troca o tiro (o 3 é o especial ★: enche com o dano)'], ['Q  W  E', 'usa o item da mochila (1 por turno)'], ['F', 'tela cheia'], ['Z', 'distância da câmera (mapa inteiro, médio, perto)'], ['Enter', 'escreve no chat da luta'], ['H', 'abre e fecha esta ajuda']];
 function help(open) {
   const el = $('#ar-help'); if (!el) return;
   open ??= el.hidden;
@@ -1273,23 +1439,35 @@ document.addEventListener('click', e => {
   const a = b.dataset.ar, id = b.dataset.id;
   if (a === 'arena') { pick.arena = id; render(); }
   else if (a === 'mode') { pick.mode = id; if (id !== 'online') quickStop(); render(); }
-  else if (a === 'quick') quickGo();
+  else if (a === 'quick') quickGo('online');
   else if (a === 'quick-x') { quickStop(); }
   else if (a === 'rematch') rematch();
   else if (a === 'emo' && (M?.room || M?.botp) && !M.over) { talk(M.me, b.dataset.e); if (M.room) send({ k: 'emo', s: M.me, e: b.dataset.e }); else botTalk('reply', 0.5); }
-  else if (a === 'slot') { pick.slot = +id; render(); }
-  else if (a === 'unslot') { e.stopPropagation(); ensure(G.S).bag[+id] = null; save(); render(); }
-  else if (a === 'toslot') { const g = ensure(G.S), i = pick.slot ?? 0; g.bag[i] = id; if (i < SLOTS - 1 && !g.bag[i + 1]) pick.slot = i + 1; save(); render(); }
+  else if (a === 'bag') openBag();
+  else if (a === 'bag-x') document.getElementById('ar-bagdlg')?.close();
+  else if (a === 'tier') { pick.tier = id; render(); }
+  else if (a === 'quick-rk') quickGo(pick.tier || 'rk1');
+  else if (a === 'slot') { pick.slot = +id; render(); paintBag(); }
+  else if (a === 'unslot') { e.stopPropagation(); ensure(G.S).bag[+id] = null; save(); render(); paintBag(); }
+  else if (a === 'toslot') { setTimeout(paintBag); const g = ensure(G.S), i = pick.slot ?? 0; g.bag[i] = id; if (i < SLOTS - 1 && !g.bag[i + 1]) pick.slot = i + 1; save(); render(); }
   else if (a === 'rsort') { rankSort = id; rankRows = null; loadRank(true); render(); }
   else if (a === 'gtab') { pick.gtab = id; render(); }
   else if (a === 'gbuy') { const sl = b.dataset.slot, err = buyGear(G.S, sl, id); if (err) say(err, true); else { if (sl === 'veh') { pick.veh = id; ensure(G.S).veh = id; } else ensure(G.S).eq[sl] = id; save(); sfx.cash?.(); say(`${sl === 'veh' ? VEH[id].label : GEAR[sl].items[id].n}: comprado e equipado.`); G.render?.(); render(); lobby?.hi.send(hello()); } }
   else if (a === 'geq') { const sl = b.dataset.slot, e = ensure(G.S).eq; if (e[sl] === id) delete e[sl]; else e[sl] = id; save(); render(); lobby?.hi.send(hello()); }
-  else if (a === 'veh') { if (!owns(ensure(G.S), id)) return; pick.veh = id; ensure(G.S).veh = id; save(); if (room) roomSet({ veh: id }); else render(); lobby?.hi.send(hello()); }
+  else if (a === 'veh') { if (!owns(ensure(G.S), id)) return; pick.veh = id; ensure(G.S).veh = id; save(); if (room) { const me = mySlot(room); if (me) { me.veh = id; me.look = myLook(); } roomSet({ veh: id }); } else render(); lobby?.hi.send(hello()); }
   else if (a === 'room-new') roomNew();
   else if (a === 'room-join') roomJoin(id);
   else if (a === 'room-leave') roomLeave();
-  else if (a === 'room-ready') { const me = isHost() ? room?.h : room?.g; if (me) roomSet({ ready: !me.ready }); }
-  else if (a === 'room-map' && isHost()) { room.map = id; pushRoom(); lobby?.hi.send(hello()); }
+  else if (a === 'room-ready') { const me = room && mySlot(room); if (me) { const A = ARENAS[room.ar]; if (!me.ready && A?.rank) { const e = canEnter(G.S, room.ar); if (e) return say(e, true); } roomSet({ ready: !me.ready }); } }
+  else if (a === 'room-map' && isHost()) { room.map = id; pushRoom(); }
+  else if (a === 'room-ok') roomAnswer(id, true);
+  else if (a === 'room-no') roomAnswer(id, false);
+  else if (a === 'room-bot') { const [tm, i] = id.split(':').map(Number); roomBot(tm, i); }
+  else if (a === 'room-kick') { const [tm, i] = id.split(':').map(Number); roomKick(tm, i); }
+  else if (a === 'room-team') roomSet({ team: +id });
+  else if (a === 'nr-size') { newRoom.size = +id; render(); }
+  else if (a === 'nr-ar') { newRoom.ar = id; render(); }
+  else if (a === 'nr-map') { newRoom.map = id; render(); }
   else if (a === 'room-go') roomGo();
   else if (a === 'go') start(pick.arena, pick.veh);
   else if (a === 'again') { M = null; start(pick.arena, pick.veh); if (!M) { show(false); render(); } }
@@ -1298,23 +1476,24 @@ document.addEventListener('click', e => {
   else if (a === 'acc') accept(id);
   else if (a === 'rej') { const d = invites.get(id); invites.delete(id); if (d) lobby?.no.send({ id: d.id, why: 'recusou' }, { target: id }); paintOnline(); }
   else if (a === 'fs') fsToggle();
+  else if (a === 'zoom') zoomNext();
   else if (a === 'shot' && myTurn()) { const i = +id, me = M.t[M.me]; if (i < 2 || me.ss >= 100) me.shot = i; }
   else if (a === 'item' && myTurn()) useItem(M.t[M.me], +id);
   else if (a === 'help') help();
-  else if (a === 'buy') { const err = buyItem(G.S, id, +b.dataset.n || 1); if (err) say(err, true); else { const I = ITEMS[id], n = +b.dataset.n || 1; note(`artilharia: compra de ${n}× ${I.n.toLowerCase()}`, -I.price * n); save(); sfx.cash?.(); say(`${n}× ${I.n} na sua mochila.`); G.render?.(); render(); } }});
+  else if (a === 'buy') { const err = buyItem(G.S, id, +b.dataset.n || 1); setTimeout(paintBag); if (err) say(err, true); else { const I = ITEMS[id], n = +b.dataset.n || 1; note(`artilharia: compra de ${n}× ${I.n.toLowerCase()}`, -I.price * n); save(); sfx.cash?.(); say(`${n}× ${I.n} na sua mochila.`); G.render?.(); render(); } }});
 
 // ---------- duelo online: sala de espera (quem está nesta tela), salas, partida rápida, convites e a partida ----------
 // Tudo passa pelo canal art-lobby (net.js). Sala: quem cria é o dono e manda no estado (vagas, pronto, mapa); o outro só pede.
 const peers = new Map(), invites = new Map(), sentInv = new Map();
+let quickAr = 'online';
 let lobby = null, lobbyP = null, quick = 0, inviteTick = 0, room = null;
 function send(d) { try { M?.room?.g?.send(d); } catch {} }
 const meSeat = () => ({ name: myName(), veh: pick.veh, look: myLook(), lv: G.S.level || 1 });
-const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, look: myLook(), busy: !!M && !M.over, q: !!quick && !M, inRoom: !!room, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now(),
-  room: room && room.host === lobby?.selfId && !M ? { id: room.id, name: room.name, map: room.map, n: room.g ? 2 : 1, h: room.h.name } : null }; };
+const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, look: myLook(), busy: !!M && !M.over, q: quick && !M ? quickAr : false, inRoom: !!room, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now(),
+  room: room && room.host === lobby?.selfId && !M ? roomSum(room) : null }; };
 const EMO = ['👍', '😂', '😮', '😡', 'boa!', 'gg'];
 function emote(seat, e) { if (!M || !EMO.includes(e)) return; talk(seat, e); }
 const isHost = () => room && lobby && room.host === lobby.selfId;
-const other = () => (room ? (isHost() ? room.g?.id : room.host) : null);
 function openLobby() {
   lobbyP ??= (async () => {
     const { openTableRoom } = await import('./net.js');
@@ -1332,41 +1511,46 @@ function openLobby() {
     acc.onMessage = (d, { peerId }) => {
       const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id || (M && !M.over)) return;
       sentInv.clear(); quick = 0;
-      match(mine.id, mine.seed, 0, [{ ...meSeat(), veh: mine.veh }, { name: d.name, veh: d.veh, look: d.look }], peerId);
+      match(mine.id, mine.seed, 0, [{ ...meSeat(), veh: mine.veh }, { name: d.name, veh: d.veh, look: d.look }], peerId, null, ARENAS[mine.ar] ? mine.ar : 'online');
     };
     no.onMessage = (d, { peerId }) => {
-      if (d?.why === 'cheia' || d?.why === 'fechada') { joining = null; paintOnline(); return say(d.why === 'cheia' ? 'Essa sala acabou de encher.' : 'Essa sala fechou.'); }
+      if (d?.why === 'cheia' || d?.why === 'fechada' || d?.why === 'recusado') { joining = null; paintOnline(); return say(d.why === 'cheia' ? 'Essa sala acabou de encher.' : d.why === 'recusado' ? 'O dono da sala não aceitou o pedido.' : 'Essa sala fechou.'); }
       const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id) return; sentInv.delete(peerId); paintOnline(); if (!mine.auto) say(d.why === 'jogando' ? 'Esse jogador está numa partida agora.' : 'Desafio recusado.');
     };
     // salas: o dono recebe os pedidos e manda o estado inteiro (rs) para o convidado
-    rj.onMessage = (d, { peerId }) => {
+    rj.onMessage = (d, { peerId }) => {   // pedido para entrar: vai para a lista do dono
       if (!isHost() || room.id !== d?.rid) return no.send({ why: 'fechada' }, { target: peerId });
-      if (room.g && room.g.id !== peerId) return no.send({ why: 'cheia' }, { target: peerId });
-      room.g = { id: peerId, name: String(d.name || '?').slice(0, 18), veh: VEH[d.veh] ? d.veh : 'trator', look: d.look, lv: d.lv || 1, ready: false };
-      room.h.ready = false; chatSys(`${room.g.name} entrou na sala.`); pushRoom(); hi.send(hello()); sfx.tick?.(0.6);
+      if (slotsOf(room).every(Boolean)) return no.send({ why: 'cheia' }, { target: peerId });
+      if (!room.pend.some(q => q.pid === peerId)) room.pend.push({ pid: peerId, name: String(d.name || '?').slice(0, 18), veh: VEH[d.veh] ? d.veh : 'trator', look: d.look, lv: d.lv || 1 });
+      chatSys(`${String(d.name || '?').slice(0, 18)} pediu para entrar.`); paintRoom(); sfx.tick?.(0.7); say(`🚪 ${String(d.name || '?').slice(0, 18)} quer entrar na sua sala.`);
     };
     rs.onMessage = (d, { peerId }) => {
-      if (!d?.id || (room && room.id !== d.id) || (!room && joining !== d.id)) return;
-      const chat = room?.chat || []; joining = null;
-      room = { ...d, host: peerId, chat }; paintRoom(true);
+      if (!d?.id || (room && room.id !== d.id) || (!room && joining !== d.id && !(joining && d.id))) return;
+      if (!room && !d.teams?.flat().some(x => x?.pid === r.selfId)) return;
+      joining = null; room = { ...d, host: peerId }; paintRoom(true); render();
     };
-    rset.onMessage = (d, { peerId }) => { if (!isHost() || room.g?.id !== peerId) return; if (VEH[d.veh]) room.g.veh = d.veh; room.g.ready = !!d.ready; pushRoom(); };
-    rchat.onMessage = (d, { peerId }) => { if (!room || other() !== peerId || !d?.t) return; room.chat.push({ n: d.n, t: String(d.t).slice(0, 140) }); room.chat = room.chat.slice(-40); paintRoom(); };
+    rset.onMessage = (d, { peerId }) => {
+      if (!room || !isHost()) return; const x = slotsOf(room).find(y => y?.pid === peerId); if (!x) return;
+      if (VEH[d.veh]) x.veh = d.veh; if (d.look) x.look = d.look; if ('ready' in d) x.ready = !!d.ready;
+      if (d.team === 0 || d.team === 1) { const i = roomFree(room, d.team); if (i >= 0 && !room.teams[d.team].includes(x)) { roomDrop(room, peerId); room.teams[d.team][i] = x; } }
+      pushRoom();
+    };
+    rchat.onMessage = (d, { peerId }) => { if (!room || !isHost() || !slotsOf(room).some(x => x?.pid === peerId) || !d?.t) return; room.chat.push({ n: String(d.n || '').slice(0, 18), t: String(d.t).slice(0, 140) }); room.chat = room.chat.slice(-40); pushRoom(); };
     rbye.onMessage = (d, { peerId }) => {
       if (!room) return;
-      if (isHost() && room.g?.id === peerId) { chatSys(`${room.g.name} saiu da sala.`); room.g = null; room.h.ready = false; pushRoom(); hi.send(hello()); }
-      else if (!isHost() && room.host === peerId) { room = null; say('O dono fechou a sala.'); render(); }
+      if (isHost()) { const x = slotsOf(room).find(y => y?.pid === peerId); room.pend = room.pend.filter(q => q.pid !== peerId); if (x) { roomDrop(room, peerId); chatSys(`${x.name} saiu da sala.`); } pushRoom(); }
+      else if (room.host === peerId) { room = null; say(d?.kick ? 'O dono tirou você da sala.' : 'O dono fechou a sala.'); render(); }
     };
     rgo.onMessage = (d, { peerId }) => {
-      if (!room || isHost() || room.host !== peerId || !d?.id) return;
-      const h = room.h, g = room.g; room = null;
-      match(d.id, d.seed, 1, [{ name: h.name, veh: h.veh, look: h.look }, { ...meSeat() }], peerId, d.map);
+      if (!room || isHost() || room.host !== peerId || !d?.id || !Array.isArray(d.seats)) return;
+      const me = d.seats.findIndex(x => x.pid === r.selfId); room = null; if (me < 0) return render();
+      match(d.id, d.seed, me, d.seats, null, d.map, ARENAS[d.ar] ? d.ar : 'online', false, peerId);
     };
     r.room.onPeerJoin = id => hi.send(hello(), { target: id });
     r.room.onPeerLeave = id => {
       peers.delete(id); invites.delete(id); sentInv.delete(id);
-      if (room && isHost() && room.g?.id === id) { chatSys(`${room.g.name} caiu.`); room.g = null; room.h.ready = false; pushRoom(); }
-      else if (room && !isHost() && room.host === id) { room = null; say('O dono da sala caiu.'); render(); }
+      if (room && isHost()) { const x = slotsOf(room).find(y => y?.pid === id); room.pend = room.pend.filter(q => q.pid !== id); if (x) { roomDrop(room, id); chatSys(`${x.name} caiu.`); } pushRoom(); }
+      else if (room && room.host === id) { room = null; say('O dono da sala caiu.'); render(); }
       paintOnline();
     };
     setInterval(() => { botsSync(); hi.send(hello()); const old = Date.now() - 16000; for (const [k, p] of peers) if (p.seen < old) peers.delete(k); paintOnline(); quickTry(); }, 5000);
@@ -1379,66 +1563,125 @@ let joining = null;
 // ---------- salas ----------
 const MAP_KEYS = () => Object.keys(MAPS);
 function mapThumb(k) { const m = MAPS[k] || MAPS.canavial; return `background:linear-gradient(180deg, ${m.sky[0]}, ${m.sky[1]} 55%, ${m.sky[2]} 70%, rgb(${m.dirt.join(',')}) 71%, rgb(${m.dirt.map(v => v * 0.6 | 0).join(',')}))`; }
+// ---------- salas (1x1 até 5x5): o dono manda no estado; quem quer entrar pede e o dono aceita ou recusa ----------
+// room = { id, name, host, size, map, ar (online ou ranqueada), teams: [[vaga...], [vaga...]], pend: [pedidos], chat }
+// vaga = null ou { pid, name, veh, look, lv, ready, bot, err }. Vaga de jogador do mundo: o aparelho do dono joga por ele.
+const RANKS = ['rk1', 'rk2', 'rk3'];
+const slotsOf = r => r.teams.flat();
+const humans = r => slotsOf(r).filter(x => x && !x.bot);
+const myPid = () => lobby?.selfId;
+const mySlot = r => slotsOf(r).find(x => x && x.pid === myPid());
+const roomSum = r => ({ id: r.id, name: r.name, map: r.map, size: r.size, n: slotsOf(r).filter(Boolean).length, cap: r.size * 2, ar: r.ar, h: r.teams[0].find(x => x?.pid === r.host)?.name || '' });
 function roomsHTML() {
   if (!lobby) return '<p class="ar-empty">conectando…</p>';
   const list = [...peers].filter(([, p]) => p.room);
-  if (!list.length) return '<p class="ar-empty">Nenhuma sala aberta. Crie a sua: quem estiver online vê na hora e entra com um toque.</p>';
-  return `<div class="ar-rooms">${list.map(([id, p]) => { const full = p.room.n >= 2 || p.busy; return `<div class="ar-room${full ? ' is-full' : ''}">
-    <span class="ar-room__map" style="${mapThumb(p.room.map)}"><small>${esc(MAPS[p.room.map]?.label || 'mapa aleatório')}</small></span>
-    <div class="ar-room__info"><b>${esc(p.room.name)}</b><small>dono: ${esc(p.room.h)} · nível ${int(p.lv || 1)}</small><span class="ar-room__slots"><i class="on"></i><i class="${p.room.n >= 2 ? 'on' : ''}"></i> ${p.room.n}/2</span></div>
-    ${full ? '<span class="ar-wait">cheia</span>' : `<button class="btn btn--gold btn--sm" data-ar="room-join" data-id="${esc(id)}" ${joining ? 'disabled' : ''}>${joining === p.room.id ? 'entrando…' : 'entrar'}</button>`}</div>`; }).join('')}</div>`;
+  if (!list.length) return '<p class="ar-empty">Nenhuma sala aberta agora. Crie a sua: escolha o tamanho, o mapa e o modo.</p>';
+  return `<div class="ar-rooms">${list.map(([id, p]) => { const R = p.room, cap = R.cap || 2, n = R.n || 1, full = n >= cap || p.busy, A = ARENAS[R.ar] || ARENAS.online;
+    return `<div class="ar-room${full ? ' is-full' : ''}">
+    <span class="ar-room__map" style="${mapThumb(R.map)}"><small>${esc(MAPS[R.map]?.label || 'mapa aleatório')}</small></span>
+    <div class="ar-room__info"><b>${esc(R.name)}</b><small>${R.size || 1}x${R.size || 1} · ${A.rank ? `<span class="ar-badge ar-badge--rk">ranqueada ${brl(A.entry)}</span>` : '<span class="ar-badge">normal</span>'} · dono: ${esc(R.h || p.name)}</small>
+      <span class="ar-room__slots">${Array.from({ length: cap }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')} ${n}/${cap}</span></div>
+    ${full ? '<span class="ar-wait">cheia</span>' : `<button class="btn btn--gold btn--sm" data-ar="room-join" data-id="${esc(id)}" ${joining ? 'disabled' : ''}>${joining === R.id ? 'aguardando o dono…' : 'pedir para entrar'}</button>`}</div>`; }).join('')}</div>`;
 }
-async function roomNew() {
+// formulário de criar sala (tamanho, mapa, modo)
+const newRoom = { size: 1, map: 'aleatorio', ar: 'online', name: '' };
+function roomFormHTML() {
+  return `<div class="ar-newroom">
+    <label class="field"><span>nome da sala</span><input class="input" id="ar-rname" maxlength="28" placeholder="sala de ${esc(myName())}" value="${esc(newRoom.name)}"></label>
+    <div><span class="ar-lbl">tamanho</span><div class="ar-chips">${[1, 2, 3, 4, 5].map(k => `<button class="${newRoom.size === k ? 'is-on' : ''}" data-ar="nr-size" data-id="${k}">${k}x${k}</button>`).join('')}</div></div>
+    <div><span class="ar-lbl">modo</span><div class="ar-chips"><button class="${newRoom.ar === 'online' ? 'is-on' : ''}" data-ar="nr-ar" data-id="online">⚔️ normal</button>${RANKS.map(k => `<button class="${newRoom.ar === k ? 'is-on' : ''}" data-ar="nr-ar" data-id="${k}">🏆 ${brl(ARENAS[k].entry)}</button>`).join('')}</div></div>
+    <div><span class="ar-lbl">mapa</span><div class="ar-maps ar-maps--sm">${['aleatorio', ...MAP_KEYS()].map(k => `<button class="ar-mapb${newRoom.map === k ? ' is-on' : ''}" data-ar="nr-map" data-id="${k}" style="${k === 'aleatorio' ? 'background:linear-gradient(135deg,#334155,#0f172a)' : mapThumb(k)}"><span>${k === 'aleatorio' ? '🎲 aleatório' : esc(MAPS[k].label)}</span></button>`).join('')}</div></div>
+    <button class="btn btn--gold btn--lg" data-ar="room-new">＋ criar sala ${newRoom.size}x${newRoom.size}</button></div>`;
+}
+document.addEventListener('input', e => { if (e.target.id === 'ar-rname') newRoom.name = e.target.value; });
+async function roomNew(size = newRoom.size) {
   if (!(await openLobby())) return say('sem conexão com a sala online.', true);
-  const nm = (prompt('Nome da sala:', `sala de ${myName()}`) || '').trim().slice(0, 28); if (!nm) return;
+  const A = ARENAS[newRoom.ar]; if (A.rank) { const e = canEnter(G.S, newRoom.ar); if (e) return say(e, true); }
   quickStop();
-  room = { id: Math.random().toString(36).slice(2, 10), name: nm, map: 'aleatorio', host: lobby.selfId, h: { ...meSeat(), ready: false }, g: null, chat: [] };
-  chatSys('Sala criada. Espere alguém entrar, escolha o mapa e aperte começar quando os dois estiverem prontos.');
+  const me = { ...meSeat(), pid: myPid(), ready: true };
+  room = { id: Math.random().toString(36).slice(2, 10), name: (newRoom.name.trim() || `sala de ${myName()}`).slice(0, 28), host: myPid(), size, map: newRoom.map, ar: newRoom.ar,
+    teams: [[me, ...Array(size - 1).fill(null)], Array(size).fill(null)], pend: [], chat: [] };
+  chatSys(`Sala ${size}x${size} criada. Quem quiser entrar pede e você aceita. Vagas vazias podem ser completadas com jogadores do mundo.`);
   lobby.hi.send(hello()); render();
 }
 function roomJoin(hostId) {
   const p = peers.get(hostId); if (!p?.room || !lobby) return;
+  const A = ARENAS[p.room.ar]; if (A?.rank) { const e = canEnter(G.S, p.room.ar); if (e) return say(e, true); }
   quickStop(); joining = p.room.id; paintOnline();
   lobby.rj.send({ rid: p.room.id, ...meSeat() }, { target: hostId });
-  setTimeout(() => { if (joining === p.room.id) { joining = null; paintOnline(); say('A sala não respondeu.'); } }, 8000);
+  setTimeout(() => { if (joining === p.room.id) { joining = null; paintOnline(); say('O dono da sala não respondeu.'); } }, 45000);
 }
-function pushRoom() { if (!isHost()) return; const { chat, host, ...st } = room; if (room.g) lobby.rs.send(st, { target: room.g.id }); paintRoom(); }
+function pushRoom() {
+  if (!isHost()) return; const { chat, ...st } = room;
+  for (const x of humans(room)) if (x.pid !== myPid()) lobby.rs.send({ ...st, chat: chat.slice(-30) }, { target: x.pid });
+  paintRoom(); lobby.hi.send(hello());
+}
 function chatSys(t) { if (!room) return; room.chat.push({ sys: true, t }); room.chat = room.chat.slice(-40); }
 function roomLeave() {
   if (!room) return;
-  const o = other(); if (o) lobby?.rbye.send({ rid: room.id }, { target: o });
+  if (isHost()) for (const x of humans(room)) if (x.pid !== myPid()) lobby?.rbye.send({ rid: room.id }, { target: x.pid });
+  else lobby?.rbye.send({ rid: room.id }, { target: room.host });
   room = null; lobby?.hi.send(hello()); render();
 }
+const roomFree = (r, tm) => r.teams[tm].findIndex(x => !x);
+function roomPut(r, seat, tm = null) {   // coloca no time com menos gente (ou no pedido), na primeira vaga
+  const order = tm != null ? [tm] : [0, 1].sort((a, b) => r.teams[a].filter(Boolean).length - r.teams[b].filter(Boolean).length);
+  for (const t of order) { const i = roomFree(r, t); if (i >= 0) { r.teams[t][i] = seat; return true; } }
+  return false;
+}
+function roomDrop(r, pid) { for (const t of r.teams) { const i = t.findIndex(x => x?.pid === pid); if (i >= 0) t[i] = null; } }
 function roomSet(patch) {
-  if (!room) return;
-  const mine = isHost() ? room.h : room.g; if (!mine) return;
-  Object.assign(mine, patch);
-  if (isHost()) pushRoom(); else { lobby.rset.send({ ready: mine.ready, veh: mine.veh }, { target: room.host }); paintRoom(); }
+  if (!room) return; const me = mySlot(room); if (!me) return;
+  if (isHost()) { Object.assign(me, patch); pushRoom(); }
+  else { lobby.rset.send({ ...patch, veh: pick.veh, look: myLook() }, { target: room.host }); Object.assign(me, patch); paintRoom(); }
 }
+// pedido de entrada (dono)
+function roomAnswer(pid, ok) {
+  if (!isHost()) return; const q = room.pend.find(x => x.pid === pid); room.pend = room.pend.filter(x => x.pid !== pid); if (!q) return;
+  if (!ok) { lobby.no.send({ why: 'recusado' }, { target: pid }); chatSys(`${q.name} não foi aceito.`); return pushRoom(); }
+  if (!roomPut(room, { ...q, ready: false })) { lobby.no.send({ why: 'cheia' }, { target: pid }); return pushRoom(); }
+  chatSys(`${q.name} entrou na sala.`); sfx.tick?.(0.6); pushRoom();
+}
+async function roomBot(tm, i) {   // vaga vazia: chama um jogador do mundo
+  if (!isHost() || room.teams[tm][i]) return; await botsSync();
+  const used = new Set(slotsOf(room).filter(x => x?.bot).map(x => x.npc));
+  const b = [...peers].filter(([k, p]) => isBot(k) && !used.has(p.npc)); if (!b.length) return say('Nenhum jogador do mundo livre agora.');
+  const [, p] = b[Math.floor(Math.random() * b.length)];
+  room.teams[tm][i] = { pid: null, bot: true, npc: p.npc, name: p.name, veh: p.veh, look: p.look, lv: p.lv, ready: true, err: Math.max(1.6, 7 - p.lv / 8) };
+  chatSys(`${p.name} entrou na vaga.`); pushRoom();
+}
+function roomKick(tm, i) { if (!isHost()) return; const x = room.teams[tm][i]; if (!x || x.pid === myPid()) return; room.teams[tm][i] = null; if (x.pid) lobby.rbye.send({ rid: room.id, kick: true }, { target: x.pid }); chatSys(`${x.name} saiu da vaga.`); pushRoom(); }
 function roomGo() {
-  if (!isHost() || !room.g || !room.g.ready || !room.h.ready) return;
-  const id = Math.random().toString(36).slice(2, 10), seed = (Math.random() * 2 ** 31) | 0, map = room.map === 'aleatorio' ? null : room.map, g = room.g;
-  lobby.rgo.send({ id, seed, map }, { target: g.id });
+  if (!isHost()) return;
+  const hs = humans(room), ok = hs.every(x => x.ready), t0 = room.teams[0].filter(Boolean).length, t1 = room.teams[1].filter(Boolean).length;
+  if (!ok || !t0 || !t1) return say(!t0 || !t1 ? 'Os dois times precisam de pelo menos um jogador.' : 'Espere todos ficarem prontos.', true);
+  const id = Math.random().toString(36).slice(2, 10), seed = (Math.random() * 2 ** 31) | 0, map = room.map === 'aleatorio' ? null : room.map, ar = room.ar;
+  const seats = []; for (let k = 0; k < room.size; k++) for (const tm of [0, 1]) { const x = room.teams[tm][k]; if (x) seats.push({ name: x.name, veh: VEH[x.veh] ? x.veh : 'trator', look: x.look, lv: x.lv, team: tm, pid: x.pid, bot: !!x.bot, npc: x.npc, err: x.err }); }
+  for (const x of hs) if (x.pid !== myPid()) lobby.rgo.send({ id, seed, map, seats, ar }, { target: x.pid });
   room = null;
-  match(id, seed, 0, [{ ...meSeat() }, { name: g.name, veh: g.veh, look: g.look }], g.id, map);
+  match(id, seed, seats.findIndex(x => x.pid === myPid()), seats, null, map, ar, true);
 }
-function slotHTML(s, mine, hostSlot) {
-  if (!s) return `<div class="ar-slot is-empty"><span class="ar-slot__pic">?</span><b>vaga livre</b><small>esperando adversário…</small></div>`;
-  return `<div class="ar-slot${s.ready ? ' is-ready' : ''}${mine ? ' is-me' : ''}" style="--c:${VEH[s.veh].col}">
-    <span class="ar-slot__badge">${hostSlot ? '👑 dono' : 'convidado'}</span>
-    <span class="ar-slot__pic"><img src="${vehPic(s.veh, s.look)}" alt=""></span>
-    <b>${esc(s.name)}${mine ? ' <small>(você)</small>' : ''}</b><small>nível ${int(s.lv || 1)} · ${esc(VEH[s.veh].label)}</small>
-    <span class="ar-slot__st">${s.ready ? '✔ PRONTO' : 'escolhendo…'}</span></div>`;
+function slotHTML(x, tm, i, host) {
+  const mine = x && x.pid === myPid();
+  if (!x) return `<div class="ar-slot is-empty"><span class="ar-slot__pic">＋</span><b>vaga livre</b>
+    ${host ? `<button class="btn btn--glass btn--sm" data-ar="room-bot" data-id="${tm}:${i}">chamar jogador do mundo</button>` : mySlot(room) && mySlot(room) && !room.teams[tm].includes(mySlot(room)) ? `<button class="btn btn--glass btn--sm" data-ar="room-team" data-id="${tm}">trocar para este time</button>` : '<small>esperando…</small>'}</div>`;
+  return `<div class="ar-slot${x.ready ? ' is-ready' : ''}${mine ? ' is-me' : ''}" style="--c:${VEH[x.veh]?.col || '#64748b'}">
+    <span class="ar-slot__badge">${x.pid === room.host ? '👑 dono' : x.bot ? '🌎 mundo' : 'jogador'}</span>
+    ${host && !mine ? `<button class="ar-slot__x" data-ar="room-kick" data-id="${tm}:${i}" aria-label="tirar ${esc(x.name)} da vaga">✕</button>` : ''}
+    <span class="ar-slot__pic"><img src="${vehPic(VEH[x.veh] ? x.veh : 'trator', x.look)}" alt=""></span>
+    <b>${esc(x.name)}${mine ? ' <small>(você)</small>' : ''}</b><small>nível ${int(x.lv || 1)} · ${esc(VEH[x.veh]?.label || '')}</small>
+    <span class="ar-slot__st">${x.ready ? '✔ PRONTO' : 'escolhendo…'}</span></div>`;
 }
 function roomHTML() {
-  const host = isHost(), me = host ? room.h : room.g, both = room.h?.ready && room.g?.ready;
+  const host = isHost(), me = mySlot(room), A = ARENAS[room.ar] || ARENAS.online, hs = humans(room), allReady = hs.every(x => x.ready);
   return `<div class="ar-roomv">
-    <header class="ar-roomv__top"><div><small class="muted">sala online</small><h3>${esc(room.name)}</h3></div><button class="btn btn--glass btn--sm" data-ar="room-leave">sair da sala</button></header>
+    <header class="ar-roomv__top"><div><small class="muted">sala ${room.size}x${room.size} · ${A.rank ? `ranqueada: entrada ${brl(A.entry)}, vitória paga ${brl(A.entry * A.pay)}` : 'normal'}</small><h3>${esc(room.name)}</h3></div><button class="btn btn--glass btn--sm" data-ar="room-leave">sair da sala</button></header>
+    ${host && room.pend.length ? `<div class="ar-pend"><b>pedidos para entrar</b>${room.pend.map(q => `<div class="ar-pend__r"><span><b>${esc(q.name)}</b> <small class="muted">nível ${int(q.lv || 1)}</small></span><button class="btn btn--gold btn--sm" data-ar="room-ok" data-id="${esc(q.pid)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="room-no" data-id="${esc(q.pid)}">recusar</button></div>`).join('')}</div>` : ''}
     <div class="ar-roomv__grid">
-      <div class="ar-vs">${slotHTML(room.h, host, true)}<span class="ar-vs__x">VS</span>${slotHTML(room.g, !host && !!room.g, false)}</div>
+      <div class="ar-teams">${[0, 1].map(tm => `<section class="ar-team ar-team--${tm}"><h4>${tm ? '🟥 time vermelho' : '🟦 time azul'}</h4><div class="ar-team__slots">${room.teams[tm].map((x, i) => slotHTML(x, tm, i, host)).join('')}</div></section>`).join('<span class="ar-vs__x">VS</span>')}</div>
       <aside class="ar-roomv__side">
         <h4>mapa ${host ? '' : '<small class="muted">(o dono escolhe)</small>'}</h4>
-        <div class="ar-maps">${['aleatorio', ...MAP_KEYS()].map(k => `<button class="ar-mapb${room.map === k ? ' is-on' : ''}" ${host ? `data-ar="room-map" data-id="${k}"` : 'disabled'} style="${k === 'aleatorio' ? 'background:linear-gradient(135deg,#334155,#0f172a)' : mapThumb(k)}"><span>${k === 'aleatorio' ? '🎲 aleatório' : esc(MAPS[k].label)}</span></button>`).join('')}</div>
+        <div class="ar-maps ar-maps--sm">${['aleatorio', ...MAP_KEYS()].map(k => `<button class="ar-mapb${room.map === k ? ' is-on' : ''}" ${host ? `data-ar="room-map" data-id="${k}"` : 'disabled'} style="${k === 'aleatorio' ? 'background:linear-gradient(135deg,#334155,#0f172a)' : mapThumb(k)}"><span>${k === 'aleatorio' ? '🎲 aleatório' : esc(MAPS[k].label)}</span></button>`).join('')}</div>
         <h4>chat da sala</h4>
         <div class="ar-chat" id="ar-chat">${room.chat.map(c => (c.sys ? `<p class="sys">${esc(c.t)}</p>` : `<p><b>${esc(c.n)}:</b> ${esc(c.t)}</p>`)).join('')}</div>
         <form class="ar-chatf" data-ar-chat><input class="input" name="t" maxlength="140" placeholder="mensagem…" autocomplete="off"><button class="btn btn--glass btn--sm">enviar</button></form>
@@ -1446,24 +1689,23 @@ function roomHTML() {
     </div>
     <h4 class="ar-h">seu veículo</h4>${vehsHTML()}
     <div class="ar-roomv__act">
-      <button class="btn ${me?.ready ? 'btn--glass' : 'btn--gold'} btn--lg" data-ar="room-ready">${me?.ready ? 'cancelar pronto' : '✔ estou pronto'}</button>
-      ${host ? `<button class="btn btn--gold btn--lg" data-ar="room-go" ${both ? '' : 'disabled'}>⚔️ começar partida</button><small class="muted">${room.g ? (both ? 'os dois prontos: pode começar!' : 'esperando os dois ficarem prontos') : 'esperando alguém entrar'}</small>` : `<small class="muted">${both ? 'esperando o dono começar…' : 'marque pronto; o dono começa a partida'}</small>`}
+      ${host ? `<button class="btn btn--gold btn--lg" data-ar="room-go" ${allReady ? '' : 'disabled'}>⚔️ começar partida</button><small class="muted">${allReady ? 'todos prontos: pode começar!' : 'esperando todos ficarem prontos'}</small>`
+        : `<button class="btn ${me?.ready ? 'btn--glass' : 'btn--gold'} btn--lg" data-ar="room-ready">${me?.ready ? 'cancelar pronto' : '✔ estou pronto'}</button><small class="muted">${allReady ? 'esperando o dono começar…' : 'marque pronto; o dono começa a partida'}</small>`}
     </div></div>`;
 }
 function paintRoom(force) {
   if (M && !M.over) return;
   const el = $('#ar-lobby'); if (!el || (!room && !force)) return;
-  const chat = $('#ar-chat'), typing = document.activeElement?.closest?.('[data-ar-chat]') ? document.activeElement.value : null;
-  el.innerHTML = room ? roomHTML() : el.innerHTML;
+  const typing = document.activeElement?.closest?.('[data-ar-chat]') ? document.activeElement.value : null;
+  if (room) el.innerHTML = roomHTML();
   const c2 = $('#ar-chat'); if (c2) c2.scrollTop = c2.scrollHeight;
   if (typing !== null) { const i = $('[data-ar-chat] input'); if (i) { i.value = typing; i.focus(); } }
-  void chat;
 }
-document.addEventListener('submit', e => {
+document.addEventListener('submit', async e => {
   const f = e.target.closest?.('[data-ar-chat]'); if (!f) return; e.preventDefault();
-  const t = f.t.value.trim().slice(0, 140); if (!t || !room) return;
+  const raw = f.t.value.trim().slice(0, 140); if (!raw || !room) return; const t = await cleanTxt(raw);
   room.chat.push({ n: myName(), t }); room.chat = room.chat.slice(-40);
-  const o = other(); if (o) lobby?.rchat.send({ n: myName(), t }, { target: o });
+  if (isHost()) pushRoom(); else lobby?.rchat.send({ n: myName(), t }, { target: room.host });
   f.t.value = ''; paintRoom();
 });
 // convites vencem em 30 s: um relógio só, que repinta as contagens
@@ -1478,14 +1720,14 @@ function ensureTick() {
   }, 1000);
 }
 const left = d => Math.max(0, 30 - Math.floor((Date.now() - d.at) / 1000));
-function quickHTML() {
-  if (!quick) return `<div><b>⚡ partida rápida</b><small>entra na fila e começa sozinho com o primeiro jogador que também estiver procurando</small></div><button class="btn btn--gold btn--lg" data-ar="quick" ${lobby ? '' : 'disabled'}>procurar adversário</button>`;
+function quickHTML(tk = null) {
+  if (!quick) return `<div><b>⚡ ${tk ? `ranqueada ${esc(ARENAS[tk].label.replace('ranqueada ', ''))}` : 'partida rápida'}</b><small>${tk ? `entrada ${brl(ARENAS[tk].entry)}, vitória paga ${brl(ARENAS[tk].entry * ARENAS[tk].pay)}` : 'entra na fila e começa sozinho com o primeiro adversário que aparecer'}</small></div><button class="btn btn--gold btn--lg" data-ar="${tk ? 'quick-rk' : 'quick'}" ${lobby ? '' : 'disabled'}>${tk ? 'procurar ranqueada' : 'procurar adversário'}</button>`;
   const secs = Math.floor((Date.now() - quick) / 1000), n = [...peers.values()].filter(p => p.q).length;
   return `<div><b><span class="ar-spin"></span> procurando adversário… <span class="muted">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span></b><small>${n ? `${n} ${n === 1 ? 'jogador procurando' : 'jogadores procurando'}: conectando…` : 'ninguém mais na fila agora. Você também pode entrar numa sala ou desafiar alguém.'}</small></div><button class="btn btn--glass" data-ar="quick-x">cancelar</button>`;
 }
 function onlineHTML() {
   if (!lobby) return '<p class="ar-empty">conectando à sala…</p>';
-  const inc = [...invites].map(([id, d]) => `<div class="ar-inv">${ava(d.name)}<span><b>${esc(d.name)}</b> te desafiou<small>${esc(VEH[d.veh]?.label || '')} · ${left(d)} s para responder</small></span><i class="ar-inv__bar" style="--p:${left(d) / 30}"></i><button class="btn btn--gold btn--sm" data-ar="acc" data-id="${esc(id)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="rej" data-id="${esc(id)}">recusar</button></div>`).join('');
+  const inc = [...invites].map(([id, d]) => `<div class="ar-inv">${ava(d.name)}<span><b>${esc(d.name)}</b> te desafiou${ARENAS[d.ar]?.rank ? ` <span class="ar-badge ar-badge--rk">ranqueada ${brl(ARENAS[d.ar].entry)}</span>` : ''}<small>${esc(VEH[d.veh]?.label || '')} · ${left(d)} s para responder</small></span><i class="ar-inv__bar" style="--p:${left(d) / 30}"></i><button class="btn btn--gold btn--sm" data-ar="acc" data-id="${esc(id)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="rej" data-id="${esc(id)}">recusar</button></div>`).join('');
   const list = [...peers].sort(([, x], [, y]) => (x.busy - y.busy) || (y.q - x.q) || x.name.localeCompare(y.name));
   return inc + (list.length ? `<div class="ar-players">${list.map(([id, p]) => { const st = p.busy ? ['jogando', 'busy'] : p.inRoom ? ['numa sala', 'busy'] : p.q ? ['procurando', 'q'] : ['disponível', 'ok'], sent = sentInv.get(id);
     return `<div class="ar-pl"><span class="ar-pl__pic"><img src="${vehPic(VEH[p.veh] ? p.veh : 'trator', p.look)}" alt=""></span><div class="ar-pl__info"><b>${esc(p.name)}</b><small>nível ${int(p.lv || 1)} · ${int(p.w || 0)}V ${int(p.l || 0)}D online</small><small><span class="ar-st ar-st--${st[1]}">${st[0]}</span></small></div>
@@ -1505,9 +1747,10 @@ function paintRematch() {
   el.innerHTML = d ? `<p><b>${esc(d.name)}</b> quer revanche (${left(d)} s)</p><button class="btn btn--gold" data-ar="acc" data-id="${esc(M.peer)}">aceitar revanche</button>` : mine ? `<p class="muted small">revanche pedida… ${left(mine)} s</p>` : '';
 }
 async function invite(id, auto = false) {
-  if (isBot(id)) return botInvite(id, auto);
+  if (isBot(id)) return botInvite(id, auto, auto ? quickAr : pick.mode === 'ranked' ? pick.tier || 'rk1' : 'online');
   const l = await openLobby(); if (!l) return say('sem conexão com a sala online.', true);
-  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, look: myLook(), auto, at: Date.now() };
+  const ar = auto ? quickAr : pick.mode === 'ranked' ? pick.tier || 'rk1' : 'online'; if (ARENAS[ar]?.rank) { const e = canEnter(G.S, ar); if (e) return say(e, true); }
+  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, look: myLook(), auto, ar, at: Date.now() };
   sentInv.set(id, d); l.inv.send(d, { target: id }); paintOnline(); ensureTick();
 }
 function rematch() { if (!M?.peer) return; const p = M.peer; if (invites.has(p)) return accept(p); invite(p); paintRematch(); }
@@ -1515,34 +1758,48 @@ async function accept(id) {
   const d = invites.get(id), l = await openLobby(); if (!d || !l) return;
   invites.clear(); sentInv.clear(); quick = 0;
   l.acc.send({ id: d.id, name: myName(), veh: pick.veh, look: myLook() }, { target: id });
-  match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh, look: d.look }, { ...meSeat() }], id);
+  const ar = ARENAS[d.ar]?.online ? d.ar : 'online'; if (ARENAS[ar].rank) { const e = canEnter(G.S, ar); if (e) { l.no.send({ id: d.id, why: 'sem dinheiro' }, { target: id }); return say(e, true); } }
+  match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh, look: d.look }, { ...meSeat() }], id, null, ar);
 }
 // partida rápida: quem está na fila chama o outro da fila; só o de id menor chama, para os dois não se chamarem juntos
-function quickGo() { quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true); }, 6000 + Math.random() * 5000); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
+function quickGo(ar = 'online') { if (ARENAS[ar]?.rank) { const e = canEnter(G.S, ar); if (e) return say(e, true); } quickAr = ar; quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true, quickAr); }, 6000 + Math.random() * 5000); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
 function quickStop() { if (!quick) return; quick = 0; lobby?.hi.send(hello()); paintOnline(); }
 function quickTry() {
   if (!quick || !lobby || (M && !M.over) || room || [...sentInv.values()].some(d => d.auto)) return;
-  const o = [...peers].find(([id, p]) => p.q && !p.busy && lobby.selfId < id);
+  const o = [...peers].find(([id, p]) => !isBot(id) && (p.q === quickAr || (p.q === true && quickAr === 'online')) && !p.busy && lobby.selfId < id);
   if (o) invite(o[0], true);
 }
-async function match(id, seed, me, seats, peer, map = null) {
+// partida online: todos os aparelhos rodam a mesma física (mesma semente); cada um manda só os seus lances (e o dono da sala os
+// dos jogadores do mundo). Começa quando todos entram no canal (ou em 12 s); quem cai perde a vez e sai da partida.
+async function match(id, seed, me, seats, peer, map = null, arena = 'online', boss = false, bossPid = null) {
   const { openTableRoom } = await import('./net.js');
   const r = await openTableRoom(`art-${id}`); if (!r) return say('não deu para abrir a partida online.', true);
-  const g = r.room.makeAction('g'), rm = { g, leave: () => r.room.leave() };
+  const A = ARENAS[arena] || ARENAS.online;
+  if (A.entry) { const e = enter(G.S, arena); if (e) { r.room.leave(); return say(e, true); } note(`artilharia: entrada na ${A.label}`, -A.entry); save(); G.render?.(); }
+  const g = r.room.makeAction('g'), rm = { g, boss, leave: () => r.room.leave() };
   M = null;
-  begin('online', seed, me, seats, rm, map); M.peer = peer;
+  begin(ARENAS[arena] ? arena : 'online', seed, me, seats, rm, map); M.peer = peer;
+  const need = new Set(seats.filter((x, i) => i !== me && !x.bot).map((x, i) => x.pid || `p${i}`)), joined = new Set();
+  const go = () => { if (M?.room === rm && M.phase === 'wait') { M.phase = 'aim'; M.left = TURN_S; banner(M.turn === M.me ? 'sua vez!' : `vez de ${M.t[M.turn].name}`); } };
+  if (!need.size) go(); else setTimeout(go, 12000);
   show(true); if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
   lobby?.hi.send(hello());
-  g.onMessage = d => {
+  const out = (pid, why) => {
     if (!M || M.room !== rm || M.over) return;
-    if (d?.k === 'bye') { banner('o adversário saiu'); return end(true); }
+    for (const t of M.t) { if (t.dead) continue; const his = t.pid ? t.pid === pid : t.remote && !seats.some(x => x.pid), bossBot = t.npc && !boss && pid === bossPid; if (his || bossBot) { t.dead = true; t.hp = 0; banner(`${t.name} ${why}`); } }
+    const al = M.t.filter(x => !x.dead); if (new Set(al.map(x => x.team)).size <= 1) return end(!!al.length && al[0].team === M.t[M.me].team);
+    if (M.phase === 'aim' && M.t[M.turn].dead) { M.phase = 'settle'; M.settle = 0.4; }
+  };
+  g.onMessage = (d, meta) => {
+    if (!M || M.room !== rm || M.over) return;
+    if (d?.k === 'bye') return out(meta?.peerId, 'saiu');
     const st = Number.isInteger(d?.s) && M.t[d.s] && d.s !== M.me ? d.s : 1 - M.me;
     if (d?.k === 'emo') return emote(st, d.e);
     if (d?.k === 'say') return cleanTxt(String(d.t || '').slice(0, 60)).then(t => talk(st, t));
     M.t[st].inbox.push(d);
   };
-  r.room.onPeerJoin = () => { if (M?.room === rm && M.phase === 'wait') { M.phase = 'aim'; M.left = TURN_S; banner(M.turn === M.me ? 'sua vez!' : `vez de ${M.t[M.turn].name}`); } };
-  r.room.onPeerLeave = () => { if (M?.room === rm && !M.over) { banner('o adversário caiu'); setTimeout(() => { if (M?.room === rm && !M.over) end(true); }, 8000); } };
+  r.room.onPeerJoin = pid => { joined.add(pid); if ([...need].every(x => joined.has(x)) || joined.size >= need.size) go(); };
+  r.room.onPeerLeave = pid => { if (M?.room === rm && !M.over) setTimeout(() => out(pid, 'caiu'), 4000); };
 }
 // vez do adversário: aplica o que ele mandou (movimento, tiro ou tempo esgotado)
 // ---------- jogadores do mundo na sala online: aparecem na lista, aceitam desafio e entram na partida rápida ----------
@@ -1563,9 +1820,9 @@ async function botsSync() {
   for (const n of on) peers.set(`bot:${n.id}`, botOf(n, now));
 }
 const isBot = id => String(id).startsWith('bot:');
-function botInvite(id, auto) {
+function botInvite(id, auto, ar = 'online') {
   const p = peers.get(id); if (!p) return;
-  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, auto, at: Date.now() };
+  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, auto, ar, at: Date.now() };
   sentInv.set(id, d); paintOnline(); ensureTick();
   setTimeout(() => {
     if (sentInv.get(id) !== d || (M && !M.over) || room) return;
@@ -1576,8 +1833,10 @@ function botInvite(id, auto) {
 function botStart(id, d) {
   const p = peers.get(id); if (!p) return;
   sentInv.clear(); invites.clear(); quick = 0; M = null;
-  begin('online', d.seed, 0, [{ ...meSeat() }, { name: p.name, veh: p.veh, look: p.look, bot: true }]);
-  const b = M.t[1]; b.err = Math.max(1.6, 7 - p.lv / 8); b.npc = true;
+  const ar = ARENAS[d.ar]?.online ? d.ar : 'online', A = ARENAS[ar];
+  if (A.entry) { const e = enter(G.S, ar); if (e) return say(e, true); note(`artilharia: entrada na ${A.label}`, -A.entry); save(); G.render?.(); }
+  begin(ar, d.seed, 0, [{ ...meSeat() }, { name: p.name, veh: p.veh, look: p.look, bot: true }]);
+  const b = M.t[1]; b.err = Math.min(Math.max(1.6, 7 - p.lv / 8), A.err ?? 9); b.npc = true;
   b.bag = p.lv > 12 ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.floor(Math.random() * 3)], 'calmaria'] : ['reparo'];
   M.peer = id; M.botp = p; $('#ar-stage')?.classList.add('is-online');
   setTimeout(() => botTalk('start'), 1500 + Math.random() * 1500);
@@ -1630,11 +1889,12 @@ function inbox(t) {
 
 // ---------- ranking da artilharia (supabase/artilharia.sql: art_rank) ----------
 // Pontos: vitória online 25, derrota online -10; contra bots: treino 1, várzea 2, arena 21 5, coliseu 10.
-export const PTS = { online: 25, onlineLoss: -10, treino: 1, varzea: 2, arena: 5, coliseu: 10 };
+export const PTS = { rank: 35, rankLoss: -15, online: 25, onlineLoss: -10, treino: 1, varzea: 2, arena: 5, coliseu: 10 };
 // patentes pelos pontos (insígnia no ranking e no seu cartão)
 export const PATS = [[0, 'Recruta', '#94a3b8'], [10, 'Soldado', '#a3e635'], [30, 'Cabo', '#4ade80'], [60, 'Sargento', '#22d3ee'], [120, 'Subtenente', '#38bdf8'], [200, 'Tenente', '#818cf8'], [350, 'Capitão', '#c084fc'], [600, 'Major', '#f472b6'], [1000, 'Coronel', '#fb923c'], [1600, 'General', '#facc15'], [2500, 'Marechal', '#fde68a']];
 export const patOf = pts => { let i = 0; while (i + 1 < PATS.length && pts >= PATS[i + 1][0]) i++; return i; };
-const patTag = pts => { const i = patOf(pts), [, n, c] = PATS[i]; return `<span class="ar-pat" style="--pc:${c}" title="patente ${n}"><i>${'★'.repeat(Math.max(1, Math.ceil((i + 1) / 2)))}</i>${n}</span>`; };
+function patTag(pts) { return patTag0(pts); }
+const patTag0 = pts => { const i = patOf(pts), [, n, c] = PATS[i]; return `<span class="ar-pat" style="--pc:${c}" title="patente ${n}"><i>${'★'.repeat(Math.max(1, Math.ceil((i + 1) / 2)))}</i>${n}</span>`; };
 const RSORT = { pts: ['pts', '🏆 geral', 'pontos'], ow: ['ow', '⚔️ online', 'vitórias online'], earned: ['earned', '💰 prêmios', 'ganhou em prêmios'] };
 let pushedOnce = false, rankRows = null, rankAt = 0, rankMine = null, rankBusy = false, rankMeId = null, rankSort = 'pts', rankQ = '';
 async function pushRank() {
