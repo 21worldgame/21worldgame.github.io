@@ -359,8 +359,10 @@ function begin(arena, seed, me, seats, room = null, mapKey = null) {
   show(true);
   if (!a.help) { a.help = 1; save(); help(true); }   // primeira partida: mostra as teclas
   if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
+  sfx.ambient?.(AMB_SND[map.amb] || AMB_SND[map.deco] || 'vento');
   sfx.preload?.('shot', 'shotPow', 'boom', 'boomBig', 'metal', 'punch', 'power', ...new Set(T.map(t => EQ(t.look, 'poder')?.snd).filter(Boolean)));
 }
+const AMB_SND = { rain: 'chuva', sand: 'vento', snow: 'vento', ash: 'lava', fireflies: 'noite', leaves: 'passaros', farm: 'passaros', orchard: 'passaros', beach: 'ondas', city: 'cidade', night: 'noite', mine: 'vento', mountain: 'passaros' };
 const seatOfT = t => M.t.indexOf(t);
 const foeOf = t => M.t.filter(o => o.team !== t.team && !o.dead).sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];
 function newTurn(first) {
@@ -1115,7 +1117,7 @@ function ambient() {
     if (q.y > H + 10) { q.y = -10; q.x = rnd(-50, W + 50); } if (q.x > W + 60) q.x = -50; if (q.x < -60) q.x = W + 50;
   }
   ctx.restore();
-  if (m.deco === 'storm' && Math.random() < 0.006) M.flash = 0.25;   // relâmpago ao longe
+  if (m.deco === 'storm' && Math.random() < 0.006) { M.flash = 0.25; setTimeout(() => sfx.play('boomBig', 0.35), 400 + Math.random() * 900); }   // relâmpago ao longe
   if (M.flash > 0) { ctx.fillStyle = `rgba(224,231,255,${M.flash})`; ctx.fillRect(0, 0, W, H); M.flash -= 0.02; }
 }
 // câmera: o jogador escolhe a distância (mapa inteiro, médio ou perto); perto e médio seguem o tiro ou o veículo da vez
@@ -1291,7 +1293,7 @@ function loop(ts) {
 }
 
 // ---------- tela ----------
-function show(play) { const sb = document.querySelector('[data-ar="snd"]'); if (sb) sb.textContent = sfx.isMuted() ? '🔇 som' : '🔊 som'; $('#ar-lobby').hidden = play; $('#ar-stage').hidden = !play; $('#ar-end').hidden = true; if (!play && $('#ar-help')) $('#ar-help').hidden = true; if (play) requestAnimationFrame(resize); }
+function show(play) { if (!play) sfx.ambient?.(null); const sb = document.querySelector('[data-ar="snd"]'); if (sb) sb.textContent = sfx.isMuted() ? '🔇 som' : '🔊 som'; $('#ar-lobby').hidden = play; $('#ar-stage').hidden = !play; $('#ar-end').hidden = true; if (!play && $('#ar-help')) $('#ar-help').hidden = true; if (play) requestAnimationFrame(resize); }
 function leave() {
   if (M && !M.over && !confirm(ARENAS[M.arena].entry ? 'Sair agora conta como derrota e a entrada fica com a arena. Sair?' : M.room || M.botp ? 'Sair do duelo conta como derrota. Sair?' : 'Sair do treino?')) return;
   if (M && !M.over) { finish(G.S, M.arena, false); if (M.room || M.botp) { const o = ensure(G.S); o.ol = (o.ol || 0) + 1; } save(); pushRank(); }
@@ -1527,7 +1529,7 @@ document.addEventListener('click', e => {
   else if (a === 'rej') { const d = invites.get(id); invites.delete(id); if (d) lobby?.no.send({ id: d.id, why: 'recusou' }, { target: id }); paintOnline(); }
   else if (a === 'fs') fsToggle();
   else if (a === 'zoom') zoomNext();
-  else if (a === 'snd') { const off = sfx.toggleMute(); b.textContent = off ? '🔇 som' : '🔊 som'; if (!off) sfx.play('boom', 0.8); say(off ? 'Som desligado.' : 'Som ligado.'); document.getElementById('mute-btn')?.classList.toggle('is-off', off); }
+  else if (a === 'snd') { const off = sfx.toggleMute(); b.textContent = off ? '🔇 som' : '🔊 som'; if (!off) { sfx.play('boom', 0.8); if (M) sfx.ambient?.(AMB_SND[M.map.amb] || AMB_SND[M.map.deco] || 'vento'); } say(off ? 'Som desligado.' : 'Som ligado.'); document.getElementById('mute-btn')?.classList.toggle('is-off', off); }
   else if (a === 'shot' && myTurn()) { const i = +id, me = M.t[M.me]; if (i < 2 || me.ss >= 100) me.shot = i; }
   else if (a === 'item' && myTurn()) useItem(M.t[M.me], +id);
   else if (a === 'help') help();

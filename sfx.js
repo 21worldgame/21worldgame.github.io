@@ -20,12 +20,56 @@ let muted = false;
 try { muted = localStorage.getItem(KEY) === '1'; } catch {}
 // toca pelo Web Audio (o mesmo contexto dos sons sintetizados): funciona fora do toque (explosão depois do tiro) e no iPhone,
 // destravado no primeiro toque ou tecla. iPhone/Safari não tocam .ogg: usam a cópia .mp3 de cada arquivo.
-const EXT = typeof Audio !== 'undefined' && new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
 const bufs = {};
 const ac = () => { try { ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } };
-const load = file => (bufs[file] ??= fetch(`assets/sfx/${file}.${EXT}`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac().decodeAudioData(b, ok, no))).catch(() => { delete bufs[file]; return null; }));
+// .mp3 primeiro (todo navegador decodifica); .ogg só se o .mp3 falhar. Antes ia .ogg onde o navegador dizia que tocava, mas em alguns
+// aparelhos ele não decodifica e o som sumia sem erro (o ka-ching da compra, sintetizado, tocava normal)
+const dec = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac().decodeAudioData(b, ok, no)));
+const load = file => (bufs[file] ??= dec(`assets/sfx/${file}.mp3`).catch(() => dec(`assets/sfx/${file}.ogg`)).catch(() => { delete bufs[file]; return null; }));
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}   // iPhone: Web Audio toca mesmo com a chave de silencioso
-if (typeof addEventListener !== 'undefined') for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => { const c = ac(); if (c && c.state !== 'running') c.resume(); }, { capture: true, passive: true });
+// destrava o áudio no primeiro toque (iPhone exige tocar algo dentro do toque) e, no iPhone/iPad, deixa um áudio mudo em loop:
+// assim o aparelho entra em modo "mídia" e o som do jogo sai mesmo com a chave de silencioso ligada (técnica do unmute.js)
+const APPLE = typeof navigator !== 'undefined' && (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+let unlocked = false, keep = null;
+function unlock() {
+  const c = ac(); if (!c) return;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  if (unlocked) return; unlocked = true;
+  try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch {}
+  if (APPLE && typeof Audio !== 'undefined') { try { keep = new Audio('assets/sfx/silence.mp3'); keep.loop = true; keep.setAttribute('playsinline', ''); keep.volume = 0.01; keep.play().catch(() => { unlocked = false; }); } catch {} }
+}
+if (typeof addEventListener !== 'undefined') {
+  for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchstart', 'touchend', 'click']) addEventListener(ev, unlock, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { const c = ac(); if (c && c.state !== 'running') c.resume().catch(() => {}); if (keep?.paused) keep.play().catch(() => {}); } });
+}
+export const audioState = () => ({ ctx: ctx?.state || 'sem', unlocked, apple: APPLE, muted });
+
+// ---------- som ambiente (sintetizado: ruído filtrado e pios), baixinho, um por mapa ----------
+let amb = null, noiseBuf = null;
+const noise = c => { if (noiseBuf) return noiseBuf; const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = w * 0.6 + last * 3; } return (noiseBuf = b); };
+function layer(c, out, type, freq, q, vol, lfo = 0, lfoF = 0.1) {
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise(c); s.loop = true;
+  f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol; s.connect(f).connect(g).connect(out); s.start();
+  if (lfo) { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = lfoF; og.gain.value = vol * lfo; o.connect(og).connect(g.gain); o.start(); return [s, o]; }
+  return [s];
+}
+// kind: chuva, vento, lava, noite, ondas, passaros, cidade
+export function ambient(kind) {
+  const c = ac(); if (!c) return;
+  if (amb) { const a = amb; amb = null; try { a.out.gain.setTargetAtTime(0, c.currentTime, 0.4); } catch {} setTimeout(() => { a.nodes.forEach(n => { try { n.stop(); } catch {} }); clearInterval(a.iv); a.out.disconnect(); }, 1500); }
+  if (!kind || muted) return;
+  const out = c.createGain(); out.gain.value = 0; out.connect(c.destination); out.gain.setTargetAtTime(1, c.currentTime, 0.8);
+  const nodes = [], add = (...a) => nodes.push(...layer(c, out, ...a)); let iv = 0;
+  const chirp = (f0, f1, dur, vol, at = c.currentTime) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); o.connect(g).connect(out); o.start(at); o.stop(at + dur + 0.02); };
+  if (kind === 'chuva') { add('highpass', 1200, 0.4, 0.07); add('bandpass', 400, 0.6, 0.05, 0.3, 0.15); }
+  else if (kind === 'vento') add('bandpass', 500, 0.8, 0.08, 0.7, 0.08);
+  else if (kind === 'lava') { add('lowpass', 120, 0.8, 0.22, 0.5, 0.05); add('bandpass', 900, 2, 0.02, 1, 0.7); }
+  else if (kind === 'ondas') add('lowpass', 700, 0.7, 0.12, 0.9, 0.12);
+  else if (kind === 'cidade') { add('lowpass', 260, 0.7, 0.07); add('bandpass', 1500, 3, 0.012, 0.8, 0.2); }
+  else if (kind === 'noite') { add('lowpass', 300, 0.7, 0.03); iv = setInterval(() => { if (muted) return; const t = c.currentTime; for (let k = 0; k < 3; k++) chirp(4200 + Math.random() * 300, 4100, 0.05, 0.025, t + k * 0.09); }, 700 + Math.random() * 500); }
+  else if (kind === 'passaros') { add('bandpass', 500, 0.8, 0.035, 0.6, 0.07); iv = setInterval(() => { if (muted || Math.random() < 0.4) return; const t = c.currentTime, f = 2200 + Math.random() * 1600; chirp(f, f * 1.4, 0.09, 0.05, t); chirp(f * 1.2, f * 0.9, 0.12, 0.04, t + 0.13); }, 1300); }
+  amb = { out, nodes, iv };
+}
 export function play(name, vol = 0.6) {
   if (muted) return;
   const list = SETS[name]; if (!list) return;
@@ -36,7 +80,7 @@ export function play(name, vol = 0.6) {
 export const preload = (...names) => { for (const n of names) for (const f of SETS[n] || []) load(f); };
 export const isMuted = () => muted;
 export function toggleMute() {
-  muted = !muted;
+  muted = !muted; if (muted) ambient(null);
   try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch {}
   return muted;
 }
