@@ -4715,3 +4715,9 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .adv-nums b { font-size: 1.1rem; } .adv-nums small { opacity: .75; }
 .ad-adv { margin: 0; padding-left: 1rem; display: grid; gap: 6px; }
 @media (max-width: 40rem) { .adv-nums { grid-template-columns: 1fr; } }
+/* advogada: parecer em papel timbrado e pendências numeradas (v408) */
+.adv-parecer { padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--gold, #f5c451); background: rgba(245, 196, 81, .07); font-style: italic; line-height: 1.5; }
+.adv-parecer b:first-child { font-style: normal; display: block; margin-bottom: 2px; letter-spacing: .02em; }
+.adv-caso { position: relative; padding-left: 46px; }
+.adv-caso__n { position: absolute; left: 10px; top: 10px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(245, 196, 81, .16); color: var(--gold, #f5c451); font: 900 .72rem/1 Georgia, serif; }
+.adv-caso__p { opacity: .85; }

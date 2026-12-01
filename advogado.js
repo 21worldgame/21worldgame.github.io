@@ -18,24 +18,24 @@ export function casos(s, row = null, now = Date.now()) {
   const fl = EM.flagged(s, now);
   if (fl.length) {
     const lista = fl.slice(0, 5).map(f => `${day(f.at)}: ${f.txt} (${money(f.val)})`).join('; ');
-    out.push({ k: 'quarentena', t: 'Visto bloqueado pela quarentena fiscal',
-      d: `O consulado nega o visto para quem passou dinheiro ou bens a outra pessoa nos últimos ${EM.QUARENTENA} dias. Encontrei ${fl.length === 1 ? '1 lançamento' : `${fl.length} lançamentos`}: ${lista}.`,
-      pede: 'Analisar os lançamentos e retirar a marcação da quarentena fiscal, para o cliente poder pedir o visto e morar fora.',
+    out.push({ k: 'quarentena', t: 'Visto barrado pela quarentena fiscal do consulado',
+      d: `O consulado barra o visto de quem passou dinheiro ou bens a outra pessoa nos últimos ${EM.QUARENTENA} dias. Encontrei ${fl.length === 1 ? '1 lançamento' : `${fl.length} lançamentos`}: ${lista}.`,
+      pede: 'que o juiz reconheça a boa-fé das transferências e mande o consulado baixar a quarentena, liberando o pedido de visto.',
       meses: Math.min(6, 2 + fl.length) });
   }
   // dinheiro emprestado a amigos que ainda não voltou
   const lent = (s.lent || []).filter(p => (Number(p.bal) || 0) > 0);
-  if (lent.length) out.push({ k: 'emprestado', t: 'Empréstimos a receber',
+  if (lent.length) out.push({ k: 'emprestado', t: 'Promissórias a receber',
     d: `Há ${lent.length === 1 ? '1 empréstimo' : `${lent.length} empréstimos`} em aberto: ${lent.slice(0, 5).map(p => `${p.nick || p.name}: ${money(p.bal)} (${p.left} parcelas)`).join('; ')}.`,
-    pede: 'Verificar a cobrança e garantir que as parcelas cheguem, ou encerrar o contrato acertando o saldo.', meses: Math.min(4, 1 + lent.length) });
+    pede: 'a execução das promissórias: que as parcelas sejam pagas em dia ou que o saldo seja acertado de uma vez.', meses: Math.min(4, 1 + lent.length) });
   // parcela atrasada (banco ou amigo): tomam a terra na segunda
   const late = (s.loans || []).filter(l => (l.missed || 0) > 0);
-  if (late.length) out.push({ k: 'atraso', t: 'Dívida com parcela atrasada',
+  if (late.length) out.push({ k: 'atraso', t: 'Parcela atrasada: risco de penhora',
     d: `${late.map(l => `${l.from ? `empréstimo de ${l.from}` : 'empréstimo do banco'}: saldo ${money(l.bal)}, ${l.missed} ${l.missed === 1 ? 'parcela atrasada' : 'parcelas atrasadas'}`).join('; ')}.`,
-    pede: 'Negociar o atraso antes que a garantia (terra) seja executada.', meses: 2 });
+    pede: 'a suspensão da penhora e um acordo de parcelamento antes que tomem a sua terra.', meses: 2 });
   // pedidos do consulado negados
   for (const [k, nome] of [['carta', 'carta do prefeito'], ['visto', 'visto do consulado']]) if (row?.[k] === 'negada')
-    out.push({ k, t: `${nome[0].toUpperCase() + nome.slice(1)} negada`, d: `A ${nome} foi negada${row.motivo ? `: ${row.motivo}` : ''}.`, pede: `Rever a negativa da ${nome}.`, meses: 4 });
+    out.push({ k, t: `${nome[0].toUpperCase() + nome.slice(1)} negada`, d: `A ${nome} foi negada${row.motivo ? `: ${row.motivo}` : ''}.`, pede: `a revisão da negativa da ${nome} e um novo julgamento do pedido.`, meses: 4 });
   return out;
 }
 // plano do processo: 1 mês de análise do perfil + os meses de cada caso
@@ -47,7 +47,7 @@ export const ativo = s => !!s.staff?.advogado && !s.staff.advogado.fim;
 export const restam = s => Math.max(0, s.staff?.advogado?.restam || 0);
 // contratar: o 1º mês é pago na hora; os outros no fechamento de cada mês
 export function contratar(s, p) {
-  if (ativo(s)) return 'a advogada já está trabalhando no seu caso.';
+  if (ativo(s)) return 'a Dra. Helena já está cuidando do seu processo.';
   if (s.money < FEE) return `dinheiro insuficiente: o primeiro mês custa ${money(FEE)}.`;
   s.money -= FEE;
   s.staff ??= {};
@@ -57,9 +57,9 @@ export function contratar(s, p) {
 // fechamento do mês: cobra mais um mês enquanto o processo corre; sem dinheiro, o processo fica parado (não cobra e não anda)
 export function monthly(s) {
   const a = s.staff?.advogado; if (!a || a.fim || !(a.restam > 0)) return [];
-  if (s.money < FEE) { a.parado = true; return [{ txt: 'advogada: processo parado, sem dinheiro para o honorário do mês', val: 0 }]; }
+  if (s.money < FEE) { a.parado = true; return [{ txt: 'Dra. Helena Prado: processo parado no cartório, sem dinheiro para os honorários do mês', val: 0 }]; }
   s.money -= FEE; a.restam--; a.pago = (a.pago || 0) + FEE; a.parado = false;
-  return [{ txt: `advogada: honorário do mês de processo (${a.meses - a.restam}º de ${a.meses})`, val: -FEE }];
+  return [{ txt: `Dra. Helena Prado: honorários do ${a.meses - a.restam}º mês de processo (de ${a.meses})`, val: -FEE }];
 }
 // o administrador resolveu (ordem 'adv'): encerra o contrato, para de cobrar e libera a quarentena até agora
 export function resolvido(s, ok, now = Date.now()) {

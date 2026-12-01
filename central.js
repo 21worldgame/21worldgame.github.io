@@ -1446,9 +1446,9 @@ document.addEventListener('click', async e => {
   e.preventDefault(); e.stopPropagation();
   const r = ADVS.find(x => String(x.id) === (ok ? ok.dataset.advOk : no.dataset.advNo)); if (!r) return;
   const answer = prompt(ok ? `Resolver o caso de ${r.name}? A quarentena do consulado é liberada e a cobrança da advogada para.\n\nResposta para ele:` : `Negar o caso de ${r.name}? A cobrança da advogada para.\n\nResposta para ele:`,
-    ok ? 'O caso foi analisado e resolvido. As pendências apontadas pela Dra. Helena foram liberadas.' : 'O caso foi analisado e o pedido foi negado.');
+    ok ? 'Acolho a petição. As pendências foram baixadas e o consulado já foi comunicado.' : 'Indefiro o pedido. As pendências permanecem como estão.');
   if (answer === null) return;
-  const note = `Jurídico 21 World: ${ok ? 'caso resolvido' : 'pedido negado'}. ${answer}`.trim().slice(0, 480);
+  const note = `Fórum do 21 World: ${ok ? 'sentença favorável à petição da Dra. Helena Prado' : 'pedido da Dra. Helena Prado indeferido'}. ${answer}`.trim().slice(0, 480);
   const g = await sb.from('admin_grants').insert({ user_id: r.user_id, kind: 'adv', amount: ok ? 1 : 0, note });
   if (g.error) return fail(g.error, 'responder o caso');
   const u = await sb.from('adv_casos').update({ status: ok ? 'resolvido' : 'negado', answer: answer.slice(0, 400), answered_at: new Date().toISOString() }).eq('id', r.id);

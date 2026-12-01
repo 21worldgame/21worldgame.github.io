@@ -247,7 +247,7 @@ async function applyGrants(sb) {
       if (x?.burnt) { delete x.burnt; note(g.note || 'empresa consertada pelo administrador', 0); if (org) badge(org[1], g.note.slice(org[0].length), 'mission'); }
       continue;
     }
-    if (g.kind === 'adv') { AD.resolvido(G.S, amt > 0); note(g.note || 'advogada: decisão do administrador', 0); badge('Jurídico 21 World', (g.note || '').replace(/^Jurídico 21 World:\s*/, '') || (amt > 0 ? 'Seu caso foi resolvido.' : 'Seu pedido foi negado.'), 'mission'); continue; }   // decisão do caso da advogada (advogado.sql)
+    if (g.kind === 'adv') { AD.resolvido(G.S, amt > 0); note(g.note || 'Fórum do 21 World: sentença do seu processo', 0); badge('⚖️ Fórum do 21 World', (g.note || '').replace(/^[^:]{3,40}:\s*/, '') || (amt > 0 ? 'Sentença favorável.' : 'Pedido indeferido.'), 'mission'); continue; }   // decisão do caso da advogada (advogado.sql)
     if (g.kind === 'setmoney') { G.S.money = amt; note(`carteira zerada pelo administrador${why}`, amt); badge('Administrador', `Sua carteira agora tem ${brl(amt)}${why}.`, 'mission'); }
     if (g.kind === 'pioneer') { G.S.pioneer = true; badge('Pioneiro do 21 World', 'Você jogou no começo do game: seu perfil ganhou o selo de pioneiro.', 'mission'); }
     if (g.kind === 'reset') {

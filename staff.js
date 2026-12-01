@@ -15,9 +15,9 @@ export const STAFF = [
   { id: 'gerente', role: 'gerente da fazenda', name: 'Seu Antônio Baião', stars: 4, soon: true,
     look: { skin: 4, hair: 'boné', hairColor: 1, beard: 'cheia', eyes: 1, outfit: 'jaqueta', cloth: 3, acc: 'chapéu de peão' },
     does: 'Toca a fazenda por você: não deixa o defensivo e os tratos desligarem por falta de atenção e avisa a hora certa de colher e vender.' },
-  { id: 'advogado', role: 'advogada', name: 'Dra. Helena Prado', stars: 5, xp: 'OAB/21 · 18 anos de tribunal',
+  { id: 'advogado', role: 'advogada', name: 'Dra. Helena Prado', stars: 5, xp: 'OAB/21 nº 0421 · 18 anos de tribunal, nunca perdeu um prazo',
     look: { skin: 1, hair: 'longo', hairColor: 4, beard: 'nenhuma', eyes: 4, outfit: 'terno', cloth: 1, acc: 'brinco' },
-    does: 'Lê o seu perfil inteiro, encontra o que trava a sua vida no jogo (visto negado pela quarentena, empréstimos, dívidas atrasadas, pedidos negados no consulado) e leva o caso ao administrador para resolver.',
+    does: 'Dona do escritório Prado & Associados, na Avenida 21. Puxa a sua pasta no cartório, no banco e no consulado, acha tudo o que pesa contra você (visto barrado pela quarentena fiscal, promissórias de amigos, parcelas atrasadas, carta ou visto negados) e defende você no Fórum do 21 World até o juiz dar a sentença.',
     price: 'R$ 100 milhões por mês de processo' },
   { id: 'seguranca', role: 'segurança', name: 'Rocha', stars: 4, soon: true,
     look: { skin: 5, hair: 'raspado', hairColor: 1, beard: 'cavanhaque', eyes: 2, outfit: 'regata', cloth: 6, acc: 'nenhum' },
@@ -38,7 +38,7 @@ export function contract(s, id, worth) {
       : { plan: CT.PLANS[a.plan].label, cost: a.paid, per: 'pago', until: `${CT.monthsLeft(s)} ${CT.monthsLeft(s) === 1 ? 'mês restante' : 'meses restantes'}` };
   }
   if (id === 'advogado') { const a = s.staff?.advogado; if (!a) return null; const r = AD.restam(s);
-    return { plan: 'por processo', cost: AD.FEE, per: 'mês', until: a.parado ? 'processo parado: falta dinheiro' : r ? `${r} ${r === 1 ? 'mês' : 'meses'} de processo a pagar` : 'processo pago: esperando a decisão' }; }
+    return { plan: 'por processo', cost: AD.FEE, per: 'mês', until: a.parado ? 'processo parado no cartório: falta dinheiro' : r ? `${r} ${r === 1 ? 'mês' : 'meses'} de processo a pagar` : 'honorários pagos: aguardando a sentença' }; }
   return s.staff?.[id] || null;
 }
 // quanto a equipe custa por mês, em média
