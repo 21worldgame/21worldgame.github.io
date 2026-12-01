@@ -4721,3 +4721,6 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .adv-caso { position: relative; padding-left: 46px; }
 .adv-caso__n { position: absolute; left: 10px; top: 10px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(245, 196, 81, .16); color: var(--gold, #f5c451); font: 900 .72rem/1 Georgia, serif; }
 .adv-caso__p { opacity: .85; }
+/* equipe: advogada e contador abrem cada um na sua janela (v410) */
+.dlg--eq { width: min(52rem, calc(100% - 24px)); }
+.dlg--eq .eq-sec { margin: 0; }
