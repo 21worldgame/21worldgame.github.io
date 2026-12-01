@@ -4481,3 +4481,53 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .ar-gi small { min-height: 2.4em; }
 .ar-gi .btn { margin-top: 4px; min-height: 40px; }
 @media (max-width: 760px) { .ar-gar { grid-template-columns: 1fr; } .ar-gar__stage { position: static; } .ar-gar__show { height: 180px; } .ar-gar__show img { height: 170px; } }
+
+/* artilharia: mochila por categoria */
+.ar-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ar-slot2 { position: relative; display: grid; justify-items: center; gap: 2px; padding: 12px 8px 10px; border-radius: 16px; border: 1px solid var(--ar-line); color: inherit; font: inherit; cursor: pointer; text-align: center;
+  background: radial-gradient(90% 70% at 50% 0%, rgba(245, 196, 81, .12), transparent 70%), linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(0, 0, 0, .25)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .03); }
+.ar-slot2 kbd { position: absolute; top: 8px; left: 8px; min-width: 22px; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, .45); border: 1px solid var(--ar-line); font: 800 .75rem/1.2 var(--font-body, system-ui); }
+.ar-slot2__ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; font-size: 1.9rem; background: rgba(0, 0, 0, .3); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .25); }
+.ar-slot2 b { font-size: .88rem; } .ar-slot2 small { font-size: .74rem; opacity: .7; }
+.ar-slot2.is-empty .ar-slot2__ic { opacity: .45; border: 2px dashed var(--ar-line); background: transparent; box-shadow: none; }
+.ar-slot2.is-sel { border-color: var(--ar-gold); box-shadow: 0 0 0 2px rgba(245, 196, 81, .35), 0 10px 26px rgba(245, 196, 81, .12); }
+.ar-slot2__x { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: .8rem; opacity: .6; padding: 4px; }
+.ar-slot2__x:hover { opacity: 1; }
+.ar-slots.is-compact .ar-slot2__ic { width: 44px; height: 44px; font-size: 1.5rem; }
+.ar-bagx { display: grid; gap: 12px; }
+.ar-icat h4 { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 8px; font: 900 1rem/1.2 var(--font-body, system-ui); text-transform: uppercase; letter-spacing: .04em; }
+.ar-icat h4 small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.ar-item { border-left-width: 4px; }
+.ar-item--ataque { border-left-color: #f87171; } .ar-item--defesa { border-left-color: #60a5fa; } .ar-item--cura { border-left-color: #4ade80; } .ar-item--tatica { border-left-color: #facc15; }
+.ar-item__buy { display: flex; flex-wrap: wrap; gap: 6px; } .ar-item__buy .btn { min-height: 38px; }
+/* garagem: prévia animada do poder (tira de 8 quadros) */
+.ar-gi__fx { display: block; width: 112px; height: 112px; background-size: 896px 112px; background-repeat: no-repeat; animation: ar-fx 1s steps(8) infinite; }
+@keyframes ar-fx { to { background-position: -896px 0; } }
+@media (prefers-reduced-motion: reduce) { .ar-gi__fx { animation: none; background-position: -448px 0; } }
+/* ranking: cartão com patente, abas e busca */
+.ar-mecard { --pc: #94a3b8; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--pc) 45%, transparent);
+  background: radial-gradient(90% 120% at 0% 50%, color-mix(in srgb, var(--pc) 18%, transparent), transparent 70%), var(--ar-card); }
+.ar-mecard__pic img { height: 84px; width: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+.ar-mecard__info { display: grid; gap: 4px; min-width: 0; } .ar-mecard__info > b { font: 900 1.15rem/1.1 var(--font-body, system-ui); }
+.ar-mecard__bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; } .ar-mecard__bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--pc), #fff); border-radius: inherit; }
+.ar-mecard__nums { display: grid; grid-template-columns: repeat(4, auto); gap: 6px 16px; text-align: center; }
+.ar-mecard__nums span { display: grid; } .ar-mecard__nums b { font: 900 1.05rem/1.1 var(--font-body, system-ui); } .ar-mecard__nums small { opacity: .6; font-size: .72rem; }
+.ar-pat { --pc: #94a3b8; display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 2px 8px; border-radius: 999px; font: 800 .74rem/1.4 var(--font-body, system-ui); color: var(--pc);
+  background: color-mix(in srgb, var(--pc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--pc) 45%, transparent); }
+.ar-pat i { font-style: normal; letter-spacing: -1px; font-size: .68rem; }
+.ar-rtabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ar-rtabs button { min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ar-line); background: var(--ar-card); color: inherit; font: 800 .88rem/1 var(--font-body, system-ui); cursor: pointer; }
+.ar-rtabs button.is-on { border-color: var(--ar-gold); background: rgba(245, 196, 81, .14); color: var(--ar-gold); }
+.ar-rtabs .input { margin-left: auto; min-height: 40px; max-width: 14rem; }
+.ar-rlist li { grid-template-columns: 2.4rem 64px minmax(0, 1fr) 9rem auto 5.5rem; }
+.ar-rlist__name > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ar-rlist__wr { display: grid; gap: 3px; font-size: .74rem; } .ar-rlist__wr small { opacity: .65; }
+.ar-wr { display: block; height: 6px; border-radius: 99px; background: rgba(239, 68, 68, .35); overflow: hidden; } .ar-wr u { display: block; height: 100%; background: #22c55e; text-decoration: none; }
+.ar-rhelp summary { cursor: pointer; font-weight: 700; padding: 6px 0; } .ar-pats { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 760px) {
+  .ar-mecard { grid-template-columns: auto minmax(0, 1fr); } .ar-mecard__nums { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); }
+  .ar-rlist li { grid-template-columns: 2rem 52px minmax(0, 1fr) 4.5rem; } .ar-rlist__wr, .ar-rlist__on { display: none; }
+  .ar-rtabs .input { margin-left: 0; max-width: none; flex: 1 1 100%; }
+  .ar-slot2__ic { width: 46px; height: 46px; font-size: 1.5rem; }
+}
+.ar-item__buy .btn { width: auto; flex: 1 1 auto; }

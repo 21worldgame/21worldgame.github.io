@@ -53,14 +53,18 @@ export const GEAR = {
   bandeira: { label: 'bandeira', ic: '🚩', items: {
     br: { n: 'Brasil', price: 50e3, f: ['#16a34a', '#facc15', '#1d4ed8'] }, t21: { n: '21 World', price: 80e3, f: ['#111827', '#fbbf24', '#fbbf24'] },
     pirata: { n: 'Pirata', price: 120e3, f: ['#0a0a0a', '#0a0a0a', '#f5f5f5'] }, chamas: { n: 'Chamas', price: 200e3, f: ['#dc2626', '#f97316', '#fde047'] } } },
-  poder:    { label: 'poderes', ic: '✨', items: {
-    fogo: { n: 'Bola de fogo', price: 250e3, c: '249,115,22', c2: '254,240,138', txt: 'o tiro vira uma bola de fogo e explode em chamas' },
-    gelo: { n: 'Nova gélida', price: 250e3, c: '125,211,252', c2: '240,249,255', txt: 'orbe de gelo que estoura em cristais' },
-    raio: { n: 'Relâmpago', price: 500e3, c: '253,224,71', c2: '255,255,255', txt: 'orbe elétrico; a explosão solta raios em volta' },
-    veneno: { n: 'Nuvem tóxica', price: 500e3, c: '132,204,22', c2: '217,249,157', txt: 'bolha verde que estoura numa nuvem venenosa' },
-    estrelas: { n: 'Chuva de estrelas', price: 900e3, c: '196,181,253', c2: '255,255,255', txt: 'estrelas caem do céu em cima da explosão' },
-    meteoro: { n: 'Impacto de meteoro', price: 1.5e6, c: '239,68,68', c2: '253,186,116', txt: 'o tiro vira uma rocha em chamas e racha o chão com fogo' },
-    buraco: { n: 'Buraco negro', price: 3e6, c: '147,51,234', c2: '0,0,0', txt: 'orbe roxo que abre um vórtice e suga as faíscas' } } },
+  poder:    { label: 'poderes', ic: '✨', items: {   // fx: tira em assets/fx (quadros f0..f1, ay = altura do ponto de impacto no quadro, s = tamanho x raio, d = duração)
+    fogo: { n: 'Bola de fogo', price: 250e3, c: '249,115,22', hue: 190, txt: 'orbe de fogo que explode em chamas', fx: { n: 'fireball', f0: 4, f1: 7, ay: 0.62, s: 3.4, d: 0.5 } },
+    gelo: { n: 'Nova gélida', price: 250e3, c: '125,211,252', hue: 0, txt: 'anel de cristais de gelo no impacto', fx: { n: 'frostNova', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 0.8 } },
+    veneno: { n: 'Nuvem pestilenta', price: 400e3, c: '132,204,22', hue: 260, txt: 'nuvem verde que borbulha no chão', fx: { n: 'plagueCloud', f0: 0, f1: 7, ay: 0.62, s: 3.4, d: 1.4, loop: 2 } },
+    raio: { n: 'Golpe do deus do trovão', price: 600e3, c: '147,197,253', hue: 20, txt: 'um raio cai do céu em cima da explosão', fx: { n: 'thunderGod', f0: 2, f1: 7, ay: 0.84, s: 4.2, d: 0.75 } },
+    estrelas: { n: 'Chuva de estrelas', price: 900e3, c: '196,181,253', hue: 65, txt: 'estrelas despencam em cima do alvo', fx: { n: 'starfallBarrage', f0: 2, f1: 7, ay: 0.72, s: 4.2, d: 0.9 } },
+    espirito: { n: 'Bomba espiritual', price: 1.2e6, c: '125,211,252', hue: 0, txt: 'esfera de energia que estoura em onda', fx: { n: 'spiritBomb', f0: 2, f1: 7, ay: 0.68, s: 4, d: 0.85 } },
+    meteoro: { n: 'Impacto de meteoro', price: 1.5e6, c: '239,68,68', hue: 165, txt: 'meteoro em chamas cai e explode', fx: { n: 'meteorStrike', f0: 1, f1: 7, ay: 0.74, s: 4.4, d: 0.9 } },
+    fenix: { n: 'Mergulho da fênix', price: 1.8e6, c: '251,146,60', hue: 190, txt: 'a fênix mergulha e incendeia o chão', fx: { n: 'phoenixDive', f0: 1, f1: 7, ay: 0.78, s: 4.4, d: 0.9 } },
+    chamas: { n: 'Inferno de chamas negras', price: 2.5e6, c: '168,85,247', hue: 80, txt: 'fogo roxo e negro que sobe do chão', fx: { n: 'blackFlame', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
+    abismo: { n: 'Erupção do abismo', price: 2.5e6, c: '217,70,239', hue: 110, txt: 'espinhos de energia rasgam o chão', fx: { n: 'abyssEruption', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
+    buraco: { n: 'Vórtice de buraco negro', price: 3e6, c: '147,51,234', hue: 85, txt: 'abre um buraco negro girando no alvo', fx: { n: 'blackHoleVortex', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 1.3, loop: 2 } } } },
   rastro:   { label: 'rastro do tiro', ic: '☄️', items: {
     fogo: { n: 'Rastro de fogo', price: 100e3, c: '249,115,22' }, gelo: { n: 'Rastro de gelo', price: 100e3, c: '125,211,252' },
     ouro: { n: 'Rastro de ouro', price: 300e3, c: '250,204,21' }, arco: { n: 'Arco-íris', price: 600e3, rainbow: true } } },
@@ -145,6 +149,9 @@ let SR = Math.random;
 const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const srnd = (a, b) => a + SR() * (b - a);
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+// boca do canhão acima do chão e alvo (centro e meia altura extra): dinossauro é alto
+const OY = t => (VEH[t.veh].mount ? -GUN[t.veh][1] : 16), HC = t => (VEH[t.veh].mount ? 44 : 12), HH = t => (VEH[t.veh].mount ? 26 : 0);
+const hitD = (t, x, y) => Math.hypot(t.x - x, Math.max(0, Math.abs(t.y - HC(t) - y) - HH(t)));
 const isSolid = (x, y) => { x |= 0; y |= 0; return x >= 0 && x < W && y >= 0 && y < H && solid[y * W + x] === 1; };
 
 // colunas de chão de cada formato: lista de [topo, fundo] por x (tudo da semente: igual nos dois aparelhos)
@@ -295,7 +302,7 @@ function fire(t, pow) {
   if (M.room && t === M.t[M.me]) send({ k: 'fire', x: t.x, y: t.y, ang: t.ang, dir: t.dir, shot: t.shot, pow });
   const S = VEH[t.veh].shots[t.shot], v = Math.max(0.05, pow / 100) * VMAX;
   const angs = S.kind === 'triple' ? [-4, 0, 4] : S.kind === 'five' ? [-6, -3, 0, 3, 6] : [0];
-  for (const wait of t.dual ? [0, 45] : [0]) for (const da of angs) { const a = (t.ang + da) * Math.PI / 180; M.proj.push({ x: t.x + t.dir * 14 * Math.cos(a), y: t.y - 16 - 14 * Math.sin(a), vx: t.dir * Math.cos(a) * v, vy: -Math.sin(a) * v, S, from: t, mul: t.mul, wait, bounced: false, drill: 0, trail: [] }); }
+  for (const wait of t.dual ? [0, 45] : [0]) for (const da of angs) { const a = (t.ang + da) * Math.PI / 180; M.proj.push({ x: t.x + t.dir * 14 * Math.cos(a), y: t.y - OY(t) - 14 * Math.sin(a), vx: t.dir * Math.cos(a) * v, vy: -Math.sin(a) * v, S, from: t, mul: t.mul, wait, bounced: false, drill: 0, trail: [] }); }
   if (t.shot === 2) t.ss = 0;
   t.lastPow = pow; M.phase = 'fly'; M.charging = false; sfx.tick?.(0.4);
 }
@@ -306,7 +313,7 @@ function explode(p, x, y) {
   boomFx(p, x, y, S.r);
   for (const t of M.t) {
     if (t.dead) continue;
-    const d = Math.hypot(t.x - x, t.y - 12 - y), reach = S.r + 22;
+    const d = hitD(t, x, y), reach = S.r + 22;
     if (d >= reach) continue;
     const direct = d < 14 && t !== p.from;   // acerto em cheio: +20%
     let dmg = Math.round(S.dmg * (p.mul || 1) * (direct ? 1.2 : 1) * Math.pow(1 - d / reach, 0.6));
@@ -325,7 +332,7 @@ function stepProj(p) {
     p.vx += wind / 2; p.vy += GRAV / 2; p.x += p.vx / 2; p.y += p.vy / 2;
     if (p.x < -300 || p.x > W + 300 || p.y > H + 20) return true;
     // acertou um veículo
-    for (const t of M.t) if (!t.dead && (t !== p.from || p.trail.length > 12) && Math.hypot(t.x - p.x, t.y - 12 - p.y) < 18) { explode(p, p.x, p.y); return true; }
+    for (const t of M.t) if (!t.dead && (t !== p.from || p.trail.length > 12) && hitD(t, p.x, p.y) < 18) { explode(p, p.x, p.y); return true; }
     if (isSolid(p.x, p.y)) {
       if (p.S.kind === 'bounce' && !p.bounced) { p.bounced = true; p.vy = -Math.abs(p.vy) * 0.55; p.vx *= 0.7; p.y -= 3; continue; }
       if (p.S.kind === 'drill' && p.drill < 46) { p.drill += 1; crater(p.x, p.y, 7); continue; }
@@ -356,7 +363,7 @@ function move(t, dir) {
 // ---------- bot: simula o tiro com o vento e o terreno de agora e erra conforme a arena ----------
 function simulate(t, ang, pow, S) {
   const a = ang * Math.PI / 180, v = pow / 100 * VMAX, wind = S.nowind ? 0 : M.wind * WIND_K;
-  let x = t.x + t.dir * 14 * Math.cos(a), y = t.y - 16 - 14 * Math.sin(a), vx = t.dir * Math.cos(a) * v, vy = -Math.sin(a) * v;
+  let x = t.x + t.dir * 14 * Math.cos(a), y = t.y - OY(t) - 14 * Math.sin(a), vx = t.dir * Math.cos(a) * v, vy = -Math.sin(a) * v;
   for (let i = 0; i < 1600; i++) { vx += wind; vy += GRAV; x += vx; y += vy; if (x < -300 || x > W + 300 || y > H) return { x, y }; if (isSolid(x, y) && i > 4) return { x, y }; }
   return { x, y };
 }
@@ -478,11 +485,56 @@ function wheel(c, x, y, r, rim = '#9ca3af') {
   c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { const a = i * 1.2566; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); c.stroke(); }
   c.fillStyle = '#e5e7eb'; c.beginPath(); c.arc(x, y, r * 0.14, 0, 7); c.fill();
 }
-// piloto de corpo inteiro: da cintura para cima, sentado no banco (seatY = altura do banco); h = altura do tronco com a cabeça
-function rider(c, x, seatY, img, h = 30) {
-  c.save(); c.beginPath(); c.rect(x - h, seatY - h * 1.4, h * 2, h * 1.4); c.clip();
-  if (img?.complete && img.naturalWidth) { const k = h / 290; c.drawImage(img, x - 100 * k, seatY - 290 * k, 200 * k, 404 * k); }   // avatar inteiro: 200x404, cintura em y 290
-  else { c.fillStyle = '#d4a373'; c.beginPath(); c.arc(x, seatY - h * 0.72, h * 0.24, 0, 7); c.fill(); c.fillStyle = '#475569'; c.fillRect(x - h * 0.28, seatY - h * 0.48, h * 0.56, h * 0.48); }
+// ---------- piloto de lado (perfil virado para a frente do veículo), com as cores e o cabelo do avatar ----------
+let cssC = null;
+const cv0 = (v, d) => { if (typeof document === 'undefined') return d; cssC ??= getComputedStyle(document.documentElement); return cssC.getPropertyValue(v).trim() || d; };
+const SKIN = ['#f6d7b8', '#e9b98f', '#c98b5f', '#8d5a3b', '#5b3a29'], HAIRC = ['#2b1d14', '#5a3a22', '#a0662f', '#d9b25f', '#8a8a8a'];
+function riderCols(look) {
+  const a = { skin: 3, hairColor: 1, cloth: 1, outfit: 'camiseta', hair: 'curto', beard: 'nenhuma', ...look };
+  const suit = a.outfit === 'terno' || a.outfit === 'colete';
+  return { a, skin: cv0(`--skin-${a.skin}`, SKIN[(a.skin - 1) % 5] || SKIN[2]), hair: cv0(`--hair-${a.hairColor}`, HAIRC[(a.hairColor - 1) % 5] || HAIRC[0]),
+    cloth: suit ? cv0('--suit', '#1f2937') : cv0(`--cloth-${a.cloth}`, '#2563eb'), sleeve: a.outfit === 'regata' ? null : suit ? cv0('--suit', '#1f2937') : cv0(`--cloth-${a.cloth}`, '#2563eb'),
+    pants: a.outfit === 'terno' ? cv0('--suit', '#1f2937') : '#2f3d63', accs: [].concat(a.acc ?? []).filter(x => typeof x === 'string') };
+}
+// sentado no banco em (x, seatY), virado para a direita; k = escala (1 = cabeça com ~16 px)
+function rider(c, x, seatY, look, k = 1, ph = 0) {
+  const R = riderCols(look), a = R.a, ink = 'rgba(20,14,10,.75)';
+  c.save(); c.translate(x, seatY); c.scale(k, k); c.lineJoin = 'round'; c.lineCap = 'round';
+  // perna: coxa para a frente no banco, canela para baixo, bota
+  c.strokeStyle = R.pants; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-2, -2); c.lineTo(9, -2); c.lineTo(11, 9); c.stroke();
+  c.fillStyle = R.accs.includes('bota de borracha') ? '#1f3a2a' : '#3b2416'; c.beginPath(); c.roundRect(8, 7, 9, 5, 2); c.fill();
+  // tronco levemente inclinado para a frente
+  c.fillStyle = R.cloth; c.strokeStyle = ink; c.lineWidth = 1.1; c.beginPath(); c.moveTo(-6, 0); c.lineTo(-5, -15); c.quadraticCurveTo(-2, -20, 4, -18); c.lineTo(6, -3); c.quadraticCurveTo(2, 1, -6, 0); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.moveTo(-4, -15); c.quadraticCurveTo(-1, -18, 2, -17); c.lineTo(-3, -4); c.fill();   // luz no ombro
+  if (a.outfit === 'terno') { c.fillStyle = '#e5e7eb'; c.beginPath(); c.moveTo(3, -17); c.lineTo(5.5, -12); c.lineTo(3, -10); c.fill(); }
+  // braço esticado segurando o comando, mexe um pouco
+  const sw = Math.sin(ph * 2) * 0.8;
+  c.strokeStyle = R.sleeve || R.skin; c.lineWidth = 4.2; c.beginPath(); c.moveTo(0, -15); c.lineTo(6, -9 + sw); c.lineTo(12, -11 + sw); c.stroke();
+  if (R.sleeve && (a.outfit === 'camiseta')) { c.strokeStyle = R.skin; c.beginPath(); c.moveTo(5, -10 + sw); c.lineTo(12, -11 + sw); c.stroke(); }
+  c.fillStyle = R.accs.includes('luvas de colheita') ? '#9a6a35' : R.skin; c.beginPath(); c.arc(12.5, -11 + sw, 2.2, 0, 7); c.fill();
+  // pescoço e cabeça de perfil
+  c.fillStyle = R.skin; c.fillRect(-0.5, -21, 4, 4);
+  c.beginPath(); c.moveTo(-6, -28); c.quadraticCurveTo(-6, -36, 1, -36.5); c.quadraticCurveTo(8, -37, 8.5, -30); c.lineTo(10.5, -27.5); c.lineTo(8.5, -26.5); c.quadraticCurveTo(9, -23, 6, -21.5); c.quadraticCurveTo(-4, -20, -6, -28); c.fill();
+  c.strokeStyle = ink; c.lineWidth = 0.9; c.stroke();
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(-0.5, -27.5, 2, 2.6, 0, 0, 7); c.fill();   // orelha
+  c.fillStyle = '#1c1917'; c.beginPath(); c.ellipse(5.6, -29.6, 0.9, 1.2, 0, 0, 7); c.fill();   // olho
+  c.strokeStyle = R.hair; c.lineWidth = 1; c.beginPath(); c.moveTo(4, -31.8); c.lineTo(7.2, -31.6); c.stroke();   // sobrancelha
+  c.strokeStyle = 'rgba(80,30,20,.7)'; c.beginPath(); c.moveTo(6.4, -24.6); c.lineTo(8.4, -24.8); c.stroke();   // boca
+  if (a.beard && a.beard !== 'nenhuma') { c.fillStyle = R.hair; c.globalAlpha = a.beard === 'por fazer' ? 0.35 : 0.95; c.beginPath(); if (a.beard === 'bigode') { c.ellipse(7.5, -25.8, 2.2, 0.9, 0, 0, 7); } else { c.moveTo(-1, -26); c.quadraticCurveTo(0, -21, 5, -21); c.quadraticCurveTo(9, -22, 8.8, -25.5); c.lineTo(5, -25); c.quadraticCurveTo(2, -24, 1, -26.5); } c.fill(); c.globalAlpha = 1; }
+  // cabelo (atrás e no topo) conforme o estilo
+  c.fillStyle = R.hair; const hs = a.hair;
+  if (hs !== 'raspado' && hs !== 'boné') { c.beginPath(); c.moveTo(-6.5, -27); c.quadraticCurveTo(-7, -38, 1, -38.5); c.quadraticCurveTo(8.5, -38.5, 9, -32); c.quadraticCurveTo(4, -35, 1, -33); c.quadraticCurveTo(-1, -29, -3, -26); c.closePath(); c.fill(); }
+  if (hs === 'longo') { c.beginPath(); c.moveTo(-6.5, -30); c.quadraticCurveTo(-9, -22, -7, -14); c.lineTo(-3, -16); c.quadraticCurveTo(-4, -22, -2.5, -27); c.fill(); }
+  if (hs === 'coque') { c.beginPath(); c.arc(-6, -35, 3.4, 0, 7); c.fill(); }
+  if (hs === 'raspado') { c.globalAlpha = 0.45; c.beginPath(); c.moveTo(-6, -29); c.quadraticCurveTo(-6, -37.5, 1, -37.5); c.quadraticCurveTo(7.5, -37.5, 8, -33); c.quadraticCurveTo(1, -35, -6, -29); c.fill(); c.globalAlpha = 1; }
+  // chapéu, boné ou capacete
+  const hat = R.accs.find(x => /chapéu|boné|capacete/.test(x)) || (hs === 'boné' ? 'boné' : null);
+  if (hat) {
+    c.strokeStyle = ink; c.lineWidth = 0.9;
+    if (/capacete/.test(hat)) { c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(-7.5, -30); c.quadraticCurveTo(-7, -41, 1.5, -41); c.quadraticCurveTo(10, -41, 10, -31); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#fef9c3'; c.beginPath(); c.arc(8.5, -35, 1.8, 0, 7); c.fill(); }
+    else if (/boné/.test(hat)) { c.fillStyle = /marca/.test(hat) ? '#dc2626' : '#1d4ed8'; c.beginPath(); c.moveTo(-6.5, -31); c.quadraticCurveTo(-6, -40, 1.5, -40); c.quadraticCurveTo(8.5, -40, 8.5, -32); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(7, -32.5); c.lineTo(14, -31.5); c.lineTo(13.5, -30.2); c.lineTo(7, -31); c.fill(); c.stroke(); }
+    else { c.fillStyle = /palha/.test(hat) ? '#e5c07b' : /granjeiro/.test(hat) ? '#a16207' : '#7c4a21'; c.beginPath(); c.ellipse(1, -34.5, 12, 2.3, -0.06, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-5, -34.5); c.quadraticCurveTo(-5, -43, 1, -43); c.quadraticCurveTo(7, -43, 7, -34.5); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(-5, -36.5, 12, 1.6); }
+  }
   c.restore();
 }
 // rosto do piloto num círculo (placa do HUD): recorta a cabeça do avatar inteiro (cabeça em ~100,85 de 200x404)
@@ -492,81 +544,117 @@ function pilot(c, x, y, r, img) {
   else { c.fillStyle = '#d4a373'; c.fill(); }
   c.restore(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
 }
-// onde senta o piloto e de onde sai o canhão (só desenho: a física do tiro é a mesma para todos)
-const SEAT = { trator: [-9, -27], jipe: [-7, -24], blindado: [-2, -38], colhe: [8, -38], moto: [-4, -25], caminhao: [-14, -34], raptor: [-5, -37], tricera: [-9, -34], rex: [-7, -45] };
-const GUN = { raptor: [4, -36], tricera: [2, -32], rex: [3, -44], moto: [6, -22], caminhao: [8, -30] };
+// onde senta o piloto (no veículo) e de onde sai o canhão (só desenho: a física do tiro é a mesma para todos)
+const DINO_K = 1.45;   // dinossauros maiores que os veículos
+const SEAT = { trator: [-12, -26], jipe: [-9, -22], blindado: [-4, -36], colhe: [6, -38], moto: [-6, -24], caminhao: [-16, -34], raptor: [-6, -38], tricera: [-10, -36], rex: [-8, -47] };
+const GUN = { raptor: [6, -60], tricera: [4, -58], rex: [6, -74], moto: [8, -22], caminhao: [8, -30] };
+const seatOf = veh => { const [x, y] = SEAT[veh] || [0, -30]; return VEH[veh]?.mount ? [x * DINO_K, y * DINO_K] : [x, y]; };
 const EQ = (look, slot) => GEAR[slot].items[look?.ar?.[slot]] || null;
 const trailCol = (c, R, x0, x1) => { if (!R.rainbow) return `rgb(${R.c})`; const g = c.createLinearGradient(x0, 0, x1, 0); ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'].forEach((h, i) => g.addColorStop(i / 4, h)); return g; };
-// asas presas nas costas do piloto, batendo devagar (ph = tempo)
-function wings(c, x, y, W0, ph) {
-  const f = Math.sin(ph * 4) * 0.22, [c0, c1] = W0.c;
-  for (const side of [-1, 1]) {
-    c.save(); c.translate(x, y); c.scale(side, 1); c.rotate(-0.35 + f);
-    const g = c.createLinearGradient(0, 0, 34, -20); g.addColorStop(0, c0); g.addColorStop(1, c1); c.fillStyle = g;
-    if (W0.glow) { c.shadowColor = c1; c.shadowBlur = 14; }
-    c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 0);
-    if (W0.bat) { c.quadraticCurveTo(14, -30, 36, -26); c.lineTo(30, -12); c.lineTo(24, -16); c.lineTo(20, -4); c.lineTo(12, -8); c.lineTo(8, 2); }
-    else { c.bezierCurveTo(6, -30, 30, -34, 38, -22); c.bezierCurveTo(30, -18, 34, -10, 26, -6); c.bezierCurveTo(22, 0, 12, 2, 0, 4); }
-    c.closePath(); c.fill(); c.shadowBlur = 0; c.stroke();
-    if (!W0.bat) { c.strokeStyle = 'rgba(255,255,255,.45)'; for (const k of [0.4, 0.65, 0.85]) { c.beginPath(); c.moveTo(4, 0); c.quadraticCurveTo(18 * k, -26 * k, 36 * k, -24 * k); c.stroke(); } }
-    c.restore();
+// asa de lado: presa nas costas, abre para trás e para cima, bate (far = a asa do outro lado, mais escura e atrás)
+function wing(c, x, y, W0, ph, far) {
+  const f = Math.sin(ph * 5 + (far ? 0.5 : 0)) * 0.32, [c0, c1] = W0.c;
+  c.save(); c.translate(x, y); c.rotate(-0.15 + f - (far ? 0.25 : 0)); c.scale(far ? 0.88 : 1, far ? 0.88 : 1);
+  const g = c.createLinearGradient(0, 0, -46, -30); g.addColorStop(0, c0); g.addColorStop(1, c1); c.fillStyle = g;
+  if (W0.glow) { c.shadowColor = c1; c.shadowBlur = 16; }
+  c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1.1;
+  if (W0.bat) {   // morcego e dragão: dedos de osso com membrana recortada
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-14, -30, -30, -36); c.lineTo(-50, -26); c.quadraticCurveTo(-42, -22, -44, -14); c.quadraticCurveTo(-34, -14, -32, -6); c.quadraticCurveTo(-22, -8, -18, 0); c.quadraticCurveTo(-10, -4, 0, 4); c.closePath(); c.fill(); c.shadowBlur = 0; c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1.6; for (const [tx, ty] of [[-50, -26], [-44, -14], [-32, -6], [-18, 0]]) { c.beginPath(); c.moveTo(-30, -36); c.lineTo(tx, ty); c.stroke(); }
+    c.fillStyle = '#e5e7eb'; c.beginPath(); c.moveTo(-30, -36); c.lineTo(-33, -41); c.lineTo(-28, -37); c.fill();   // garra da asa
+  } else {   // penas: cobertura curva e penas longas em leque
+    for (let i = 5; i >= 0; i--) { const L = 30 + i * 4, a0 = -0.25 - i * 0.16; c.beginPath(); c.moveTo(-6 - i * 3, -6 - i * 3.2); c.quadraticCurveTo(-6 - i * 3 + Math.cos(Math.PI + a0) * L * 0.6, -6 - i * 3.2 + Math.sin(Math.PI + a0) * L * 0.6 - 4, -6 - i * 3 + Math.cos(Math.PI + a0) * L, -6 - i * 3.2 + Math.sin(Math.PI + a0) * L);
+      c.quadraticCurveTo(-6 - i * 3 + Math.cos(Math.PI + a0) * L * 0.55, -6 - i * 3.2 + Math.sin(Math.PI + a0) * L * 0.55 + 5, -2 - i * 3, -2 - i * 3.2); c.closePath(); c.fill(); c.stroke(); }
+    c.beginPath(); c.moveTo(2, 2); c.quadraticCurveTo(-6, -26, -26, -30); c.quadraticCurveTo(-20, -14, -4, 4); c.closePath(); c.fill(); c.shadowBlur = 0; c.stroke();   // cobertura (ombro da asa)
   }
+  if (far) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(-60, -50, 70, 60); }
+  c.restore();
 }
 // bandeira no mastro atrás do veículo, tremulando
 function flag(c, x, y, F0, ph) {
-  c.strokeStyle = '#1f2937'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 40); c.stroke();
+  c.strokeStyle = '#1f2937'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 42); c.stroke(); c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(x, y - 43, 2, 0, 7); c.fill();
   const [b, m, e] = F0.f, wv = k => Math.sin(ph * 6 + k) * 2.2;
-  c.save(); c.beginPath(); c.moveTo(x, y - 40); for (let k = 0; k <= 4; k++) c.lineTo(x - k * 5.5, y - 40 + wv(k)); for (let k = 4; k >= 0; k--) c.lineTo(x - k * 5.5, y - 26 + wv(k)); c.closePath();
+  c.save(); c.beginPath(); c.moveTo(x, y - 40); for (let k = 0; k <= 4; k++) c.lineTo(x - k * 6, y - 40 + wv(k)); for (let k = 4; k >= 0; k--) c.lineTo(x - k * 6, y - 25 + wv(k)); c.closePath();
   c.fillStyle = b; c.fill(); c.clip();
-  c.fillStyle = m; c.beginPath(); c.moveTo(x - 11, y - 39); c.lineTo(x - 21, y - 33); c.lineTo(x - 11, y - 27); c.lineTo(x - 1, y - 33); c.fill();
-  c.fillStyle = e; c.beginPath(); c.arc(x - 11, y - 33 + wv(2), 3.4, 0, 7); c.fill(); c.restore();
+  c.fillStyle = m; c.beginPath(); c.moveTo(x - 12, y - 39); c.lineTo(x - 23, y - 32.5); c.lineTo(x - 12, y - 26); c.lineTo(x - 1, y - 32.5); c.fill();
+  c.fillStyle = e; c.beginPath(); c.arc(x - 12, y - 32.5 + wv(2), 3.6, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x - 26, y - 40, 26, 4); c.restore();
 }
-// dinossauros (montaria), virados para a direita, pés no chão em y = 0; ph anda as pernas
-function leg(c, x, y, len, a, col) {
-  const kx = x + Math.sin(a) * len * 0.5, ky = y + len * 0.5, fx = x + Math.sin(a) * len * 0.7, fy = 0;
-  c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = len * 0.32; c.beginPath(); c.moveTo(x, y); c.lineTo(kx, ky); c.lineTo(fx, fy - 1); c.stroke();
-  c.lineWidth = 2.5; c.strokeStyle = '#1c1917'; c.beginPath(); c.moveTo(fx - 3, fy - 1); c.lineTo(fx + 5, fy - 1); c.stroke(); c.lineCap = 'butt';
+// ---------- dinossauros (montaria), virados para a direita, pés no chão em y = 0; ph anda as pernas ----------
+// perna de dinossauro: coxa grossa, canela, pé com 3 garras
+function dleg(c, x, y, len, a, col, dk, w = 1) {
+  const kx = x + Math.sin(a) * len * 0.35 + len * 0.12, ky = y + len * 0.5, ax = x + Math.sin(a) * len * 0.55 - len * 0.05, ay = -len * 0.16;
+  c.fillStyle = shade(c, col, y - len * 0.3, y + len * 0.4); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1.2;
+  c.beginPath(); c.ellipse(x + len * 0.05, y + len * 0.12, len * 0.26 * w, len * 0.4, a * 0.4 - 0.2, 0, 7); c.fill(); c.stroke();   // coxa
+  c.strokeStyle = dk; c.lineCap = 'round'; c.lineWidth = len * 0.2 * w; c.beginPath(); c.moveTo(kx, ky); c.lineTo(ax, ay); c.stroke();   // canela
+  c.lineWidth = len * 0.13 * w; c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + len * 0.08, -1.5); c.stroke();
+  c.strokeStyle = '#f5f5f4'; c.lineWidth = 1.4; for (const d of [-2, 2.5, 7]) { c.beginPath(); c.moveTo(ax + d, -1.5); c.lineTo(ax + d + 2.5, 0); c.stroke(); }   // garras
+  c.lineCap = 'butt';
 }
+const mixH = (hex, to, a) => { const n = parseInt(hex.slice(1), 16), t = to ? 255 : 0, ch = v => Math.round(v + (t - v) * a).toString(16).padStart(2, '0'); return `#${ch(n >> 16 & 255)}${ch(n >> 8 & 255)}${ch(n & 255)}`; };   // como mix, mas devolve #hex (shade precisa de hex)
+const dots = (c, pts, col) => { c.fillStyle = col; for (const [x, y, r] of pts) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } };
 function dino(c, veh, col, ph) {
-  const dk = mix(col, 0, 0.35), lt = mix(col, 1, 0.35), st = Math.sin(ph), bob = Math.abs(Math.cos(ph)) * 1.2;
-  c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6; c.lineJoin = 'round';
+  const dk = mixH(col, 0, 0.32), dk2 = mixH(col, 0, 0.5), far = mixH(col, 0, 0.22), lt = mixH(col, 1, 0.45), st = Math.sin(ph), bob = Math.abs(Math.cos(ph)) * 1.2, ink = 'rgba(0,0,0,.55)';
+  c.lineJoin = 'round';
+  const body = (path, y0, y1) => { c.fillStyle = shade(c, col, y0, y1); c.strokeStyle = ink; c.lineWidth = 1.4; c.beginPath(); path(); c.fill(); c.stroke(); };
   if (veh === 'rex') {
-    leg(c, -6, -26, 26, -st * 0.5, dk);
+    dleg(c, -8, -30, 30, -st * 0.5, far, dk2, 1.05);
     c.save(); c.translate(0, -bob);
-    c.fillStyle = shade(c, col, -52, -14); c.beginPath(); c.moveTo(-44, -30); c.quadraticCurveTo(-22, -40, -6, -46); c.quadraticCurveTo(14, -50, 20, -40); c.quadraticCurveTo(18, -22, 2, -18); c.quadraticCurveTo(-20, -18, -44, -30); c.fill(); c.stroke();   // corpo e cauda
-    c.fillStyle = shade(c, col, -66, -42); c.beginPath(); c.moveTo(12, -44); c.quadraticCurveTo(16, -62, 30, -64); c.lineTo(44, -60); c.lineTo(44, -52); c.lineTo(32, -50); c.lineTo(42, -46); c.lineTo(30, -42); c.quadraticCurveTo(22, -40, 18, -36); c.fill(); c.stroke();   // cabeça com a boca aberta
-    c.fillStyle = '#fff'; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(32 + k * 3, -50); c.lineTo(33.5 + k * 3, -47); c.lineTo(35 + k * 3, -50); c.fill(); }
-    c.fillStyle = '#fde047'; c.beginPath(); c.arc(31, -58, 2, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(31.5, -58, 1, 0, 7); c.fill();
-    c.strokeStyle = dk; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(16, -34); c.lineTo(22, -30); c.lineTo(24, -32); c.stroke(); c.lineCap = 'butt';   // bracinho
-    c.fillStyle = lt; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(-34 + k * 8, -36 - k * 1.6); c.lineTo(-30 + k * 8, -42 - k * 1.6); c.lineTo(-27 + k * 8, -37 - k * 1.6); c.fill(); }   // espinhos
-    c.restore(); leg(c, 6, -26, 26, st * 0.5, col);
+    body(() => { c.moveTo(-62, -36); c.quadraticCurveTo(-40, -44, -22, -52); c.quadraticCurveTo(-2, -60, 14, -56); c.quadraticCurveTo(24, -50, 22, -38); c.quadraticCurveTo(16, -26, 0, -24); c.quadraticCurveTo(-16, -24, -26, -32); c.quadraticCurveTo(-44, -34, -62, -36); }, -60, -24);   // corpo e cauda
+    c.fillStyle = lt; c.globalAlpha = 0.55; c.beginPath(); c.moveTo(-24, -30); c.quadraticCurveTo(-6, -24, 12, -28); c.quadraticCurveTo(20, -34, 20, -40); c.quadraticCurveTo(8, -32, -24, -30); c.fill(); c.globalAlpha = 1;   // barriga
+    c.fillStyle = dk; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(-44 + k * 9, -43 - k * 2.2); c.lineTo(-40 + k * 9, -36 - k * 2.2); c.lineTo(-37 + k * 9, -44 - k * 2.4); c.fill(); }   // listras do lombo
+    dots(c, [[-30, -40, 1], [-18, -46, 1.2], [-8, -48, 1], [2, -44, 1.1], [-22, -38, 0.9]], 'rgba(0,0,0,.18)');
+    // pescoço e cabeça grande com a boca entreaberta
+    body(() => { c.moveTo(8, -54); c.quadraticCurveTo(14, -70, 28, -74); c.lineTo(50, -71); c.quadraticCurveTo(56, -69, 55, -64); c.lineTo(42, -62); c.lineTo(52, -58); c.quadraticCurveTo(50, -53, 40, -53); c.quadraticCurveTo(28, -52, 22, -46); c.quadraticCurveTo(16, -44, 12, -46); }, -76, -46);
+    c.fillStyle = '#7f1d1d'; c.beginPath(); c.moveTo(40, -62); c.lineTo(54, -63.5); c.lineTo(51, -58.5); c.lineTo(40, -59); c.fill();   // boca
+    c.fillStyle = '#fff'; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(41 + k * 2.6, -62.5); c.lineTo(42.2 + k * 2.6, -60); c.lineTo(43.4 + k * 2.6, -62.5); c.fill(); }
+    c.fillStyle = dk; c.beginPath(); c.moveTo(26, -73); c.quadraticCurveTo(33, -77, 38, -72); c.lineTo(28, -70); c.fill();   // sobrancelha óssea
+    c.fillStyle = '#fde047'; c.beginPath(); c.ellipse(33, -69.5, 2.6, 2, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.ellipse(33.8, -69.5, 0.9, 1.8, 0, 0, 7); c.fill();
+    c.fillStyle = '#111'; c.beginPath(); c.arc(51, -68.5, 0.9, 0, 7); c.fill();   // narina
+    c.strokeStyle = dk; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(18, -42); c.lineTo(25, -37); c.lineTo(28, -39); c.stroke(); c.lineCap = 'butt';   // bracinho
+    c.restore(); dleg(c, 6, -30, 30, st * 0.5, col, dk, 1.05);
   } else if (veh === 'tricera') {
-    leg(c, -18, -16, 16, -st * 0.4, dk); leg(c, 10, -16, 16, st * 0.4, dk);
+    dleg(c, -24, -18, 20, -st * 0.4, far, dk2, 1.5); dleg(c, 14, -18, 20, st * 0.4, far, dk2, 1.5);
     c.save(); c.translate(0, -bob * 0.6);
-    c.fillStyle = shade(c, col, -36, -10); c.beginPath(); c.moveTo(-40, -18); c.quadraticCurveTo(-30, -36, -4, -36); c.quadraticCurveTo(18, -34, 22, -22); c.quadraticCurveTo(10, -10, -20, -12); c.quadraticCurveTo(-34, -12, -40, -18); c.fill(); c.stroke();
-    c.fillStyle = shade(c, lt, -44, -14); c.beginPath(); c.ellipse(22, -30, 9, 15, 0.3, 0, 7); c.fill(); c.stroke();   // babado
-    c.fillStyle = shade(c, col, -34, -14); c.beginPath(); c.moveTo(18, -30); c.quadraticCurveTo(34, -32, 40, -20); c.lineTo(28, -14); c.quadraticCurveTo(20, -16, 18, -24); c.fill(); c.stroke();   // cabeça
-    c.fillStyle = '#f5f5f4'; c.beginPath(); c.moveTo(26, -32); c.lineTo(46, -42); c.lineTo(30, -28); c.fill(); c.stroke(); c.beginPath(); c.moveTo(37, -25); c.lineTo(46, -30); c.lineTo(39, -21); c.fill();   // chifres
-    c.fillStyle = '#111'; c.beginPath(); c.arc(29, -25, 1.3, 0, 7); c.fill();
-    c.restore(); leg(c, -12, -16, 16, st * 0.4, col); leg(c, 16, -16, 16, -st * 0.4, col);
-  } else {
-    leg(c, -4, -20, 20, -st * 0.7, dk);
+    body(() => { c.moveTo(-54, -22); c.quadraticCurveTo(-44, -30, -34, -34); c.quadraticCurveTo(-14, -46, 10, -42); c.quadraticCurveTo(26, -38, 26, -24); c.quadraticCurveTo(14, -12, -18, -14); c.quadraticCurveTo(-38, -15, -54, -22); }, -46, -12);
+    c.fillStyle = lt; c.globalAlpha = 0.5; c.beginPath(); c.moveTo(-30, -16); c.quadraticCurveTo(0, -11, 22, -20); c.quadraticCurveTo(0, -18, -30, -16); c.fill(); c.globalAlpha = 1;
+    dots(c, [[-28, -32, 2], [-14, -38, 2.3], [0, -38, 2], [-20, -26, 1.6], [-6, -28, 1.8], [8, -32, 1.6]], 'rgba(0,0,0,.16)');
+    // babado com pontas, cabeça, bico e três chifres
+    c.fillStyle = shade(c, lt, -60, -20); c.strokeStyle = ink; c.lineWidth = 1.3; c.beginPath();
+    for (let k = 0; k <= 12; k++) { const q = -2.6 + k * 0.26, r = k % 2 ? 20 : 23; c.lineTo(24 + Math.cos(q) * r, -36 + Math.sin(q) * r); } c.lineTo(30, -22); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = mix(col, 1, 0.15); c.beginPath(); c.ellipse(24, -38, 13, 15, 0.3, 0, 7); c.globalAlpha = 0.5; c.fill(); c.globalAlpha = 1;
+    body(() => { c.moveTo(20, -36); c.quadraticCurveTo(38, -40, 50, -26); c.lineTo(46, -18); c.quadraticCurveTo(36, -16, 28, -18); c.quadraticCurveTo(20, -22, 20, -30); }, -40, -16);
+    c.fillStyle = '#44403c'; c.beginPath(); c.moveTo(46, -27); c.lineTo(54, -22); c.lineTo(46, -18); c.fill();   // bico
+    c.fillStyle = '#f5f5f4'; c.strokeStyle = ink; c.lineWidth = 1;
+    for (const [x0, y0, x1, y1] of [[30, -40, 60, -58], [26, -40, 54, -60], [44, -30, 50, -40]]) { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + 4, (y0 + y1) / 2 + 6, x1, y1); c.lineTo(x0 + 5, y0 + 3); c.closePath(); c.fill(); c.stroke(); }
+    c.fillStyle = '#111'; c.beginPath(); c.arc(36, -30, 1.4, 0, 7); c.fill();
+    c.restore(); dleg(c, -16, -18, 20, st * 0.4, col, dk, 1.5); dleg(c, 20, -18, 20, -st * 0.4, col, dk, 1.5);
+  } else {   // raptor: magro, cauda reta, pescoço em S, penas na cabeça e garra grande
+    dleg(c, -4, -26, 26, -st * 0.7, far, dk2, 0.85);
     c.save(); c.translate(0, -bob);
-    c.fillStyle = shade(c, col, -40, -16); c.beginPath(); c.moveTo(-42, -34); c.quadraticCurveTo(-20, -30, -8, -36); c.quadraticCurveTo(8, -40, 14, -32); c.quadraticCurveTo(10, -20, -4, -20); c.quadraticCurveTo(-18, -22, -42, -34); c.fill(); c.stroke();
-    c.fillStyle = shade(c, col, -54, -36); c.beginPath(); c.moveTo(8, -34); c.quadraticCurveTo(12, -48, 22, -50); c.lineTo(36, -46); c.lineTo(34, -42); c.lineTo(22, -41); c.quadraticCurveTo(16, -38, 14, -30); c.fill(); c.stroke();
-    c.fillStyle = '#fde047'; c.beginPath(); c.arc(24, -47, 1.6, 0, 7); c.fill();
-    c.fillStyle = dk; for (let k = 0; k < 4; k++) c.fillRect(-26 + k * 7, -34 + k * 0.6, 4, 2);   // listras
-    c.restore(); leg(c, 4, -20, 20, st * 0.7, col);
+    body(() => { c.moveTo(-64, -44); c.quadraticCurveTo(-36, -42, -20, -46); c.quadraticCurveTo(0, -52, 14, -44); c.quadraticCurveTo(14, -30, -2, -28); c.quadraticCurveTo(-18, -28, -28, -38); c.quadraticCurveTo(-46, -40, -64, -44); }, -52, -28);
+    c.fillStyle = dk; for (let k = 0; k < 6; k++) c.fillRect(-46 + k * 8, -44 + k * 0.4, 4.5, 2.2);   // listras
+    c.fillStyle = lt; c.globalAlpha = 0.5; c.beginPath(); c.moveTo(-20, -32); c.quadraticCurveTo(0, -27, 12, -36); c.quadraticCurveTo(0, -31, -20, -32); c.fill(); c.globalAlpha = 1;
+    body(() => { c.moveTo(6, -46); c.quadraticCurveTo(16, -52, 14, -60); c.quadraticCurveTo(14, -70, 26, -70); c.lineTo(42, -66); c.quadraticCurveTo(44, -63, 40, -62); c.lineTo(28, -61); c.quadraticCurveTo(22, -58, 20, -48); c.quadraticCurveTo(16, -42, 10, -40); }, -72, -40);
+    c.fillStyle = '#ef4444'; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(16 + k * 3, -69); c.lineTo(12 + k * 3, -76 + k); c.lineTo(19 + k * 3, -70); c.fill(); }   // penas
+    c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(30, -62); c.lineTo(40, -63.5); c.stroke();
+    c.fillStyle = '#fde047'; c.beginPath(); c.ellipse(27, -67, 2, 1.6, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(27.6, -67, 0.9, 0, 7); c.fill();
+    c.strokeStyle = dk; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(12, -40); c.lineTo(18, -34); c.lineTo(22, -36); c.stroke(); c.lineCap = 'butt';
+    c.restore(); dleg(c, 6, -26, 26, st * 0.7, col, dk, 0.85);
   }
-  c.fillStyle = '#7c2d12'; c.strokeStyle = 'rgba(0,0,0,.5)'; const [sx, sy] = SEAT[veh]; c.beginPath(); c.roundRect(sx - 11, sy - 2 - bob, 22, 7, 3); c.fill(); c.stroke();   // sela
+  // sela de couro com estribo
+  const [sx, sy] = SEAT[veh]; c.fillStyle = '#7c2d12'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(sx - 12, sy - bob + 1); c.quadraticCurveTo(sx - 13, sy - bob - 6, sx - 8, sy - bob - 5); c.lineTo(sx + 8, sy - bob - 1); c.quadraticCurveTo(sx + 12, sy - bob - 4, sx + 12, sy - bob + 1); c.quadraticCurveTo(sx, sy - bob + 6, sx - 12, sy - bob + 1); c.fill(); c.stroke();
+  c.fillStyle = '#fbbf24'; c.fillRect(sx - 1, sy - bob + 2, 2, 7);
 }
-// veículo completo: bandeira e asas atrás, corpo (ou dinossauro), piloto em cima
+// veículo completo: bandeira e asa de trás, corpo (ou dinossauro), asa da frente, piloto em cima
 function rig(c, veh, img, look, ph = 0) {
-  const V = VEH[veh], [sx, sy] = SEAT[veh] || [0, -30], A = EQ(look, 'asas'), F = EQ(look, 'bandeira'), col = EQ(look, 'pintura')?.col || V.col, bob = V.mount ? Math.abs(Math.cos(ph)) * 1.2 : 0;
-  if (F) flag(c, V.mount ? -30 : -27, V.mount ? -30 : -14, F, ph);
-  if (A) wings(c, sx, sy - 19 - bob, A, ph);
-  if (V.mount) dino(c, veh, col, ph); else body(c, veh, col);
-  rider(c, sx, sy - bob, img);
+  const V = VEH[veh], [sx, sy0] = seatOf(veh), A = EQ(look, 'asas'), F = EQ(look, 'bandeira'), col = EQ(look, 'pintura')?.col || V.col, bob = V.mount ? Math.abs(Math.cos(ph)) * 1.2 * DINO_K : 0, sy = sy0 - bob;
+  if (F) flag(c, V.mount ? -40 : -28, V.mount ? -40 : -14, F, ph);
+  if (A) wing(c, sx - 3, sy - 15, A, ph, true);
+  if (V.mount) { c.save(); c.scale(DINO_K, DINO_K); dino(c, veh, col, ph); c.restore(); } else body(c, veh, col);
+  if (A) wing(c, sx - 5, sy - 14, A, ph, false);
+  rider(c, sx, sy, look, V.mount ? 1.25 : 1, ph);
 }
 // corpo do veículo virado para a direita, chão em y = 0 (cabe em x -30..32, y -48..0)
 function body(c, veh, col) {
@@ -629,8 +717,8 @@ export function vehPic(veh, look) {
   if (typeof document === 'undefined') return '';
   const k = veh + JSON.stringify(look || {}); if (pics.has(k)) return pics.get(k);
   const img = face(look), make = () => {
-    const c = document.createElement('canvas'); c.width = 230; c.height = 200; const x = c.getContext('2d');
-    x.translate(112, 192); x.scale(1.7, 1.7);
+    const c = document.createElement('canvas'); c.width = 260; c.height = 220; const x = c.getContext('2d'), k = VEH[veh].mount ? 1.18 : 1.75;
+    x.translate(VEH[veh].mount ? 128 : 124, 212); x.scale(k, k);
     x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(0, 0, 30, 3.5, 0, 0, 7); x.fill();
     const [gx, gy] = GUN[veh] || [4, -24], R = EQ(look, 'rastro');
     if (R) { x.save(); x.lineWidth = 3; x.lineCap = 'round'; x.setLineDash([2, 5]); x.strokeStyle = trailCol(x, R, gx, 44); x.beginPath(); x.moveTo(gx + 26, gy - 16); x.quadraticCurveTo(38, gy - 40, 44, gy - 30); x.stroke(); x.restore(); }
@@ -649,13 +737,13 @@ function drawVeh(t) {
   const [gx, gy] = GUN[t.veh] || [4, -24];
   ctx.save(); ctx.translate(gx, gy); ctx.rotate(-t.ang * Math.PI / 180 - t.tilt * t.dir);   // canhão no ângulo do mundo, como sai o tiro
   ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -3, 27, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(23, -4, 6, 8); ctx.restore();
-  rig(ctx, t.veh, t.img, t.look, VEH[t.veh].mount ? (t.ph || 0) : tSea);
+  rig(ctx, t.veh, t.img, t.look, VEH[t.veh].mount ? (t.ph || 0) + Math.sin(tSea * 2) * 0.08 : tSea);
   ctx.restore();
-  if (t.shield) { ctx.strokeStyle = 'rgba(125,211,252,.85)'; ctx.fillStyle = 'rgba(125,211,252,.12)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(t.x, t.y - 22, 38, 0, 7); ctx.fill(); ctx.stroke(); }
-  if (t.mul > 1 && M.t[M.turn] === t) { ctx.fillStyle = 'rgba(248,113,113,.25)'; ctx.beginPath(); ctx.arc(t.x, t.y - 22, 34 + Math.sin(tSea * 8) * 3, 0, 7); ctx.fill(); }
+  if (t.shield) { ctx.strokeStyle = 'rgba(125,211,252,.85)'; ctx.fillStyle = 'rgba(125,211,252,.12)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(t.x, t.y - HC(t) - 10, 38 + HH(t), 0, 7); ctx.fill(); ctx.stroke(); }
+  if (t.mul > 1 && M.t[M.turn] === t) { ctx.fillStyle = 'rgba(248,113,113,.25)'; ctx.beginPath(); ctx.arc(t.x, t.y - HC(t) - 10, 34 + HH(t) + Math.sin(tSea * 8) * 3, 0, 7); ctx.fill(); }
   // nome e vida em cima do veículo
   const bw = 74, f = t.hp / t.max;
-  const top = t.y - (VEH[t.veh].mount ? 92 : 80);   // acima do piloto
+  const top = t.y - (VEH[t.veh].mount ? 126 : 84);   // acima do piloto
   ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(t.x - bw / 2 - 1, top, bw + 2, 10);
   ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(t.x - bw / 2, top + 1, bw * f, 8);
   ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = t !== M.t[M.me] ? '#fecaca' : '#bbf7d0';
@@ -743,12 +831,21 @@ function sea() {
   ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 18; i++) { const x = (i * 97 + tSea * 22) % W; ctx.fillRect(x, SEA_Y + 14 + (i % 3) * 9, 18 + (i % 4) * 6, 2); }
 }
-// ---------- poderes (garagem > poderes): só visual, sorteios com rnd (não mexem na partida) ----------
+// ---------- poderes (garagem > poderes): efeitos do ParticleFX Studio (assets/fx, uso comercial livre e sem crédito),
+// tiras de 8 quadros de 160 px sem fundo. Só visual: nada aqui mexe na partida (sorteios com rnd). ----------
+const FXIMG = {};
+const fxImg = n => (FXIMG[n] ??= typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: `assets/fx/${n}.webp` }));
 const glowC = (c, a) => `rgba(${c},${a})`;
 const isSS = p => p.S === VEH[p.from.veh]?.shots[2];   // especial: orbe brilhante mesmo sem poder
-// tiro no ar: rastro, orbe com brilho e faíscas
+const powKey = look => (GEAR.poder.items[look?.ar?.poder] ? look.ar.poder : null);
+// quadro da tira: f0..f1 ao longo da vida da partícula (loop = repete)
+function sprite(c, n, f, x, y, size, ay = 0.5, alpha = 1, filter = '') {
+  const im = fxImg(n); if (!im?.complete || !im.naturalWidth) return false;
+  c.save(); c.globalAlpha = alpha; if (filter) c.filter = filter; c.drawImage(im, (f & 7) * 160, 0, 160, 160, x - size / 2, y - size * ay, size, size); c.restore(); return true;
+}
+// tiro no ar: rastro, orbe (o especial e os poderes usam a esfera de energia do ParticleFX tingida na cor do poder)
 function projFx(p) {
-  const P = EQ(p.from.look, 'poder'), R = EQ(p.from.look, 'rastro'), ss = isSS(p), r = p.S.r > 50 ? 7 : 5, t0 = p.trail[0] || p;
+  const k = powKey(p.from.look), P = k && GEAR.poder.items[k], R = EQ(p.from.look, 'rastro'), ss = isSS(p), r = p.S.r > 50 ? 7 : 5, t0 = p.trail[0] || p;
   const tc = R ? null : P ? P.c : ss ? '186,230,253' : null;
   if (R?.rainbow) ctx.strokeStyle = trailCol(ctx, R, t0.x, p.x);
   else { const tr = ctx.createLinearGradient(t0.x, t0.y, p.x, p.y), c = R ? R.c : tc || '255,237,213'; tr.addColorStop(0, glowC(c, 0)); tr.addColorStop(1, glowC(c, 0.85)); ctx.strokeStyle = tr; }
@@ -760,53 +857,29 @@ function projFx(p) {
     ctx.fillStyle = '#f97316'; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(p.x - Math.sign(p.vx) * r, p.y - Math.sign(p.vy) * r * 0.5, 2.5, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
     return;
   }
-  const c = P?.c || '186,230,253', c2 = P?.c2 || '255,255,255', R0 = r * (ss ? 3.2 : 2.3), k = P && Object.keys(GEAR.poder.items).find(n => GEAR.poder.items[n] === P);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R0); g.addColorStop(0, glowC(c2, 1)); g.addColorStop(0.35, glowC(c, 0.9)); g.addColorStop(1, glowC(c, 0));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, R0, 0, 7); ctx.fill(); ctx.restore();
-  if (k === 'meteoro') { ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.3, 0, 7); ctx.fill(); ctx.fillStyle = '#f97316'; ctx.fillRect(p.x - 2, p.y - 2, 3, 3); }
-  if (k === 'estrelas') star(ctx, p.x, p.y, r * 1.6, tSea * 6, '#fff');
-  if (k === 'buraco') { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); }
-  if (k === 'raio' && Math.random() < 0.5) bolt(ctx, p.x, p.y, p.x + rnd(-24, 24), p.y + rnd(-24, 24), c2, 1.5);
-  // faíscas que ficam pelo caminho
-  if (M.parts.length < 400) M.parts.push({ x: p.x + rnd(-3, 3), y: p.y + rnd(-3, 3), vx: rnd(-0.6, 0.6), vy: rnd(-0.6, 0.6), life: rnd(0.25, 0.5), glow: true, c: Math.random() < 0.5 ? c : c2, s: rnd(2, 4), g: k === 'fogo' || k === 'meteoro' ? -0.2 : 0.1 });
+  const size = ss ? 74 : 54, f = Math.floor(tSea * 16);
+  if (!sprite(ctx, 'animeSpiralEnergySphere', f, p.x, p.y, size, 0.5, 1, P?.hue ? `hue-rotate(${P.hue}deg) saturate(1.4)` : '')) {
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3); g.addColorStop(0, '#fff'); g.addColorStop(0.4, glowC(P?.c || '186,230,253', 0.9)); g.addColorStop(1, glowC(P?.c || '186,230,253', 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r * 3, 0, 7); ctx.fill();
+  }
+  if (k === 'meteoro') { ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.2, 0, 7); ctx.fill(); }
+  if (M.parts.length < 400) M.parts.push({ x: p.x + rnd(-3, 3), y: p.y + rnd(-3, 3), vx: rnd(-0.6, 0.6), vy: rnd(-0.6, 0.6), life: rnd(0.25, 0.5), glow: true, c: P?.c || '186,230,253', s: rnd(2, 4), g: 0.1 });
 }
-function star(c, x, y, r, a, col) {
-  c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath();
-  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, q = i * Math.PI / 5; c.lineTo(Math.sin(q) * rr, -Math.cos(q) * rr); }
-  c.closePath(); c.fill(); c.restore();
-}
-function bolt(c, x0, y0, x1, y1, col, w = 2.5) {
-  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgb(${col})`; c.shadowColor = `rgb(${col})`; c.shadowBlur = 12; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0);
-  for (let i = 1; i <= 6; i++) { const f = i / 6; c.lineTo(x0 + (x1 - x0) * f + (i < 6 ? rnd(-7, 7) : 0), y0 + (y1 - y0) * f + (i < 6 ? rnd(-7, 7) : 0)); }
-  c.stroke(); c.restore();
-}
-// explosão do poder: clarão colorido, anéis e partículas próprias de cada um
+// explosão: o efeito do poder (tira animada) por cima do clarão, mais faíscas
 function boomFx(p, x, y, r) {
-  const P = EQ(p.from.look, 'poder'), ss = isSS(p); if (!P && !ss) return;
-  const k = P ? Object.keys(GEAR.poder.items).find(n => GEAR.poder.items[n] === P) : 'orbe', c = P?.c || '186,230,253', c2 = P?.c2 || '255,255,255', big = ss ? 1.5 : 1;
-  M.parts.push({ x, y, fx: true, flash: true, r: r * 1.8 * big, life: 0.55, max: 0.55, c, c2 });
-  M.parts.push({ x, y, ring: true, life: 0.45, r: r * 1.3 * big, col: c }, { x, y, ring: true, life: 0.3, r: r * 0.8 * big, col: c2 });
-  const n = Math.round(30 * big), push = o => M.parts.push({ x, y, life: rnd(0.5, 1.1), glow: true, s: rnd(2, 5), ...o });
-  if (k === 'fogo' || k === 'meteoro' || k === 'orbe') for (let i = 0; i < n; i++) push({ vx: rnd(-5, 5), vy: rnd(-7, 1), c: i % 2 ? c : c2, g: -0.15 });
-  if (k === 'meteoro') { for (let i = 0; i < 14; i++) M.parts.push({ x, y, vx: rnd(-6, 6), vy: rnd(-9, -3), life: rnd(0.8, 1.4), c: '#44403c', s: rnd(4, 7) }); M.shake = Math.min(26, M.shake + 8); }
-  if (k === 'gelo') for (let i = 0; i < n; i++) push({ vx: rnd(-6, 6), vy: rnd(-6, 2), c: i % 3 ? c2 : c, shard: true, a: rnd(0, 6) });
-  if (k === 'raio') { M.parts.push({ x, y, fx: true, bolts: 7, r: r * 2.2, life: 0.4, c: c2 }); for (let i = 0; i < n; i++) push({ vx: rnd(-7, 7), vy: rnd(-7, 3), c }); }
-  if (k === 'veneno') for (let i = 0; i < 16; i++) M.parts.push({ x: x + rnd(-r, r), y: y + rnd(-r * 0.6, 0), vx: rnd(-0.6, 0.6), vy: rnd(-0.8, -0.2), life: rnd(1.2, 2), fx: true, cloud: true, r: rnd(12, 26), c, max: 2 });
-  if (k === 'estrelas') for (let i = 0; i < 14; i++) M.parts.push({ x: x + rnd(-r * 2, r * 2), y: y - rnd(180, 380), vx: rnd(-0.5, 0.5), vy: rnd(6, 10), life: rnd(0.9, 1.4), glow: true, starp: true, c: i % 2 ? c : c2, s: rnd(5, 9), g: 0.3 });
-  if (k === 'buraco') { M.parts.push({ x, y, fx: true, hole: true, r: r * 1.2, life: 1.2, max: 1.2 }); for (let i = 0; i < n * 1.5; i++) { const a = rnd(0, 6.28), d = rnd(r, r * 2.5); M.parts.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: -Math.sin(a) * 3, vy: Math.cos(a) * 3, life: rnd(0.8, 1.2), glow: true, fx: true, c: i % 2 ? c : '216,180,254', s: rnd(2, 4), pull: { x, y } }); } }
+  const k = powKey(p.from.look), P = k && GEAR.poder.items[k], ss = isSS(p); if (!P && !ss) return;
+  const c = P?.c || '186,230,253', big = ss ? 1.35 : 1;
+  M.parts.push({ x, y, fx: true, flash: true, r: r * 1.5 * big, life: 0.4, max: 0.4, c, c2: '255,255,255' });
+  const F = P?.fx || { n: 'spiritBomb', f0: 4, f1: 7, ay: 0.7, s: 3.2, d: 0.55 };
+  M.parts.push({ x, y, fx: true, spr: F.n, f0: F.f0, f1: F.f1, ay: F.ay, size: Math.max(150, r * F.s * big), life: F.d, max: F.d, loop: F.loop || 0 });
+  for (let i = 0; i < 18 * big; i++) M.parts.push({ x, y, vx: rnd(-5, 5), vy: rnd(-7, 1), life: rnd(0.4, 0.9), glow: true, s: rnd(2, 4), c, g: -0.1 });
+  if (k === 'meteoro' || k === 'abismo' || k === 'raio') M.shake = Math.min(26, M.shake + 8);
 }
-// partículas de efeito: brilho somado (lighter), cristais, nuvem, vórtice, raios
+// partículas de efeito: tira animada, clarão e brilho
 function partFx(p) {
-  ctx.save(); ctx.globalCompositeOperation = p.cloud || p.hole ? 'source-over' : 'lighter';
-  if (p.pull) { p.x += p.vx; p.y += p.vy; }
+  if (p.spr) { const t = 1 - p.life / p.max, n = p.f1 - p.f0 + 1, f = p.f0 + (p.loop ? Math.floor(t * n * p.loop) % n : Math.min(n - 1, Math.floor(t * n)));
+    sprite(ctx, p.spr, f, p.x, p.y, p.size, p.ay, Math.min(1, p.life / Math.min(0.25, p.max) + 0.2)); return; }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if (p.flash) { const f = p.life / p.max, g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * (1.3 - f * 0.5)); g.addColorStop(0, glowC(p.c2, f)); g.addColorStop(0.4, glowC(p.c, f * 0.8)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.3, 0, 7); ctx.fill(); }
-  else if (p.bolts) for (let i = 0; i < p.bolts; i++) { const a = i / p.bolts * 6.28 + rnd(-0.3, 0.3); bolt(ctx, p.x, p.y, p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r, p.c, 2); }
-  else if (p.cloud) { ctx.globalAlpha = Math.min(0.55, p.life / p.max); p.x += p.vx; p.y += p.vy; p.r += 0.25; const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, glowC(p.c, 0.7)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
-  else if (p.hole) { const f = p.life / p.max, rr = p.r * Math.sin(f * Math.PI); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr * 1.6); g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(0.55, 'rgba(59,7,100,.8)'); g.addColorStop(1, 'rgba(147,51,234,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rr * 1.6, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(216,180,254,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(p.x, p.y, rr * (0.6 + i * 0.3), tSea * 5 + i * 2, tSea * 5 + i * 2 + 2.2); ctx.stroke(); } }
-  else if (p.shard) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.translate(p.x, p.y); ctx.rotate(p.a += 0.2); ctx.fillStyle = `rgb(${p.c})`; ctx.beginPath(); ctx.moveTo(0, -p.s * 1.6); ctx.lineTo(p.s * 0.5, 0); ctx.lineTo(0, p.s * 1.6); ctx.lineTo(-p.s * 0.5, 0); ctx.fill(); }
-  else if (p.starp) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.shadowColor = `rgb(${p.c})`; ctx.shadowBlur = 10; star(ctx, p.x, p.y, p.s, p.life * 8, `rgb(${p.c})`); }
   else { ctx.globalAlpha = Math.min(1, p.life * 2.2); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 2); g.addColorStop(0, glowC(p.c, 1)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 2, 0, 7); ctx.fill(); }
   ctx.restore();
 }
@@ -878,7 +951,7 @@ function hud() {
   ctx.textAlign = 'left';
   // balões de emote em cima dos veículos
   for (const p of M.t) if (p.emo && p.emoT > 0 && !p.dead) {
-    ctx.globalAlpha = Math.min(1, p.emoT * 2); ctx.font = '800 26px system-ui, sans-serif'; const w = ctx.measureText(p.emo).width + 28, bx = p.x - w / 2, byy = p.y - 150;
+    ctx.globalAlpha = Math.min(1, p.emoT * 2); ctx.font = '800 26px system-ui, sans-serif'; const w = ctx.measureText(p.emo).width + 28, bx = p.x - w / 2, byy = p.y - (VEH[p.veh]?.mount ? 186 : 150);
     ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(bx, byy, w, 44, 14); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x - 8, byy + 44); ctx.lineTo(p.x + 8, byy + 44); ctx.lineTo(p.x, byy + 56); ctx.fill();
     ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.fillText(p.emo, p.x, byy + 31); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
   }
@@ -977,7 +1050,7 @@ export function render() {
       <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>salas, partida rápida e desafios</small></button>
       <button role="tab" class="ar-mode${pick.mode === 'bots' ? ' is-on' : ''}" aria-selected="${pick.mode === 'bots'}" data-ar="mode" data-id="bots">🤖 contra bots<small>treino e arenas com aposta</small></button>
       <button role="tab" class="ar-mode${gar ? ' is-on' : ''}" aria-selected="${gar}" data-ar="mode" data-id="garagem">🧰 garagem<small>veículos, dinossauros, asas e poderes</small></button>
-      <button role="tab" class="ar-mode${shop ? ' is-on' : ''}" aria-selected="${shop}" data-ar="mode" data-id="loja">🛒 loja<small>itens de batalha e mochila</small></button>
+      <button role="tab" class="ar-mode${shop ? ' is-on' : ''}" aria-selected="${shop}" data-ar="mode" data-id="loja">🎒 mochila<small>itens de batalha por categoria</small></button>
       <button role="tab" class="ar-mode${rk ? ' is-on' : ''}" aria-selected="${rk}" data-ar="mode" data-id="rank">🏆 ranking<small>os melhores artilheiros</small></button>
     </div>
     ${gar ? garageHTML() : shop ? shopHTML() : rk ? rankHTML() : `<section class="ar-sec"><h3 class="ar-h">seu veículo</h3>${vehsHTML()}</section>${bagHTML()}`}
@@ -996,25 +1069,33 @@ export function render() {
         <small class="muted">${esc(A.txt)} · contra ${esc(A.bot)}</small>${e && A.entry ? `<small class="bad">${esc(e)}</small>` : ''}</button>`; }).join('')}</div>
       <div class="ar-stats"><span>lucro hoje <b class="${a.net >= 0 ? 'good' : 'bad'}">${brl(a.net)}</b> <small class="muted">(teto ${brl(DAY_CAP)})</small></span><span><b>${a.paid}/${DAY_PAID}</b> partidas pagas hoje</span></div>
       <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : 'treinar'}</button></section>`}
-    <section class="ar-keys"><h3 class="ar-h">teclas</h3><div class="ar-keys__g">${KEYS_HELP.map(([k, v]) => `<span>${k.split('  ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')}<small>${esc(v)}</small></span>`).join('')}</div>
-      <p class="muted small">No celular, os botões ficam embaixo do campo. Sair no meio da partida conta como derrota.</p></section>`;
+`;
 }
-// mochila: 3 espaços com o item escolhido e quantos tem
+// mochila: 3 espaços (Q W E) em cima e o estoque separado por categoria embaixo; comprar e equipar no mesmo cartão
+const ICATS = [['ataque', '⚔️', 'ataque', 'mais dano ou mais tiros neste turno'], ['defesa', '🛡️', 'defesa', 'segura o próximo golpe'], ['cura', '❤️', 'cura', 'recupera vida'], ['tatica', '🧭', 'tática', 'vento e combustível a seu favor']];
+const ICAT = { duplo: 'ataque', reforco: 'ataque', escudo: 'defesa', reparo: 'cura', calmaria: 'tatica', tanque: 'tatica' };
+function slotsHTML(compact) {
+  const a = ensure(G.S), sel = pick.slot ?? 0;
+  return `<div class="ar-slots${compact ? ' is-compact' : ''}">${Array.from({ length: SLOTS }, (_, i) => { const k = a.bag[i], I = ITEMS[k], n = a.inv[k] || 0, need = a.bag.slice(0, i + 1).filter(x => x === k).length, ok = I && n >= need;
+    return `<button class="ar-slot2${ok ? '' : ' is-empty'}${!compact && sel === i ? ' is-sel' : ''}" data-ar="${compact ? 'mode' : 'slot'}" data-id="${compact ? 'loja' : i}" aria-label="espaço ${'QWE'[i]}: ${I ? esc(I.n) : 'vazio'}">
+      <kbd>${'QWE'[i]}</kbd><span class="ar-slot2__ic">${I ? I.ic : '＋'}</span><b>${I ? esc(I.n) : 'vazio'}</b><small>${I ? (ok ? `${int(n)} no estoque` : 'sem estoque') : compact ? 'escolher' : 'escolha abaixo'}</small>
+      ${!compact && I ? `<i class="ar-slot2__x" data-ar="unslot" data-id="${i}" role="button" aria-label="esvaziar">✕</i>` : ''}</button>`; }).join('')}</div>`;
+}
 function bagHTML() {
-  const a = ensure(G.S);
-  return `<section class="ar-sec"><div class="ar-rhead"><h3 class="ar-h">mochila <small class="muted">(teclas Q W E na partida, 1 item por turno)</small></h3><button class="btn btn--glass btn--sm" data-ar="mode" data-id="loja">🛒 comprar itens</button></div>
-    <div class="ar-bag">${Array.from({ length: SLOTS }, (_, i) => { const k = a.bag[i], I = ITEMS[k], n = a.inv[k] || 0, need = a.bag.slice(0, i + 1).filter(x => x === k).length;
-      return `<label class="ar-bag__s${I && n >= need ? '' : ' is-empty'}"><kbd>${'QWE'[i]}</kbd><span class="ar-bag__ic">${I ? I.ic : '·'}</span>
-        <select data-ar-bag="${i}" aria-label="item do espaço ${'QWE'[i]}"><option value="">vazio</option>${Object.entries(ITEMS).map(([key, J]) => `<option value="${key}"${key === k ? ' selected' : ''}>${J.ic} ${esc(J.n)} (${int(a.inv[key] || 0)})</option>`).join('')}</select>
-        <small>${I ? (n >= need ? `${int(n)} no estoque` : '<b class="bad">sem estoque: compre na loja</b>') : 'escolha um item'}</small></label>`; }).join('')}</div></section>`;
+  return `<section class="ar-sec"><div class="ar-rhead"><h3 class="ar-h">mochila <small class="muted">1 item por turno · teclas Q W E</small></h3><button class="btn btn--glass btn--sm" data-ar="mode" data-id="loja">🎒 abrir mochila</button></div>${slotsHTML(true)}</section>`;
 }
 function shopHTML() {
-  const a = ensure(G.S);
-  return `<section class="ar-sec"><div class="ar-rhead"><h3 class="ar-h">loja de itens de batalha</h3><span class="muted small">carteira: <b>${brl(G.S.money)}</b></span></div>
-    <div class="ar-shop">${Object.entries(ITEMS).map(([k, I]) => `<article class="ar-item"><span class="ar-item__ic">${I.ic}</span><div><b>${esc(I.n)}</b><small class="muted">${esc(I.txt)}</small></div>
-      <span class="ar-item__own">no estoque: <b>${int(a.inv[k] || 0)}</b></span>
-      <div class="ar-item__buy"><button class="btn btn--gold btn--sm" data-ar="buy" data-id="${k}" data-n="1" ${G.S.money < I.price ? 'disabled' : ''}>${brl(I.price)}</button><button class="btn btn--glass btn--sm" data-ar="buy" data-id="${k}" data-n="5" ${G.S.money < I.price * 5 ? 'disabled' : ''}>5 por ${brl(I.price * 5)}</button></div></article>`).join('')}</div>
-    <p class="muted small">O item só sai do estoque quando você usa na partida. Vale contra bots e no duelo online; o adversário também pode levar os dele.</p></section>${bagHTML()}`;
+  const a = ensure(G.S), sel = pick.slot ?? 0;
+  return `<section class="ar-sec ar-bagx">
+    <div class="ar-rhead"><h3 class="ar-h">mochila de batalha</h3><span class="muted small">carteira: <b>${brl(G.S.money)}</b></span></div>
+    <p class="muted small">Toque num espaço e depois em <b>equipar</b> no item. O item só sai do estoque quando você usa na partida.</p>
+    ${slotsHTML(false)}
+    ${ICATS.map(([cat, ic, n, txt]) => `<div class="ar-icat"><h4><span>${ic}</span>${n}<small class="muted">${txt}</small></h4><div class="ar-shop">${Object.entries(ITEMS).filter(([k]) => ICAT[k] === cat).map(([k, I]) => `<article class="ar-item ar-item--${cat}">
+      <span class="ar-item__ic">${I.ic}</span><div><b>${esc(I.n)}</b><small class="muted">${esc(I.txt)}</small></div>
+      <span class="ar-item__own">estoque <b>${int(a.inv[k] || 0)}</b></span>
+      <div class="ar-item__buy"><button class="btn btn--gold btn--sm" data-ar="buy" data-id="${k}" data-n="1" ${G.S.money < I.price ? 'disabled' : ''}>${brl(I.price)}</button><button class="btn btn--glass btn--sm" data-ar="buy" data-id="${k}" data-n="5" ${G.S.money < I.price * 5 ? 'disabled' : ''}>5 por ${brl(I.price * 5)}</button>
+        <button class="btn btn--sm ${a.bag[sel] === k ? 'btn--glass' : 'btn--gold'}" data-ar="toslot" data-id="${k}" ${a.inv[k] ? '' : 'disabled'}>${a.bag[sel] === k ? `no ${'QWE'[sel]}` : `equipar no ${'QWE'[sel]}`}</button></div></article>`).join('')}</div></div>`).join('')}
+  </section>`;
 }
 document.addEventListener('change', e => { const s = e.target.closest?.('[data-ar-bag]'); if (!s) return; const a = ensure(G.S); a.bag[+s.dataset.arBag] = s.value || null; save(); render(); });
 function vehsHTML() {
@@ -1039,7 +1120,7 @@ function garageHTML() {
     const btn = own ? (veh ? `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="veh" data-id="${k}" ${on ? 'disabled' : ''}>${on ? '✓ em uso' : 'usar'}</button>`
       : `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="geq" data-slot="${tab}" data-id="${k}">${on ? '✓ equipado (tirar)' : 'equipar'}</button>`)
       : `<button class="btn btn--gold btn--sm" data-ar="gbuy" data-slot="${slot}" data-id="${k}" ${G.S.money < X.price ? 'disabled' : ''}>comprar ${brl(X.price)}</button>`;
-    return `<article class="ar-gi${on ? ' is-on' : ''}${own ? ' is-own' : ''}"><span class="ar-gi__pic"><img src="${pic}" alt="" loading="lazy"></span>
+    return `<article class="ar-gi${on ? ' is-on' : ''}${own ? ' is-own' : ''}"><span class="ar-gi__pic">${tab === 'poder' ? `<i class="ar-gi__fx" style="background-image:url(assets/fx/${X.fx.n}.webp)"></i>` : `<img src="${pic}" alt="" loading="lazy">`}</span>
       <b>${esc(X.label || X.n)}</b><small class="muted">${esc(sub)}</small>${own ? '' : '<span class="ar-gi__lock">🔒</span>'}${btn}</article>`;
   }).join('');
   const eqList = Object.entries(GEAR).map(([g, G0]) => { const it = G0.items[a.eq[g]]; return `<li><span>${G0.ic} ${esc(G0.label)}</span><b>${it ? esc(it.n) : '<span class="muted">nada</span>'}</b></li>`; }).join('');
@@ -1114,6 +1195,10 @@ document.addEventListener('click', e => {
   else if (a === 'quick-x') { quickStop(); }
   else if (a === 'rematch') rematch();
   else if (a === 'emo' && M?.room && !M.over) { emote(M.me, b.dataset.e); send({ k: 'emo', e: b.dataset.e }); }
+  else if (a === 'slot') { pick.slot = +id; render(); }
+  else if (a === 'unslot') { e.stopPropagation(); ensure(G.S).bag[+id] = null; save(); render(); }
+  else if (a === 'toslot') { const g = ensure(G.S), i = pick.slot ?? 0; g.bag[i] = id; if (i < SLOTS - 1 && !g.bag[i + 1]) pick.slot = i + 1; save(); render(); }
+  else if (a === 'rsort') { rankSort = id; rankRows = null; loadRank(true); render(); }
   else if (a === 'gtab') { pick.gtab = id; render(); }
   else if (a === 'gbuy') { const sl = b.dataset.slot, err = buyGear(G.S, sl, id); if (err) say(err, true); else { if (sl === 'veh') { pick.veh = id; ensure(G.S).veh = id; } else ensure(G.S).eq[sl] = id; save(); sfx.cash?.(); say(`${sl === 'veh' ? VEH[id].label : GEAR[sl].items[id].n}: comprado e equipado.`); G.render?.(); render(); lobby?.hi.send(hello()); } }
   else if (a === 'geq') { const sl = b.dataset.slot, e = ensure(G.S).eq; if (e[sl] === id) delete e[sl]; else e[sl] = id; save(); render(); lobby?.hi.send(hello()); }
@@ -1390,7 +1475,12 @@ function inbox(t) {
 // ---------- ranking da artilharia (supabase/artilharia.sql: art_rank) ----------
 // Pontos: vitória online 25, derrota online -10; contra bots: treino 1, várzea 2, arena 21 5, coliseu 10.
 export const PTS = { online: 25, onlineLoss: -10, treino: 1, varzea: 2, arena: 5, coliseu: 10 };
-let pushedOnce = false, rankRows = null, rankAt = 0, rankMine = null, rankBusy = false, rankMeId = null;
+// patentes pelos pontos (insígnia no ranking e no seu cartão)
+export const PATS = [[0, 'Recruta', '#94a3b8'], [10, 'Soldado', '#a3e635'], [30, 'Cabo', '#4ade80'], [60, 'Sargento', '#22d3ee'], [120, 'Subtenente', '#38bdf8'], [200, 'Tenente', '#818cf8'], [350, 'Capitão', '#c084fc'], [600, 'Major', '#f472b6'], [1000, 'Coronel', '#fb923c'], [1600, 'General', '#facc15'], [2500, 'Marechal', '#fde68a']];
+export const patOf = pts => { let i = 0; while (i + 1 < PATS.length && pts >= PATS[i + 1][0]) i++; return i; };
+const patTag = pts => { const i = patOf(pts), [, n, c] = PATS[i]; return `<span class="ar-pat" style="--pc:${c}" title="patente ${n}"><i>${'★'.repeat(Math.max(1, Math.ceil((i + 1) / 2)))}</i>${n}</span>`; };
+const RSORT = { pts: ['pts', '🏆 geral', 'pontos'], ow: ['ow', '⚔️ online', 'vitórias online'], earned: ['earned', '💰 prêmios', 'ganhou em prêmios'] };
+let pushedOnce = false, rankRows = null, rankAt = 0, rankMine = null, rankBusy = false, rankMeId = null, rankSort = 'pts', rankQ = '';
 async function pushRank() {
   try {
     const Auth = await import('./auth.js'), sb = Auth.sbClient(), me = Auth.account(); if (!sb || !me) return;
@@ -1404,28 +1494,42 @@ async function loadRank(force) {
   rankBusy = true;
   try {
     const Auth = await import('./auth.js'), sb = Auth.sbClient(); if (!sb) return;
-    const { data } = await sb.from('art_rank').select('user_id,name,look,veh,pts,w,l,ow,ol,earned').order('pts', { ascending: false }).order('ow', { ascending: false }).limit(100);
+    const col = RSORT[rankSort][0];
+    const { data } = await sb.from('art_rank').select('user_id,name,look,veh,pts,w,l,ow,ol,earned').order(col, { ascending: false }).order('pts', { ascending: false }).limit(100);
     rankRows = data || []; rankAt = Date.now();
     const me = Auth.account(), mine = me ? rankRows.findIndex(r => r.user_id === me.id) : -1; rankMeId = me?.id || null;
     if (me && mine < 0) {   // fora do top 100: conta quantos estão na frente
-      const pts = Math.round(ensure(G.S).pts || 0), { count } = await sb.from('art_rank').select('user_id', { count: 'exact', head: true }).gt('pts', pts);
+      const a = ensure(G.S), v = Math.round(col === 'pts' ? a.pts || 0 : col === 'ow' ? a.ow || 0 : a.earned || 0), { count } = await sb.from('art_rank').select('user_id', { count: 'exact', head: true }).gt(col, v);
       rankMine = count != null ? count + 1 : null;
     } else rankMine = me && mine >= 0 ? mine + 1 : null;
   } catch {} finally { rankBusy = false; if (pick.mode === 'rank' && !M && !room) render(); }
 }
+document.addEventListener('input', e => { if (e.target.id !== 'ar-rq') return; rankQ = e.target.value.trim().toLowerCase(); const ol = document.querySelector('.ar-rlist'); if (ol) for (const li of ol.children) li.hidden = !!rankQ && !li.dataset.n.includes(rankQ); });
 function rankHTML() {
   loadRank();
-  if (!rankRows) return '<p class="ar-empty">carregando o ranking…</p>';
-  const a = ensure(G.S), myId = rankMeId;
-  if (!rankRows.length) return '<p class="ar-empty">Ninguém pontuou ainda. Ganhe uma partida e seja o primeiro do ranking!</p>';
-  const winp = r => pct(r.w, r.l), top = rankRows.slice(0, 3), order = [1, 0, 2];
-  return `<div class="ar-rank">
+  const a = ensure(G.S), pts = Math.round(a.pts || 0), pi = patOf(pts), next = PATS[pi + 1], cur = PATS[pi];
+  const prog = next ? Math.round((pts - cur[0]) / (next[0] - cur[0]) * 100) : 100;
+  const me = `<div class="ar-mecard" style="--pc:${cur[2]}">
+    <span class="ar-mecard__pic"><img src="${vehPic(pick.veh, myLook())}" alt=""></span>
+    <div class="ar-mecard__info"><b>${esc(myName())}</b>${patTag(pts)}
+      <div class="ar-mecard__bar"><i style="width:${prog}%"></i></div>
+      <small>${next ? `${int(next[0] - pts)} pts para <b>${next[1]}</b>` : 'patente máxima'}</small></div>
+    <div class="ar-mecard__nums"><span><b>${rankMine ? `${int(rankMine)}º` : '—'}</b><small>posição</small></span><span><b>${int(pts)}</b><small>pontos</small></span><span><b>${int(a.ow || 0)}V ${int(a.ol || 0)}D</b><small>online</small></span><span><b>${pct(a.w, a.l)}%</b><small>vitórias</small></span></div></div>`;
+  const tabs = `<div class="ar-rtabs" role="tablist">${Object.entries(RSORT).map(([k, [, n]]) => `<button role="tab" aria-selected="${rankSort === k}" class="${rankSort === k ? 'is-on' : ''}" data-ar="rsort" data-id="${k}">${n}</button>`).join('')}
+    <input id="ar-rq" class="input" type="search" placeholder="procurar jogador" value="${esc(rankQ)}" aria-label="procurar jogador no ranking"></div>`;
+  if (!rankRows) return `<div class="ar-rank">${me}${tabs}<p class="ar-empty">carregando o ranking…</p></div>`;
+  if (!rankRows.length) return `<div class="ar-rank">${me}${tabs}<p class="ar-empty">Ninguém pontuou ainda. Ganhe uma partida e seja o primeiro do ranking!</p></div>`;
+  const myId = rankMeId, winp = r => pct(r.w, r.l), top = rankRows.slice(0, 3), order = [1, 0, 2], [, , unit] = RSORT[rankSort];
+  const val = r => (rankSort === 'earned' ? brl(r.earned) : rankSort === 'ow' ? `${int(r.ow)}V` : `${int(r.pts)} pts`);
+  return `<div class="ar-rank">${me}${tabs}
     <div class="ar-pod">${order.map(i => top[i] ? `<div class="ar-pod__p ar-pod__p--${i + 1}" style="--c:${VEH[top[i].veh]?.col || '#64748b'}">
       <span class="ar-pod__medal">${['🥇', '🥈', '🥉'][i]}</span><span class="ar-pod__pic"><img src="${vehPic(VEH[top[i].veh] ? top[i].veh : 'trator', top[i].look)}" alt=""></span>
-      <b>${esc(top[i].name)}</b><span class="ar-pod__pts">${int(top[i].pts)} pts</span><small>${int(top[i].ow)}V ${int(top[i].ol)}D online · ${winp(top[i])}%</small><i class="ar-pod__base">${i + 1}</i></div>` : '<div></div>').join('')}</div>
-    <div class="ar-me-rank">sua posição: <b>${rankMine ? `${int(rankMine)}º` : '—'}</b> · <b>${int(a.pts || 0)} pts</b> · online ${int(a.ow || 0)}V ${int(a.ol || 0)}D · contra bots ${int(Math.max(0, a.w - (a.ow || 0)))}V</div>
-    <ol class="ar-rlist">${rankRows.map((r, i) => `<li class="${r.user_id === myId ? 'is-me' : ''}"><span class="ar-rlist__pos">${i + 1}</span><span class="ar-pl__pic"><img src="${vehPic(VEH[r.veh] ? r.veh : 'trator', r.look)}" alt=""></span>
-      <span class="ar-rlist__name"><b>${esc(r.name)}</b><small>${esc(VEH[r.veh]?.label || '')} · ${int(r.w)}V ${int(r.l)}D (${winp(r)}%)</small></span>
-      <span class="ar-rlist__on"><small>online</small>${int(r.ow)}V ${int(r.ol)}D</span><span class="ar-rlist__pts">${int(r.pts)}<small>pts</small></span></li>`).join('')}</ol>
-    <p class="muted small">Pontos: vitória online +${PTS.online}, derrota online ${PTS.onlineLoss}; contra bots: treino +${PTS.treino}, várzea +${PTS.varzea}, arena 21 +${PTS.arena}, coliseu +${PTS.coliseu}. Só jogadores de verdade. Atualiza a cada partida.</p></div>`;
+      <b>${esc(top[i].name)}</b>${patTag(top[i].pts)}<span class="ar-pod__pts">${val(top[i])}</span><small>${int(top[i].ow)}V ${int(top[i].ol)}D online · ${winp(top[i])}%</small><i class="ar-pod__base">${i + 1}</i></div>` : '<div></div>').join('')}</div>
+    <ol class="ar-rlist">${rankRows.map((r, i) => `<li class="${r.user_id === myId ? 'is-me' : ''}" data-n="${esc(String(r.name || '').toLowerCase())}" ${rankQ && !String(r.name || '').toLowerCase().includes(rankQ) ? 'hidden' : ''}><span class="ar-rlist__pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="ar-pl__pic"><img src="${vehPic(VEH[r.veh] ? r.veh : 'trator', r.look)}" alt="" loading="lazy"></span>
+      <span class="ar-rlist__name"><b>${esc(r.name)}</b><span>${patTag(r.pts)} <small>${esc(VEH[r.veh]?.label || '')}</small></span></span>
+      <span class="ar-rlist__wr"><small>${int(r.w)}V ${int(r.l)}D</small><i class="ar-wr"><u style="width:${winp(r)}%"></u></i><small>${winp(r)}% de vitórias</small></span>
+      <span class="ar-rlist__on"><small>online</small>${int(r.ow)}V ${int(r.ol)}D</span><span class="ar-rlist__pts">${rankSort === 'earned' ? brl(r.earned) : rankSort === 'ow' ? int(r.ow) : int(r.pts)}<small>${unit}</small></span></li>`).join('')}</ol>
+    <details class="ar-rhelp"><summary>como funcionam os pontos e as patentes</summary>
+      <p class="muted small">Vitória online +${PTS.online}, derrota online ${PTS.onlineLoss}; contra bots: treino +${PTS.treino}, várzea +${PTS.varzea}, arena 21 +${PTS.arena}, coliseu +${PTS.coliseu}. Só jogadores de verdade; atualiza a cada partida.</p>
+      <div class="ar-pats">${PATS.map(([p0, n, c], i) => `<span class="ar-pat" style="--pc:${c}"><i>${'★'.repeat(Math.max(1, Math.ceil((i + 1) / 2)))}</i>${n} <small>${int(p0)}+</small></span>`).join('')}</div></details></div>`;
 }
