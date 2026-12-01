@@ -83,15 +83,15 @@ export const GEAR = {
     lava: { n: 'Lava', price: 2e6, col: '#b91c1c' }, esmeralda: { n: 'Esmeralda', price: 2e6, col: '#059669' }, real: { n: 'Roxo real', price: 2.5e6, col: '#6d28d9' },
     cromado: { n: 'Cromado', price: 4e6, col: '#cbd5e1' }, galaxia: { n: 'Galáxia', price: 6e6, col: '#312e81' }, arcoiris: { n: 'Arco-íris animado', price: 10e6, col: '#ef4444', anim: true } } },
   aura:     { label: 'auras', ic: '🔥', items: {   // efeito em volta do veículo na partida (tira do ParticleFX em loop)
-    anel: { n: 'Anel de fogo', price: 3e6, txt: 'chamas girando em volta do veículo', fx: { n: 'fireShieldBuff', ay: 0.56, s: 150 } },
-    dourada: { n: 'Aura dourada', price: 6e6, txt: 'energia dourada subindo como chama', fx: { n: 'animeGoldenAura', ay: 0.74, s: 170 } },
-    azul: { n: 'Aura espiritual azul', price: 6e6, txt: 'chamas azuis de energia', fx: { n: 'animeBlueSpiritAura', ay: 0.74, s: 170 } },
-    furia: { n: 'Aura de fúria', price: 8e6, txt: 'fogo vermelho com raios', fx: { n: 'animeRedRageAura', ay: 0.74, s: 170 } },
-    infernal: { n: 'Fogueira infernal', price: 12e6, txt: 'o chão em chamas por onde passa', fx: { n: 'darkPactAura', ay: 0.7, s: 170 } },
-    sombria: { n: 'Chama sombria', price: 9e6, txt: 'fogo roxo e fumaça negra subindo', fx: { n: 'umbralFlame', ay: 0.74, s: 160 } },
-    divina: { n: 'Tempestade divina', price: 18e6, txt: 'anéis de ouro girando em volta', fx: { n: 'divineStorm', ay: 0.72, s: 180 } },
-    sagrado: { n: 'Fogo sagrado', price: 22e6, txt: 'labareda dourada com círculo de luz', fx: { n: 'holyFire', ay: 0.82, s: 170 } },
-    pilar: { n: 'Pilar de poder', price: 15e6, txt: 'coluna de luz verde e branca', fx: { n: 'animePowerUpPillar', ay: 0.82, s: 170, f0: 1, f1: 6 } } } },
+    anel: { n: 'Anel de fogo', price: 3e6, c: '249,115,22', txt: 'chamas girando em volta do veículo', fx: { n: 'fireShieldBuff', ay: 0.56, s: 150 } },
+    dourada: { n: 'Aura dourada', price: 6e6, c: '250,204,21', txt: 'energia dourada subindo como chama', fx: { n: 'animeGoldenAura', ay: 0.74, s: 170 } },
+    azul: { n: 'Aura espiritual azul', price: 6e6, c: '96,165,250', txt: 'chamas azuis de energia', fx: { n: 'animeBlueSpiritAura', ay: 0.74, s: 170 } },
+    furia: { n: 'Aura de fúria', price: 8e6, c: '239,68,68', txt: 'fogo vermelho com raios', fx: { n: 'animeRedRageAura', ay: 0.74, s: 170 } },
+    infernal: { n: 'Fogueira infernal', price: 12e6, c: '234,88,12', txt: 'o chão em chamas por onde passa', fx: { n: 'darkPactAura', ay: 0.7, s: 170 } },
+    sombria: { n: 'Chama sombria', price: 9e6, c: '168,85,247', txt: 'fogo roxo e fumaça negra subindo', fx: { n: 'umbralFlame', ay: 0.74, s: 160 } },
+    divina: { n: 'Tempestade divina', price: 18e6, c: '253,224,71', txt: 'anéis de ouro girando em volta', fx: { n: 'divineStorm', ay: 0.72, s: 180 } },
+    sagrado: { n: 'Fogo sagrado', price: 22e6, c: '254,240,138', txt: 'labareda dourada com círculo de luz', fx: { n: 'holyFire', ay: 0.82, s: 170 } },
+    pilar: { n: 'Pilar de poder', price: 15e6, c: '134,239,172', txt: 'coluna de luz verde e branca', fx: { n: 'animePowerUpPillar', ay: 0.82, s: 170, f0: 1, f1: 6 } } } },
   bandeira: { label: 'bandeira', ic: '🚩', items: {
     br: { n: 'Brasil', price: 200e3, f: ['#16a34a', '#facc15', '#1d4ed8'] }, t21: { n: '21 World', price: 300e3, f: ['#111827', '#fbbf24', '#fbbf24'] },
     pirata: { n: 'Pirata', price: 500e3, f: ['#0a0a0a', '#0a0a0a', '#f5f5f5'] }, chamas: { n: 'Chamas', price: 800e3, f: ['#dc2626', '#f97316', '#fde047'] } } },
@@ -907,6 +907,14 @@ export function vehPic(veh, look) {
     const c = document.createElement('canvas'); c.width = 260; c.height = 220; const x = c.getContext('2d'), k = VEH[veh].mount ? 1.18 : 1.75;
     x.translate(VEH[veh].mount ? 128 : 124, 212); x.scale(k, k);
     x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(0, 0, 30, 3.5, 0, 0, 7); x.fill();
+    const U = EQ(look, 'aura');
+    if (U) {   // aura embaixo do personagem: luz no chão e a chama (quadro do meio da tira)
+      const c = U.c || '253,224,71', g = x.createRadialGradient(0, 0, 2, 0, 0, 44);
+      x.save(); x.globalCompositeOperation = 'lighter'; g.addColorStop(0, `rgba(${c},.75)`); g.addColorStop(1, `rgba(${c},0)`);
+      x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 44, 10, 0, 0, 7); x.fill(); x.strokeStyle = `rgba(${c},.7)`; x.lineWidth = 1.5; x.beginPath(); x.ellipse(0, 0, 36, 8, 0, 0, 7); x.stroke(); x.restore();
+      const f0 = U.fx.f0 || 0, f = f0 + (((U.fx.f1 ?? 7) - f0) >> 1);
+      if (!sprite(x, U.fx.n, f, 0, 4, Math.min(118, U.fx.s * 0.7), U.fx.ay, 0.9)) fxImg(U.fx.n)?.addEventListener?.('load', () => { pics.set(veh + JSON.stringify(look || {}), make()); render(); }, { once: true });
+    }
     const [gx, gy] = GUN[veh] || [4, -24], R = EQ(look, 'rastro');
     if (R) { x.save(); x.lineWidth = 3; x.lineCap = 'round'; x.setLineDash([2, 5]); x.strokeStyle = trailCol(x, R, gx, 44); x.beginPath(); x.moveTo(gx + 26, gy - 16); x.quadraticCurveTo(38, gy - 40, 44, gy - 30); x.stroke(); x.restore(); }
     x.save(); x.translate(gx, gy); x.rotate(-0.6); x.fillStyle = '#1f2937'; x.fillRect(0, -2.5, 26, 5); x.fillStyle = '#9ca3af'; x.fillRect(22, -3.5, 6, 7); x.restore();
@@ -916,7 +924,22 @@ export function vehPic(veh, look) {
   if (img && !img.complete) img.onload = () => { pics.set(k, make()); paintOnline(); paintRoom(); };
   return url;
 }
+// aura: embaixo do veículo (atrás dele), em coordenadas do mundo: brilho no chão, a chama em loop e faíscas subindo na cor da aura
+function drawAura(t) {
+  const U = EQ(t.look, 'aura'); if (!U) return;
+  const big = VEH[t.veh].mount ? 1.25 : 1, c = U.c || '253,224,71', pulse = 0.5 + 0.5 * Math.sin(tSea * 4);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(t.x, t.y + 2, 4, t.x, t.y + 2, 46 * big);
+  g.addColorStop(0, `rgba(${c},${0.55 + 0.2 * pulse})`); g.addColorStop(1, `rgba(${c},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(t.x, t.y + 2, 46 * big, 11 * big, 0, 0, 7); ctx.fill();   // poça de luz no chão
+  ctx.strokeStyle = `rgba(${c},${0.35 + 0.35 * pulse})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(t.x, t.y + 2, (34 + pulse * 8) * big, (7 + pulse * 2) * big, 0, 0, 7); ctx.stroke();   // anel que pulsa
+  ctx.restore();
+  const f0 = U.fx.f0 || 0, n = (U.fx.f1 ?? 7) - f0 + 1;
+  sprite(ctx, U.fx.n, f0 + Math.floor(tSea * 14) % n, t.x, t.y + 6, U.fx.s * big, U.fx.ay, 0.85);
+  if (M.parts.length < 420 && Math.random() < 0.5) M.parts.push({ x: t.x + rnd(-26, 26) * big, y: t.y - rnd(0, 8), vx: rnd(-0.2, 0.2), vy: rnd(-1.6, -0.6), life: rnd(0.5, 1), glow: true, c, s: rnd(1.5, 3), g: -0.02 });
+}
 function drawVeh(t) {
+  drawAura(t);
   ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.tilt);
   if (t.flash > 0) ctx.filter = 'brightness(2)';
   ctx.scale(t.dir, 1);
@@ -924,7 +947,6 @@ function drawVeh(t) {
   const [gx, gy] = GUN[t.veh] || [4, -24];
   ctx.save(); ctx.translate(gx, gy); ctx.rotate(-t.ang * Math.PI / 180 - t.tilt * t.dir);   // canhão no ângulo do mundo, como sai o tiro
   ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -3, 27, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(23, -4, 6, 8); ctx.restore();
-  { const U = EQ(t.look, 'aura'); if (U) { const f0 = U.fx.f0 || 0, n = (U.fx.f1 ?? 7) - f0 + 1; sprite(ctx, U.fx.n, f0 + Math.floor(tSea * 14) % n, t.x, t.y + 6, U.fx.s * (VEH[t.veh].mount ? 1.25 : 1), U.fx.ay, 0.85); } }
   { const A = EQ(t.look, 'asas'); if (A?.fx && M.parts.length < 420 && Math.random() < (A.fx.big ? 0.9 : 0.45)) {
     const [sx, sy] = seatOf(t.veh), wx = t.x + t.dir * (sx - 5 + rnd(-38, -6)), wy = t.y + sy - 14 + rnd(-34, -2), F = A.fx;
     M.parts.push({ x: wx, y: wy, vx: rnd(-0.4, 0.4) - t.dir * 0.3, vy: F.k === 'ember' ? rnd(-1.4, -0.4) : rnd(-0.5, 0.3), life: rnd(0.4, F.k === 'mist' ? 1.1 : 0.8), glow: F.k !== 'mist', fxmist: F.k === 'mist', c: F.c, s: F.k === 'mist' ? rnd(5, 9) : rnd(1.5, F.big ? 4 : 3), g: F.k === 'ember' ? -0.05 : 0 }); } }
@@ -1462,36 +1484,52 @@ function vehsHTML() {
     <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)} <small>${S.kind === 'triple' ? `3×${S.dmg}` : S.kind === 'five' ? `5×${S.dmg}` : S.dmg}</small></em>`).join('')}</span></button>`).join('')}
     <button class="ar-veh ar-veh--more" data-ar="mode" data-id="garagem"><span class="ar-veh__more">🧰</span><b>garagem</b><small class="muted">mais veículos, dinossauros, asas e poderes</small></button></div>`;
 }
-// ---------- garagem: inventário com prévia grande ----------
-const GTABS = [['veiculos', '🚜', 'veículos'], ['dinos', '🦖', 'montarias'], ['asas', '🪽', 'asas'], ['poder', '✨', 'poderes'], ['aura', '🔥', 'auras'], ['pintura', '🎨', 'pintura'], ['bandeira', '🚩', 'bandeira'], ['rastro', '☄️', 'rastro']];
+// ---------- garagem (mochila de batalha): categorias > abas, seus itens primeiro, depois à venda ----------
+const GCATS = [
+  ['montar', '🚜', 'veículos', 'o que você pilota', [['veiculos', '🚜', 'veículos'], ['dinos', '🦖', 'montarias']]],
+  ['efeitos', '🔥', 'efeitos', 'em volta e embaixo do personagem', [['aura', '🔥', 'auras'], ['asas', '🪽', 'asas'], ['rastro', '☄️', 'rastro do tiro']]],
+  ['poderes', '✨', 'poderes', 'a explosão do seu tiro', [['poder', '✨', 'poderes']]],
+  ['visual', '🎨', 'visual', 'cor e bandeira', [['pintura', '🎨', 'pintura'], ['bandeira', '🚩', 'bandeira']]],
+];
+const GTABS = GCATS.flatMap(c => c[4]);
+const catOf = tab => GCATS.find(c => c[4].some(([k]) => k === tab)) || GCATS[0];
+const TABTXT = { asas: 'nas costas do piloto, batendo', pintura: 'cor do veículo ou do dinossauro', bandeira: 'mastro atrás do veículo', rastro: 'cor do caminho do tiro' };
+function garList(tab) { const veh = tab === 'veiculos' || tab === 'dinos'; return veh ? Object.entries(VEH).filter(([, X]) => !!X.mount === (tab === 'dinos')) : Object.entries(GEAR[tab].items); }
+function garOwn(a, tab, k) { return tab === 'veiculos' || tab === 'dinos' ? owns(a, k) : !!a.gear[tab]?.[k]; }
+function garCard(a, tab, k, X, look) {
+  const veh = tab === 'veiculos' || tab === 'dinos', slot = veh ? 'veh' : tab, own = garOwn(a, tab, k), on = veh ? pick.veh === k : a.eq[tab] === k;
+  // poder mostra a explosão animada; o resto mostra o seu veículo com o item (aura aparece embaixo do personagem)
+  const pic = tab === 'poder' ? `<i class="ar-gi__fx" style="background-image:url(assets/fx/${X.fx.n}.webp)"></i>`
+    : `<img src="${veh ? vehPic(k, look) : vehPic(pick.veh, { ...look, ar: { ...look.ar, [tab]: k } })}" alt="" loading="lazy">`;
+  const sub = veh ? `${int(X.hp)} de vida · ${X.txt}` : X.txt || TABTXT[tab] || '';
+  const btn = own ? (veh ? `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="veh" data-id="${k}" ${on ? 'disabled' : ''}>${on ? '✓ em uso' : 'usar'}</button>`
+    : `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="geq" data-slot="${tab}" data-id="${k}">${on ? '✓ equipado · tirar' : 'equipar'}</button>`)
+    : `<button class="btn btn--gold btn--sm" data-ar="gbuy" data-slot="${slot}" data-id="${k}" ${G.S.money < X.price ? 'disabled' : ''}>comprar ${brl(X.price)}</button>`;
+  return `<article class="ar-gi${on ? ' is-on' : ''}${own ? ' is-own' : ''}"${X.c ? ` style="--gc:${X.c}"` : ''}>${on ? '<span class="ar-gi__on">em uso</span>' : own ? '' : '<span class="ar-gi__lock">🔒</span>'}
+    <span class="ar-gi__pic${tab === 'aura' ? ' is-aura' : ''}">${pic}</span><b>${esc(X.label || X.n)}</b><small class="muted">${esc(sub)}</small>${btn}</article>`;
+}
 function garageHTML() {
-  const a = ensure(G.S), tab = pick.gtab || 'veiculos', V = VEH[pick.veh], look = myLook();
-  const veh = tab === 'veiculos' || tab === 'dinos', slot = veh ? 'veh' : tab;
-  const list = veh ? Object.entries(VEH).filter(([, X]) => !!X.mount === (tab === 'dinos')) : Object.entries(GEAR[tab].items);
-  const cards = list.map(([k, X]) => {
-    const own = veh ? owns(a, k) : !!a.gear[tab]?.[k], on = veh ? pick.veh === k : a.eq[tab] === k;
-    const pic = veh ? vehPic(k, look) : vehPic(pick.veh, { ...look, ar: { ...look.ar, [tab]: k } });
-    const sub = veh ? `${int(X.hp)} de vida · ${X.txt}` : X.txt || (tab === 'asas' ? 'nas costas do piloto, batendo' : tab === 'pintura' ? 'cor do veículo ou do dinossauro' : tab === 'bandeira' ? 'mastro atrás do veículo' : 'cor do caminho do tiro');
-    const btn = own ? (veh ? `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="veh" data-id="${k}" ${on ? 'disabled' : ''}>${on ? '✓ em uso' : 'usar'}</button>`
-      : `<button class="btn btn--sm ${on ? 'btn--glass' : 'btn--gold'}" data-ar="geq" data-slot="${tab}" data-id="${k}">${on ? '✓ equipado (tirar)' : 'equipar'}</button>`)
-      : `<button class="btn btn--gold btn--sm" data-ar="gbuy" data-slot="${slot}" data-id="${k}" ${G.S.money < X.price ? 'disabled' : ''}>comprar ${brl(X.price)}</button>`;
-    return `<article class="ar-gi${on ? ' is-on' : ''}${own ? ' is-own' : ''}"><span class="ar-gi__pic">${tab === 'poder' || tab === 'aura' ? `<i class="ar-gi__fx" style="background-image:url(assets/fx/${X.fx.n}.webp)"></i>` : `<img src="${pic}" alt="" loading="lazy">`}</span>
-      <b>${esc(X.label || X.n)}</b><small class="muted">${esc(sub)}</small>${own ? '' : '<span class="ar-gi__lock">🔒</span>'}${btn}</article>`;
-  }).join('');
-  const eqList = Object.entries(GEAR).map(([g, G0]) => { const it = G0.items[a.eq[g]]; return `<li><span>${G0.ic} ${esc(G0.label)}</span><b>${it ? esc(it.n) : '<span class="muted">nada</span>'}</b></li>`; }).join('');
+  const a = ensure(G.S), tab = GTABS.some(([k]) => k === pick.gtab) ? pick.gtab : 'veiculos', cat = catOf(tab), V = VEH[pick.veh], look = myLook();
+  const list = garList(tab), mine = list.filter(([k]) => garOwn(a, tab, k)), shop = list.filter(([k]) => !garOwn(a, tab, k)).sort(([, x], [, y]) => (x.price || 0) - (y.price || 0));
+  const count = t => { const l = garList(t); return `${l.filter(([k]) => garOwn(a, t, k)).length}/${l.length}`; };
+  // o que está equipado, por categoria, com botão de tirar
+  const eqBox = GCATS.filter(c => c[0] !== 'montar').map(([, ic, n, , tabs]) => `<div class="ar-gar__eqc"><h4>${ic} ${n}</h4>${tabs.map(([t, , tn]) => { const it = GEAR[t].items[a.eq[t]];
+    return `<div class="ar-gar__eqi"><span class="muted">${tn}</span>${it ? `<b>${esc(it.n)}</b><button class="ar-x" data-ar="geq" data-slot="${t}" data-id="${a.eq[t]}" title="tirar" aria-label="tirar ${esc(it.n)}">✕</button>` : `<button class="ar-link" data-ar="gtab" data-id="${t}">escolher</button>`}</div>`; }).join('')}</div>`).join('');
   return `<section class="ar-gar">
     <div class="ar-gar__stage" style="--c:${EQ(look, 'pintura')?.col || V.col}">
       <div class="ar-gar__show"><img src="${vehPic(pick.veh, look)}" alt="${esc(V.label)} com ${esc(myName())}"></div>
       <h3>${esc(V.label)} <small class="muted">${V.mount ? 'montaria' : 'veículo'}</small></h3>
       <span class="ar-bars">${bars(V).map(([n, v]) => `<span><em>${n}</em><i><u style="width:${Math.round(Math.min(1, v) * 100)}%"></u></i></span>`).join('')}</span>
-      <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)}</em>`).join('')}</span>
-      <ul class="ar-gar__eq">${eqList}</ul>
-      <p class="muted small">Asas, poderes, pintura, bandeira e rastro são visuais: o adversário vê tudo, mas não mudam dano nem vida. Cada veículo ou montaria muda a cor e o tamanho do efeito do poder, e cada asa soma uma segunda explosão: centenas de combinações.</p>
+      <div class="ar-gar__eq">${eqBox}</div>
+      <p class="muted small">Auras, asas, poderes, pintura, bandeira e rastro são só visuais: o adversário vê tudo, mas não mudam dano nem vida.</p>
     </div>
     <div class="ar-gar__inv">
-      <div class="ar-gar__tabs" role="tablist">${GTABS.map(([k, ic, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'is-on' : ''}" data-ar="gtab" data-id="${k}">${ic} ${n}</button>`).join('')}</div>
+      <div class="ar-gar__cats" role="tablist">${GCATS.map(([id, ic, n, d, tabs]) => `<button role="tab" aria-selected="${cat[0] === id}" class="${cat[0] === id ? 'is-on' : ''}" data-ar="gtab" data-id="${tabs[0][0]}"><span>${ic}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+      ${cat[4].length > 1 ? `<div class="ar-gar__tabs" role="tablist">${cat[4].map(([k, ic, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'is-on' : ''}" data-ar="gtab" data-id="${k}">${ic} ${n} <small>${count(k)}</small></button>`).join('')}</div>` : ''}
       <p class="muted small">carteira: <b>${brl(G.S.money)}</b></p>
-      <div class="ar-gar__grid">${cards}</div>
+      <h4 class="ar-gar__h">seus itens <small class="muted">${mine.length}</small></h4>
+      ${mine.length ? `<div class="ar-gar__grid">${mine.map(([k, X]) => garCard(a, tab, k, X, look)).join('')}</div>` : '<p class="ar-empty">Você ainda não tem nada aqui. Veja abaixo o que está à venda.</p>'}
+      ${shop.length ? `<h4 class="ar-gar__h">à venda <small class="muted">${shop.length} · do mais barato ao mais caro</small></h4><div class="ar-gar__grid">${shop.map(([k, X]) => garCard(a, tab, k, X, look)).join('')}</div>` : ''}
     </div></section>`;
 }
 function fsToggle() {
