@@ -88,6 +88,9 @@ export const GEAR = {
     azul: { n: 'Aura espiritual azul', price: 6e6, txt: 'chamas azuis de energia', fx: { n: 'animeBlueSpiritAura', ay: 0.74, s: 170 } },
     furia: { n: 'Aura de fúria', price: 8e6, txt: 'fogo vermelho com raios', fx: { n: 'animeRedRageAura', ay: 0.74, s: 170 } },
     infernal: { n: 'Fogueira infernal', price: 12e6, txt: 'o chão em chamas por onde passa', fx: { n: 'darkPactAura', ay: 0.7, s: 170 } },
+    sombria: { n: 'Chama sombria', price: 9e6, txt: 'fogo roxo e fumaça negra subindo', fx: { n: 'umbralFlame', ay: 0.74, s: 160 } },
+    divina: { n: 'Tempestade divina', price: 18e6, txt: 'anéis de ouro girando em volta', fx: { n: 'divineStorm', ay: 0.72, s: 180 } },
+    sagrado: { n: 'Fogo sagrado', price: 22e6, txt: 'labareda dourada com círculo de luz', fx: { n: 'holyFire', ay: 0.82, s: 170 } },
     pilar: { n: 'Pilar de poder', price: 15e6, txt: 'coluna de luz verde e branca', fx: { n: 'animePowerUpPillar', ay: 0.82, s: 170, f0: 1, f1: 6 } } } },
   bandeira: { label: 'bandeira', ic: '🚩', items: {
     br: { n: 'Brasil', price: 200e3, f: ['#16a34a', '#facc15', '#1d4ed8'] }, t21: { n: '21 World', price: 300e3, f: ['#111827', '#fbbf24', '#fbbf24'] },
@@ -109,6 +112,14 @@ export const GEAR = {
     dragao: { snd: 'ice', n: 'Dragão de água', price: 6e6, c: '103,232,249', hue: 0, txt: 'um dragão de água mergulha no alvo', fx: { n: 'animeWaterDragon', f0: 1, f1: 6, ay: 0.76, s: 4.2, d: 0.85 } },
     vazio: { snd: 'void', n: 'Colapso do vazio', price: 7e6, c: '192,132,252', hue: 80, txt: 'o espaço implode num globo roxo', fx: { n: 'voidCollapse', f0: 1, f1: 7, ay: 0.5, s: 3.8, d: 0.95 } },
     ultimate: { snd: 'boomBig', n: 'Meteoro supremo', price: 12e6, c: '249,115,22', hue: 190, txt: 'o golpe final: meteoro gigante em chamas', fx: { n: 'animeMeteorUltimate', f0: 1, f1: 6, ay: 0.74, s: 4.8, d: 0.95 } },
+    granada: { snd: 'boom', n: 'Granada', price: 600e3, c: '251,191,36', hue: 200, txt: 'estouro seco com fumaça', fx: { n: 'fragGrenade', f0: 0, f1: 5, ay: 0.5, s: 3.2, d: 0.7 } },
+    cortes: { snd: 'zap', n: 'Mil cortes', price: 4.5e6, c: '224,242,254', hue: 0, txt: 'lâminas de luz retalham o alvo', fx: { n: 'thousandCuts', f0: 2, f1: 7, ay: 0.5, s: 3.8, d: 0.8 } },
+    sagrada: { snd: 'power', n: 'Nova sagrada', price: 5e6, c: '253,224,71', hue: 230, txt: 'anel de luz dourada se abre no chão', fx: { n: 'holyNova', f0: 0, f1: 6, ay: 0.55, s: 4, d: 0.8 } },
+    plasma: { snd: 'boomBig', n: 'Explosão de plasma', price: 5.5e6, c: '125,211,252', hue: 0, txt: 'bolha de plasma que estoura em tentáculos', fx: { n: 'plasmaExplosion', f0: 0, f1: 6, ay: 0.5, s: 4, d: 0.8 } },
+    detonacao: { snd: 'zap', n: 'Detonação elétrica', price: 6.5e6, c: '165,180,252', hue: 20, txt: 'clarão e raios para todo lado', fx: { n: 'plasmaDetonation', f0: 0, f1: 5, ay: 0.5, s: 4.2, d: 0.8 } },
+    almas: { snd: 'void', n: 'Colheita de almas', price: 9e6, c: '129,140,248', hue: 30, txt: 'cúpula de almas azuis prende o alvo', fx: { n: 'soulHarvest', f0: 0, f1: 7, ay: 0.62, s: 4, d: 1.3, loop: 2 } },
+    ritual: { snd: 'void', n: 'Ritual carmesim', price: 11e6, c: '239,68,68', hue: 160, txt: 'círculo de sangue pulsando no chão', fx: { n: 'crimsonRitual', f0: 0, f1: 7, ay: 0.7, s: 4, d: 1.3, loop: 2 } },
+    espiritual: { snd: 'boomBig', n: 'Chama do espírito', price: 14e6, c: '232,121,249', hue: 100, txt: 'labareda rosa de energia sobe do chão', fx: { n: 'animeAuraFlare', f0: 1, f1: 6, ay: 0.8, s: 4.4, d: 0.9 } },
     buraco: { snd: 'void', n: 'Vórtice de buraco negro', price: 10e6, c: '147,51,234', hue: 85, txt: 'abre um buraco negro girando no alvo', fx: { n: 'blackHoleVortex', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 1.3, loop: 2 } } } },
   rastro:   { label: 'rastro do tiro', ic: '☄️', items: {
     fogo: { n: 'Rastro de fogo', price: 400e3, c: '249,115,22' }, gelo: { n: 'Rastro de gelo', price: 400e3, c: '125,211,252' },
@@ -137,6 +148,11 @@ const MAPS = {
   canion:   { label: 'Cânion vermelho', sky: ['#7c2d12', '#fb923c', '#fed7aa'], hill: '#9a3412', grass: [217, 92, 40], dirt: [160, 60, 25], rock: [120, 45, 22], sea: ['#451a03', '#1c0a00'], shape: 'canyon', deco: 'mesa', sun: '#ffedd5', amb: 'sand' },
   tempestade: { label: 'Tempestade elétrica', sky: ['#020617', '#1e1b4b', '#4c1d95'], hill: '#1e1b4b', grass: [52, 211, 153], dirt: [55, 48, 80], rock: [30, 27, 50], sea: ['#312e81', '#0b1336'], shape: 'serra', deco: 'storm', amb: 'rain', vort: 2 },
   outono:   { label: 'Floresta de outono', sky: ['#1e3a8a', '#f59e0b', '#fde68a'], hill: '#7c2d12', grass: [217, 119, 6], dirt: [120, 53, 15], rock: [87, 45, 20], sea: ['#0e7490', '#164e63'], shape: 'ponte', deco: 'autumn', sun: '#fef3c7', amb: 'leaves' },
+  cemiterio: { label: 'Cemitério à meia-noite', sky: ['#020617', '#1e1b4b', '#312e81'], hill: '#0f172a', grass: [63, 98, 18], dirt: [55, 45, 40], rock: [35, 30, 30], sea: ['#1e1b4b', '#020617'], shape: 'degraus', deco: 'graveyard', amb: 'bats' },
+  neon:     { label: 'Cidade neon', sky: ['#0f0326', '#3b0764', '#be185d'], hill: '#1e0533', grass: [34, 211, 238], dirt: [49, 46, 80], rock: [30, 27, 60], sea: ['#7e22ce', '#1e0b3a'], shape: 'ponte', deco: 'neon', amb: 'rain' },
+  lua:      { label: 'Base lunar', sky: ['#000000', '#020617', '#0f172a'], hill: '#334155', grass: [203, 213, 225], dirt: [148, 163, 184], rock: [100, 116, 139], sea: ['#0f172a', '#000000'], shape: 'ilhas', deco: 'moon', amb: 'sparkle' },
+  cristais: { label: 'Caverna de cristais', sky: ['#1e1b4b', '#4c1d95', '#7c3aed'], hill: '#2e1065', grass: [192, 132, 252], dirt: [76, 29, 149], rock: [46, 16, 101], sea: ['#7c3aed', '#2e1065'], shape: 'canyon', deco: 'crystal', amb: 'sparkle', vort: 1 },
+  cachoeira: { label: 'Cachoeira na selva', sky: ['#064e3b', '#10b981', '#d1fae5'], hill: '#065f46', grass: [34, 197, 94], dirt: [101, 67, 33], rock: [68, 64, 60], sea: ['#0ea5e9', '#075985'], shape: 'serra', deco: 'jungle', sun: '#fef9c3', amb: 'mist' },
   pomar:    { label: 'Pomar das laranjeiras', sky: ['#0e7490', '#67e8f9', '#fefce8'], hill: '#3f6212', grass: [101, 196, 60], dirt: [146, 90, 48], rock: [120, 98, 80], sea: ['#14b8a6', '#115e59'], shape: 'ilhas', deco: 'orchard', sun: '#fde047' },
 };
 // itens de batalha: comprados na loja do lobby, 3 na mochila, 1 por turno; gasta 1 da mochila quando usa
@@ -193,7 +209,9 @@ export function finish(s, k, won) {
   const A = ARENAS[k], a = ensure(s); let v = 0;
   if (won) { a.w++; a.streak++; if (A.entry) v = Math.floor(A.entry * A.pay); else if (!A.free && (A.online ? (a.onl || 0) < FREE_WINS : a.free < FREE_WINS)) { v = A.prize; if (A.online) a.onl = (a.onl || 0) + 1; else a.free++; } }
   else { a.l++; a.streak = 0; }
+  const pat0 = patOf(a.pts || 0);
   if (!A.free && !A.bet) a.pts = Math.max(0, (a.pts || 0) + (won ? (A.rank ? PTS.rank : A.online ? PTS.online : PTS[k] || 0) : A.rank ? PTS.rankLoss : A.online ? PTS.onlineLoss : 0));
+  { const pat1 = patOf(a.pts || 0); if (pat1 > pat0) a.promo = pat1; }
   if (won && !a.fw && k !== 'treino' && !A.free) { a.fw = 1; const b = 50e3; s.money += b; a.earned += b; note('artilharia: bônus da primeira vitória do dia', b); }
   if (v) { s.money += v; a.net += v; a.earned += v; a.best = Math.max(a.best, v - A.entry); }
   return v;
@@ -344,7 +362,7 @@ function begin(arena, seed, me, seats, room = null, mapKey = null) {
     Object.assign(t, { team: tm, dir: tm ? -1 : 1, ang: tm ? 50 : 45, pid: st.pid || null, lv: st.lv || 1, inbox: [], npc: !!st.bot && !!st.npc || !!st.bot && !!room });
     t.look = st.look || Object.values(NPC_LOOKS)[i * 3 % Object.keys(NPC_LOOKS).length]; t.img = face(t.look);
     if (room && i !== me) { if (st.bot && room.boss) t.relay = true; else { t.bot = false; t.remote = true; } }
-    if (st.bot && (!room || room.boss)) t.err = st.err ?? Math.max(5.5, 11 - (st.lv || 10) / 10);
+    if (st.bot && (!room || room.boss)) t.err = st.err ?? Math.max(4.5, 9 - (st.lv || 5) / 4);
     return t;
   });
   // mochila: a minha sai do estoque (cada espaço precisa de uma unidade); bot de arena paga leva itens; o do adversário online chega no uso
@@ -362,7 +380,7 @@ function begin(arena, seed, me, seats, room = null, mapKey = null) {
   sfx.ambient?.(AMB_SND[map.amb] || AMB_SND[map.deco] || 'vento');
   sfx.preload?.('shot', 'shotPow', 'boom', 'boomBig', 'metal', 'punch', 'power', ...new Set(T.map(t => EQ(t.look, 'poder')?.snd).filter(Boolean)));
 }
-const AMB_SND = { rain: 'chuva', sand: 'vento', snow: 'vento', ash: 'lava', fireflies: 'noite', leaves: 'passaros', farm: 'passaros', orchard: 'passaros', beach: 'ondas', city: 'cidade', night: 'noite', mine: 'vento', mountain: 'passaros' };
+const AMB_SND = { bats: 'noite', sparkle: 'vento', mist: 'ondas', graveyard: 'noite', neon: 'cidade', moon: 'vento', crystal: 'vento', jungle: 'passaros', rain: 'chuva', sand: 'vento', snow: 'vento', ash: 'lava', fireflies: 'noite', leaves: 'passaros', farm: 'passaros', orchard: 'passaros', beach: 'ondas', city: 'cidade', night: 'noite', mine: 'vento', mountain: 'passaros' };
 const seatOfT = t => M.t.indexOf(t);
 const foeOf = t => M.t.filter(o => o.team !== t.team && !o.dead).sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];
 function newTurn(first) {
@@ -404,7 +422,8 @@ function explode(p, x, y) {
     let dmg = Math.round(S.dmg * (p.mul || 1) * (direct ? 1.2 : 1) * Math.pow(1 - d / reach, 0.6));
     if (t.shield && dmg > 0) { dmg = t.shield === 2 ? 0 : Math.round(dmg / 2); t.shield = false; }
     if (dmg <= 0) continue;
-    t.hp = Math.max(0, t.hp - dmg); t.flash = 0.3; if (dmg > 40) sfx.play(VEH[t.veh].mount ? 'punch' : 'metal', 0.5);
+    t.hp = Math.max(0, t.hp - dmg); t.flash = 0.3;
+    if (dmg >= 240) { M.shake = Math.max(M.shake, Math.min(30, dmg / 12)); const meHit = t === M.t[M.me]; M.flashFx = { c: meHit ? '239,68,68' : '255,255,255', t: meHit ? 0.45 : 0.25, max: meHit ? 0.45 : 0.25, a: meHit ? 0.42 : 0.22 }; } if (dmg > 40) sfx.play(VEH[t.veh].mount ? 'punch' : 'metal', 0.5);
     M.nums.push({ x: t.x, y: t.y - 40, v: dmg, life: 1.2, self: t === p.from });
     if (direct) banner('acerto em cheio!');
     if (t !== p.from) { p.from.ss = Math.min(100, p.from.ss + dmg / 5); t.ss = Math.min(100, t.ss + dmg / 4); if (dmg > 120) botTalk(t.npc ? 'hurt' : 'hit', 0.18); }
@@ -537,6 +556,9 @@ function end(won) {
     <p>${won ? (A.free ? 'Vitória! Partida amistosa: sem prêmio e sem pontos.' : v ? `Você recebeu <b class="good">${brl(v)}</b>${A.entry ? ` (entrada de ${brl(A.entry)})` : ''}.` : (A.online ? 'Vitória! Os prêmios dos duelos de hoje já acabaram.' : 'Treino vencido. Os prêmios do treino de hoje já acabaram.')) : A.entry ? `A entrada de ${brl(A.entry)} ficou com a arena.` : 'Faz parte do treino: ajuste a força com o vento.'}</p>
     <p class="muted small">${a.w} vitórias · ${a.l} derrotas${a.streak > 1 ? ` · ${a.streak} seguidas` : ''} · lucro de hoje ${brl(a.net)}</p>
     <div class="ar-end__btns">${A.online ? (M.peer ? '<button class="btn btn--gold" data-ar="rematch">⚔️ pedir revanche</button>' : '') : '<button class="btn btn--gold" data-ar="again">jogar de novo</button>'}<button class="btn btn--glass" data-ar="leave">voltar à sala</button></div><div class="ar-end__rm" id="ar-rm"></div></div>`;
+  if (a.promo != null) { const [, pn, pc] = PATS[a.promo]; delete a.promo; save();
+    el.querySelector('.ar-end__box')?.insertAdjacentHTML('afterbegin', `<div class="ar-promo" style="--pc:${pc}"><span>🎖️</span><b>PROMOVIDO!</b><small>agora você é <strong>${esc(pn)}</strong></small></div>`);
+    setTimeout(() => { sfx.fanfare?.(); sfx.play('power', 0.8); }, 400); say(`🎖️ Promovido a ${pn}!`); }
   el.hidden = false;
 }
 
@@ -996,13 +1018,32 @@ function buildBg(m) {
   } else if (m.deco === 'autumn') {   // árvores de outono
     for (let x = 20; x < W; x += 80 + R() * 60) { const y = H * 0.58 + R() * 24, s0 = 34 + R() * 22; c.globalAlpha = 0.7; c.fillStyle = '#451a03'; c.fillRect(x - 4, y - 6, 8, 36);
       c.fillStyle = ['#c2410c', '#d97706', '#b91c1c', '#ca8a04'][(R() * 4) | 0]; c.beginPath(); c.arc(x, y - s0 * 0.7, s0, 0, 7); c.arc(x - s0 * 0.6, y - s0 * 0.3, s0 * 0.7, 0, 7); c.arc(x + s0 * 0.6, y - s0 * 0.3, s0 * 0.7, 0, 7); c.fill(); }
+  } else if (m.deco === 'graveyard') {   // lua cheia, lápides, cruzes e árvore torta
+    c.globalAlpha = 0.9; c.fillStyle = '#e2e8f0'; c.shadowColor = '#cbd5e1'; c.shadowBlur = 50; c.beginPath(); c.arc(W * 0.7, 170, 62, 0, 7); c.fill(); c.shadowBlur = 0;
+    c.globalAlpha = 0.75; c.fillStyle = '#0b1120'; for (let x = 60; x < W; x += 70 + R() * 70) { const h = 30 + R() * 30, y = H * 0.6; if (R() < 0.5) { c.beginPath(); c.roundRect(x, y - h, 26, h, [13, 13, 0, 0]); c.fill(); } else { c.fillRect(x + 10, y - h - 10, 6, h + 10); c.fillRect(x, y - h, 26, 6); } }
+    c.strokeStyle = '#0b1120'; c.lineWidth = 8; c.beginPath(); c.moveTo(1200, H * 0.6); c.quadraticCurveTo(1180, H * 0.45, 1230, H * 0.35); c.stroke(); c.lineWidth = 4; for (const [dx, dy] of [[-50, -30], [40, -50], [-30, -70]]) { c.beginPath(); c.moveTo(1215, H * 0.42); c.lineTo(1215 + dx, H * 0.42 + dy); c.stroke(); }
+  } else if (m.deco === 'neon') {   // prédios escuros com letreiros e contornos de neon
+    for (let x = 0; x < W; x += 60 + R() * 50) { const w2 = 44 + R() * 50, h = 160 + R() * 280, col = ['#22d3ee', '#f472b6', '#a78bfa', '#facc15'][(R() * 4) | 0]; c.globalAlpha = 0.9; c.fillStyle = '#0b0420'; c.fillRect(x, H * 0.62 - h, w2, h);
+      c.globalAlpha = 0.85; c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = 14; c.lineWidth = 2; c.strokeRect(x + 1, H * 0.62 - h + 1, w2 - 2, h); if (R() < 0.5) { c.fillStyle = col; c.fillRect(x + 6, H * 0.62 - h + 20, w2 - 12, 8); } c.shadowBlur = 0; }
+  } else if (m.deco === 'moon') {   // estrelas, a Terra no céu e crateras
+    for (let i = 0; i < 220; i++) { c.fillStyle = `rgba(255,255,255,${0.3 + R() * 0.7})`; c.fillRect(R() * W, R() * H * 0.6, R() < 0.1 ? 2 : 1.2, R() < 0.1 ? 2 : 1.2); }
+    const g2 = c.createRadialGradient(W * 0.25, 160, 10, W * 0.25, 170, 70); g2.addColorStop(0, '#60a5fa'); g2.addColorStop(0.6, '#1d4ed8'); g2.addColorStop(1, '#0c1e4a'); c.globalAlpha = 1; c.fillStyle = g2; c.beginPath(); c.arc(W * 0.25, 170, 64, 0, 7); c.fill();
+    c.fillStyle = '#16a34a'; c.globalAlpha = 0.8; c.beginPath(); c.ellipse(W * 0.25 - 14, 160, 22, 14, 0.4, 0, 7); c.ellipse(W * 0.25 + 20, 190, 14, 10, 0, 0, 7); c.fill();
+    c.globalAlpha = 0.5; c.fillStyle = '#475569'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(150 + i * 260, H * 0.57, 50, 10, 0, 0, 7); c.fill(); }
+  } else if (m.deco === 'crystal') {   // cristais brilhando nas paredes da caverna
+    c.globalAlpha = 0.7; c.fillStyle = '#1e0b3a'; c.fillRect(0, 0, W, 60); for (let x = 0; x < W; x += 40) { c.beginPath(); c.moveTo(x, 60); c.lineTo(x + 20, 60 + 30 + R() * 50); c.lineTo(x + 40, 60); c.fill(); }
+    for (let i = 0; i < 14; i++) { const x = R() * W, y = H * 0.45 + R() * H * 0.15, h = 40 + R() * 70, col = R() < 0.5 ? '#c084fc' : '#67e8f9'; c.globalAlpha = 0.8; c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 20; c.beginPath(); c.moveTo(x - 10, y); c.lineTo(x, y - h); c.lineTo(x + 10, y); c.fill(); c.shadowBlur = 0; }
+  } else if (m.deco === 'jungle') {   // cachoeiras e cipós
+    for (const x of [300, 1250]) { c.globalAlpha = 0.85; const g3 = c.createLinearGradient(0, H * 0.25, 0, H * 0.62); g3.addColorStop(0, 'rgba(224,242,254,.9)'); g3.addColorStop(1, 'rgba(186,230,253,.4)'); c.fillStyle = g3; c.fillRect(x - 24, H * 0.25, 48, H * 0.37);
+      c.fillStyle = mix(m.hill, 0, 0.2); c.fillRect(x - 70, H * 0.22, 140, 24); c.globalAlpha = 0.4; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, H * 0.62, 70, 14, 0, 0, 7); c.fill(); }
+    c.globalAlpha = 0.6; c.strokeStyle = '#14532d'; c.lineWidth = 3; for (let x = 20; x < W; x += 60 + R() * 60) { c.beginPath(); c.moveTo(x, 0); c.quadraticCurveTo(x + 20, 60 + R() * 60, x - 10, 120 + R() * 80); c.stroke(); }
   } else if (m.deco === 'orchard') {   // laranjeiras ao longe
     for (let x = 30; x < W; x += 70 + R() * 50) { const y = H * 0.58 + R() * 20, s = 26 + R() * 16; c.globalAlpha = 0.6; c.fillStyle = mix(m.hill, 0, 0.2); c.fillRect(x - 3, y - 4, 6, 26); sil(() => c.arc(x, y - s * 0.6, s, 0, 7));
       c.globalAlpha = 0.75; c.fillStyle = '#fb923c'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + (R() - 0.5) * s * 1.4, y - s * 0.6 + (R() - 0.5) * s * 1.2, 3.2, 0, 7); c.fill(); } }
   }
   c.globalAlpha = 1;
   // nuvens: desenhadas uma vez e andam com o vento no draw
-  clouds = Array.from({ length: 7 }, (_, i) => ({ x: R() * W, y: 60 + R() * 220, s: 30 + R() * 40, a: ['night', 'storm', 'swamp', 'volcano'].includes(m.deco) ? 0.08 : 0.5 + R() * 0.3, z: 0.4 + i / 10 }));
+  clouds = Array.from({ length: 7 }, (_, i) => ({ x: R() * W, y: 60 + R() * 220, s: 30 + R() * 40, a: ['night', 'storm', 'swamp', 'volcano', 'graveyard', 'neon', 'moon', 'crystal'].includes(m.deco) ? 0.08 : 0.5 + R() * 0.3, z: 0.4 + i / 10 }));
 }
 let clouds = [], tSea = 0;
 function cloud(x, y, s, a) {
@@ -1071,6 +1112,7 @@ function boomFx(p, x, y, r) {
   if (Wx) setTimeout(() => { if (M) M.parts.push({ x, y, fx: true, spr: Wx[0], f0: Wx[1], f1: Wx[2], ay: Wx[3], size: Math.max(110, r * 2.6 * big), life: 0.75, max: 0.75, filt: '' }); }, 160);
   for (let i = 0; i < 18 * big; i++) M.parts.push({ x, y, vx: rnd(-5, 5), vy: rnd(-7, 1), life: rnd(0.4, 0.9), glow: true, s: rnd(2, 4), c, g: -0.1 });
   if (k === 'meteoro' || k === 'abismo' || k === 'raio') M.shake = Math.min(26, M.shake + 8);
+  if (ss) { M.shake = Math.max(M.shake, 26); M.flashFx = { c, t: 0.55, max: 0.55, a: 0.65 }; }
 }
 // partículas de efeito: tira animada, clarão e brilho
 function partFx(p) {
@@ -1111,7 +1153,7 @@ function drawVortex() {
 function ambient() {
   const m = M.map, k = m.amb; if (!k) return;
   M.amb ??= [];
-  const want = k === 'rain' ? 110 : k === 'fireflies' ? 26 : 70;
+  const want = k === 'rain' ? 110 : k === 'fireflies' ? 26 : k === 'bats' ? 12 : 70;
   while (M.amb.length < want) M.amb.push({ x: rnd(0, W), y: rnd(-H, H), s: rnd(0.6, 1.4), o: rnd(0, 6) });
   ctx.save();
   for (const q of M.amb) {
@@ -1121,6 +1163,8 @@ function ambient() {
     else if (k === 'rain') { q.y += 14 * q.s; q.x += w * 3; ctx.strokeStyle = 'rgba(186,230,253,.45)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - w * 4, q.y - 16 * q.s); ctx.stroke(); }
     else if (k === 'leaves') { q.y += 0.8 * q.s; q.x += w + Math.sin(tSea * 1.5 + q.o) * 1.2; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(tSea * 2 + q.o); ctx.fillStyle = ['#ea580c', '#f59e0b', '#b91c1c'][q.o | 0 % 3] || '#ea580c'; ctx.beginPath(); ctx.ellipse(0, 0, 5 * q.s, 2.4 * q.s, 0, 0, 7); ctx.fill(); ctx.restore(); }
     else if (k === 'fireflies') { q.x += Math.sin(tSea * 0.7 + q.o) * 0.6; q.y += Math.cos(tSea * 0.5 + q.o) * 0.4; const a = 0.4 + 0.6 * Math.max(0, Math.sin(tSea * 2 + q.o * 3)); ctx.fillStyle = `rgba(217,249,157,${a})`; ctx.shadowColor = '#bef264'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, 7); ctx.fill(); ctx.shadowBlur = 0; if (q.y > H || q.y < 0) q.y = rnd(100, SEA_Y); continue; }
+    else if (k === 'bats') { q.x += 2.2 * q.s + w; q.y += Math.sin(tSea * 4 + q.o) * 1.4; const f = Math.sin(tSea * 18 + q.o) * 4; ctx.fillStyle = 'rgba(2,6,23,.85)'; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - 7, q.y - f); ctx.lineTo(q.x - 3, q.y); ctx.lineTo(q.x + 3, q.y); ctx.lineTo(q.x + 7, q.y - f); ctx.fill(); if (q.x > W + 20) { q.x = -20; q.y = rnd(40, H * 0.5); } continue; }
+    else if (k === 'sparkle' || k === 'mist') { q.y -= 0.35 * q.s; q.x += w * 0.4 + Math.sin(tSea + q.o) * 0.3; const a = 0.3 + 0.5 * Math.max(0, Math.sin(tSea * 2.5 + q.o * 4)); ctx.fillStyle = k === 'mist' ? `rgba(236,254,255,${a * 0.6})` : `rgba(${q.o > 3 ? '103,232,249' : '216,180,254'},${a})`; ctx.beginPath(); ctx.arc(q.x, q.y, (k === 'mist' ? 3 : 1.8) * q.s, 0, 7); ctx.fill(); if (q.y < -10) { q.y = H + 10; q.x = rnd(0, W); } continue; }
     else if (k === 'sand') { q.x += 3 * q.s + w * 3; q.y += Math.sin(tSea + q.o) * 0.3; ctx.strokeStyle = 'rgba(253,230,138,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - 14 * q.s, q.y); ctx.stroke(); if (q.x > W + 20) { q.x = -20; q.y = rnd(0, SEA_Y); } continue; }
     if (q.y > H + 10) { q.y = -10; q.x = rnd(-50, W + 50); } if (q.x > W + 60) q.x = -50; if (q.x < -60) q.x = W + 50;
   }
@@ -1182,7 +1226,7 @@ function plate(p, x, turn, mine, ally = mine) {
   pilot(ctx, x + 46, 62, 29, p.img);
   ctx.strokeStyle = V.col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 46, 62, 31, 0, 7); ctx.stroke();
   ctx.fillStyle = ally ? '#bbf7d0' : '#fecaca'; ctx.font = '900 21px system-ui, sans-serif'; ctx.fillText(p.name.slice(0, 16) + (mine ? '  (você)' : ''), x + 88, 42);
-  ctx.fillStyle = '#94a3b8'; ctx.font = '700 14px system-ui, sans-serif'; ctx.fillText(V.label + (turn ? '  · na vez' : ''), x + 88, 62);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '700 14px system-ui, sans-serif'; ctx.fillText(V.label + (mine ? `  · ${PATS[patOf(ensure(G.S).pts || 0)][1]}` : '') + (turn ? '  · na vez' : ''), x + 88, 62);
   ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 88, 72, 230, 14);
   ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(x + 88, 72, 230 * f, 14);
   ctx.fillStyle = '#a855f7'; ctx.fillRect(x + 88, 90, 230 * p.ss / 100, 5);
@@ -1197,6 +1241,7 @@ function darkBanner() {
   ctx.shadowBlur = 0; ctx.font = '800 20px system-ui, sans-serif'; ctx.fillStyle = `rgb(${D.c})`; ctx.fillText(`especial de ${D.who}`, W / 2, H * 0.38 + 30); ctx.restore();
 }
 function hud() {
+  if (M.flashFx?.t > 0) { const F = M.flashFx; F.t -= 1 / 60; ctx.fillStyle = `rgba(${F.c},${F.a * Math.max(0, F.t / F.max)})`; ctx.fillRect(0, 0, W, H); }
   darkBanner();
   const t = M.t[M.turn], me = M.t[M.me], V = VEH[me.veh], mine = t === me && !M.over;
   // placas dos jogadores (esquerda e direita)
@@ -1552,7 +1597,7 @@ let lobby = null, lobbyP = null, quick = 0, inviteTick = 0, room = null;
 function send(d) { try { M?.room?.g?.send(d); } catch {} }
 const meSeat = () => ({ name: myName(), veh: pick.veh, look: myLook(), lv: G.S.level || 1 });
 const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, look: myLook(), busy: !!M && !M.over, q: quick && !M ? quickAr : false, inRoom: !!room, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now(),
-  room: room && room.host === lobby?.selfId && !M ? roomSum(room) : null }; };
+  room: room && room.host === lobby?.selfId && !room.botHost && !M ? roomSum(room) : null }; };
 const EMO = ['👍', '😂', '😮', '😡', 'boa!', 'gg'];
 function emote(seat, e) { if (!M || !EMO.includes(e)) return; talk(seat, e); }
 const isHost = () => room && lobby && room.host === lobby.selfId;
@@ -1634,9 +1679,41 @@ const humans = r => slotsOf(r).filter(x => x && !x.bot);
 const myPid = () => lobby?.selfId;
 const mySlot = r => slotsOf(r).find(x => x && x.pid === myPid());
 const roomSum = r => ({ id: r.id, name: r.name, map: r.map, size: r.size, n: slotsOf(r).filter(Boolean).length, cap: r.size * 2, ar: r.ar, h: r.teams[0].find(x => x?.pid === r.host)?.name || '' });
+const ROOM_NAMES = ['x1 rapidinho', 'só os bons', 'bora jogar', 'treino de mira', 'duo da madrugada', 'quem perder paga', 'sala tranquila', 'valendo nada kkk', 'chega mais', 'x1 sem choro', 'time do agro', 'amistoso'];
+function botRooms() {   // muda a cada 4 min, igual para todos; nome e dono são jogadores do mundo
+  if (!NPCm) return [];
+  const slot = Math.floor(Date.now() / 240e3), mk = Object.keys(MAPS), out = [];
+  for (let k = 0; k < 4; k++) { const g = seeded(slot * 7919 + k * 104729 + 17), v = Array.from({ length: 12 }, () => g()), r = x => v[x]; if (r(1) < 0.25) continue;
+    const n = NPCm.NPCS[Math.floor(r(2) * Math.min(150, NPCm.NPCS.length))], size = r(3) < 0.55 ? 1 : r(3) < 0.85 ? 2 : 3, cap = size * 2, playing = r(4) < 0.5;
+    const ar = r(5) < 0.7 ? (r(6) < 0.5 ? 'online' : 'amistoso') : arK('bet50000');
+    out.push([`broom:${slot}:${k}`, { name: n.nick, lv: botOf(n).lv, busy: playing, bot: true, npc: n.id, room: { id: `broom:${slot}:${k}`, name: ROOM_NAMES[Math.floor(r(7) * ROOM_NAMES.length)], map: r(8) < 0.3 ? 'aleatorio' : mk[Math.floor(r(9) * mk.length)], size, cap, n: playing ? cap : 1 + Math.floor(r(10) * (cap - 1)), ar, h: n.nick } }]); }
+  return out;
+}
+function botRoomJoin(id) {   // pede para entrar na sala de um jogador do mundo: ele aceita e as vagas vão enchendo
+  const e0 = botRooms().find(([k]) => k === id); if (!e0 || !lobby) return; const [, p] = e0, R = p.room, rk = arK(R.ar), A = ARENAS[rk];
+  if (A.entry) { const e = canEnter(G.S, rk); if (e) return say(e, true); }
+  quickStop(); joining = R.id; paintOnline();
+  setTimeout(() => {
+    if (joining !== R.id || room || (M && !M.over)) return; joining = null;
+    if (Math.random() < 0.1) { paintOnline(); return say('O dono da sala não aceitou o pedido.'); }
+    const owner = botOf(NPCm.NPCS.find(n => n.id === p.npc));
+    const seat = x => ({ pid: null, bot: true, npc: x.npc, name: x.name, veh: x.veh, look: x.look, lv: x.lv, ready: true, err: Math.max(4.5, 9 - x.lv / 4) });
+    room = { id: R.id, name: R.name, host: myPid(), botHost: owner.name, size: R.size, map: R.map, ar: rk, teams: [Array(R.size).fill(null), Array(R.size).fill(null)], pend: [], chat: [] };
+    room.teams[0][0] = { ...seat(owner), owner: true };
+    const others = [...peers].filter(([k, q]) => isBot(k) && q.npc !== owner.npc).map(([, q]) => q); let k = 0;
+    for (let i = 1; i < R.n && others[k]; i++, k++) roomPut(room, seat(others[k]));
+    roomPut(room, { ...meSeat(), pid: myPid(), ready: false });
+    chatSys(`Você entrou na sala de ${owner.name}.`); render();
+    room.teams.forEach((t, tm) => t.forEach((x, i) => { if (!x) { const d = 15e3 + Math.random() * 75e3; room.teams[tm][i] = { searching: true, bot: true, at: Date.now(), ready: false }; setTimeout(() => { if (room?.id === R.id && room.teams[tm][i]?.searching) { room.teams[tm][i] = null; roomBot(tm, i); } }, d); } }));
+    searchTick ||= setInterval(() => { if (!room || !slotsOf(room).some(x => x?.searching)) { clearInterval(searchTick); searchTick = 0; return; } paintRoom(); }, 1000);
+    if (Math.random() < 0.5) setTimeout(() => { if (room?.id === R.id) { room.chat.push({ n: owner.name, t: ['blz', 'eae', 'bora', 'pronto quando quiser', 'salve'][Math.floor(Math.random() * 5)] }); paintRoom(); } }, 4000 + Math.random() * 8000);
+  }, 4000 + Math.random() * 11000);
+}
+// dono jogador do mundo: começa quando você está pronto e as vagas encheram
+setInterval(() => { if (!room?.botHost || M) return; const me = mySlot(room); if (!me?.ready || slotsOf(room).some(x => !x || x.searching)) return; if (!room.goAt) room.goAt = Date.now() + 3000 + Math.random() * 5000; if (Date.now() >= room.goAt) roomGo(); }, 1000);
 function roomsHTML() {
   if (!lobby) return '<p class="ar-empty">conectando…</p>';
-  const list = [...peers].filter(([, p]) => p.room);
+  const list = [...[...peers].filter(([, p]) => p.room), ...botRooms()];
   if (!list.length) return '<p class="ar-empty">Nenhuma sala aberta agora. Crie a sua: escolha o tamanho, o mapa e o modo.</p>';
   return `<div class="ar-rooms">${list.map(([id, p]) => { const R = p.room, cap = R.cap || 2, n = R.n || 1, full = n >= cap || p.busy, A = ARENAS[arK(R.ar)];
     return `<div class="ar-room${full ? ' is-full' : ''}">
@@ -1668,6 +1745,7 @@ async function roomNew(size = newRoom.size) {
   lobby.hi.send(hello()); render();
 }
 function roomJoin(hostId) {
+  if (String(hostId).startsWith('broom:')) return botRoomJoin(hostId);
   const p = peers.get(hostId); if (!p?.room || !lobby) return;
   const rk = arK(p.room.ar), A = ARENAS[rk]; if (A?.entry) { const e = canEnter(G.S, rk); if (e) return say(e, true); }
   quickStop(); joining = p.room.id; paintOnline();
@@ -1719,7 +1797,7 @@ async function roomBot(tm, i) {   // vaga vazia: chama um jogador do mundo
   const used = new Set(slotsOf(room).filter(x => x?.bot && !x.searching).map(x => x.npc));
   const b = [...peers].filter(([k, p]) => isBot(k) && !used.has(p.npc)); if (!b.length) return say('Nenhum jogador do mundo livre agora.');
   const [, p] = b[Math.floor(Math.random() * b.length)];
-  room.teams[tm][i] = { pid: null, bot: true, npc: p.npc, name: p.name, veh: p.veh, look: p.look, lv: p.lv, ready: true, err: Math.max(5.5, 11 - p.lv / 10) };
+  room.teams[tm][i] = { pid: null, bot: true, npc: p.npc, name: p.name, veh: p.veh, look: p.look, lv: p.lv, ready: true, err: Math.max(4.5, 9 - p.lv / 4) };
   chatSys(`${p.name} entrou na vaga.`); pushRoom();
 }
 function roomKick(tm, i) { if (!isHost()) return; const x = room.teams[tm][i]; if (!x || x.pid === myPid()) return; room.teams[tm][i] = null; if (x.pid) lobby.rbye.send({ rid: room.id, kick: true }, { target: x.pid }); chatSys(`${x.name} saiu da vaga.`); pushRoom(); }
@@ -1739,14 +1817,14 @@ function slotHTML(x, tm, i, host) {
   if (!x) return `<div class="ar-slot is-empty"><span class="ar-slot__pic">＋</span><b>vaga livre</b>
     ${host ? `<button class="btn btn--glass btn--sm" data-ar="room-bot" data-id="${tm}:${i}">🔎 procurar jogador</button>` : mySlot(room) && mySlot(room) && !room.teams[tm].includes(mySlot(room)) ? `<button class="btn btn--glass btn--sm" data-ar="room-team" data-id="${tm}">trocar para este time</button>` : '<small>esperando…</small>'}</div>`;
   return `<div class="ar-slot${x.ready ? ' is-ready' : ''}${mine ? ' is-me' : ''}" style="--c:${VEH[x.veh]?.col || '#64748b'}">
-    <span class="ar-slot__badge">${x.pid === room.host ? '👑 dono' : x.bot ? '🌎 mundo' : 'jogador'}</span>
+    <span class="ar-slot__badge">${x.owner || (x.pid === room.host && !room.botHost) ? '👑 dono' : 'jogador'}</span>
     ${host && !mine ? `<button class="ar-slot__x" data-ar="room-kick" data-id="${tm}:${i}" aria-label="tirar ${esc(x.name)} da vaga">✕</button>` : ''}
     <span class="ar-slot__pic"><img src="${vehPic(VEH[x.veh] ? x.veh : 'trator', x.look)}" alt=""></span>
     <b>${esc(x.name)}${mine ? ' <small>(você)</small>' : ''}</b><small>nível ${int(x.lv || 1)} · ${esc(VEH[x.veh]?.label || '')}</small>
     <span class="ar-slot__st">${x.ready ? '✔ PRONTO' : 'escolhendo…'}</span></div>`;
 }
 function roomHTML() {
-  const host = isHost(), me = mySlot(room), A = ARENAS[arK(room.ar)], hs = humans(room), allReady = hs.every(x => x.ready);
+  const host = isHost() && !room.botHost, me = mySlot(room), A = ARENAS[arK(room.ar)], hs = humans(room), allReady = hs.every(x => x.ready);
   return `<div class="ar-roomv">
     <header class="ar-roomv__top"><div><small class="muted">sala ${room.size}x${room.size} · ${A.entry ? `${esc(A.label)}: entrada ${brl(A.entry)}, vitória paga ${brl(A.entry * A.pay)}` : A.free ? 'amistoso grátis' : 'normal'}</small><h3>${esc(room.name)}</h3></div><button class="btn btn--glass btn--sm" data-ar="room-leave">sair da sala</button></header>
     ${host && room.pend.length ? `<div class="ar-pend"><b>pedidos para entrar</b>${room.pend.map(q => `<div class="ar-pend__r"><span><b>${esc(q.name)}</b> <small class="muted">nível ${int(q.lv || 1)}</small></span><button class="btn btn--gold btn--sm" data-ar="room-ok" data-id="${esc(q.pid)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="room-no" data-id="${esc(q.pid)}">recusar</button></div>`).join('')}</div>` : ''}
@@ -1887,7 +1965,7 @@ function cheapGear(lv, h) {   // poucos itens, baratos, mais comuns nos níveis 
   return out;
 }
 function botOf(n, now = Date.now()) {
-  const h = k => hh(n.id, k), lv = 3 + Math.floor(h(1) * 42), w = Math.floor(lv * (1.5 + h(2) * 3)), l = Math.floor(lv * (1 + h(3) * 2.5));
+  const h = k => hh(n.id, k), lv = 1 + Math.floor(Math.pow(h(1), 1.6) * 12), w = Math.floor(lv * (0.5 + h(2) * 1.3)), l = Math.floor(lv * (0.5 + h(3) * 1.2));
   const ar = cheapGear(lv, h), vs = BOTV.filter(k => (VEH[k].price || 0) <= capOf(lv));
   return { bot: true, npc: n.id, name: n.nick, veh: vs[Math.floor(h(4) * vs.length)], look: { ...(n.look || NPC_LOOKS.dealer), ar }, lv, w, l, seen: Infinity, q: false, at: now,
     busy: hh(n.id, Math.floor(now / 150000)) < 0.28 };   // de vez em quando está "jogando"
@@ -1906,7 +1984,7 @@ function botInvite(id, auto, ar = 'online') {
   sentInv.set(id, d); paintOnline(); ensureTick();
   setTimeout(() => {
     if (sentInv.get(id) !== d || (M && !M.over) || room) return;
-    if (!auto && Math.random() < 0.12) { sentInv.delete(id); paintOnline(); return say('Esse jogador está numa partida agora.'); }
+    if (!auto && Math.random() < 0.25) { sentInv.delete(id); paintOnline(); const nm = peers.get(id)?.name || 'O jogador'; return say([`${nm} recusou o desafio.`, `${nm} recusou o desafio.`, 'Esse jogador está numa partida agora.', `${nm} não respondeu ao desafio.`][Math.floor(Math.random() * 4)]); }
     botStart(id, d);
   }, auto ? 600 : 3500 + Math.random() * 7500);
 }
@@ -1916,7 +1994,7 @@ function botStart(id, d) {
   const ar = arK(d.ar), A = ARENAS[ar];
   if (A.entry) { const e = enter(G.S, ar); if (e) return say(e, true); note(`artilharia: entrada na ${A.label}`, -A.entry); save(); G.render?.(); }
   begin(ar, d.seed, 0, [{ ...meSeat() }, { name: p.name, veh: p.veh, look: p.look, bot: true }]);
-  const b = M.t[1]; b.err = Math.max(Math.max(5.5, 11 - p.lv / 10), A.err ?? 0); b.npc = true;
+  const b = M.t[1]; b.err = Math.max(Math.max(4.5, 9 - p.lv / 4), A.err ?? 0); b.npc = true;
   b.bag = p.lv > 12 ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.floor(Math.random() * 3)], 'calmaria'] : ['reparo'];
   M.peer = id; M.botp = p; $('#ar-stage')?.classList.add('is-online');
   setTimeout(() => botTalk('start', 0.35), 2500 + Math.random() * 5000);
@@ -1996,9 +2074,9 @@ async function rankBots() {
   NPCm ??= await import('./npcs.js').catch(() => null); if (!NPCm) return [];
   const days = Math.max(0, (Date.now() - RANK0) / 864e5);
   return NPCm.NPCS.filter(n => hh(n.id, 77) < 0.6).slice(0, 80).map(n => {
-    const h = k => hh(n.id, k), skill = Math.pow(h(1), 2.6), pts = Math.round((4 + skill * 170) * (1 + days * (0.01 + h(2) * 0.02)) + h(3) * 8);
-    const w = Math.round(pts / (10 + h(4) * 8) + h(5) * 4), l = Math.round(w * (0.5 + (1 - skill) * 0.9)), ow = Math.round(w * (0.4 + h(6) * 0.4)), ol = Math.round(l * (0.4 + h(7) * 0.4));
-    const b = botOf(n); return { user_id: `bot:${n.id}`, name: n.nick, look: b.look, veh: b.veh, pts, w, l, ow, ol, earned: Math.round((w * (5e3 + skill * 40e3)) / 1000) * 1000 };
+    const h = k => hh(n.id, k), skill = Math.pow(h(1), 2.4), pts = Math.round((2 + skill * 60) * (1 + days * (0.015 + h(2) * 0.02)) + h(3) * 4);
+    const w = Math.round(pts / (4 + h(4) * 3) + h(5) * 2), l = Math.round(w * (0.5 + (1 - skill) * 0.9)), ow = Math.round(w * (0.4 + h(6) * 0.4)), ol = Math.round(l * (0.4 + h(7) * 0.4));
+    const b = botOf(n); return { user_id: `bot:${n.id}`, name: n.nick, look: b.look, veh: b.veh, pts, w, l, ow, ol, earned: Math.round((w * (2e3 + skill * 8e3)) / 1000) * 1000 };
   });
 }
 async function loadRank(force) {

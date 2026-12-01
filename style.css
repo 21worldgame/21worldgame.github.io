@@ -4647,3 +4647,9 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 @media (max-width: 760px) { .ar-pod__pic { height: 84px; } .ar-pod__p--1 .ar-pod__pic { height: 100px; } .ar-pod__p > b { font-size: .86rem; } .ar-pod__p .ar-pat { font-size: .64rem; } .ar-rlist .ar-pl__pic { width: 52px; height: 40px; } }
 .ar-pod__pic, .ar-rlist .ar-pl__pic, .ar-mecard__pic { position: relative; }
 .ar-pod__pic img, .ar-rlist .ar-pl__pic img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); max-width: none; object-fit: contain; }
+.ar-promo { --pc: #facc15; display: grid; justify-items: center; gap: 2px; margin: -4px 0 10px; padding: 12px; border-radius: 16px; border: 2px solid var(--pc); background: radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--pc) 35%, transparent), transparent 70%); animation: ar-promo .9s ease-out; }
+.ar-promo span { font-size: 2.6rem; line-height: 1; } .ar-promo b { font: 900 1.4rem/1.1 var(--font-body, system-ui); letter-spacing: .06em; color: var(--pc); } .ar-promo strong { color: var(--pc); }
+@keyframes ar-promo { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.ar-team .ar-slot__badge { position: absolute; top: 6px; right: 8px; grid-area: auto; justify-self: auto; font-size: .62rem; }
+.ar-team .ar-slot__x { top: auto; bottom: 6px; }
+.ar-team .ar-slot__st { justify-self: start; }
