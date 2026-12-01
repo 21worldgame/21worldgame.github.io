@@ -4,6 +4,7 @@ import * as SF from './staff.js';
 import * as CT from './contador.js';
 import * as CTU from './contador-ui.js';
 import * as AD from './advogado.js';
+import * as MC from './mecanico.js';
 import * as Auth from './auth.js';
 import * as L from './logic.js';
 import { avatarSVG } from './avatar.js';
@@ -28,10 +29,20 @@ export function render() {
     return `<article class="eq-card glass${x.soon ? ' is-soon' : ''}${on ? ' is-on' : ''}"><div class="eq-card__top"><span class="eq-card__av">${avatarSVG(x.look, { label: x.name })}</span>${x.soon ? '<span class="eq-tag">em breve</span>' : on ? '<span class="eq-tag eq-tag--on">na sua equipe</span>' : '<span class="eq-tag eq-tag--new">disponível</span>'}</div>
       <div class="eq-card__b"><span class="eq-role">${esc(x.role)}</span><h4>${esc(x.name)}</h4><span class="eq-stars" aria-label="${x.stars} estrelas">${stars(x.stars)}</span>
         <p class="small">${esc(x.does)}</p>${x.xp ? `<p class="small muted">${esc(x.xp)}</p>` : ''}
-        ${x.soon ? '<button class="btn btn--glass btn--sm" disabled>em breve</button>' : on ? (x.id === 'advogado' ? '<a class="btn btn--glass btn--sm" href="#eq-adv" data-eq="adv">ver o processo</a>' : '<a class="btn btn--glass btn--sm" href="#ct-body" data-eq="open">ver relatório</a>') : x.id === 'advogado' ? `<p class="eq-price">${price(s, x, worth)}</p><a class="btn btn--gold" href="#eq-adv" data-eq="adv">ler o parecer da advogada</a>` : `<p class="eq-price">${price(s, x, worth)}</p><a class="btn btn--gold" href="#ct-body" data-eq="open">ver planos e contratar</a>`}</div></article>`; }).join('')}</div>`;
+        ${x.soon ? '<button class="btn btn--glass btn--sm" disabled>em breve</button>' : on ? (x.id === 'advogado' ? '<a class="btn btn--glass btn--sm" href="#eq-adv" data-eq="adv">ver o processo</a>' : '<a class="btn btn--glass btn--sm" href="#ct-body" data-eq="open">ver relatório</a>') : x.id === 'mecanico' ? `<p class="eq-price">${brl(MC.salary(worth))} por mês</p><button class="btn btn--gold" data-eq="mec-hire">contratar o mecânico</button>` : x.id === 'advogado' ? `<p class="eq-price">${price(s, x, worth)}</p><a class="btn btn--gold" href="#eq-adv" data-eq="adv">ler o parecer da advogada</a>` : `<p class="eq-price">${price(s, x, worth)}</p><a class="btn btn--gold" href="#ct-body" data-eq="open">ver planos e contratar</a>`}</div></article>`; }).join('')}</div>`;
   CTU.render();
   renderAdv();
 }
+// cada profissional abre na sua janela, na frente da tela (a da advogada não mostra os planos do contador e vice-versa)
+function abrir(v) {
+  const d = document.getElementById(`dlg-${v}`); if (!d) return;
+  for (const o of document.querySelectorAll('#dlg-adv[open], #dlg-ct[open]')) if (o !== d) o.close();
+  render(); if (!d.open) d.showModal(); d.scrollTop = 0;
+}
+document.addEventListener('click', e => {   // fechar: botão ✕ ou clique fora da janela
+  const d = e.target.closest?.('[data-eq-x]')?.closest('dialog') || (e.target.matches?.('#dlg-adv, #dlg-ct') ? e.target : null);
+  if (d) d.close();
+});
 
 // ---------- advogada: diagnóstico na hora, contrato por mês de processo e o caso enviado ao painel ----------
 let advRow = null, advRowAt = 0, advCase = null;
@@ -86,16 +97,18 @@ async function advHire() {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-eq]'); if (!b) return;
-  if (b.dataset.eq === 'open') { e.preventDefault(); document.getElementById('ct-body')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (b.dataset.eq === 'open') { e.preventDefault(); return abrir('ct'); }
   if (b.dataset.eq === 'adv-hire') return advHire();
+  if (b.dataset.eq === 'mec-hire') { const s = G.S, w = L.netWorth(s), q = (s.cars || []).filter(c => c.broken).length; if (!confirm(`Contratar ${SF.byId('mecanico').name} por ${brl(MC.salary(w))} por mês (0,06% do seu patrimônio)? Ele tenta consertar até ${MC.MAX_FIX} máquinas por mês, sem cobrar peça.${q ? ` Você tem ${q} quebrada(s) agora.` : ''}`)) return; const r = MC.hire(s, w); if (typeof r === 'string') return say(r[0].toUpperCase() + r.slice(1), true); note('mecânico contratado: primeiro mês de salário', -r.value); say('Mecânico contratado: os consertos começam no próximo fechamento do mês.'); save(); return G.render(); }
   if (b.dataset.eq === 'adv-novo') { AD.demitir(G.S); save(); advCase = null; return G.render(); }
-  if (b.dataset.eq === 'adv') { e.preventDefault(); document.getElementById('eq-adv')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (b.dataset.eq === 'adv') { e.preventDefault(); return abrir('adv'); }
   if (b.dataset.eq === 'fire') {
     const s = G.S, x = SF.byId(b.dataset.id); if (!x) return;
     const back = x.id === 'contador' ? CT.refundOf(s) : 0;
     if (!confirm(`Demitir ${x.name} (${x.role})?${back ? ` Você recebe de volta ${brl(back)} dos meses que não usou (70%).` : ''}`)) return;
     if (x.id === 'contador') { const r = CT.fire(s); if (r.err) return say(r.err, true); if (r.refund) note(`contador demitido: devolução de ${Math.round(CT.FIRE_KEEP * 100)}% dos meses não usados`, r.refund); }
     else if (x.id === 'advogado') AD.demitir(s);
+    else if (x.id === 'mecanico') MC.fire(s);
     else if (s.staff) delete s.staff[x.id];
     say(`${x.name} foi demitido${back ? ` e você recebeu ${brl(back)} de volta` : ''}.`); save(); G.render();
   }

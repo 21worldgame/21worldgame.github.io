@@ -31,6 +31,7 @@ import * as SUU from './suinos-ui.js';
 import * as PE from './pesca.js';
 import * as PEU from './pesca-ui.js';
 import * as ARU from './artilharia.js';
+import * as MEC from './mecanico.js';
 import * as LEU from './leilao-ui.js';
 import * as MI from './mina.js';
 import * as MIU from './mina-ui.js';
@@ -781,7 +782,7 @@ function renderCarros() {
       <div class="ccard__photo"><img src="${carImg(c)}" alt="${esc(c.name)}" loading="lazy"><span class="tag ${car.broken ? 'tag--red' : 'tag--green'}">${car.broken ? 'quebrado' : 'sua'}</span>${L.breaks(car.model) ? `<button type="button" class="wm-seal ccard__seal ${gearOn(car, 'frota') ? 'is-on' : 'is-off'}" ${gearOn(car, 'frota') ? 'title="plano de manutenção preventiva: não quebra"' : 'data-loja-go="escudo" title="sem plano de manutenção: pode quebrar"'}>${gearOn(car, 'frota') ? '🛡️ manutenção em dia' : '⚠️ sem manutenção'}</button>` : ''}</div>
       <div class="ccard__body"><h4>${esc(c.name)}</h4>
         <p class="price">${brl(car.value)}</p><p class="muted small">pagou ${brl(c.price)}, desvalorizou ${(lost * 100).toFixed(1)}%. A loja recompra por ${brl(car.value * L.CAR_BUYBACK)}.</p>
-        ${car.broken ? `<p class="small bad">🔧 Quebrado: ${esc(car.broken.part)}. Parado, sem dar vantagem.</p><button class="btn btn--danger" data-act="fix-car" data-id="${car.id}">levar à oficina (${brl(car.broken.cost)})</button>` : ''}<button class="btn btn--glass" data-act="sell-car" data-id="${car.id}">vender</button></div></article>`;
+        ${car.broken ? `<p class="small bad">🔧 Quebrado: ${esc(car.broken.part)}. Parado, sem dar vantagem.</p>${car.broken.condemned ? '<p class="small bad">O mecânico desistiu: indica vender a sucata e trocar por outra.</p>' : MEC.active(S()) ? `<p class="small muted">O mecânico da equipe tenta consertar no próximo fechamento do mês${car.broken.fails ? ` (já tentou ${car.broken.fails}×)` : ''}: ${Math.round(MEC.chance(car) * 100)}% de chance.</p>` : '<p class="small muted">Dica: contrate um mecânico na aba equipe para consertar todo mês.</p>'}<button class="btn btn--danger" data-act="fix-car" data-id="${car.id}">levar à oficina (${brl(car.broken.cost)})</button>` : ''}<button class="btn btn--glass" data-act="sell-car" data-id="${car.id}">vender</button></div></article>`;
   }).join('') : '<p class="empty glass">Garagem vazia. Seu primeiro carro aparece aqui e no seu perfil.</p>';
 }
 
@@ -1810,6 +1811,7 @@ function worldMonths0() {
     for (const l of NG.enforce(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '. Compre galpões na loja.', true); }
     for (const l of AB.monthly(s)) N(l);
     for (const l of AM.monthly(s, lines)) N(l);
+    for (const l of MEC.monthly(s, L.netWorth(s))) { N(l); if (l.say) say(`🔧 ${l.txt[0].toUpperCase()}${l.txt.slice(1)}.`, !l.sum); }
     for (const l of CT.monthly(s, L.netWorth(s))) N(l);
     for (const l of AD.monthly(s)) { N(l); if (!l.val) say('⚖️ ' + l.txt[0].toUpperCase() + l.txt.slice(1) + '.', true); }   // advogada: honorário por mês de processo
     closes.push({ m: s.month, rec });

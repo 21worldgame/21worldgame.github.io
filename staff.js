@@ -3,12 +3,17 @@
 // soon: true = aparece na agência como "em breve".
 import * as CT from './contador.js';
 import * as AD from './advogado.js';
+import * as MC from './mecanico.js';
 
 export const STAFF = [
   { id: 'contador', role: 'contador', name: 'Dr. Valdir Cifrão', stars: 5, xp: '22 anos de profissão',
     look: { skin: 2, hair: 'curto', hairColor: 5, beard: 'bigode', eyes: 2, outfit: 'terno', cloth: 2, acc: 'óculos escuros' },
     does: 'Mostra cada gasto do mês separado por produção e por tipo: impostos, luz, água, funcionários, ração, insumos, frete, parcelas. Cada fechamento aparece uma vez só, com data e hora.',
     price: 'honorário pelo seu patrimônio' },
+  { id: 'mecanico', role: 'mecânico', name: 'Tonhão da Oficina', stars: 4, xp: '30 anos de graxa: trator, colheitadeira, caminhão e carro de luxo',
+    look: { skin: 4, hair: 'boné', hairColor: 1, beard: 'cheia', eyes: 2, outfit: 'regata', cloth: 3, acc: 'luvas de colheita' },
+    does: 'Todo mês tenta consertar as máquinas, tratores e carros quebrados, sem cobrar a peça (até 6 por mês). Nem todo conserto dá certo: quando não dá, ele avisa; depois de 3 tentativas indica trocar a máquina.',
+    price: 'salário de 0,06% do seu patrimônio por mês' },
   { id: 'veterinario', role: 'veterinária', name: 'Dra. Lúcia Campos', stars: 5, soon: true,
     look: { skin: 3, hair: 'coque', hairColor: 2, beard: 'nenhuma', eyes: 3, outfit: 'camisa', cloth: 5, acc: 'nenhum' },
     does: 'Cuida do gado, dos cavalos, dos galgos, dos suínos e da granja: menos doença, menos lesão e menos animais perdidos.' },
@@ -28,7 +33,7 @@ export const STAFF = [
 ];
 export const byId = id => STAFF.find(x => x.id === id);
 // quem está trabalhando para o jogador agora (o contador guarda o contrato em s.acct; os próximos em s.staff[id])
-export const isActive = (s, id) => (id === 'contador' ? CT.active(s) : id === 'advogado' ? AD.ativo(s) : !!s.staff?.[id]);
+export const isActive = (s, id) => (id === 'contador' ? CT.active(s) : id === 'advogado' ? AD.ativo(s) : id === 'mecanico' ? MC.active(s) : !!s.staff?.[id]);
 export const active = s => STAFF.filter(x => !x.soon && isActive(s, x.id));
 // resumo do contrato de cada um (para a lista de funcionários ativos)
 export function contract(s, id, worth) {
@@ -39,6 +44,7 @@ export function contract(s, id, worth) {
   }
   if (id === 'advogado') { const a = s.staff?.advogado; if (!a) return null; const r = AD.restam(s);
     return { plan: 'por processo (parcelas mensais)', cost: AD.proxima(s) || AD.FEE, per: 'mês', until: a.parado ? 'processo parado no cartório: falta dinheiro' : r ? `${r} ${r === 1 ? 'parcela restante' : 'parcelas restantes'}` : 'honorários pagos: aguardando a sentença' }; }
+  if (id === 'mecanico') return MC.active(s) ? { plan: 'mensal', cost: MC.salary(worth), per: 'mês', until: 'sem prazo (demite quando quiser)' } : null;
   return s.staff?.[id] || null;
 }
 // quanto a equipe custa por mês, em média
