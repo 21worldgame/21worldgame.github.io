@@ -369,7 +369,10 @@ function fire(t, pow) {
   const S = VEH[t.veh].shots[t.shot], v = Math.max(0.05, pow / 100) * VMAX;
   const angs = S.kind === 'triple' ? [-4, 0, 4] : S.kind === 'five' ? [-6, -3, 0, 3, 6] : [0];
   for (const wait of t.dual ? [0, 45] : [0]) for (const da of angs) { const a = (t.ang + da) * Math.PI / 180; M.proj.push({ x: t.x + t.dir * 14 * Math.cos(a), y: t.y - OY(t) - 14 * Math.sin(a), vx: t.dir * Math.cos(a) * v, vy: -Math.sin(a) * v, S, from: t, mul: t.mul, wait, bounced: false, drill: 0, trail: [] }); }
-  if (t.shot === 2) t.ss = 0;
+  if (t.shot === 2) { t.ss = 0; const P = EQ(t.look, 'poder');   // especial: cena (só visual)
+    M.dark = { t: 2.4, max: 2.4, c: P?.c || '125,211,252', x: t.x, y: t.y - HC(t), who: t.name, n: (P?.n || VEH[t.veh].shots[2].n).toUpperCase() };
+    sfx.play('power', 0.9); M.shake = Math.max(M.shake, 6);
+    M.parts.push({ x: t.x, y: t.y - HC(t), fx: true, spr: 'animePowerUpPillar', f0: 1, f1: 6, ay: 0.8, size: 220, life: 0.9, max: 0.9 }); }
   t.lastPow = pow; M.phase = 'fly'; M.charging = false;
   { const P = EQ(t.look, 'poder'), ss = t.shot === 2 || P; sfx.play(ss ? 'shotPow' : 'shot', ss ? 0.5 : 0.45);   // clarão na boca do canhão
     const a = t.ang * Math.PI / 180, mx = t.x + t.dir * 30 * Math.cos(a), my = t.y - OY(t) - 30 * Math.sin(a), c = P?.c || '253,186,116';
@@ -381,7 +384,7 @@ function explode(p, x, y) {
   { const P = EQ(p.from.look, 'poder'); if (P?.snd) sfx.play(P.snd, 0.7); else if (S.r > 60) sfx.play('boomBig', 0.7); else sfx.play('boom', 0.55); }
   for (let i = 0; i < 26; i++) M.parts.push({ x, y, vx: rnd(-4, 4), vy: rnd(-6, 1), life: rnd(0.5, 1.2), c: i % 3 ? `rgb(${M.map.dirt.join(',')})` : '#f97316', s: rnd(2, 5) });
   M.parts.push({ x, y, ring: true, life: 0.35, r: S.r });
-  boomFx(p, x, y, S.r);
+  boomFx(p, x, y, S.r); if (M.dark && isSS(p)) M.dark.t = Math.min(M.dark.t, 0.3);
   for (const t of M.t) {
     if (t.dead) continue;
     const d = hitD(t, x, y), reach = S.r + 22;
@@ -887,6 +890,7 @@ function drawVeh(t) {
   rig(ctx, t.veh, t.img, t.look, VEH[t.veh].mount ? (t.ph || 0) + Math.sin(tSea * 2) * 0.08 : tSea);
   ctx.restore();
   if (t.shield) { ctx.strokeStyle = 'rgba(125,211,252,.85)'; ctx.fillStyle = 'rgba(125,211,252,.12)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(t.x, t.y - HC(t) - 10, 38 + HH(t), 0, 7); ctx.fill(); ctx.stroke(); }
+  if (t.shot === 2 && M.t[M.turn] === t && !M.over) { const c = EQ(t.look, 'poder')?.c || '125,211,252'; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${c},${0.5 + 0.3 * Math.sin(tSea * 10)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(t.x, t.y - HC(t) - 10, 40 + HH(t) + Math.sin(tSea * 6) * 4, 0, 7); ctx.stroke(); ctx.restore(); }
   if (t.mul > 1 && M.t[M.turn] === t) { ctx.fillStyle = 'rgba(248,113,113,.25)'; ctx.beginPath(); ctx.arc(t.x, t.y - HC(t) - 10, 34 + HH(t) + Math.sin(tSea * 8) * 3, 0, 7); ctx.fill(); }
   // nome e vida em cima do veículo
   const bw = 74, f = t.hp / t.max;
@@ -1118,6 +1122,12 @@ function draw() {
   ctx.drawImage(terr, 0, 0);
   drawVortex();
   aimGuide();
+  if (M.dark?.t > 0) {   // escuridão do especial: o mapa apaga e só quem atira brilha
+    const D = M.dark, f = Math.min(1, D.t / 0.35, (D.max - D.t) / 0.25 + 0.2); D.t -= 1 / 60;
+    ctx.fillStyle = `rgba(2,6,23,${0.62 * f})`; ctx.fillRect(-W, -H, W * 3, H * 3);
+    const g = ctx.createRadialGradient(D.x, D.y, 0, D.x, D.y, 260); g.addColorStop(0, `rgba(${D.c},${0.55 * f})`); g.addColorStop(1, `rgba(${D.c},0)`);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(D.x - 260, D.y - 260, 520, 520); ctx.restore();
+  }
   for (const t of M.t) if (!t.dead) drawVeh(t);
   for (const p of M.proj) { if (p.wait > 0) continue; projFx(p); }
   for (const p of M.parts) {
@@ -1150,7 +1160,16 @@ function plate(p, x, turn, mine, ally = mine) {
   ctx.fillStyle = '#a855f7'; ctx.fillRect(x + 88, 90, 230 * p.ss / 100, 5);
   ctx.fillStyle = '#f8fafc'; ctx.font = '800 14px system-ui, sans-serif'; ctx.fillText(`${Math.ceil(p.hp)}`, x + 326, 85); ctx.globalAlpha = 1;
 }
+function darkBanner() {
+  const D = M.dark; if (!(D?.t > 0)) return; const f = Math.min(1, D.t / 0.35, (D.max - D.t) / 0.2);
+  ctx.save(); ctx.globalAlpha = f; ctx.textAlign = 'center';
+  const g = ctx.createLinearGradient(0, H * 0.3, 0, H * 0.42); g.addColorStop(0, `rgba(${D.c},0)`); g.addColorStop(0.5, `rgba(${D.c},.35)`); g.addColorStop(1, `rgba(${D.c},0)`);
+  ctx.fillStyle = g; ctx.fillRect(0, H * 0.3, W, H * 0.12);
+  ctx.font = '900 54px system-ui, sans-serif'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(`★ ${D.n}`, W / 2, H * 0.38); ctx.fillStyle = '#fff'; ctx.shadowColor = `rgb(${D.c})`; ctx.shadowBlur = 24; ctx.fillText(`★ ${D.n}`, W / 2, H * 0.38);
+  ctx.shadowBlur = 0; ctx.font = '800 20px system-ui, sans-serif'; ctx.fillStyle = `rgb(${D.c})`; ctx.fillText(`especial de ${D.who}`, W / 2, H * 0.38 + 30); ctx.restore();
+}
 function hud() {
+  darkBanner();
   const t = M.t[M.turn], me = M.t[M.me], V = VEH[me.veh], mine = t === me && !M.over;
   // placas dos jogadores (esquerda e direita)
   [0, 1].forEach(sd => { const list = M.t.filter(x => x.team === sd), k = list.length > 1 ? Math.max(0.4, 0.62 - (list.length - 2) * 0.06) : 1;
@@ -1254,7 +1273,7 @@ function loop(ts) {
 }
 
 // ---------- tela ----------
-function show(play) { $('#ar-lobby').hidden = play; $('#ar-stage').hidden = !play; $('#ar-end').hidden = true; if (!play && $('#ar-help')) $('#ar-help').hidden = true; if (play) requestAnimationFrame(resize); }
+function show(play) { const sb = document.querySelector('[data-ar="snd"]'); if (sb) sb.textContent = sfx.isMuted() ? '🔇 som' : '🔊 som'; $('#ar-lobby').hidden = play; $('#ar-stage').hidden = !play; $('#ar-end').hidden = true; if (!play && $('#ar-help')) $('#ar-help').hidden = true; if (play) requestAnimationFrame(resize); }
 function leave() {
   if (M && !M.over && !confirm(ARENAS[M.arena].entry ? 'Sair agora conta como derrota e a entrada fica com a arena. Sair?' : M.room || M.botp ? 'Sair do duelo conta como derrota. Sair?' : 'Sair do treino?')) return;
   if (M && !M.over) { finish(G.S, M.arena, false); if (M.room || M.botp) { const o = ensure(G.S); o.ol = (o.ol || 0) + 1; } save(); pushRank(); }
@@ -1478,6 +1497,7 @@ document.addEventListener('click', e => {
   else if (a === 'rej') { const d = invites.get(id); invites.delete(id); if (d) lobby?.no.send({ id: d.id, why: 'recusou' }, { target: id }); paintOnline(); }
   else if (a === 'fs') fsToggle();
   else if (a === 'zoom') zoomNext();
+  else if (a === 'snd') { const off = sfx.toggleMute(); b.textContent = off ? '🔇 som' : '🔊 som'; if (!off) sfx.play('boom', 0.8); say(off ? 'Som desligado.' : 'Som ligado.'); document.getElementById('mute-btn')?.classList.toggle('is-off', off); }
   else if (a === 'shot' && myTurn()) { const i = +id, me = M.t[M.me]; if (i < 2 || me.ss >= 100) me.shot = i; }
   else if (a === 'item' && myTurn()) useItem(M.t[M.me], +id);
   else if (a === 'help') help();
@@ -1906,6 +1926,17 @@ async function pushRank() {
     rankAt = 0;
   } catch {}
 }
+// jogadores do mundo no ranking: 80 artilheiros com pontos que crescem por dia (mesma conta em todo aparelho)
+const RANK0 = Date.UTC(2026, 10, 30);
+async function rankBots() {
+  NPCm ??= await import('./npcs.js').catch(() => null); if (!NPCm) return [];
+  const days = Math.max(0, (Date.now() - RANK0) / 864e5);
+  return NPCm.NPCS.filter(n => hh(n.id, 77) < 0.6).slice(0, 80).map(n => {
+    const h = k => hh(n.id, k), skill = Math.pow(h(1), 2.2), pts = Math.round((20 + skill * 900) * (1 + days * (0.05 + h(2) * 0.1)) + h(3) * 30);
+    const w = Math.round(pts / (12 + h(4) * 10) + h(5) * 8), l = Math.round(w * (0.5 + (1 - skill) * 0.9)), ow = Math.round(w * (0.4 + h(6) * 0.4)), ol = Math.round(l * (0.4 + h(7) * 0.4));
+    const b = botOf(n); return { user_id: `bot:${n.id}`, name: n.nick, look: b.look, veh: b.veh, pts, w, l, ow, ol, earned: Math.round((w * (40e3 + skill * 900e3)) / 1000) * 1000 };
+  });
+}
 async function loadRank(force) {
   if (rankBusy || (!force && rankRows && Date.now() - rankAt < 30000)) return;
   rankBusy = true;
@@ -1913,11 +1944,12 @@ async function loadRank(force) {
     const Auth = await import('./auth.js'), sb = Auth.sbClient(); if (!sb) return;
     const col = RSORT[rankSort][0];
     const { data } = await sb.from('art_rank').select('user_id,name,look,veh,pts,w,l,ow,ol,earned').order(col, { ascending: false }).order('pts', { ascending: false }).limit(100);
-    rankRows = data || []; rankAt = Date.now();
+    const real = data || [], bots = await rankBots(), byCol = (x, y) => (y[col] || 0) - (x[col] || 0) || (y.pts || 0) - (x.pts || 0);
+    rankRows = [...real, ...bots].sort(byCol).slice(0, 100); rankAt = Date.now();
     const me = Auth.account(), mine = me ? rankRows.findIndex(r => r.user_id === me.id) : -1; rankMeId = me?.id || null;
     if (me && mine < 0) {   // fora do top 100: conta quantos estão na frente
       const a = ensure(G.S), v = Math.round(col === 'pts' ? a.pts || 0 : col === 'ow' ? a.ow || 0 : a.earned || 0), { count } = await sb.from('art_rank').select('user_id', { count: 'exact', head: true }).gt(col, v);
-      rankMine = count != null ? count + 1 : null;
+      rankMine = count != null ? count + 1 + bots.filter(b => (b[col] || 0) > v).length : null;
     } else rankMine = me && mine >= 0 ? mine + 1 : null;
   } catch {} finally { rankBusy = false; if (pick.mode === 'rank' && !M && !room) render(); }
 }
