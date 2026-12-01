@@ -11,9 +11,9 @@ import { avatarSVG, NPC_LOOKS } from './avatar.js';
 // ---------- regras ----------
 export const ARENAS = {
   treino:  { label: 'campo de treino', entry: 0,    pay: 0,   prize: 2000, err: 9,   txt: 'para pegar o jeito', bot: 'Peão Zé' },
-  varzea:  { label: 'várzea',          entry: 20e3, pay: 1.8, err: 5.5, txt: 'bot fácil', bot: 'Cabo Tonho' },
-  arena:   { label: 'arena 21',        entry: 200e3, pay: 1.8, err: 3,  txt: 'bot bom de mira', bot: 'Sargento Bigode' },
-  coliseu: { label: 'coliseu',         entry: 2e6,  pay: 1.8, err: 1.4, txt: 'bot de elite: erra pouco', bot: 'Coronel Ferraz' },
+  varzea:  { label: 'várzea',          entry: 20e3, pay: 1.8, err: 5.5, txt: 'adversário fácil', bot: 'Cabo Tonho' },
+  arena:   { label: 'arena 21',        entry: 200e3, pay: 1.8, err: 3,  txt: 'adversário bom de mira', bot: 'Sargento Bigode' },
+  coliseu: { label: 'coliseu',         entry: 2e6,  pay: 1.8, err: 1.4, txt: 'adversário de elite: erra pouco', bot: 'Coronel Ferraz' },
   online:  { label: 'duelo online',    entry: 0,    pay: 0,   prize: 10000, online: true },
 };
 export const DAY_PAID = 20, DAY_CAP = 2e6, FREE_WINS = 10;
@@ -29,42 +29,50 @@ export const VEH = {
   colhe:    { label: 'Colheitadeira de Guerra', hp: 950, fuel: 100, col: '#eab308', txt: 'tiro que ignora o vento', a0: 15, a1: 88,
     shots: [{ n: 'grão', dmg: 245, r: 32, kind: 'single' }, { n: 'reta (sem vento)', dmg: 215, r: 28, kind: 'single', nowind: true }, { n: 'BROCA GIGANTE', dmg: 540, r: 62, kind: 'drill' }] },
   // garagem: comprados uma vez com dinheiro do jogo (price); mount = montaria (dinossauro); climb = degrau que sobe andando
-  moto:     { label: 'Moto Bazuca', hp: 720, fuel: 190, col: '#f97316', txt: 'a mais rápida, pouca blindagem', a0: 10, a1: 80, price: 300e3,
+  moto:     { label: 'Moto Bazuca', hp: 720, fuel: 190, col: '#f97316', txt: 'a mais rápida, pouca blindagem', a0: 10, a1: 80, price: 900e3,
     shots: [{ n: 'foguete', dmg: 240, r: 30, kind: 'single' }, { n: 'quicante', dmg: 255, r: 32, kind: 'bounce' }, { n: 'FOGUETÃO', dmg: 560, r: 62, kind: 'single' }] },
-  caminhao: { label: 'Caminhão Canhão', hp: 1400, fuel: 60, col: '#0f766e', txt: 'o mais resistente, quase não anda', a0: 5, a1: 75, price: 600e3,
+  caminhao: { label: 'Caminhão Canhão', hp: 1400, fuel: 60, col: '#0f766e', txt: 'o mais resistente, quase não anda', a0: 5, a1: 75, price: 1.8e6,
     shots: [{ n: 'obus', dmg: 290, r: 38, kind: 'single' }, { n: 'carga de 5', dmg: 110, r: 24, kind: 'five' }, { n: 'CARGA DE CALCÁRIO', dmg: 640, r: 86, kind: 'single' }] },
-  raptor:   { label: 'Raptor', hp: 880, fuel: 175, col: '#65a30d', txt: 'dinossauro ágil: sobe degraus altos', a0: 15, a1: 88, price: 800e3, mount: true, climb: 9,
+  raptor:   { label: 'Raptor', hp: 880, fuel: 175, col: '#65a30d', txt: 'dinossauro ágil: sobe degraus altos', a0: 15, a1: 88, price: 3e6, mount: true, climb: 9,
     shots: [{ n: 'espinho', dmg: 250, r: 30, kind: 'single' }, { n: 'tripla', dmg: 120, r: 22, kind: 'triple' }, { n: 'BOTE DO RAPTOR', dmg: 540, r: 60, kind: 'bounce' }] },
-  tricera:  { label: 'Triceratops', hp: 1350, fuel: 90, col: '#b45309', txt: 'dinossauro tanque: chifres de aço', a0: 0, a1: 72, price: 1.2e6, mount: true, climb: 6,
+  tricera:  { label: 'Triceratops', hp: 1350, fuel: 90, col: '#b45309', txt: 'dinossauro tanque: chifres de aço', a0: 0, a1: 72, price: 5e6, mount: true, climb: 6,
     shots: [{ n: 'chifrada', dmg: 300, r: 36, kind: 'single' }, { n: 'perfurante', dmg: 300, r: 34, kind: 'drill' }, { n: 'ESTOURO DA MANADA', dmg: 130, r: 30, kind: 'five' }] },
-  rex:      { label: 'T-Rex', hp: 1200, fuel: 120, col: '#15803d', txt: 'o rei: o especial mais forte do jogo', a0: 10, a1: 85, price: 2e6, mount: true, climb: 7,
+  rex:      { label: 'T-Rex', hp: 1200, fuel: 120, col: '#15803d', txt: 'o rei: o especial mais forte do jogo', a0: 10, a1: 85, price: 12e6, mount: true, climb: 7,
     shots: [{ n: 'rugido', dmg: 270, r: 34, kind: 'single' }, { n: 'quicante', dmg: 280, r: 34, kind: 'bounce' }, { n: 'METEORO', dmg: 660, r: 86, kind: 'single' }] },
+  escorpiao: { label: 'Escorpião Gigante', hp: 1150, fuel: 120, col: '#7f1d1d', txt: 'carapaça dura e ferrão que fura o chão', a0: 20, a1: 88, price: 6e6, mount: true, climb: 8,
+    shots: [{ n: 'ferrão', dmg: 270, r: 32, kind: 'single' }, { n: 'perfurante', dmg: 300, r: 32, kind: 'drill' }, { n: 'VENENO MORTAL', dmg: 140, r: 32, kind: 'five' }] },
+  aranha:   { label: 'Aranha Viúva', hp: 950, fuel: 170, col: '#27272a', txt: 'escala paredões: sobe qualquer degrau', a0: 15, a1: 88, price: 8e6, mount: true, climb: 16,
+    shots: [{ n: 'teia', dmg: 250, r: 30, kind: 'bounce' }, { n: 'tripla', dmg: 125, r: 24, kind: 'triple' }, { n: 'NINHO EXPLOSIVO', dmg: 580, r: 70, kind: 'single' }] },
+  cobra:    { label: 'Naja Colossal', hp: 1050, fuel: 150, col: '#3f6212', txt: 'bote certeiro: tiro que ignora o vento', a0: 10, a1: 85, price: 10e6, mount: true, climb: 9,
+    shots: [{ n: 'bote', dmg: 260, r: 30, kind: 'single', nowind: true }, { n: 'cuspe ácido', dmg: 120, r: 24, kind: 'triple' }, { n: 'ABRAÇO DA NAJA', dmg: 620, r: 74, kind: 'drill' }] },
 };
 export const owns = (a, k) => !!VEH[k] && (!VEH[k].price || !!a.own?.[k]);
 // equipamentos da garagem (visual: aparecem para você e para o adversário; não mudam a física, o duelo online fica igual nos dois aparelhos)
 export const GEAR = {
-  asas:     { label: 'asas', ic: '🪽', items: {
-    anjo: { n: 'Asas de anjo', price: 150e3, c: ['#ffffff', '#bae6fd'] }, morcego: { n: 'Asas de morcego', price: 250e3, c: ['#2e1065', '#7e22ce'], bat: true },
-    borboleta: { n: 'Asas de borboleta', price: 400e3, c: ['#f472b6', '#fde047'] }, dragao: { n: 'Asas de dragão', price: 900e3, c: ['#7f1d1d', '#f97316'], bat: true },
-    fenix: { n: 'Asas de fênix', price: 2e6, c: ['#f59e0b', '#ef4444'], glow: true } } },
+  asas:     { label: 'asas', ic: '🪽', items: {   // fx: partículas que soltam das asas na partida (brilho, faísca, brasa, névoa)
+    anjo: { n: 'Asas de anjo', price: 800e3, c: ['#ffffff', '#bae6fd'], fx: { c: '255,255,255', k: 'spark' }, txt: 'penas brancas com brilho de luz' },
+    morcego: { n: 'Asas de morcego', price: 1.2e6, c: ['#2e1065', '#7e22ce'], bat: true, fx: { c: '168,85,247', k: 'mist' }, txt: 'membrana roxa que solta névoa sombria' },
+    borboleta: { n: 'Asas de borboleta', price: 1.8e6, c: ['#f472b6', '#fde047'], fx: { c: '244,114,182', k: 'spark' }, txt: 'pó de fada cor-de-rosa e dourado' },
+    dragao: { n: 'Asas de dragão', price: 4e6, c: ['#7f1d1d', '#f97316'], bat: true, fx: { c: '249,115,22', k: 'ember' }, txt: 'membrana de dragão soltando brasas' },
+    fenix: { n: 'Asas de fênix', price: 8e6, c: ['#f59e0b', '#ef4444'], glow: true, fx: { c: '251,146,60', k: 'ember', big: true }, txt: 'asas de fogo vivo: chamas e brasas o tempo todo' } } },
   pintura:  { label: 'pintura', ic: '🎨', items: {
-    gelo: { n: 'Azul gelo', price: 150e3, col: '#38bdf8' }, camuflado: { n: 'Camuflado', price: 120e3, col: '#4d5d2a' }, neon: { n: 'Neon rosa', price: 200e3, col: '#ec4899' },
+    gelo: { snd: 'ice', n: 'Azul gelo', price: 150e3, col: '#38bdf8' }, camuflado: { n: 'Camuflado', price: 120e3, col: '#4d5d2a' }, neon: { n: 'Neon rosa', price: 200e3, col: '#ec4899' },
     carbono: { n: 'Fibra de carbono', price: 350e3, col: '#3f3f46' }, ouro: { n: 'Ouro 24k', price: 1.5e6, col: '#d4a017' } } },
   bandeira: { label: 'bandeira', ic: '🚩', items: {
     br: { n: 'Brasil', price: 50e3, f: ['#16a34a', '#facc15', '#1d4ed8'] }, t21: { n: '21 World', price: 80e3, f: ['#111827', '#fbbf24', '#fbbf24'] },
     pirata: { n: 'Pirata', price: 120e3, f: ['#0a0a0a', '#0a0a0a', '#f5f5f5'] }, chamas: { n: 'Chamas', price: 200e3, f: ['#dc2626', '#f97316', '#fde047'] } } },
   poder:    { label: 'poderes', ic: '✨', items: {   // fx: tira em assets/fx (quadros f0..f1, ay = altura do ponto de impacto no quadro, s = tamanho x raio, d = duração)
-    fogo: { n: 'Bola de fogo', price: 250e3, c: '249,115,22', hue: 190, txt: 'orbe de fogo que explode em chamas', fx: { n: 'fireball', f0: 4, f1: 7, ay: 0.62, s: 3.4, d: 0.5 } },
+    fogo: { snd: 'boom', n: 'Bola de fogo', price: 250e3, c: '249,115,22', hue: 190, txt: 'orbe de fogo que explode em chamas', fx: { n: 'fireball', f0: 4, f1: 7, ay: 0.62, s: 3.4, d: 0.5 } },
     gelo: { n: 'Nova gélida', price: 250e3, c: '125,211,252', hue: 0, txt: 'anel de cristais de gelo no impacto', fx: { n: 'frostNova', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 0.8 } },
-    veneno: { n: 'Nuvem pestilenta', price: 400e3, c: '132,204,22', hue: 260, txt: 'nuvem verde que borbulha no chão', fx: { n: 'plagueCloud', f0: 0, f1: 7, ay: 0.62, s: 3.4, d: 1.4, loop: 2 } },
-    raio: { n: 'Golpe do deus do trovão', price: 600e3, c: '147,197,253', hue: 20, txt: 'um raio cai do céu em cima da explosão', fx: { n: 'thunderGod', f0: 2, f1: 7, ay: 0.84, s: 4.2, d: 0.75 } },
-    estrelas: { n: 'Chuva de estrelas', price: 900e3, c: '196,181,253', hue: 65, txt: 'estrelas despencam em cima do alvo', fx: { n: 'starfallBarrage', f0: 2, f1: 7, ay: 0.72, s: 4.2, d: 0.9 } },
-    espirito: { n: 'Bomba espiritual', price: 1.2e6, c: '125,211,252', hue: 0, txt: 'esfera de energia que estoura em onda', fx: { n: 'spiritBomb', f0: 2, f1: 7, ay: 0.68, s: 4, d: 0.85 } },
-    meteoro: { n: 'Impacto de meteoro', price: 1.5e6, c: '239,68,68', hue: 165, txt: 'meteoro em chamas cai e explode', fx: { n: 'meteorStrike', f0: 1, f1: 7, ay: 0.74, s: 4.4, d: 0.9 } },
+    veneno: { snd: 'slime', n: 'Nuvem pestilenta', price: 400e3, c: '132,204,22', hue: 260, txt: 'nuvem verde que borbulha no chão', fx: { n: 'plagueCloud', f0: 0, f1: 7, ay: 0.62, s: 3.4, d: 1.4, loop: 2 } },
+    raio: { snd: 'zap', n: 'Golpe do deus do trovão', price: 600e3, c: '147,197,253', hue: 20, txt: 'um raio cai do céu em cima da explosão', fx: { n: 'thunderGod', f0: 2, f1: 7, ay: 0.84, s: 4.2, d: 0.75 } },
+    estrelas: { snd: 'star', n: 'Chuva de estrelas', price: 900e3, c: '196,181,253', hue: 65, txt: 'estrelas despencam em cima do alvo', fx: { n: 'starfallBarrage', f0: 2, f1: 7, ay: 0.72, s: 4.2, d: 0.9 } },
+    espirito: { snd: 'boomBig', n: 'Bomba espiritual', price: 1.2e6, c: '125,211,252', hue: 0, txt: 'esfera de energia que estoura em onda', fx: { n: 'spiritBomb', f0: 2, f1: 7, ay: 0.68, s: 4, d: 0.85 } },
+    meteoro: { snd: 'boomBig', n: 'Impacto de meteoro', price: 1.5e6, c: '239,68,68', hue: 165, txt: 'meteoro em chamas cai e explode', fx: { n: 'meteorStrike', f0: 1, f1: 7, ay: 0.74, s: 4.4, d: 0.9 } },
     fenix: { n: 'Mergulho da fênix', price: 1.8e6, c: '251,146,60', hue: 190, txt: 'a fênix mergulha e incendeia o chão', fx: { n: 'phoenixDive', f0: 1, f1: 7, ay: 0.78, s: 4.4, d: 0.9 } },
-    chamas: { n: 'Inferno de chamas negras', price: 2.5e6, c: '168,85,247', hue: 80, txt: 'fogo roxo e negro que sobe do chão', fx: { n: 'blackFlame', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
-    abismo: { n: 'Erupção do abismo', price: 2.5e6, c: '217,70,239', hue: 110, txt: 'espinhos de energia rasgam o chão', fx: { n: 'abyssEruption', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
-    buraco: { n: 'Vórtice de buraco negro', price: 3e6, c: '147,51,234', hue: 85, txt: 'abre um buraco negro girando no alvo', fx: { n: 'blackHoleVortex', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 1.3, loop: 2 } } } },
+    chamas: { snd: 'boom', n: 'Inferno de chamas negras', price: 2.5e6, c: '168,85,247', hue: 80, txt: 'fogo roxo e negro que sobe do chão', fx: { n: 'blackFlame', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
+    abismo: { snd: 'boomBig', n: 'Erupção do abismo', price: 2.5e6, c: '217,70,239', hue: 110, txt: 'espinhos de energia rasgam o chão', fx: { n: 'abyssEruption', f0: 1, f1: 7, ay: 0.66, s: 3.8, d: 0.9 } },
+    buraco: { snd: 'void', n: 'Vórtice de buraco negro', price: 3e6, c: '147,51,234', hue: 85, txt: 'abre um buraco negro girando no alvo', fx: { n: 'blackHoleVortex', f0: 0, f1: 7, ay: 0.5, s: 3.6, d: 1.3, loop: 2 } } } },
   rastro:   { label: 'rastro do tiro', ic: '☄️', items: {
     fogo: { n: 'Rastro de fogo', price: 100e3, c: '249,115,22' }, gelo: { n: 'Rastro de gelo', price: 100e3, c: '125,211,252' },
     ouro: { n: 'Rastro de ouro', price: 300e3, c: '250,204,21' }, arco: { n: 'Arco-íris', price: 600e3, rainbow: true } } },
@@ -248,11 +256,9 @@ function useItem(t, i) {
   if (k === 'escudo') t.shield = true;
   if (k === 'tanque') t.fuel = VEH[t.veh].fuel;
   M.parts.push({ x: t.x, y: t.y - 20, ring: true, life: 0.35, r: 30, col: '125,211,252' });
-  banner(`${t.name}: ${ITEMS[k].n.toLowerCase()}`); sfx.tick?.(0.8);
-  if (t === M.t[M.me] && !t.bot) {   // gasta da mochila de verdade
-    const a = ensure(G.S); a.inv[k] = Math.max(0, (a.inv[k] || 0) - 1); save();
-    if (M.room) send({ k: 'item', it: k, x: t.x, ang: t.ang, dir: t.dir, shot: t.shot });
-  }
+  banner(`${t.name}: ${ITEMS[k].n.toLowerCase()}`); sfx.play('power', 0.5);
+  if (t === M.t[M.me] && !t.bot) { const a = ensure(G.S); a.inv[k] = Math.max(0, (a.inv[k] || 0) - 1); save(); }   // gasta da mochila de verdade
+  if (M.room && (t === M.t[M.me] || t.relay)) send({ k: 'item', s: seatOfT(t), it: k, x: t.x, ang: t.ang, dir: t.dir, shot: t.shot });
   return true;
 }
 const pickOf = o => { const k = Object.keys(o); return k[Math.random() * k.length | 0]; };
@@ -266,30 +272,40 @@ export function start(arena, veh) {
   save(); G.render?.();
   begin(arena, (Math.random() * 2 ** 31) | 0, 0, [{ name: myName(), veh, look: myLook() }, { name: A.bot, veh: Object.keys(VEH)[Math.random() * Object.keys(VEH).length | 0], bot: true, look: botLook(A) }]);
 }
-// seats[0] fica à esquerda, seats[1] à direita; me = qual deles é este aparelho
+// seats: cada um com team (0 esquerda, 1 direita; sem team = alterna), pid (aparelho) e bot; me = índice deste aparelho.
+// Sala online: o dono (room.boss) joga pelos jogadores do mundo e manda os lances deles; os outros aparelhos só recebem.
 function begin(arena, seed, me, seats, room = null, mapKey = null) {
   SR = seeded(seed);
   const keys = Object.keys(MAPS), rk = keys[SR() * keys.length | 0], mk = MAPS[mapKey] ? mapKey : rk, map = MAPS[mk];
   setup();
   genTerrain(map); buildBg(map);
-  const L = tank(0, seats[0].name, seats[0].veh, srnd(180, 330), !!seats[0].bot), R = tank(1, seats[1].name, seats[1].veh, srnd(W - 330, W - 180), !!seats[1].bot);
-  L.dir = 1; R.dir = -1; R.ang = 50;
-  if (room) (me === 0 ? R : L).remote = true;
-  [L, R].forEach((t, i) => { t.look = seats[i].look || Object.values(NPC_LOOKS)[i * 3 % Object.keys(NPC_LOOKS).length]; t.img = face(t.look); });
+  const teamOf = i => seats[i].team ?? (i % 2), side = [0, 1].map(tm => seats.map((_, i) => i).filter(i => teamOf(i) === tm));
+  const T = seats.map((st, i) => {
+    const tm = teamOf(i), list = side[tm], k = list.indexOf(i), m = list.length;
+    const x0 = m === 1 ? srnd(180, 330) : 140 + (k + 0.5) * ((W / 2 - 300) / m) + srnd(-22, 22);
+    const t = tank(i, st.name, st.veh, tm ? W - x0 : x0, !!st.bot);
+    Object.assign(t, { team: tm, dir: tm ? -1 : 1, ang: tm ? 50 : 45, pid: st.pid || null, lv: st.lv || 1, inbox: [], npc: !!st.bot && !!st.npc || !!st.bot && !!room });
+    t.look = st.look || Object.values(NPC_LOOKS)[i * 3 % Object.keys(NPC_LOOKS).length]; t.img = face(t.look);
+    if (room && i !== me) { if (st.bot && room.boss) t.relay = true; else { t.bot = false; t.remote = true; } }
+    if (st.bot && (!room || room.boss)) t.err = st.err ?? Math.max(1.6, 7 - (st.lv || 10) / 8);
+    return t;
+  });
   // mochila: a minha sai do estoque (cada espaço precisa de uma unidade); bot de arena paga leva itens; o do adversário online chega no uso
-  const mine = me === 0 ? L : R, a = ensure(G.S), left = { ...a.inv };
+  const mine = T[me], a = ensure(G.S), left = { ...a.inv };
   mine.bag = a.bag.slice(0, SLOTS).map(k => (k && left[k] > 0 ? (left[k]--, k) : null));
-  for (const t of [L, R]) if (t.bot) t.bag = ARENAS[arena].entry ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.random() * 3 | 0], 'calmaria'] : [];
-  M = { arena, map, mk, me, room, inbox: [], t: [L, R], turn: SR() < 0.5 ? 0 : 1, wind: 0, proj: [], parts: [], nums: [], shake: 0, phase: 'aim', left: TURN_S, pow: 0, charging: false, settle: 0, over: false, ai: null, msg: '', msgT: 0, round: 0, sent: 0 };
+  for (const t of T) if (t.bot) t.bag = ARENAS[arena].entry || t.relay ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.random() * 3 | 0], 'calmaria'] : [];
+  M = { arena, map, mk, me, room, inbox: [], t: T, turn: T.length === 2 ? (SR() < 0.5 ? 0 : 1) : SR() * T.length | 0, wind: 0, proj: [], parts: [], nums: [], shake: 0, phase: 'aim', left: TURN_S, pow: 0, charging: false, settle: 0, over: false, ai: null, msg: '', msgT: 0, round: 0, sent: 0 };
   newTurn(true);
-  if (room) { M.phase = 'wait'; banner('esperando o adversário…'); }
+  if (room) { M.phase = 'wait'; banner('esperando os jogadores…'); }
   $('#ar-stage')?.classList.toggle('is-online', !!room);
   show(true);
   if (!a.help) { a.help = 1; save(); help(true); }   // primeira partida: mostra as teclas
   if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
 }
+const seatOfT = t => M.t.indexOf(t);
+const foeOf = t => M.t.filter(o => o.team !== t.team && !o.dead).sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];
 function newTurn(first) {
-  if (!first) M.turn = 1 - M.turn;
+  if (!first) { let k = M.turn; do k = (k + 1) % M.t.length; while (M.t[k].dead && k !== M.turn); M.turn = k; }   // próximo vivo, na ordem
   const t = M.t[M.turn]; t.fuel = VEH[t.veh].fuel; t.shot = 0; M.round++;
   Object.assign(t, { used: false, mul: 1, dual: false, shield: false });   // o escudo vale até a próxima vez do dono
   M.wind = Math.round(srnd(-10, 10)); M.left = TURN_S; M.pow = 0; M.charging = false; M.phase = 'aim'; M.ai = t.bot ? planAI(t) : null;
@@ -299,15 +315,20 @@ const banner = txt => { M.msg = txt; M.msgT = 1.6; };
 
 // tiro: ângulo em graus (0 = horizontal), força 0..100
 function fire(t, pow) {
-  if (M.room && t === M.t[M.me]) send({ k: 'fire', x: t.x, y: t.y, ang: t.ang, dir: t.dir, shot: t.shot, pow });
+  if (M.room && (t === M.t[M.me] || t.relay)) send({ k: 'fire', s: seatOfT(t), x: t.x, y: t.y, ang: t.ang, dir: t.dir, shot: t.shot, pow });
   const S = VEH[t.veh].shots[t.shot], v = Math.max(0.05, pow / 100) * VMAX;
   const angs = S.kind === 'triple' ? [-4, 0, 4] : S.kind === 'five' ? [-6, -3, 0, 3, 6] : [0];
   for (const wait of t.dual ? [0, 45] : [0]) for (const da of angs) { const a = (t.ang + da) * Math.PI / 180; M.proj.push({ x: t.x + t.dir * 14 * Math.cos(a), y: t.y - OY(t) - 14 * Math.sin(a), vx: t.dir * Math.cos(a) * v, vy: -Math.sin(a) * v, S, from: t, mul: t.mul, wait, bounced: false, drill: 0, trail: [] }); }
   if (t.shot === 2) t.ss = 0;
-  t.lastPow = pow; M.phase = 'fly'; M.charging = false; sfx.tick?.(0.4);
+  t.lastPow = pow; M.phase = 'fly'; M.charging = false;
+  { const P = EQ(t.look, 'poder'), ss = t.shot === 2 || P; sfx.play(ss ? 'shotPow' : 'shot', ss ? 0.5 : 0.45);   // clarão na boca do canhão
+    const a = t.ang * Math.PI / 180, mx = t.x + t.dir * 30 * Math.cos(a), my = t.y - OY(t) - 30 * Math.sin(a), c = P?.c || '253,186,116';
+    M.parts.push({ x: mx, y: my, fx: true, flash: true, r: ss ? 34 : 22, life: 0.18, max: 0.18, c, c2: '255,255,255' });
+    for (let i = 0; i < 8; i++) M.parts.push({ x: mx, y: my, vx: t.dir * rnd(0.5, 3) + rnd(-1, 1), vy: rnd(-1.5, 0.5), life: rnd(0.3, 0.7), c: 'rgba(148,163,184,.7)', s: rnd(3, 6), g: -0.15 }); }
 }
 function explode(p, x, y) {
-  const S = p.S; crater(x, y, S.r); M.shake = Math.min(18, S.r / 4); sfx.boom?.();
+  const S = p.S; crater(x, y, S.r); M.shake = Math.min(18, S.r / 4);
+  { const P = EQ(p.from.look, 'poder'); if (P?.snd) sfx.play(P.snd, 0.7); else if (S.r > 60) sfx.play('boomBig', 0.7); else sfx.play('boom', 0.55); }
   for (let i = 0; i < 26; i++) M.parts.push({ x, y, vx: rnd(-4, 4), vy: rnd(-6, 1), life: rnd(0.5, 1.2), c: i % 3 ? `rgb(${M.map.dirt.join(',')})` : '#f97316', s: rnd(2, 5) });
   M.parts.push({ x, y, ring: true, life: 0.35, r: S.r });
   boomFx(p, x, y, S.r);
@@ -319,10 +340,10 @@ function explode(p, x, y) {
     let dmg = Math.round(S.dmg * (p.mul || 1) * (direct ? 1.2 : 1) * Math.pow(1 - d / reach, 0.6));
     if (t.shield && dmg > 0) { dmg = Math.round(dmg / 2); t.shield = false; }
     if (dmg <= 0) continue;
-    t.hp = Math.max(0, t.hp - dmg); t.flash = 0.3;
+    t.hp = Math.max(0, t.hp - dmg); t.flash = 0.3; if (dmg > 40) sfx.play(VEH[t.veh].mount ? 'punch' : 'metal', 0.5);
     M.nums.push({ x: t.x, y: t.y - 40, v: dmg, life: 1.2, self: t === p.from });
     if (direct) banner('acerto em cheio!');
-    if (t !== p.from) { p.from.ss = Math.min(100, p.from.ss + dmg / 5); t.ss = Math.min(100, t.ss + dmg / 4); }
+    if (t !== p.from) { p.from.ss = Math.min(100, p.from.ss + dmg / 5); t.ss = Math.min(100, t.ss + dmg / 4); if (dmg > 60) botTalk(t.npc ? 'hurt' : 'hit', 0.45); }
   }
 }
 function stepProj(p) {
@@ -368,8 +389,8 @@ function simulate(t, ang, pow, S) {
   return { x, y };
 }
 function planAI(t) {
-  const foe = M.t.find(o => o !== t && !o.dead); if (!foe) return null;
-  const err = ARENAS[M.arena].err;
+  const foe = foeOf(t); if (!foe) return null;
+  const err = t.err ?? ARENAS[M.arena].err ?? 3;
   t.dir = foe.x > t.x ? 1 : -1;
   t.shot = t.ss >= 100 ? 2 : Math.random() < 0.35 ? 1 : 0;
   const S = VEH[t.veh].shots[t.shot];
@@ -390,7 +411,7 @@ function runAI(t, dt) {
     if (i >= 0) { useItem(t, i); ai.wait = 0.5; return; }
     t.used = true;   // decidiu não usar neste turno
   }
-  if (Math.abs(ai.walk) > 1 && t.fuel > 0) { const d = Math.sign(ai.walk); move(t, d); ai.walk -= d * 1.1; t.dir = M.t[1 - M.turn].x > t.x ? 1 : -1; if (Math.abs(ai.walk) <= 1) M.ai = { ...planAI(t), wait: 0.4, walk: 0 }; return; }
+  if (Math.abs(ai.walk) > 1 && t.fuel > 0) { const d = Math.sign(ai.walk); move(t, d); ai.walk -= d * 1.1; t.dir = (foeOf(t)?.x ?? t.x) > t.x ? 1 : -1; if (Math.abs(ai.walk) <= 1) M.ai = { ...planAI(t), wait: 0.4, walk: 0 }; return; }
   if (Math.abs(t.ang - ai.ang) > 0.5) { t.ang += Math.sign(ai.ang - t.ang) * 1.2; return; }
   M.charging = true; M.pow = Math.min(100, M.pow + 70 * dt);
   if (M.pow >= ai.pow) fire(t, M.pow);
@@ -410,7 +431,7 @@ function update(dt) {
   if (M.phase === 'aim') {
     M.left -= dt;
     if (t.bot) runAI(t, dt);
-    else if (t.remote) { inbox(t); if (M.left < -25) { banner('o adversário sumiu'); return end(true); } return; }
+    else if (t.remote) { inbox(t); if (M.left < -25) { banner(`${t.name} sumiu`); t.dead = true; t.hp = 0; M.phase = 'settle'; M.settle = 0.4; } return; }
     else {
       if (keys.left) move(t, -1);
       if (keys.right) move(t, 1);
@@ -419,25 +440,26 @@ function update(dt) {
       if (keys.down) t.ang = Math.max(V.a0, t.ang - sp * dt);
       t.ang = Math.max(V.a0, Math.min(V.a1, t.ang));
       if (M.charging) { M.pow = Math.min(100, M.pow + 62 * dt); if (M.pow >= 100) fire(t, 100); }
-      if (M.room && M.phase === 'aim' && performance.now() - M.sent > 120) { M.sent = performance.now(); send({ k: 'mv', x: t.x, ang: t.ang, dir: t.dir, shot: t.shot }); }
+      if (M.room && M.phase === 'aim' && performance.now() - M.sent > 120) { M.sent = performance.now(); send({ k: 'mv', s: M.me, x: t.x, ang: t.ang, dir: t.dir, shot: t.shot }); }
     }
-    if (M.left <= 0 && M.phase === 'aim') { if (M.charging) fire(t, M.pow); else { if (M.room) send({ k: 'skip', x: t.x, y: t.y, ang: t.ang, dir: t.dir, shot: t.shot }); banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; } }
+    if (M.left <= 0 && M.phase === 'aim') { if (M.charging) fire(t, M.pow); else { if (M.room && (t === M.t[M.me] || t.relay)) send({ k: 'skip', s: M.turn, x: t.x, y: t.y, ang: t.ang, dir: t.dir, shot: t.shot }); banner('tempo esgotado'); M.phase = 'settle'; M.settle = 0.6; } }
   } else if (M.phase === 'fly') {
     M.proj = M.proj.filter(p => !stepProj(p));
     if (!M.proj.length) { M.phase = 'settle'; M.settle = 1; }
   } else if (M.phase === 'settle') {
     M.settle -= dt;
     if (M.settle <= 0 && M.t.every(x => x.dead || x.vy === 0)) {
-      const alive = M.t.filter(x => !x.dead);
-      if (alive.length <= 1) return end(alive[0] === M.t[M.me]);
+      const alive = M.t.filter(x => !x.dead), teams = new Set(alive.map(x => x.team));
+      if (teams.size <= 1) return end(!!alive.length && alive[0].team === M.t[M.me].team);
       newTurn(false);
     }
   }
 }
 function end(won) {
   M.over = true;
+  setTimeout(() => botTalk(won ? 'lose' : 'win', 1), 700);
   const s = G.S, A = ARENAS[M.arena], v = finish(s, M.arena, won);
-  if (v) note(`artilharia: vitória ${A.online ? `no duelo online contra ${M.t[1 - M.me].name}` : `na ${A.label}`}`, v);
+  if (v) note(`artilharia: vitória ${A.online ? `${A.label} contra ${M.t.filter(x => x.team !== M.t[M.me].team).map(x => x.name).join(', ')}` : `na ${A.label}`}`, v);
   if (M.room) { send({ k: 'bye' }); const rm = M.room; setTimeout(() => rm.leave?.(), 1500); }
   save(); G.render?.();
   if (won) { sfx.cash?.(v > 1e5); sfx.fanfare?.(); }
@@ -546,8 +568,8 @@ function pilot(c, x, y, r, img) {
 }
 // onde senta o piloto (no veículo) e de onde sai o canhão (só desenho: a física do tiro é a mesma para todos)
 const DINO_K = 1.45;   // dinossauros maiores que os veículos
-const SEAT = { trator: [-12, -26], jipe: [-9, -22], blindado: [-4, -36], colhe: [6, -38], moto: [-6, -24], caminhao: [-16, -34], raptor: [-6, -38], tricera: [-10, -36], rex: [-8, -47] };
-const GUN = { raptor: [6, -60], tricera: [4, -58], rex: [6, -74], moto: [8, -22], caminhao: [8, -30] };
+const SEAT = { escorpiao: [-12, -22], aranha: [-16, -40], cobra: [-22, -18], trator: [-12, -26], jipe: [-9, -22], blindado: [-4, -36], colhe: [6, -38], moto: [-6, -24], caminhao: [-16, -34], raptor: [-6, -38], tricera: [-10, -36], rex: [-8, -47] };
+const GUN = { escorpiao: [2, -42], aranha: [2, -66], cobra: [0, -40], raptor: [6, -60], tricera: [4, -58], rex: [6, -74], moto: [8, -22], caminhao: [8, -30] };
 const seatOf = veh => { const [x, y] = SEAT[veh] || [0, -30]; return VEH[veh]?.mount ? [x * DINO_K, y * DINO_K] : [x, y]; };
 const EQ = (look, slot) => GEAR[slot].items[look?.ar?.[slot]] || null;
 const trailCol = (c, R, x0, x1) => { if (!R.rainbow) return `rgb(${R.c})`; const g = c.createLinearGradient(x0, 0, x1, 0); ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'].forEach((h, i) => g.addColorStop(i / 4, h)); return g; };
@@ -556,7 +578,7 @@ function wing(c, x, y, W0, ph, far) {
   const f = Math.sin(ph * 5 + (far ? 0.5 : 0)) * 0.32, [c0, c1] = W0.c;
   c.save(); c.translate(x, y); c.rotate(-0.15 + f - (far ? 0.25 : 0)); c.scale(far ? 0.88 : 1, far ? 0.88 : 1);
   const g = c.createLinearGradient(0, 0, -46, -30); g.addColorStop(0, c0); g.addColorStop(1, c1); c.fillStyle = g;
-  if (W0.glow) { c.shadowColor = c1; c.shadowBlur = 16; }
+  c.shadowColor = c1; c.shadowBlur = W0.glow ? 18 : 9;
   c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1.1;
   if (W0.bat) {   // morcego e dragão: dedos de osso com membrana recortada
     c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-14, -30, -30, -36); c.lineTo(-50, -26); c.quadraticCurveTo(-42, -22, -44, -14); c.quadraticCurveTo(-34, -14, -32, -6); c.quadraticCurveTo(-22, -8, -18, 0); c.quadraticCurveTo(-10, -4, 0, 4); c.closePath(); c.fill(); c.shadowBlur = 0; c.stroke();
@@ -609,7 +631,8 @@ function dino(c, veh, col, ph) {
     c.fillStyle = '#7f1d1d'; c.beginPath(); c.moveTo(40, -62); c.lineTo(54, -63.5); c.lineTo(51, -58.5); c.lineTo(40, -59); c.fill();   // boca
     c.fillStyle = '#fff'; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(41 + k * 2.6, -62.5); c.lineTo(42.2 + k * 2.6, -60); c.lineTo(43.4 + k * 2.6, -62.5); c.fill(); }
     c.fillStyle = dk; c.beginPath(); c.moveTo(26, -73); c.quadraticCurveTo(33, -77, 38, -72); c.lineTo(28, -70); c.fill();   // sobrancelha óssea
-    c.fillStyle = '#fde047'; c.beginPath(); c.ellipse(33, -69.5, 2.6, 2, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.ellipse(33.8, -69.5, 0.9, 1.8, 0, 0, 7); c.fill();
+    c.fillStyle = '#f97316'; c.shadowColor = '#ef4444'; c.shadowBlur = 5; c.beginPath(); c.ellipse(33, -69, 2.6, 1.7, -0.25, 0, 7); c.fill(); c.shadowBlur = 0; c.fillStyle = '#111'; c.beginPath(); c.ellipse(33.8, -69, 0.8, 1.6, 0, 0, 7); c.fill();
+    c.strokeStyle = '#1c1917'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(29, -73.5); c.lineTo(37.5, -70.2); c.stroke(); c.lineCap = 'butt';
     c.fillStyle = '#111'; c.beginPath(); c.arc(51, -68.5, 0.9, 0, 7); c.fill();   // narina
     c.strokeStyle = dk; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(18, -42); c.lineTo(25, -37); c.lineTo(28, -39); c.stroke(); c.lineCap = 'butt';   // bracinho
     c.restore(); dleg(c, 6, -30, 30, st * 0.5, col, dk, 1.05);
@@ -627,8 +650,55 @@ function dino(c, veh, col, ph) {
     c.fillStyle = '#44403c'; c.beginPath(); c.moveTo(46, -27); c.lineTo(54, -22); c.lineTo(46, -18); c.fill();   // bico
     c.fillStyle = '#f5f5f4'; c.strokeStyle = ink; c.lineWidth = 1;
     for (const [x0, y0, x1, y1] of [[30, -40, 60, -58], [26, -40, 54, -60], [44, -30, 50, -40]]) { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + 4, (y0 + y1) / 2 + 6, x1, y1); c.lineTo(x0 + 5, y0 + 3); c.closePath(); c.fill(); c.stroke(); }
-    c.fillStyle = '#111'; c.beginPath(); c.arc(36, -30, 1.4, 0, 7); c.fill();
+    c.fillStyle = '#ef4444'; c.beginPath(); c.ellipse(36, -30, 1.8, 1.2, -0.3, 0, 7); c.fill(); c.strokeStyle = '#1c1917'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(33, -33.5); c.lineTo(39, -31.2); c.stroke();
     c.restore(); dleg(c, -16, -18, 20, st * 0.4, col, dk, 1.5); dleg(c, 20, -18, 20, -st * 0.4, col, dk, 1.5);
+  } else if (veh === 'escorpiao') {   // carapaça baixa, oito patas, pinças à frente e a cauda em arco com o ferrão por cima
+    c.strokeStyle = dk2; c.lineWidth = 2.6; c.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { const x = -16 + k * 8, sw = Math.sin(ph * 2 + k) * 2.5; c.beginPath(); c.moveTo(x, -12); c.lineTo(x - 6 + sw, -16); c.lineTo(x - 9 + sw, 0); c.stroke(); }
+    c.save(); c.translate(0, -bob * 0.4);
+    c.strokeStyle = ink; c.lineWidth = 1.2;
+    for (let k = 0; k < 5; k++) { c.fillStyle = shade(c, col, -22, -6); c.beginPath(); c.ellipse(-20 + k * 7, -13 - Math.sin(k * 0.6) * 1.5, 6.5, 7.5 - k * 0.3, 0, 0, 7); c.fill(); c.stroke(); }   // segmentos
+    const tail = [[-24, -14], [-34, -22], [-38, -36], [-32, -50], [-20, -58], [-8, -58]];
+    c.strokeStyle = ink; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); tail.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.strokeStyle = dk; c.lineWidth = 9; c.stroke(); c.lineWidth = 1.2; c.strokeStyle = ink;
+    tail.forEach(([x, y], k) => { c.fillStyle = shade(c, k % 2 ? col : dk, y - 6, y + 6); c.beginPath(); c.ellipse(x, y + Math.sin(ph * 3 + k) * 0.8, 6 - k * 0.4, 5 - k * 0.3, Math.atan2(y + 30, x + 20), 0, 7); c.fill(); c.stroke(); });
+    c.fillStyle = '#18181b'; c.beginPath(); c.moveTo(-6, -60); c.quadraticCurveTo(2, -60, 4, -52); c.lineTo(-1, -56); c.closePath(); c.fill();   // ferrão
+    c.fillStyle = '#84cc16'; c.beginPath(); c.arc(4, -52, 1.3, 0, 7); c.fill();   // gota de veneno
+    for (const dy of [-4, 4]) { c.fillStyle = shade(c, col, -24, -4); c.beginPath(); c.ellipse(18, -14 + dy, 7, 3, 0.2, 0, 7); c.fill(); c.stroke();   // braço e pinça
+      c.beginPath(); c.moveTo(24, -16 + dy); c.quadraticCurveTo(34, -22 + dy, 36, -14 + dy); c.lineTo(30, -14 + dy); c.quadraticCurveTo(32, -8 + dy, 24, -10 + dy); c.closePath(); c.fill(); c.stroke(); }
+    c.fillStyle = '#ef4444'; c.shadowColor = '#ef4444'; c.shadowBlur = 6; for (const [x, y] of [[12, -19], [15, -18]]) { c.beginPath(); c.arc(x, y, 1.3, 0, 7); c.fill(); } c.shadowBlur = 0;
+    c.restore(); c.lineCap = 'butt';
+  } else if (veh === 'aranha') {   // abdômen grande com a marca vermelha, oito patas compridas dobradas, presas e olhos vermelhos
+    c.strokeStyle = dk2; c.lineWidth = 2.4; c.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { const sw = Math.sin(ph * 2.4 + k * 1.3) * 3, bx = -2 + k * 4; c.beginPath(); c.moveTo(bx, -22); c.lineTo(bx - 14 + k * 8 + sw, -44 + k * 2); c.lineTo(bx - 22 + k * 14 + sw, 0); c.stroke(); }
+    c.save(); c.translate(0, -bob * 0.5);
+    c.strokeStyle = ink; c.lineWidth = 1.3;
+    c.fillStyle = shade(c, col, -48, -14); c.beginPath(); c.ellipse(-18, -30, 17, 14, -0.2, 0, 7); c.fill(); c.stroke();   // abdômen
+    c.fillStyle = '#dc2626'; c.beginPath(); c.moveTo(-22, -40); c.lineTo(-16, -34); c.lineTo(-22, -28); c.lineTo(-28, -34); c.closePath(); c.fill();   // marca
+    dots(c, [[-12, -38, 1.4], [-26, -24, 1.2], [-10, -24, 1]], 'rgba(255,255,255,.12)');
+    c.fillStyle = shade(c, col, -32, -12); c.beginPath(); c.ellipse(4, -22, 10, 8, 0, 0, 7); c.fill(); c.stroke();   // cabeça e tórax
+    c.fillStyle = '#18181b'; for (const dy of [-1, 3]) { c.beginPath(); c.moveTo(12, -18 + dy); c.quadraticCurveTo(17, -15 + dy, 14, -10 + dy); c.lineTo(12, -14 + dy); c.fill(); }   // presas
+    c.fillStyle = '#ef4444'; c.shadowColor = '#ef4444'; c.shadowBlur = 6; for (const [x, y, r] of [[10, -26, 1.6], [12.5, -24, 1.4], [8, -27.5, 1], [13.5, -27, 1]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.shadowBlur = 0;
+    c.restore();
+    c.strokeStyle = mixH(col, 0, 0.15); c.lineWidth = 2.6;
+    for (let k = 0; k < 4; k++) { const sw = Math.sin(ph * 2.4 + k * 1.3 + 2) * 3, bx = 0 + k * 4; c.beginPath(); c.moveTo(bx, -20); c.lineTo(bx - 10 + k * 9 + sw, -40 + k * 2); c.lineTo(bx - 16 + k * 15 + sw, 0); c.stroke(); }
+    c.lineCap = 'butt';
+  } else if (veh === 'cobra') {   // corpo grosso em ondas no chão, pescoço erguido com capelo aberto, presas e língua bifurcada
+    c.save(); c.lineCap = 'round';
+    const pts = []; for (let k = 0; k <= 14; k++) { const x = -46 + k * 4.4; pts.push([x, -6 - Math.sin(k * 0.8 + ph * 2) * 3 - (k > 10 ? (k - 10) * 7 : 0)]); }
+    c.strokeStyle = ink; c.lineWidth = 13; c.beginPath(); pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
+    c.strokeStyle = col; c.lineWidth = 11; c.stroke();
+    c.strokeStyle = lt; c.lineWidth = 3; c.globalAlpha = 0.6; c.beginPath(); pts.forEach(([x, y], k) => (k ? c.lineTo(x, y + 3) : c.moveTo(x, y + 3))); c.stroke(); c.globalAlpha = 1;   // barriga
+    c.fillStyle = dk; pts.forEach(([x, y], k) => { if (k % 2) { c.beginPath(); c.moveTo(x - 2, y - 4); c.lineTo(x + 2, y - 4); c.lineTo(x, y - 1); c.fill(); } });   // losangos
+    const [hx, hy] = pts[14];
+    c.strokeStyle = ink; c.lineWidth = 12; c.beginPath(); c.moveTo(hx, hy); c.quadraticCurveTo(hx + 4, hy - 16, hx + 2, hy - 26); c.stroke(); c.strokeStyle = col; c.lineWidth = 10; c.stroke();   // pescoço
+    c.fillStyle = shade(c, col, hy - 40, hy - 14); c.strokeStyle = ink; c.lineWidth = 1.2; c.beginPath(); c.ellipse(hx + 1, hy - 26, 9, 13, 0, 0, 7); c.fill(); c.stroke();   // capelo
+    c.fillStyle = lt; c.globalAlpha = 0.5; c.beginPath(); c.ellipse(hx + 2, hy - 25, 4, 8, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = shade(c, col, hy - 42, hy - 30); c.beginPath(); c.moveTo(hx - 2, hy - 36); c.quadraticCurveTo(hx + 6, hy - 42, hx + 16, hy - 36); c.lineTo(hx + 14, hy - 32); c.quadraticCurveTo(hx + 6, hy - 30, hx - 1, hy - 32); c.closePath(); c.fill(); c.stroke();   // cabeça
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(hx + 12, hy - 33); c.lineTo(hx + 12.6, hy - 29.5); c.lineTo(hx + 13.4, hy - 33); c.fill();
+    c.strokeStyle = '#dc2626'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx + 15, hy - 34); c.lineTo(hx + 20 + Math.sin(ph * 9) * 1.5, hy - 34); c.lineTo(hx + 22, hy - 36); c.moveTo(hx + 20 + Math.sin(ph * 9) * 1.5, hy - 34); c.lineTo(hx + 22, hy - 32); c.stroke();   // língua
+    c.fillStyle = '#facc15'; c.beginPath(); c.ellipse(hx + 6, hy - 37, 1.8, 1.4, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.fillRect(hx + 5.8, hy - 38.3, 0.7, 2.6);
+    c.strokeStyle = '#111'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(hx + 3, hy - 39.5); c.lineTo(hx + 9, hy - 37.6); c.stroke();   // sobrancelha
+    c.restore();
   } else {   // raptor: magro, cauda reta, pescoço em S, penas na cabeça e garra grande
     dleg(c, -4, -26, 26, -st * 0.7, far, dk2, 0.85);
     c.save(); c.translate(0, -bob);
@@ -638,7 +708,8 @@ function dino(c, veh, col, ph) {
     body(() => { c.moveTo(6, -46); c.quadraticCurveTo(16, -52, 14, -60); c.quadraticCurveTo(14, -70, 26, -70); c.lineTo(42, -66); c.quadraticCurveTo(44, -63, 40, -62); c.lineTo(28, -61); c.quadraticCurveTo(22, -58, 20, -48); c.quadraticCurveTo(16, -42, 10, -40); }, -72, -40);
     c.fillStyle = '#ef4444'; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(16 + k * 3, -69); c.lineTo(12 + k * 3, -76 + k); c.lineTo(19 + k * 3, -70); c.fill(); }   // penas
     c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(30, -62); c.lineTo(40, -63.5); c.stroke();
-    c.fillStyle = '#fde047'; c.beginPath(); c.ellipse(27, -67, 2, 1.6, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(27.6, -67, 0.9, 0, 7); c.fill();
+    c.fillStyle = '#facc15'; c.beginPath(); c.ellipse(27, -66.6, 2, 1.3, -0.25, 0, 7); c.fill(); c.fillStyle = '#111'; c.fillRect(27.1, -68, 0.8, 2.8);
+    c.strokeStyle = '#1c1917'; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(24, -69.6); c.lineTo(30, -67.6); c.stroke(); c.lineCap = 'butt';
     c.strokeStyle = dk; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(12, -40); c.lineTo(18, -34); c.lineTo(22, -36); c.stroke(); c.lineCap = 'butt';
     c.restore(); dleg(c, 6, -26, 26, st * 0.7, col, dk, 0.85);
   }
@@ -737,6 +808,9 @@ function drawVeh(t) {
   const [gx, gy] = GUN[t.veh] || [4, -24];
   ctx.save(); ctx.translate(gx, gy); ctx.rotate(-t.ang * Math.PI / 180 - t.tilt * t.dir);   // canhão no ângulo do mundo, como sai o tiro
   ctx.fillStyle = '#1f2937'; ctx.fillRect(0, -3, 27, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(23, -4, 6, 8); ctx.restore();
+  { const A = EQ(t.look, 'asas'); if (A?.fx && M.parts.length < 420 && Math.random() < (A.fx.big ? 0.9 : 0.45)) {
+    const [sx, sy] = seatOf(t.veh), wx = t.x + t.dir * (sx - 5 + rnd(-38, -6)), wy = t.y + sy - 14 + rnd(-34, -2), F = A.fx;
+    M.parts.push({ x: wx, y: wy, vx: rnd(-0.4, 0.4) - t.dir * 0.3, vy: F.k === 'ember' ? rnd(-1.4, -0.4) : rnd(-0.5, 0.3), life: rnd(0.4, F.k === 'mist' ? 1.1 : 0.8), glow: F.k !== 'mist', fxmist: F.k === 'mist', c: F.c, s: F.k === 'mist' ? rnd(5, 9) : rnd(1.5, F.big ? 4 : 3), g: F.k === 'ember' ? -0.05 : 0 }); } }
   rig(ctx, t.veh, t.img, t.look, VEH[t.veh].mount ? (t.ph || 0) + Math.sin(tSea * 2) * 0.08 : tSea);
   ctx.restore();
   if (t.shield) { ctx.strokeStyle = 'rgba(125,211,252,.85)'; ctx.fillStyle = 'rgba(125,211,252,.12)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(t.x, t.y - HC(t) - 10, 38 + HH(t), 0, 7); ctx.fill(); ctx.stroke(); }
@@ -746,7 +820,7 @@ function drawVeh(t) {
   const top = t.y - (VEH[t.veh].mount ? 126 : 84);   // acima do piloto
   ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(t.x - bw / 2 - 1, top, bw + 2, 10);
   ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(t.x - bw / 2, top + 1, bw * f, 8);
-  ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = t !== M.t[M.me] ? '#fecaca' : '#bbf7d0';
+  ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = t.team !== M.t[M.me].team ? '#fecaca' : t === M.t[M.me] ? '#fde68a' : '#bbf7d0';
   ctx.fillText(t.name.slice(0, 16), t.x, top - 6);
   if (M.t[M.turn] === t && !M.over) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(t.x - 7, top - 40); ctx.lineTo(t.x + 7, top - 40); ctx.lineTo(t.x, top - 30); ctx.fill(); }
 }
@@ -898,6 +972,7 @@ function draw() {
     if (p.ring) { ctx.strokeStyle = `rgba(${p.col || '253,224,71'},${p.life * 2.5})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.4 - p.life), 0, 7); ctx.stroke();
       if (!p.col) { ctx.fillStyle = `rgba(255,200,80,${p.life * 1.6})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8 * (1.2 - p.life), 0, 7); ctx.fill(); }   // clarão da explosão
       continue; }
+    if (p.fxmist) { ctx.globalAlpha = Math.min(0.45, p.life * 0.6); ctx.fillStyle = `rgba(${p.c},.5)`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (1.6 - p.life), 0, 7); ctx.fill(); ctx.globalAlpha = 1; continue; }
     if (p.fx || p.glow) { partFx(p); continue; }
     ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); ctx.globalAlpha = 1;
   }
@@ -908,25 +983,26 @@ function draw() {
   hud();
 }
 // placa de jogador: nome, veículo, vida em número e barra, especial; brilha na vez dele
-function plate(p, x, turn, mine) {
+function plate(p, x, turn, mine, ally = mine) {
   ctx.textAlign = 'left';
   const w = 380, h = 96, V = VEH[p.veh], f = Math.max(0, p.hp / p.max);
   ctx.fillStyle = 'rgba(2,6,23,.78)'; ctx.beginPath(); ctx.roundRect(x, 14, w, h, 16); ctx.fill();
-  ctx.strokeStyle = turn ? '#fde047' : mine ? 'rgba(74,222,128,.45)' : 'rgba(248,113,113,.45)'; ctx.lineWidth = turn ? 4 : 2; ctx.stroke();
+  ctx.globalAlpha = p.dead ? 0.45 : 1; ctx.strokeStyle = turn ? '#fde047' : ally ? 'rgba(74,222,128,.45)' : 'rgba(248,113,113,.45)'; ctx.lineWidth = turn ? 4 : 2; ctx.stroke();
   ctx.fillStyle = V.col; ctx.beginPath(); ctx.arc(x + 46, 62, 32, 0, 7); ctx.fill();
   pilot(ctx, x + 46, 62, 29, p.img);
   ctx.strokeStyle = V.col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 46, 62, 31, 0, 7); ctx.stroke();
-  ctx.fillStyle = mine ? '#bbf7d0' : '#fecaca'; ctx.font = '900 21px system-ui, sans-serif'; ctx.fillText(p.name.slice(0, 16) + (mine ? '  (você)' : ''), x + 88, 42);
+  ctx.fillStyle = ally ? '#bbf7d0' : '#fecaca'; ctx.font = '900 21px system-ui, sans-serif'; ctx.fillText(p.name.slice(0, 16) + (mine ? '  (você)' : ''), x + 88, 42);
   ctx.fillStyle = '#94a3b8'; ctx.font = '700 14px system-ui, sans-serif'; ctx.fillText(V.label + (turn ? '  · na vez' : ''), x + 88, 62);
   ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 88, 72, 230, 14);
   ctx.fillStyle = f > 0.5 ? '#22c55e' : f > 0.25 ? '#eab308' : '#ef4444'; ctx.fillRect(x + 88, 72, 230 * f, 14);
   ctx.fillStyle = '#a855f7'; ctx.fillRect(x + 88, 90, 230 * p.ss / 100, 5);
-  ctx.fillStyle = '#f8fafc'; ctx.font = '800 14px system-ui, sans-serif'; ctx.fillText(`${Math.ceil(p.hp)}`, x + 326, 85);
+  ctx.fillStyle = '#f8fafc'; ctx.font = '800 14px system-ui, sans-serif'; ctx.fillText(`${Math.ceil(p.hp)}`, x + 326, 85); ctx.globalAlpha = 1;
 }
 function hud() {
   const t = M.t[M.turn], me = M.t[M.me], V = VEH[me.veh], mine = t === me && !M.over;
   // placas dos jogadores (esquerda e direita)
-  M.t.forEach((p, i) => plate(p, i === 0 ? 18 : W - 18 - 380, i === M.turn && !M.over, p === me));
+  [0, 1].forEach(sd => { const list = M.t.filter(x => x.team === sd), k = list.length > 1 ? Math.max(0.4, 0.62 - (list.length - 2) * 0.06) : 1;
+    list.forEach((p, j) => { ctx.save(); ctx.translate(sd ? W - 18 - 380 * k : 18, j * 102 * k); ctx.scale(k, k); plate(p, 0, seatOfT(p) === M.turn && !M.over, p === me, p.team === me.team); ctx.restore(); }); });
   // meio: bússola do vento e relógio do turno
   ctx.fillStyle = 'rgba(2,6,23,.8)'; ctx.beginPath(); ctx.roundRect(W / 2 - 150, 14, 300, 100, 16); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 2; ctx.stroke();
@@ -951,10 +1027,15 @@ function hud() {
   ctx.textAlign = 'left';
   // balões de emote em cima dos veículos
   for (const p of M.t) if (p.emo && p.emoT > 0 && !p.dead) {
-    ctx.globalAlpha = Math.min(1, p.emoT * 2); ctx.font = '800 26px system-ui, sans-serif'; const w = ctx.measureText(p.emo).width + 28, bx = p.x - w / 2, byy = p.y - (VEH[p.veh]?.mount ? 186 : 150);
-    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(bx, byy, w, 44, 14); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x - 8, byy + 44); ctx.lineTo(p.x + 8, byy + 44); ctx.lineTo(p.x, byy + 56); ctx.fill();
-    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.fillText(p.emo, p.x, byy + 31); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+    const big = [...p.emo].length <= 3, fs = big ? 26 : 17; ctx.font = `800 ${fs}px system-ui, sans-serif`;
+    const words = p.emo.split(' '), lines = ['']; for (const w of words) { const t = lines.at(-1) ? `${lines.at(-1)} ${w}` : w; if (ctx.measureText(t).width > 230 && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = t; } if (lines.length > 2) { lines.length = 2; lines[1] = lines[1].slice(0, 28) + '…'; }
+    const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 26, hgt = lines.length * (fs + 6) + 16, top = p.y - (VEH[p.veh]?.mount ? 150 : 108) - hgt;
+    const bx = Math.max(6, Math.min(W - w - 6, p.x - w / 2)), byy = Math.max(6, top);
+    ctx.globalAlpha = Math.min(1, p.emoT * 2); ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(bx, byy, w, hgt, 14); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(p.x - 8, byy + hgt); ctx.lineTo(p.x + 8, byy + hgt); ctx.lineTo(p.x, byy + hgt + 12); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; lines.forEach((l, k) => ctx.fillText(l, bx + w / 2, byy + 8 + fs + k * (fs + 6))); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
   }
+
   // console de baixo: tiros | força | itens | motor e ângulo
   const by = H - 118, bh = 106;
   const pg0 = ctx.createLinearGradient(0, by, 0, by + bh); pg0.addColorStop(0, 'rgba(15,23,42,.94)'); pg0.addColorStop(1, 'rgba(2,6,23,.97)');
@@ -1023,8 +1104,8 @@ function loop(ts) {
 // ---------- tela ----------
 function show(play) { $('#ar-lobby').hidden = play; $('#ar-stage').hidden = !play; $('#ar-end').hidden = true; if (!play && $('#ar-help')) $('#ar-help').hidden = true; if (play) requestAnimationFrame(resize); }
 function leave() {
-  if (M && !M.over && !confirm(ARENAS[M.arena].entry ? 'Sair agora conta como derrota e a entrada fica com a arena. Sair?' : M.room ? 'Sair do duelo conta como derrota. Sair?' : 'Sair do treino?')) return;
-  if (M && !M.over) { finish(G.S, M.arena, false); if (M.room) { const o = ensure(G.S); o.ol = (o.ol || 0) + 1; } save(); pushRank(); }
+  if (M && !M.over && !confirm(ARENAS[M.arena].entry ? 'Sair agora conta como derrota e a entrada fica com a arena. Sair?' : M.room || M.botp ? 'Sair do duelo conta como derrota. Sair?' : 'Sair do treino?')) return;
+  if (M && !M.over) { finish(G.S, M.arena, false); if (M.room || M.botp) { const o = ensure(G.S); o.ol = (o.ol || 0) + 1; } save(); pushRank(); }
   if (M?.room && !M.over) { send({ k: 'bye' }); M.room.leave?.(); }
   M = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#ar-stage').classList.remove('is-fs'); show(false); render(); G.render?.(); lobby?.hi.send(hello());
 }
@@ -1048,7 +1129,7 @@ export function render() {
     </header>
     <div class="ar-modes" role="tablist">
       <button role="tab" class="ar-mode${on ? ' is-on' : ''}" aria-selected="${on}" data-ar="mode" data-id="online">⚔️ jogar online<small>salas, partida rápida e desafios</small></button>
-      <button role="tab" class="ar-mode${pick.mode === 'bots' ? ' is-on' : ''}" aria-selected="${pick.mode === 'bots'}" data-ar="mode" data-id="bots">🤖 contra bots<small>treino e arenas com aposta</small></button>
+      <button role="tab" class="ar-mode${pick.mode === 'bots' ? ' is-on' : ''}" aria-selected="${pick.mode === 'bots'}" data-ar="mode" data-id="bots">🎯 treino e arenas<small>campo de treino e arenas com aposta</small></button>
       <button role="tab" class="ar-mode${gar ? ' is-on' : ''}" aria-selected="${gar}" data-ar="mode" data-id="garagem">🧰 garagem<small>veículos, dinossauros, asas e poderes</small></button>
       <button role="tab" class="ar-mode${shop ? ' is-on' : ''}" aria-selected="${shop}" data-ar="mode" data-id="loja">🎒 mochila<small>itens de batalha por categoria</small></button>
       <button role="tab" class="ar-mode${rk ? ' is-on' : ''}" aria-selected="${rk}" data-ar="mode" data-id="rank">🏆 ranking<small>os melhores artilheiros</small></button>
@@ -1108,7 +1189,7 @@ function vehsHTML() {
     <button class="ar-veh ar-veh--more" data-ar="mode" data-id="garagem"><span class="ar-veh__more">🧰</span><b>garagem</b><small class="muted">mais veículos, dinossauros, asas e poderes</small></button></div>`;
 }
 // ---------- garagem: inventário com prévia grande ----------
-const GTABS = [['veiculos', '🚜', 'veículos'], ['dinos', '🦖', 'dinossauros'], ['asas', '🪽', 'asas'], ['poder', '✨', 'poderes'], ['pintura', '🎨', 'pintura'], ['bandeira', '🚩', 'bandeira'], ['rastro', '☄️', 'rastro']];
+const GTABS = [['veiculos', '🚜', 'veículos'], ['dinos', '🦖', 'montarias'], ['asas', '🪽', 'asas'], ['poder', '✨', 'poderes'], ['pintura', '🎨', 'pintura'], ['bandeira', '🚩', 'bandeira'], ['rastro', '☄️', 'rastro']];
 function garageHTML() {
   const a = ensure(G.S), tab = pick.gtab || 'veiculos', V = VEH[pick.veh], look = myLook();
   const veh = tab === 'veiculos' || tab === 'dinos', slot = veh ? 'veh' : tab;
@@ -1160,6 +1241,7 @@ addEventListener('keydown', e => {
   if (['1', '2', '3'].includes(e.key) && myTurn()) { const i = +e.key - 1, me = M.t[M.me]; if (i < 2 || me.ss >= 100) me.shot = i; }
   const slot = { KeyQ: 0, KeyW: 1, KeyE: 2 }[e.code]; if (slot != null && myTurn() && !e.repeat) useItem(M.t[M.me], slot);
   if (e.key === 'Shift') keys.fine = true;
+  if (e.key === 'Enter' && (M.room || M.botp) && !M.over) { e.preventDefault(); $('#ar-say-in')?.focus(); }
   if (e.code === 'KeyH' && !e.repeat) help();
   if (e.code === 'KeyF' && !e.repeat) fsToggle();
   if (e.key === 'Escape' && !$('#ar-help')?.hidden) help(false);
@@ -1194,7 +1276,7 @@ document.addEventListener('click', e => {
   else if (a === 'quick') quickGo();
   else if (a === 'quick-x') { quickStop(); }
   else if (a === 'rematch') rematch();
-  else if (a === 'emo' && M?.room && !M.over) { emote(M.me, b.dataset.e); send({ k: 'emo', e: b.dataset.e }); }
+  else if (a === 'emo' && (M?.room || M?.botp) && !M.over) { talk(M.me, b.dataset.e); if (M.room) send({ k: 'emo', s: M.me, e: b.dataset.e }); else botTalk('reply', 0.5); }
   else if (a === 'slot') { pick.slot = +id; render(); }
   else if (a === 'unslot') { e.stopPropagation(); ensure(G.S).bag[+id] = null; save(); render(); }
   else if (a === 'toslot') { const g = ensure(G.S), i = pick.slot ?? 0; g.bag[i] = id; if (i < SLOTS - 1 && !g.bag[i + 1]) pick.slot = i + 1; save(); render(); }
@@ -1230,7 +1312,7 @@ const meSeat = () => ({ name: myName(), veh: pick.veh, look: myLook(), lv: G.S.l
 const hello = () => { const a = ensure(G.S); return { name: myName(), veh: pick.veh, look: myLook(), busy: !!M && !M.over, q: !!quick && !M, inRoom: !!room, lv: G.S.level || 1, w: a.ow || 0, l: a.ol || 0, at: Date.now(),
   room: room && room.host === lobby?.selfId && !M ? { id: room.id, name: room.name, map: room.map, n: room.g ? 2 : 1, h: room.h.name } : null }; };
 const EMO = ['👍', '😂', '😮', '😡', 'boa!', 'gg'];
-function emote(seat, e) { if (!M || !EMO.includes(e)) return; const t = M.t[seat]; t.emo = e; t.emoT = 2.6; }
+function emote(seat, e) { if (!M || !EMO.includes(e)) return; talk(seat, e); }
 const isHost = () => room && lobby && room.host === lobby.selfId;
 const other = () => (room ? (isHost() ? room.g?.id : room.host) : null);
 function openLobby() {
@@ -1287,8 +1369,8 @@ function openLobby() {
       else if (room && !isHost() && room.host === id) { room = null; say('O dono da sala caiu.'); render(); }
       paintOnline();
     };
-    setInterval(() => { hi.send(hello()); const old = Date.now() - 16000; for (const [k, p] of peers) if (p.seen < old) peers.delete(k); paintOnline(); quickTry(); }, 5000);
-    hi.send(hello());
+    setInterval(() => { botsSync(); hi.send(hello()); const old = Date.now() - 16000; for (const [k, p] of peers) if (p.seen < old) peers.delete(k); paintOnline(); quickTry(); }, 5000);
+    botsSync().then(paintOnline); hi.send(hello());
     return (lobby = { ...r, hi, inv, acc, no, rj, rs, rset, rchat, rbye, rgo });
   })().catch(() => null);
   return lobbyP;
@@ -1423,6 +1505,7 @@ function paintRematch() {
   el.innerHTML = d ? `<p><b>${esc(d.name)}</b> quer revanche (${left(d)} s)</p><button class="btn btn--gold" data-ar="acc" data-id="${esc(M.peer)}">aceitar revanche</button>` : mine ? `<p class="muted small">revanche pedida… ${left(mine)} s</p>` : '';
 }
 async function invite(id, auto = false) {
+  if (isBot(id)) return botInvite(id, auto);
   const l = await openLobby(); if (!l) return say('sem conexão com a sala online.', true);
   const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, look: myLook(), auto, at: Date.now() };
   sentInv.set(id, d); l.inv.send(d, { target: id }); paintOnline(); ensureTick();
@@ -1435,7 +1518,7 @@ async function accept(id) {
   match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh, look: d.look }, { ...meSeat() }], id);
 }
 // partida rápida: quem está na fila chama o outro da fila; só o de id menor chama, para os dois não se chamarem juntos
-function quickGo() { quick = Date.now(); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
+function quickGo() { quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true); }, 6000 + Math.random() * 5000); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
 function quickStop() { if (!quick) return; quick = 0; lobby?.hi.send(hello()); paintOnline(); }
 function quickTry() {
   if (!quick || !lobby || (M && !M.over) || room || [...sentInv.values()].some(d => d.auto)) return;
@@ -1453,16 +1536,89 @@ async function match(id, seed, me, seats, peer, map = null) {
   g.onMessage = d => {
     if (!M || M.room !== rm || M.over) return;
     if (d?.k === 'bye') { banner('o adversário saiu'); return end(true); }
-    if (d?.k === 'emo') return emote(1 - M.me, d.e);
-    M.inbox.push(d);
+    const st = Number.isInteger(d?.s) && M.t[d.s] && d.s !== M.me ? d.s : 1 - M.me;
+    if (d?.k === 'emo') return emote(st, d.e);
+    if (d?.k === 'say') return cleanTxt(String(d.t || '').slice(0, 60)).then(t => talk(st, t));
+    M.t[st].inbox.push(d);
   };
   r.room.onPeerJoin = () => { if (M?.room === rm && M.phase === 'wait') { M.phase = 'aim'; M.left = TURN_S; banner(M.turn === M.me ? 'sua vez!' : `vez de ${M.t[M.turn].name}`); } };
   r.room.onPeerLeave = () => { if (M?.room === rm && !M.over) { banner('o adversário caiu'); setTimeout(() => { if (M?.room === rm && !M.over) end(true); }, 8000); } };
 }
 // vez do adversário: aplica o que ele mandou (movimento, tiro ou tempo esgotado)
+// ---------- jogadores do mundo na sala online: aparecem na lista, aceitam desafio e entram na partida rápida ----------
+// Duelo com eles vale como duelo online (prêmio, pontos, retrospecto online). Mira pelo nível: quanto maior, menos erra.
+const hh = (s, k = 0) => { let h = 2166136261 ^ k; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
+const BOTV = Object.keys(VEH);
+function botOf(n, now = Date.now()) {
+  const h = k => hh(n.id, k), lv = 3 + Math.floor(h(1) * 42), w = Math.floor(lv * (1.5 + h(2) * 3)), l = Math.floor(lv * (1 + h(3) * 2.5));
+  const ar = Object.fromEntries(Object.keys(GEAR).filter((g, i) => h(10 + i) < 0.25 + lv / 90).map((g, i) => { const ks = Object.keys(GEAR[g].items); return [g, ks[Math.floor(h(20 + i) * ks.length)]]; }));
+  return { bot: true, npc: n.id, name: n.nick, veh: BOTV[Math.floor(h(4) * BOTV.length)], look: { ...(n.look || NPC_LOOKS.dealer), ar }, lv, w, l, seen: Infinity, q: false, at: now,
+    busy: hh(n.id, Math.floor(now / 150000)) < 0.28 };   // de vez em quando está "jogando"
+}
+let NPCm = null;
+async function botsSync() {
+  NPCm ??= await import('./npcs.js').catch(() => null); if (!NPCm) return;
+  const now = Date.now(), on = NPCm.onlineNow(now, 9), keep = new Set(on.map(n => `bot:${n.id}`));
+  for (const k of [...peers.keys()]) if (k.startsWith('bot:') && !keep.has(k) && !sentInv.has(k)) peers.delete(k);
+  for (const n of on) peers.set(`bot:${n.id}`, botOf(n, now));
+}
+const isBot = id => String(id).startsWith('bot:');
+function botInvite(id, auto) {
+  const p = peers.get(id); if (!p) return;
+  const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, auto, at: Date.now() };
+  sentInv.set(id, d); paintOnline(); ensureTick();
+  setTimeout(() => {
+    if (sentInv.get(id) !== d || (M && !M.over) || room) return;
+    if (!auto && Math.random() < 0.12) { sentInv.delete(id); paintOnline(); return say('Esse jogador está numa partida agora.'); }
+    botStart(id, d);
+  }, auto ? 600 : 1800 + Math.random() * 3200);
+}
+function botStart(id, d) {
+  const p = peers.get(id); if (!p) return;
+  sentInv.clear(); invites.clear(); quick = 0; M = null;
+  begin('online', d.seed, 0, [{ ...meSeat() }, { name: p.name, veh: p.veh, look: p.look, bot: true }]);
+  const b = M.t[1]; b.err = Math.max(1.6, 7 - p.lv / 8); b.npc = true;
+  b.bag = p.lv > 12 ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.floor(Math.random() * 3)], 'calmaria'] : ['reparo'];
+  M.peer = id; M.botp = p; $('#ar-stage')?.classList.add('is-online');
+  setTimeout(() => botTalk('start'), 1500 + Math.random() * 1500);
+}
+// fala dos jogadores do mundo (balão em cima do veículo e no chat da luta)
+const BOT_SAY = {
+  start: ['boa sorte!', 'bora!', 'vamo que vamo', 'oi! bom jogo', 'hoje eu tô na mira', 'gl hf', 'preparado?', 'eae, bora uma'],
+  hit: ['toma! 💥', 'na mosca 🎯', 'kkkk pegou', 'essa doeu', 'sentiu?', 'mira de sniper', 'foi lindo esse'],
+  hurt: ['aiii', 'sorte sua', 'foi de raspão', 'eita', 'boa essa', 'putz', 'ok ok, boa'],
+  miss: ['errou feio kkk', 'quase', 'o vento te pegou', 'passou longe', 'tenta de novo'],
+  win: ['gg', 'gg ez', 'gg, quer revanche?', 'boa partida!', 'gg wp'],
+  lose: ['gg, mandou bem', 'gg, revanche depois', 'boa! me pegou', 'gg wp', 'vou treinar mais kkk'],
+  reply: ['kkkk', 'veremos', 'foco no jogo', '👍', 'tá confiante hein', 'kkk calma', 'vai sonhando', 'boa', 'haha', 'tmj'],
+};
+function botTalk(kind, p = 0.6) {
+  if (!M || !M.t.some(t => t.npc) || M.over && kind !== 'win' && kind !== 'lose' || Math.random() > p) return;
+  const me = M.t[M.me], b = M.t.find(t => t.npc && !t.dead && t.team !== me.team) || M.t.find(t => t.npc); if (!b) return;
+  const l = BOT_SAY[kind]; talk(seatOfT(b), l[Math.floor(Math.random() * l.length)]);
+}
+// ---------- chat da luta: balão sobre o veículo e as últimas mensagens no canto do campo ----------
+let CH = null;
+async function cleanTxt(t) { CH ??= await import('./chat.js').catch(() => null); return CH ? CH.clean(t) : t; }
+function talk(seat, raw) {
+  if (!M) return; const t = M.t[seat], txt = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!txt || !t) return;
+  t.emo = txt; t.emoT = Math.min(6, 2.4 + txt.length * 0.06);
+  M.chat = [...(M.chat || []), { n: t.name, t: txt, me: seat === M.me }].slice(-5); paintLog();
+}
+function paintLog() {
+  const el = $('#ar-log'); if (!el) return;
+  el.innerHTML = (M?.chat || []).map(m => `<p class="${m.me ? 'is-me' : ''}"><b>${esc(m.n)}:</b> ${esc(m.t)}</p>`).join('');
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'ar-say') return; e.preventDefault();
+  const i = $('#ar-say-in'), raw = i.value.trim(); if (!raw || !M) return; i.value = ''; i.blur();
+  const txt = await cleanTxt(raw.slice(0, 60)); talk(M.me, txt);
+  if (M.room) send({ k: 'say', s: M.me, t: txt });
+  setTimeout(() => botTalk('reply', 0.75), 900 + Math.random() * 1600);
+});
 function inbox(t) {
-  while (M.inbox.length && M.phase === 'aim') {
-    const d = M.inbox.shift();
+  while (t.inbox.length && M.phase === 'aim') {
+    const d = t.inbox.shift();
     if (!['mv', 'fire', 'skip', 'item'].includes(d?.k)) continue;
     t.x = d.x; t.ang = d.ang; t.dir = d.dir; t.shot = d.shot;
     if (d.k === 'item' && ITEMS[d.it]) { t.bag = [d.it]; useItem(t, 0); continue; }
@@ -1530,6 +1686,6 @@ function rankHTML() {
       <span class="ar-rlist__wr"><small>${int(r.w)}V ${int(r.l)}D</small><i class="ar-wr"><u style="width:${winp(r)}%"></u></i><small>${winp(r)}% de vitórias</small></span>
       <span class="ar-rlist__on"><small>online</small>${int(r.ow)}V ${int(r.ol)}D</span><span class="ar-rlist__pts">${rankSort === 'earned' ? brl(r.earned) : rankSort === 'ow' ? int(r.ow) : int(r.pts)}<small>${unit}</small></span></li>`).join('')}</ol>
     <details class="ar-rhelp"><summary>como funcionam os pontos e as patentes</summary>
-      <p class="muted small">Vitória online +${PTS.online}, derrota online ${PTS.onlineLoss}; contra bots: treino +${PTS.treino}, várzea +${PTS.varzea}, arena 21 +${PTS.arena}, coliseu +${PTS.coliseu}. Só jogadores de verdade; atualiza a cada partida.</p>
+      <p class="muted small">Vitória online +${PTS.online}, derrota online ${PTS.onlineLoss}; nas arenas: treino +${PTS.treino}, várzea +${PTS.varzea}, arena 21 +${PTS.arena}, coliseu +${PTS.coliseu}. Só jogadores de verdade; atualiza a cada partida.</p>
       <div class="ar-pats">${PATS.map(([p0, n, c], i) => `<span class="ar-pat" style="--pc:${c}"><i>${'★'.repeat(Math.max(1, Math.ceil((i + 1) / 2)))}</i>${n} <small>${int(p0)}+</small></span>`).join('')}</div></details></div>`;
 }

@@ -9,6 +9,11 @@ const SETS = {
   stack: ['chips-stack-1', 'chips-stack-2'],
   handle: ['chips-handle-1'],
   ball: ['dice-throw-1'],
+  // Artilharia 21 (Kenney Sci-fi Sounds e Impact Sounds, CC0)
+  shot: ['thrusterFire_000', 'thrusterFire_002'], shotPow: ['laserLarge_001', 'laserLarge_003'],
+  boom: ['explosionCrunch_000', 'explosionCrunch_002', 'explosionCrunch_004'], boomBig: ['lowFrequency_explosion_000', 'lowFrequency_explosion_001'],
+  ice: ['impactGlass_heavy_000', 'impactGlass_heavy_002'], zap: ['forceField_000', 'laserRetro_002'], slime: ['slime_000', 'slime_001'], star: ['laserSmall_001', 'laserSmall_003'],
+  void: ['spaceEngineLow_001'], metal: ['impactMetal_heavy_001', 'impactMetal_heavy_003'], punch: ['impactPunch_heavy_001'], power: ['forceField_002'],
 };
 const KEY = '21world.mute';
 let muted = false;

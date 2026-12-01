@@ -4531,3 +4531,27 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
   .ar-slot2__ic { width: 46px; height: 46px; font-size: 1.5rem; }
 }
 .ar-item__buy .btn { width: auto; flex: 1 1 auto; }
+
+/* artilharia: chat da luta (só no duelo) */
+.ar-view { position: relative; }
+.ar-log, .ar-say { display: none; }
+.ar-stage.is-online .ar-log { display: grid; position: absolute; left: 10px; bottom: calc(15% + 52px); gap: 3px; max-width: min(46%, 22rem); pointer-events: none; }
+.ar-log p { margin: 0; padding: 3px 9px; border-radius: 9px; background: rgba(2, 6, 23, .62); color: #e2e8f0; font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; backdrop-filter: blur(3px); }
+.ar-log p.is-me { background: rgba(120, 83, 10, .66); }
+.ar-log b { color: #fde68a; font-weight: 800; }
+.ar-stage.is-online .ar-say { display: flex; position: absolute; left: 10px; bottom: calc(15% + 6px); gap: 6px; width: min(46%, 22rem); }
+.ar-say input { flex: 1; min-width: 0; min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(2, 6, 23, .7); color: #f8fafc; font: 600 .9rem/1 var(--font-body, system-ui); }
+.ar-say input:focus { outline: 2px solid var(--ar-gold, #f5c451); }
+.ar-say .btn { min-width: 42px; }
+@media (max-width: 760px) { .ar-stage.is-online .ar-say { width: calc(100% - 20px); } .ar-stage.is-online .ar-log { max-width: calc(100% - 20px); bottom: 54px; } }
+
+/* mochila: cartões arrumados, nada sobreposto */
+.ar-bagx .ar-shop { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.ar-bagx .ar-item { grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "ic info" "own own" "buy buy"; align-items: start; gap: 8px 12px; padding: 14px; }
+.ar-bagx .ar-item__ic { grid-area: ic; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; font-size: 1.8rem; background: rgba(0, 0, 0, .3); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .25); }
+.ar-bagx .ar-item > div:not(.ar-item__buy) { grid-area: info; min-width: 0; } .ar-bagx .ar-item > div b { display: block; font-size: 1rem; line-height: 1.2; } .ar-bagx .ar-item > div small { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+.ar-bagx .ar-item__own { grid-area: own; display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 9px; background: rgba(255, 255, 255, .05); font-size: .82rem; }
+.ar-bagx .ar-item__buy { grid-area: buy; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ar-bagx .ar-item__buy .btn { width: 100%; min-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-bagx .ar-item__buy .btn:last-child { grid-column: 1 / -1; }
+.ar-slot2 b, .ar-slot2 small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
