@@ -10,15 +10,24 @@ import { avatarSVG, NPC_LOOKS } from './avatar.js';
 
 // ---------- regras ----------
 export const ARENAS = {
+  livre:   { label: 'jogo livre', entry: 0, pay: 0, prize: 0, err: 4.5, txt: 'grátis e sem limite, sem prêmio nem pontos', bot: 'Parceiro de treino', free: true },
   treino:  { label: 'campo de treino', entry: 0,    pay: 0,   prize: 2000, err: 9,   txt: 'para pegar o jeito', bot: 'Peão Zé' },
   varzea:  { label: 'várzea',          entry: 20e3, pay: 1.8, err: 5.5, txt: 'adversário fácil', bot: 'Cabo Tonho' },
   arena:   { label: 'arena 21',        entry: 200e3, pay: 1.8, err: 3,  txt: 'adversário bom de mira', bot: 'Sargento Bigode' },
   coliseu: { label: 'coliseu',         entry: 2e6,  pay: 1.8, err: 1.4, txt: 'adversário de elite: erra pouco', bot: 'Coronel Ferraz' },
   online:  { label: 'duelo online',    entry: 0,    pay: 0,   prize: 10000, online: true },
+  amistoso: { label: 'amistoso', entry: 0, pay: 0, prize: 0, online: true, free: true },
   rk1:     { label: 'ranqueada bronze', entry: 100e3, pay: 1.9, online: true, rank: true, err: 3.2 },
   rk2:     { label: 'ranqueada ouro',   entry: 1e6,   pay: 1.9, online: true, rank: true, err: 2.4 },
   rk3:     { label: 'ranqueada diamante', entry: 10e6, pay: 1.9, online: true, rank: true, err: 1.7 },
 };
+// aposta entre jogadores: cada um paga o valor e quem vence leva 1,9x (5% fica com a casa). Chave bet<valor>, criada quando aparece.
+export const BETS = [50e3, 500e3, 5e6, 50e6];
+export function arK(ar) {
+  const m = /^bet(\d+)$/.exec(String(ar || '')); if (!m) return ARENAS[ar] ? ar : 'online';
+  const v = Math.max(10e3, Math.min(100e6, Math.round(Number(m[1]) / 1000) * 1000)), k = `bet${v}`;
+  ARENAS[k] ??= { label: `aposta de ${brl(v)}`, entry: v, pay: 1.9, online: true, bet: true }; return k;
+}
 export const DAY_PAID = 20, DAY_CAP = 2e6, FREE_WINS = 10, RANK_DAY = 30;
 // tiros: dmg = dano no centro; r = raio da cratera; kind: single, triple, five, bounce, drill; nowind = vento não pega
 // a0..a1 = ângulo mínimo e máximo do canhão
@@ -166,7 +175,7 @@ export function ensure(s) {
 export function canEnter(s, k) {
   const A = ARENAS[k], a = ensure(s); if (!A) return 'arena inválida.';
   if (!A.entry) return null;
-  if (A.rank) return (a.rk || 0) >= RANK_DAY ? `limite de ${RANK_DAY} ranqueadas por dia: volte amanhã.` : s.money < A.entry ? `dinheiro insuficiente: a entrada é ${brl(A.entry)}.` : null;
+  if (A.rank || A.bet) return (a.rk || 0) >= RANK_DAY ? `limite de ${RANK_DAY} ranqueadas por dia: volte amanhã.` : s.money < A.entry ? `dinheiro insuficiente: a entrada é ${brl(A.entry)}.` : null;
   if (a.paid >= DAY_PAID) return `limite de ${DAY_PAID} partidas pagas por dia: volte amanhã.`;
   if (a.net >= DAY_CAP) return `você já lucrou ${brl(a.net)} hoje (teto de ${brl(DAY_CAP)}): as arenas pagas abrem amanhã.`;
   if (s.money < A.entry) return `dinheiro insuficiente: a entrada é ${brl(A.entry)}.`;
@@ -176,16 +185,16 @@ export function canEnter(s, k) {
 export function enter(s, k) {
   const e = canEnter(s, k); if (e) return e;
   const A = ARENAS[k], a = ensure(s);
-  if (A.entry) { s.money -= A.entry; if (A.rank) a.rk = (a.rk || 0) + 1; else a.paid++; a.net -= A.entry; }
+  if (A.entry) { s.money -= A.entry; if (A.rank || A.bet) a.rk = (a.rk || 0) + 1; else a.paid++; a.net -= A.entry; }
   return null;
 }
 // fim da partida: paga a vitória
 export function finish(s, k, won) {
   const A = ARENAS[k], a = ensure(s); let v = 0;
-  if (won) { a.w++; a.streak++; if (A.entry) v = Math.floor(A.entry * A.pay); else if (A.online ? (a.onl || 0) < FREE_WINS : a.free < FREE_WINS) { v = A.prize; if (A.online) a.onl = (a.onl || 0) + 1; else a.free++; } }
+  if (won) { a.w++; a.streak++; if (A.entry) v = Math.floor(A.entry * A.pay); else if (!A.free && (A.online ? (a.onl || 0) < FREE_WINS : a.free < FREE_WINS)) { v = A.prize; if (A.online) a.onl = (a.onl || 0) + 1; else a.free++; } }
   else { a.l++; a.streak = 0; }
-  a.pts = Math.max(0, (a.pts || 0) + (won ? (A.rank ? PTS.rank : A.online ? PTS.online : PTS[k] || 0) : A.rank ? PTS.rankLoss : A.online ? PTS.onlineLoss : 0));
-  if (won && !a.fw && k !== 'treino') { a.fw = 1; const b = 50e3; s.money += b; a.earned += b; note('artilharia: bônus da primeira vitória do dia', b); }
+  if (!A.free && !A.bet) a.pts = Math.max(0, (a.pts || 0) + (won ? (A.rank ? PTS.rank : A.online ? PTS.online : PTS[k] || 0) : A.rank ? PTS.rankLoss : A.online ? PTS.onlineLoss : 0));
+  if (won && !a.fw && k !== 'treino' && !A.free) { a.fw = 1; const b = 50e3; s.money += b; a.earned += b; note('artilharia: bônus da primeira vitória do dia', b); }
   if (v) { s.money += v; a.net += v; a.earned += v; a.best = Math.max(a.best, v - A.entry); }
   return v;
 }
@@ -518,11 +527,11 @@ function end(won) {
   if (M.room) { send({ k: 'bye', s: M.me }); const rm = M.room; setTimeout(() => rm.leave?.(), 1500); }
   save(); G.render?.();
   if (won) { sfx.cash?.(v > 1e5); sfx.fanfare?.(); }
-  if (A.online) { const o = ensure(s); o.ow = (o.ow || 0) + (won ? 1 : 0); o.ol = (o.ol || 0) + (won ? 0 : 1); save(); }
+  if (A.online && !A.free) { const o = ensure(s); o.ow = (o.ow || 0) + (won ? 1 : 0); o.ol = (o.ol || 0) + (won ? 0 : 1); save(); }
   pushRank();
   const a = ensure(s), el = $('#ar-end');
   el.innerHTML = `<div class="ar-end__box glass"><h3>${won ? '🏆 vitória!' : '💥 derrota'}</h3>
-    <p>${won ? (v ? `Você recebeu <b class="good">${brl(v)}</b>${A.entry ? ` (entrada de ${brl(A.entry)})` : ''}.` : (A.online ? 'Vitória! Os prêmios dos duelos de hoje já acabaram.' : 'Treino vencido. Os prêmios do treino de hoje já acabaram.')) : A.entry ? `A entrada de ${brl(A.entry)} ficou com a arena.` : 'Faz parte do treino: ajuste a força com o vento.'}</p>
+    <p>${won ? (A.free ? 'Vitória! Partida amistosa: sem prêmio e sem pontos.' : v ? `Você recebeu <b class="good">${brl(v)}</b>${A.entry ? ` (entrada de ${brl(A.entry)})` : ''}.` : (A.online ? 'Vitória! Os prêmios dos duelos de hoje já acabaram.' : 'Treino vencido. Os prêmios do treino de hoje já acabaram.')) : A.entry ? `A entrada de ${brl(A.entry)} ficou com a arena.` : 'Faz parte do treino: ajuste a força com o vento.'}</p>
     <p class="muted small">${a.w} vitórias · ${a.l} derrotas${a.streak > 1 ? ` · ${a.streak} seguidas` : ''} · lucro de hoje ${brl(a.net)}</p>
     <div class="ar-end__btns">${A.online ? (M.peer ? '<button class="btn btn--gold" data-ar="rematch">⚔️ pedir revanche</button>' : '') : '<button class="btn btn--gold" data-ar="again">jogar de novo</button>'}<button class="btn btn--glass" data-ar="leave">voltar à sala</button></div><div class="ar-end__rm" id="ar-rm"></div></div>`;
   el.hidden = false;
@@ -1307,9 +1316,18 @@ export function render() {
     <div class="ar-modes2" role="tablist">${MODES.map(([k, ic, n, t]) => `<button role="tab" aria-selected="${md === k}" class="ar-mode2 ar-mode2--${k}${md === k ? ' is-on' : ''}" data-ar="mode" data-id="${k}"><span class="ar-mode2__ic">${ic}</span><b>${n}</b><small>${t}</small></button>`).join('')}</div>
     ${md === 'garagem' ? garageHTML() : md === 'rank' ? rankHTML() : `<section class="ar-sec"><div class="ar-rhead"><h3 class="ar-h">seu veículo</h3><button class="btn btn--glass btn--sm" data-ar="mode" data-id="garagem">🧰 trocar na garagem</button></div>${vehsHTML()}</section>${modeHTML(md, a, s)}`}`;
 }
+const duelAr = () => (pick.mode === 'ranked' ? pick.tier || 'rk1' : pick.duel === 'amistoso' ? 'amistoso' : pick.duel === 'bet' ? arK(`bet${pick.bet || BETS[0]}`) : 'online');
+function duelHTML() {
+  const d = pick.duel || 'online';
+  return `<div class="ar-duel"><span class="ar-lbl">valendo</span><div class="ar-chips">
+    <button class="${d === 'amistoso' ? 'is-on' : ''}" data-ar="duel" data-id="amistoso">🤝 amistoso grátis</button>
+    <button class="${d === 'online' ? 'is-on' : ''}" data-ar="duel" data-id="online">⚔️ normal (prêmio ${brl(ARENAS.online.prize)})</button>
+    ${BETS.map(v => `<button class="${d === 'bet' && (pick.bet || BETS[0]) === v ? 'is-on' : ''}" data-ar="bet" data-id="${v}">💰 aposta ${brl(v)}</button>`).join('')}</div>
+    <small class="muted">${d === 'amistoso' ? 'Jogue com amigos de graça: sem prêmio e sem pontos.' : d === 'bet' ? `Cada um paga ${brl(pick.bet || BETS[0])} quando a partida começa; quem vence leva ${brl((pick.bet || BETS[0]) * 1.9)}.` : 'Grátis, com prêmio pequeno por vitória e pontos no ranking.'} Vale para a partida rápida e para os desafios da lista.</small></div>`;
+}
 function modeHTML(md, a, s) {
   const side = `<aside class="ar-lob__side"><h3 class="ar-h">jogadores online</h3><div id="ar-online">${onlineHTML()}</div></aside>`;
-  if (md === 'online') return `<div class="ar-lob"><section class="ar-lob__main"><div class="ar-quick" id="ar-quick">${quickHTML()}</div>
+  if (md === 'online') return `<div class="ar-lob"><section class="ar-lob__main">${duelHTML()}<div class="ar-quick" id="ar-quick">${quickHTML()}</div>
       <p class="muted small">Partida normal: grátis. Vitória paga ${brl(ARENAS.online.prize)} (${Math.max(0, FREE_WINS - (a.onl || 0))} prêmios hoje), +${PTS.online} pontos. Primeira vitória do dia: bônus de ${brl(50e3)}.</p></section>${side}</div>`;
   if (md === 'ranked') { const tk = RANKS.includes(pick.tier) ? pick.tier : 'rk1';
     return `<div class="ar-lob"><section class="ar-lob__main">
@@ -1320,10 +1338,10 @@ function modeHTML(md, a, s) {
       <h3 class="ar-h">salas abertas</h3><div id="ar-rooms">${roomsHTML()}</div></section>${side}</div>`;
   return `<section class="ar-sec"><h3 class="ar-h">arena</h3>
       <div class="ar-arenas">${Object.entries(ARENAS).filter(([, A]) => !A.online).map(([k, A]) => { const e = canEnter(s, k); return `<button class="ar-arena${pick.arena === k ? ' is-on' : ''}" data-ar="arena" data-id="${k}" ${e && A.entry ? 'aria-disabled="true"' : ''}>
-        <b>${esc(A.label)}</b><span class="ar-arena__in">${A.entry ? `entrada ${brl(A.entry)}` : 'grátis'}</span><span class="good">${A.entry ? `vitória paga ${brl(A.entry * A.pay)}` : `vitória: ${brl(A.prize)} (${Math.max(0, FREE_WINS - a.free)} hoje)`}</span>
+        <b>${esc(A.label)}</b><span class="ar-arena__in">${A.entry ? `entrada ${brl(A.entry)}` : 'grátis'}</span><span class="good">${A.entry ? `vitória paga ${brl(A.entry * A.pay)}` : A.free ? 'sem prêmio' : `vitória: ${brl(A.prize)} (${Math.max(0, FREE_WINS - a.free)} hoje)`}</span>
         <small class="muted">${esc(A.txt)} · contra ${esc(A.bot)}</small>${e && A.entry ? `<small class="bad">${esc(e)}</small>` : ''}</button>`; }).join('')}</div>
       <div class="ar-stats"><span>lucro hoje <b class="${a.net >= 0 ? 'good' : 'bad'}">${brl(a.net)}</b> <small class="muted">(teto ${brl(DAY_CAP)})</small></span><span><b>${a.paid}/${DAY_PAID}</b> partidas pagas hoje</span></div>
-      <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : 'treinar'}</button></section>`;
+      <button class="btn btn--gold btn--lg ar-go" data-ar="go">${ARENAS[pick.arena].entry ? `pagar ${brl(ARENAS[pick.arena].entry)} e lutar` : ARENAS[pick.arena].free ? 'jogar de graça' : 'treinar'}</button></section>`;
 }
 // mochila numa janela própria (ícone 🎒), fora da tela principal
 function paintBag() {
@@ -1459,7 +1477,10 @@ document.addEventListener('click', e => {
   const a = b.dataset.ar, id = b.dataset.id;
   if (a === 'arena') { pick.arena = id; render(); }
   else if (a === 'mode') { pick.mode = id; if (id !== 'online') quickStop(); render(); }
-  else if (a === 'quick') quickGo('online');
+  else if (a === 'quick') quickGo(duelAr());
+  else if (a === 'duel') { pick.duel = id; render(); }
+  else if (a === 'bet') { pick.bet = +id; pick.duel = 'bet'; render(); }
+  else if (a === 'nr-bet') { newRoom.ar = arK(`bet${id}`); render(); }
   else if (a === 'quick-x') { quickStop(); }
   else if (a === 'rematch') rematch();
   else if (a === 'emo' && (M?.room || M?.botp) && !M.over) { talk(M.me, b.dataset.e); if (M.room) send({ k: 'emo', s: M.me, e: b.dataset.e }); else botTalk('reply', 0.5); }
@@ -1478,7 +1499,7 @@ document.addEventListener('click', e => {
   else if (a === 'room-new') roomNew();
   else if (a === 'room-join') roomJoin(id);
   else if (a === 'room-leave') roomLeave();
-  else if (a === 'room-ready') { const me = room && mySlot(room); if (me) { const A = ARENAS[room.ar]; if (!me.ready && A?.rank) { const e = canEnter(G.S, room.ar); if (e) return say(e, true); } roomSet({ ready: !me.ready }); } }
+  else if (a === 'room-ready') { const me = room && mySlot(room); if (me) { const rk = arK(room.ar), A = ARENAS[rk]; if (!me.ready && A?.entry) { const e = canEnter(G.S, rk); if (e) return say(e, true); } roomSet({ ready: !me.ready }); } }
   else if (a === 'room-map' && isHost()) { room.map = id; pushRoom(); }
   else if (a === 'room-ok') roomAnswer(id, true);
   else if (a === 'room-no') roomAnswer(id, false);
@@ -1532,7 +1553,7 @@ function openLobby() {
     acc.onMessage = (d, { peerId }) => {
       const mine = sentInv.get(peerId); if (!mine || mine.id !== d?.id || (M && !M.over)) return;
       sentInv.clear(); quick = 0;
-      match(mine.id, mine.seed, 0, [{ ...meSeat(), veh: mine.veh }, { name: d.name, veh: d.veh, look: d.look }], peerId, null, ARENAS[mine.ar] ? mine.ar : 'online');
+      match(mine.id, mine.seed, 0, [{ ...meSeat(), veh: mine.veh }, { name: d.name, veh: d.veh, look: d.look }], peerId, null, arK(mine.ar));
     };
     no.onMessage = (d, { peerId }) => {
       if (d?.why === 'cheia' || d?.why === 'fechada' || d?.why === 'recusado') { joining = null; paintOnline(); return say(d.why === 'cheia' ? 'Essa sala acabou de encher.' : d.why === 'recusado' ? 'O dono da sala não aceitou o pedido.' : 'Essa sala fechou.'); }
@@ -1565,7 +1586,7 @@ function openLobby() {
     rgo.onMessage = (d, { peerId }) => {
       if (!room || isHost() || room.host !== peerId || !d?.id || !Array.isArray(d.seats)) return;
       const me = d.seats.findIndex(x => x.pid === r.selfId); room = null; if (me < 0) return render();
-      match(d.id, d.seed, me, d.seats, null, d.map, ARENAS[d.ar] ? d.ar : 'online', false, peerId);
+      match(d.id, d.seed, me, d.seats, null, d.map, arK(d.ar), false, peerId);
     };
     r.room.onPeerJoin = id => hi.send(hello(), { target: id });
     r.room.onPeerLeave = id => {
@@ -1597,10 +1618,10 @@ function roomsHTML() {
   if (!lobby) return '<p class="ar-empty">conectando…</p>';
   const list = [...peers].filter(([, p]) => p.room);
   if (!list.length) return '<p class="ar-empty">Nenhuma sala aberta agora. Crie a sua: escolha o tamanho, o mapa e o modo.</p>';
-  return `<div class="ar-rooms">${list.map(([id, p]) => { const R = p.room, cap = R.cap || 2, n = R.n || 1, full = n >= cap || p.busy, A = ARENAS[R.ar] || ARENAS.online;
+  return `<div class="ar-rooms">${list.map(([id, p]) => { const R = p.room, cap = R.cap || 2, n = R.n || 1, full = n >= cap || p.busy, A = ARENAS[arK(R.ar)];
     return `<div class="ar-room${full ? ' is-full' : ''}">
     <span class="ar-room__map" style="${mapThumb(R.map)}"><small>${esc(MAPS[R.map]?.label || 'mapa aleatório')}</small></span>
-    <div class="ar-room__info"><b>${esc(R.name)}</b><small>${R.size || 1}x${R.size || 1} · ${A.rank ? `<span class="ar-badge ar-badge--rk">ranqueada ${brl(A.entry)}</span>` : '<span class="ar-badge">normal</span>'} · dono: ${esc(R.h || p.name)}</small>
+    <div class="ar-room__info"><b>${esc(R.name)}</b><small>${R.size || 1}x${R.size || 1} · ${A.entry ? `<span class="ar-badge ar-badge--rk">${esc(A.label)}</span>` : `<span class="ar-badge">${A.free ? 'amistoso' : 'normal'}</span>`} · dono: ${esc(R.h || p.name)}</small>
       <span class="ar-room__slots">${Array.from({ length: cap }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')} ${n}/${cap}</span></div>
     ${full ? '<span class="ar-wait">cheia</span>' : `<button class="btn btn--gold btn--sm" data-ar="room-join" data-id="${esc(id)}" ${joining ? 'disabled' : ''}>${joining === R.id ? 'aguardando o dono…' : 'pedir para entrar'}</button>`}</div>`; }).join('')}</div>`;
 }
@@ -1610,14 +1631,15 @@ function roomFormHTML() {
   return `<div class="ar-newroom">
     <label class="field"><span>nome da sala</span><input class="input" id="ar-rname" maxlength="28" placeholder="sala de ${esc(myName())}" value="${esc(newRoom.name)}"></label>
     <div><span class="ar-lbl">tamanho</span><div class="ar-chips">${[1, 2, 3, 4, 5].map(k => `<button class="${newRoom.size === k ? 'is-on' : ''}" data-ar="nr-size" data-id="${k}">${k}x${k}</button>`).join('')}</div></div>
-    <div><span class="ar-lbl">modo</span><div class="ar-chips"><button class="${newRoom.ar === 'online' ? 'is-on' : ''}" data-ar="nr-ar" data-id="online">⚔️ normal</button>${RANKS.map(k => `<button class="${newRoom.ar === k ? 'is-on' : ''}" data-ar="nr-ar" data-id="${k}">🏆 ${brl(ARENAS[k].entry)}</button>`).join('')}</div></div>
+    <div><span class="ar-lbl">modo</span><div class="ar-chips"><button class="${newRoom.ar === 'amistoso' ? 'is-on' : ''}" data-ar="nr-ar" data-id="amistoso">🤝 amistoso grátis</button><button class="${newRoom.ar === 'online' ? 'is-on' : ''}" data-ar="nr-ar" data-id="online">⚔️ normal</button>${RANKS.map(k => `<button class="${newRoom.ar === k ? 'is-on' : ''}" data-ar="nr-ar" data-id="${k}">🏆 ${brl(ARENAS[k].entry)}</button>`).join('')}${BETS.map(v => `<button class="${newRoom.ar === `bet${v}` ? 'is-on' : ''}" data-ar="nr-bet" data-id="${v}">💰 aposta ${brl(v)}</button>`).join('')}</div>
+      <small class="muted">${ARENAS[newRoom.ar]?.free ? 'Amistoso: todo mundo joga de graça, sem prêmio e sem pontos.' : ARENAS[newRoom.ar]?.bet ? `Aposta: cada jogador paga ${brl(ARENAS[newRoom.ar].entry)} quando a partida começa; o time que vencer leva ${brl(ARENAS[newRoom.ar].entry * 1.9)} por jogador.` : ARENAS[newRoom.ar]?.rank ? 'Ranqueada: vale dinheiro e pontos.' : 'Normal: grátis, prêmio pequeno por vitória.'}</small></div>
     <div><span class="ar-lbl">mapa</span><div class="ar-maps ar-maps--sm">${['aleatorio', ...MAP_KEYS()].map(k => `<button class="ar-mapb${newRoom.map === k ? ' is-on' : ''}" data-ar="nr-map" data-id="${k}" style="${k === 'aleatorio' ? 'background:linear-gradient(135deg,#334155,#0f172a)' : mapThumb(k)}"><span>${k === 'aleatorio' ? '🎲 aleatório' : esc(MAPS[k].label)}</span></button>`).join('')}</div></div>
     <button class="btn btn--gold btn--lg" data-ar="room-new">＋ criar sala ${newRoom.size}x${newRoom.size}</button></div>`;
 }
 document.addEventListener('input', e => { if (e.target.id === 'ar-rname') newRoom.name = e.target.value; });
 async function roomNew(size = newRoom.size) {
   if (!(await openLobby())) return say('sem conexão com a sala online.', true);
-  const A = ARENAS[newRoom.ar]; if (A.rank) { const e = canEnter(G.S, newRoom.ar); if (e) return say(e, true); }
+  const A = ARENAS[newRoom.ar]; if (A.entry) { const e = canEnter(G.S, newRoom.ar); if (e) return say(e, true); }
   quickStop();
   const me = { ...meSeat(), pid: myPid(), ready: true };
   room = { id: Math.random().toString(36).slice(2, 10), name: (newRoom.name.trim() || `sala de ${myName()}`).slice(0, 28), host: myPid(), size, map: newRoom.map, ar: newRoom.ar,
@@ -1627,7 +1649,7 @@ async function roomNew(size = newRoom.size) {
 }
 function roomJoin(hostId) {
   const p = peers.get(hostId); if (!p?.room || !lobby) return;
-  const A = ARENAS[p.room.ar]; if (A?.rank) { const e = canEnter(G.S, p.room.ar); if (e) return say(e, true); }
+  const rk = arK(p.room.ar), A = ARENAS[rk]; if (A?.entry) { const e = canEnter(G.S, rk); if (e) return say(e, true); }
   quickStop(); joining = p.room.id; paintOnline();
   lobby.rj.send({ rid: p.room.id, ...meSeat() }, { target: hostId });
   setTimeout(() => { if (joining === p.room.id) { joining = null; paintOnline(); say('O dono da sala não respondeu.'); } }, 45000);
@@ -1694,9 +1716,9 @@ function slotHTML(x, tm, i, host) {
     <span class="ar-slot__st">${x.ready ? '✔ PRONTO' : 'escolhendo…'}</span></div>`;
 }
 function roomHTML() {
-  const host = isHost(), me = mySlot(room), A = ARENAS[room.ar] || ARENAS.online, hs = humans(room), allReady = hs.every(x => x.ready);
+  const host = isHost(), me = mySlot(room), A = ARENAS[arK(room.ar)], hs = humans(room), allReady = hs.every(x => x.ready);
   return `<div class="ar-roomv">
-    <header class="ar-roomv__top"><div><small class="muted">sala ${room.size}x${room.size} · ${A.rank ? `ranqueada: entrada ${brl(A.entry)}, vitória paga ${brl(A.entry * A.pay)}` : 'normal'}</small><h3>${esc(room.name)}</h3></div><button class="btn btn--glass btn--sm" data-ar="room-leave">sair da sala</button></header>
+    <header class="ar-roomv__top"><div><small class="muted">sala ${room.size}x${room.size} · ${A.entry ? `${esc(A.label)}: entrada ${brl(A.entry)}, vitória paga ${brl(A.entry * A.pay)}` : A.free ? 'amistoso grátis' : 'normal'}</small><h3>${esc(room.name)}</h3></div><button class="btn btn--glass btn--sm" data-ar="room-leave">sair da sala</button></header>
     ${host && room.pend.length ? `<div class="ar-pend"><b>pedidos para entrar</b>${room.pend.map(q => `<div class="ar-pend__r"><span><b>${esc(q.name)}</b> <small class="muted">nível ${int(q.lv || 1)}</small></span><button class="btn btn--gold btn--sm" data-ar="room-ok" data-id="${esc(q.pid)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="room-no" data-id="${esc(q.pid)}">recusar</button></div>`).join('')}</div>` : ''}
     <div class="ar-roomv__grid">
       <div class="ar-teams">${[0, 1].map(tm => `<section class="ar-team ar-team--${tm}"><h4>${tm ? '🟥 time vermelho' : '🟦 time azul'}</h4><div class="ar-team__slots">${room.teams[tm].map((x, i) => slotHTML(x, tm, i, host)).join('')}</div></section>`).join('<span class="ar-vs__x">VS</span>')}</div>
@@ -1748,7 +1770,7 @@ function quickHTML(tk = null) {
 }
 function onlineHTML() {
   if (!lobby) return '<p class="ar-empty">conectando à sala…</p>';
-  const inc = [...invites].map(([id, d]) => `<div class="ar-inv">${ava(d.name)}<span><b>${esc(d.name)}</b> te desafiou${ARENAS[d.ar]?.rank ? ` <span class="ar-badge ar-badge--rk">ranqueada ${brl(ARENAS[d.ar].entry)}</span>` : ''}<small>${esc(VEH[d.veh]?.label || '')} · ${left(d)} s para responder</small></span><i class="ar-inv__bar" style="--p:${left(d) / 30}"></i><button class="btn btn--gold btn--sm" data-ar="acc" data-id="${esc(id)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="rej" data-id="${esc(id)}">recusar</button></div>`).join('');
+  const inc = [...invites].map(([id, d]) => `<div class="ar-inv">${ava(d.name)}<span><b>${esc(d.name)}</b> te desafiou${(A => A.entry ? ` <span class="ar-badge ar-badge--rk">${esc(A.label)}</span>` : A.free ? ' <span class="ar-badge">amistoso</span>' : '')(ARENAS[arK(d.ar)])}<small>${esc(VEH[d.veh]?.label || '')} · ${left(d)} s para responder</small></span><i class="ar-inv__bar" style="--p:${left(d) / 30}"></i><button class="btn btn--gold btn--sm" data-ar="acc" data-id="${esc(id)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="rej" data-id="${esc(id)}">recusar</button></div>`).join('');
   const list = [...peers].sort(([, x], [, y]) => (x.busy - y.busy) || (y.q - x.q) || x.name.localeCompare(y.name));
   return inc + (list.length ? `<div class="ar-players">${list.map(([id, p]) => { const st = p.busy ? ['jogando', 'busy'] : p.inRoom ? ['numa sala', 'busy'] : p.q ? ['procurando', 'q'] : ['disponível', 'ok'], sent = sentInv.get(id);
     return `<div class="ar-pl"><span class="ar-pl__pic"><img src="${vehPic(VEH[p.veh] ? p.veh : 'trator', p.look)}" alt=""></span><div class="ar-pl__info"><b>${esc(p.name)}</b><small>nível ${int(p.lv || 1)} · ${int(p.w || 0)}V ${int(p.l || 0)}D online</small><small><span class="ar-st ar-st--${st[1]}">${st[0]}</span></small></div>
@@ -1768,9 +1790,9 @@ function paintRematch() {
   el.innerHTML = d ? `<p><b>${esc(d.name)}</b> quer revanche (${left(d)} s)</p><button class="btn btn--gold" data-ar="acc" data-id="${esc(M.peer)}">aceitar revanche</button>` : mine ? `<p class="muted small">revanche pedida… ${left(mine)} s</p>` : '';
 }
 async function invite(id, auto = false) {
-  if (isBot(id)) return botInvite(id, auto, auto ? quickAr : pick.mode === 'ranked' ? pick.tier || 'rk1' : 'online');
+  if (isBot(id)) return botInvite(id, auto, auto ? quickAr : duelAr());
   const l = await openLobby(); if (!l) return say('sem conexão com a sala online.', true);
-  const ar = auto ? quickAr : pick.mode === 'ranked' ? pick.tier || 'rk1' : 'online'; if (ARENAS[ar]?.rank) { const e = canEnter(G.S, ar); if (e) return say(e, true); }
+  const ar = auto ? quickAr : duelAr(); if (ARENAS[ar]?.entry) { const e = canEnter(G.S, ar); if (e) return say(e, true); }
   const d = { id: Math.random().toString(36).slice(2, 10), seed: (Math.random() * 2 ** 31) | 0, name: myName(), veh: pick.veh, look: myLook(), auto, ar, at: Date.now() };
   sentInv.set(id, d); l.inv.send(d, { target: id }); paintOnline(); ensureTick();
 }
@@ -1779,11 +1801,11 @@ async function accept(id) {
   const d = invites.get(id), l = await openLobby(); if (!d || !l) return;
   invites.clear(); sentInv.clear(); quick = 0;
   l.acc.send({ id: d.id, name: myName(), veh: pick.veh, look: myLook() }, { target: id });
-  const ar = ARENAS[d.ar]?.online ? d.ar : 'online'; if (ARENAS[ar].rank) { const e = canEnter(G.S, ar); if (e) { l.no.send({ id: d.id, why: 'sem dinheiro' }, { target: id }); return say(e, true); } }
+  const ar = arK(d.ar); if (ARENAS[ar].entry) { const e = canEnter(G.S, ar); if (e) { l.no.send({ id: d.id, why: 'sem dinheiro' }, { target: id }); return say(e, true); } }
   match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh, look: d.look }, { ...meSeat() }], id, null, ar);
 }
 // partida rápida: quem está na fila chama o outro da fila; só o de id menor chama, para os dois não se chamarem juntos
-function quickGo(ar = 'online') { if (ARENAS[ar]?.rank) { const e = canEnter(G.S, ar); if (e) return say(e, true); } quickAr = ar; quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true, quickAr); }, 6000 + Math.random() * 5000); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
+function quickGo(ar = 'online') { ar = arK(ar); if (ARENAS[ar]?.entry) { const e = canEnter(G.S, ar); if (e) return say(e, true); } quickAr = ar; quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true, quickAr); }, 6000 + Math.random() * 5000); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
 function quickStop() { if (!quick) return; quick = 0; lobby?.hi.send(hello()); paintOnline(); }
 function quickTry() {
   if (!quick || !lobby || (M && !M.over) || room || [...sentInv.values()].some(d => d.auto)) return;
@@ -1793,6 +1815,7 @@ function quickTry() {
 // partida online: todos os aparelhos rodam a mesma física (mesma semente); cada um manda só os seus lances (e o dono da sala os
 // dos jogadores do mundo). Começa quando todos entram no canal (ou em 12 s); quem cai perde a vez e sai da partida.
 async function match(id, seed, me, seats, peer, map = null, arena = 'online', boss = false, bossPid = null) {
+  arena = arK(arena);
   const { openTableRoom } = await import('./net.js');
   const r = await openTableRoom(`art-${id}`); if (!r) return say('não deu para abrir a partida online.', true);
   const A = ARENAS[arena] || ARENAS.online;
@@ -1854,7 +1877,7 @@ function botInvite(id, auto, ar = 'online') {
 function botStart(id, d) {
   const p = peers.get(id); if (!p) return;
   sentInv.clear(); invites.clear(); quick = 0; M = null;
-  const ar = ARENAS[d.ar]?.online ? d.ar : 'online', A = ARENAS[ar];
+  const ar = arK(d.ar), A = ARENAS[ar];
   if (A.entry) { const e = enter(G.S, ar); if (e) return say(e, true); note(`artilharia: entrada na ${A.label}`, -A.entry); save(); G.render?.(); }
   begin(ar, d.seed, 0, [{ ...meSeat() }, { name: p.name, veh: p.veh, look: p.look, bot: true }]);
   const b = M.t[1]; b.err = Math.min(Math.max(1.6, 7 - p.lv / 8), A.err ?? 9); b.npc = true;
