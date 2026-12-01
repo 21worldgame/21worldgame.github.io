@@ -4704,3 +4704,14 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 @media (max-width: 700px) { .fw-tb th:nth-child(n+5):not(:last-child), .fw-tb td:nth-child(n+5):not(:last-child) { display: none; } .fw-club header { grid-template-columns: auto 1fr; } .fw-val { grid-column: 1 / -1; justify-items: start; } .fw-tiles { grid-template-columns: repeat(2, 1fr); } .fw-hist li { grid-template-columns: 1fr auto; } .fw-champ .fw-tb th:nth-child(n+3), .fw-champ .fw-tb td:nth-child(n+3) { display: none; } }
 .fw-rank li { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; }
 .fw-rank li .crest { grid-row: 1 / 3; align-self: center; } .fw-rank li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fw-rank li span { margin: 0; white-space: normal; font-size: .8rem; opacity: .9; word-spacing: 3px; }
+/* equipe: advogada (v407) */
+.adv { display: grid; gap: 10px; padding: 16px 18px; border-radius: 16px; }
+.adv p { margin: 0; }
+.adv-casos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.adv-caso { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, rgba(255, 255, 255, .1)); background: rgba(255, 255, 255, .03); display: grid; gap: 4px; }
+.adv-caso__t { justify-self: start; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 800; background: rgba(245, 196, 81, .15); color: var(--gold, #f5c451); }
+.adv-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.adv-nums span { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); font-size: .82rem; }
+.adv-nums b { font-size: 1.1rem; } .adv-nums small { opacity: .75; }
+.ad-adv { margin: 0; padding-left: 1rem; display: grid; gap: 6px; }
+@media (max-width: 40rem) { .adv-nums { grid-template-columns: 1fr; } }

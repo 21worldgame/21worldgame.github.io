@@ -2,6 +2,7 @@
 // é só acrescentar uma entrada em STAFF (e as regras dele num módulo próprio, como o contador.js).
 // soon: true = aparece na agência como "em breve".
 import * as CT from './contador.js';
+import * as AD from './advogado.js';
 
 export const STAFF = [
   { id: 'contador', role: 'contador', name: 'Dr. Valdir Cifrão', stars: 5, xp: '22 anos de profissão',
@@ -14,9 +15,10 @@ export const STAFF = [
   { id: 'gerente', role: 'gerente da fazenda', name: 'Seu Antônio Baião', stars: 4, soon: true,
     look: { skin: 4, hair: 'boné', hairColor: 1, beard: 'cheia', eyes: 1, outfit: 'jaqueta', cloth: 3, acc: 'chapéu de peão' },
     does: 'Toca a fazenda por você: não deixa o defensivo e os tratos desligarem por falta de atenção e avisa a hora certa de colher e vender.' },
-  { id: 'advogado', role: 'advogada', name: 'Dra. Helena Prado', stars: 5, soon: true,
+  { id: 'advogado', role: 'advogada', name: 'Dra. Helena Prado', stars: 5, xp: 'OAB/21 · 18 anos de tribunal',
     look: { skin: 1, hair: 'longo', hairColor: 4, beard: 'nenhuma', eyes: 4, outfit: 'terno', cloth: 1, acc: 'brinco' },
-    does: 'Defende você nos impostos e nas cobranças dos mais ricos, e negocia dívida atrasada com o banco antes de tomarem a sua terra.' },
+    does: 'Lê o seu perfil inteiro, encontra o que trava a sua vida no jogo (visto negado pela quarentena, empréstimos, dívidas atrasadas, pedidos negados no consulado) e leva o caso ao administrador para resolver.',
+    price: 'R$ 100 milhões por mês de processo' },
   { id: 'seguranca', role: 'segurança', name: 'Rocha', stars: 4, soon: true,
     look: { skin: 5, hair: 'raspado', hairColor: 1, beard: 'cavanhaque', eyes: 2, outfit: 'regata', cloth: 6, acc: 'nenhum' },
     does: 'Protege a mina de ouro, as empresas e as fazendas contra roubo e prejuízo.' },
@@ -26,7 +28,7 @@ export const STAFF = [
 ];
 export const byId = id => STAFF.find(x => x.id === id);
 // quem está trabalhando para o jogador agora (o contador guarda o contrato em s.acct; os próximos em s.staff[id])
-export const isActive = (s, id) => (id === 'contador' ? CT.active(s) : !!s.staff?.[id]);
+export const isActive = (s, id) => (id === 'contador' ? CT.active(s) : id === 'advogado' ? AD.ativo(s) : !!s.staff?.[id]);
 export const active = s => STAFF.filter(x => !x.soon && isActive(s, x.id));
 // resumo do contrato de cada um (para a lista de funcionários ativos)
 export function contract(s, id, worth) {
@@ -35,6 +37,8 @@ export function contract(s, id, worth) {
     return a.plan === 'mensal' ? { plan: 'mensal', cost: CT.nextMensal(s, worth), per: 'mês', until: 'sem prazo (cancela quando quiser)' }
       : { plan: CT.PLANS[a.plan].label, cost: a.paid, per: 'pago', until: `${CT.monthsLeft(s)} ${CT.monthsLeft(s) === 1 ? 'mês restante' : 'meses restantes'}` };
   }
+  if (id === 'advogado') { const a = s.staff?.advogado; if (!a) return null; const r = AD.restam(s);
+    return { plan: 'por processo', cost: AD.FEE, per: 'mês', until: a.parado ? 'processo parado: falta dinheiro' : r ? `${r} ${r === 1 ? 'mês' : 'meses'} de processo a pagar` : 'processo pago: esperando a decisão' }; }
   return s.staff?.[id] || null;
 }
 // quanto a equipe custa por mês, em média

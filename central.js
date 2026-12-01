@@ -1061,7 +1061,7 @@ async function readVigia() {
     vg = { ...AE.watch(players), pix, pix30, propay, saves, farm, UI, acc: Object.fromEntries(acc.map(a => [a.user_id, a])), book: by(diary, 'user_id'), top: Object.fromEntries(DR.players.map(p => [p.id, p.top])) };
     st.textContent = `${players.length} contas analisadas às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
     await handled(takes);
-    drawVigia(); loadRecursos();
+    drawVigia(); loadRecursos(); loadAdv();
   } catch (e) { fail(e, 'carregar a vigilância'); st.textContent = ''; } finally { $('#ad-vg-reload').disabled = false; }
 }
 // situação da conta agora: ativa, suspensa até tal dia, banida para sempre ou excluída
@@ -1420,6 +1420,41 @@ document.addEventListener('click', async e => {
   if (u.error) return fail(u.error, 'marcar o recurso');
   await log(ok ? 'appeal_accept' : 'appeal_deny', r.user_id, { id: r.id, amount: r.amount, answer });
   toast(ok ? `Recurso aceito: ${brl(r.amount)} voltam para ${r.name}.` : 'Recurso negado. Ele vê a resposta no livro-caixa.'); loadRecursos();
+}, true);
+// casos da advogada (advogado.sql): o jogador contratou a Dra. Helena, ela leu o perfil e pede a solução. Resolver libera a quarentena do
+// consulado e encerra a cobrança (ordem 'adv' com amount 1); negar encerra com a resposta (amount 0).
+let ADVS = [];
+async function loadAdv() {
+  const { data, error } = await sb.from('adv_casos').select('*').order('at', { ascending: false }).limit(60);
+  if (error) { $('#ad-adv').innerHTML = ''; return; }
+  ADVS = data || []; const open = ADVS.filter(r => r.status === 'aberto').length;
+  const dt = t => (t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+  const caso = c => `<li><b>${esc(c.t)}</b> <span class="tag">${c.meses} meses</span><br><small>${esc(c.d || '')}</small><br><small><b>pedido:</b> ${esc(c.pede || '')}</small></li>`;
+  $('#ad-adv').innerHTML = ADVS.length ? `<h3>🧑‍⚖️ casos da advogada ${open ? `<span class="tag tag--red">${open} esperando solução</span>` : ''}</h3>
+    <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>aberto em</th><th>cliente</th><th>situação</th><th class="num">processo</th><th>o que a advogada encontrou e pede</th><th>resposta</th><th>agir</th></tr></thead><tbody>
+    ${[...ADVS].sort((a, b) => (a.status === 'aberto') === (b.status === 'aberto') ? 0 : a.status === 'aberto' ? -1 : 1).map(r => `<tr${r.status === 'aberto' ? ' class="ad-alert"' : ''}>
+      <td>${dt(r.at)}</td><td><a href="#" data-vg-user="${esc(r.user_id)}">${esc(r.name || '?')}</a> ${status(r.user_id)}</td>
+      <td><span class="tag tag--${r.status === 'aberto' ? 'gold' : r.status === 'resolvido' ? 'green' : 'red'}">${r.status}</span>${r.answered_at ? `<br><small class="muted">${dt(r.answered_at)}</small>` : ''}</td>
+      <td class="num">${r.meses} meses<br><small>${brl(r.custo)}</small></td>
+      <td class="ad-xl__why">${(r.casos || []).length ? `<ul class="ad-adv">${r.casos.map(caso).join('')}</ul>` : '<small>análise geral do perfil: nada travando a conta</small>'}</td>
+      <td class="ad-xl__why">${esc(r.answer || '')}</td>
+      <td class="ad-xl__acts">${r.status === 'aberto' ? `<button class="btn btn--gold btn--xs" data-adv-ok="${r.id}">resolver</button><button class="btn btn--danger btn--xs" data-adv-no="${r.id}">negar</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '';
+}
+document.addEventListener('click', async e => {
+  const ok = e.target.closest('[data-adv-ok]'), no = e.target.closest('[data-adv-no]'); if (!ok && !no) return;
+  e.preventDefault(); e.stopPropagation();
+  const r = ADVS.find(x => String(x.id) === (ok ? ok.dataset.advOk : no.dataset.advNo)); if (!r) return;
+  const answer = prompt(ok ? `Resolver o caso de ${r.name}? A quarentena do consulado é liberada e a cobrança da advogada para.\n\nResposta para ele:` : `Negar o caso de ${r.name}? A cobrança da advogada para.\n\nResposta para ele:`,
+    ok ? 'O caso foi analisado e resolvido. As pendências apontadas pela Dra. Helena foram liberadas.' : 'O caso foi analisado e o pedido foi negado.');
+  if (answer === null) return;
+  const note = `Jurídico 21 World: ${ok ? 'caso resolvido' : 'pedido negado'}. ${answer}`.trim().slice(0, 480);
+  const g = await sb.from('admin_grants').insert({ user_id: r.user_id, kind: 'adv', amount: ok ? 1 : 0, note });
+  if (g.error) return fail(g.error, 'responder o caso');
+  const u = await sb.from('adv_casos').update({ status: ok ? 'resolvido' : 'negado', answer: answer.slice(0, 400), answered_at: new Date().toISOString() }).eq('id', r.id);
+  if (u.error) return fail(u.error, 'marcar o caso');
+  await log(ok ? 'adv_resolve' : 'adv_deny', r.user_id, { id: r.id, answer });
+  toast(ok ? `Caso de ${r.name} resolvido.` : `Caso de ${r.name} negado.`); loadAdv();
 }, true);
 // quem já levou desconto sai sozinho dos alertas e passa a ser acompanhado em "avisos enviados" (volta se aparecer coisa nova)
 const okRow = (r, extra) => ({ user_id: r.id, score: r.score || 0, gap: r.gap || 0, jump: r.jump || 0, pix: Math.max(r.pixInSum || 0, r.farm?.total || 0), ...extra });

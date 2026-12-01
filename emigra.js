@@ -42,7 +42,7 @@ export const passReady = (row, now = Date.now()) => !!row?.pass_at && now - Date
 // quarentena fiscal: o consulado lê o livro-caixa; Pix, presente, doação ou bem passado a outra pessoa nos últimos 30 dias nega o visto
 const GIVE = /^(pix|pagamento) para |^empréstimo para |^troca com |presente para |doou|doação/i;
 export function flagged(s, now = Date.now()) {
-  const cut = now - QUARENTENA * 864e5;
+  const cut = Math.max(now - QUARENTENA * 864e5, (s.advOk || 0) + 1);   // advOk: caso resolvido pela advogada (advogado.js) libera o que veio antes
   return (s.log || []).filter(e => (e.at || 0) >= cut && (Number(e.val) || 0) <= 0 && GIVE.test(e.txt || '')).slice(0, 20).map(e => ({ at: e.at, txt: String(e.txt).slice(0, 140), val: e.val }));
 }
 // o que falta para embarcar (row = linha do servidor: passaporte, carta e visto)

@@ -17,6 +17,7 @@ import * as CT from './contador.js';
 import * as CTU from './contador-ui.js';
 import * as SFU from './staff-ui.js';
 import * as SF from './staff.js';
+import * as AD from './advogado.js';
 import { sitting as BOTS } from './botpool.js';
 import * as NG from './negocios.js';
 import * as EC from './econ.js';
@@ -1810,6 +1811,7 @@ function worldMonths0() {
     for (const l of AB.monthly(s)) N(l);
     for (const l of AM.monthly(s, lines)) N(l);
     for (const l of CT.monthly(s, L.netWorth(s))) N(l);
+    for (const l of AD.monthly(s)) { N(l); if (!l.val) say('⚖️ ' + l.txt[0].toUpperCase() + l.txt.slice(1) + '.', true); }   // advogada: honorário por mês de processo
     closes.push({ m: s.month, rec });
     harvests += lines.filter(l => l.txt.startsWith('colheita')).length;
     award('month');
@@ -1832,7 +1834,7 @@ G.ctForecast = () => {
     const s = structuredClone(s0), rng = () => 0.5;
     rec.push(...L.tick(s, rng));
     for (const m of [ST, GR, PM, CN, SU, NG, INV, CTR]) rec.push(...m.monthly(s, rng));
-    rec.push(...MI.monthly(s, rng), ...LB.monthly(s, LBU.fachadas(s), rng), ...NG.enforce(s), ...AB.monthly(s), ...AM.monthly(s, rec, rng), ...CT.monthly(s, L.netWorth(s)));
+    rec.push(...MI.monthly(s, rng), ...LB.monthly(s, LBU.fachadas(s), rng), ...NG.enforce(s), ...AB.monthly(s), ...AM.monthly(s, rec, rng), ...CT.monthly(s, L.netWorth(s)), ...AD.monthly(s));
     const spent = -rec.filter(l => l.val < 0).reduce((t, l) => t + l.val, 0), earned = rec.filter(l => l.val > 0 && !INV.NOT_PROFIT.test(l.txt)).reduce((t, l) => t + l.val, 0);
     rec.push(...L.monthTax(s, spent, earned));
   } catch (e) { console.error('previsão do contador', e); }
@@ -1889,7 +1891,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 406;
+const APP_VERSION = 407;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
