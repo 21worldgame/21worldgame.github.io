@@ -17,9 +17,9 @@ export const ARENAS = {
   coliseu: { label: 'coliseu',         entry: 2e6,  pay: 1.8, err: 1.4, txt: 'adversário de elite: erra pouco', bot: 'Coronel Ferraz' },
   online:  { label: 'duelo online',    entry: 0,    pay: 0,   prize: 10000, online: true },
   amistoso: { label: 'amistoso', entry: 0, pay: 0, prize: 0, online: true, free: true },
-  rk1:     { label: 'ranqueada bronze', entry: 100e3, pay: 1.9, online: true, rank: true, err: 4.4 },
-  rk2:     { label: 'ranqueada ouro',   entry: 1e6,   pay: 1.9, online: true, rank: true, err: 3.6 },
-  rk3:     { label: 'ranqueada diamante', entry: 10e6, pay: 1.9, online: true, rank: true, err: 2.8 },
+  rk1:     { label: 'ranqueada bronze', entry: 100e3, pay: 1.9, online: true, rank: true, err: 7 },
+  rk2:     { label: 'ranqueada ouro',   entry: 1e6,   pay: 1.9, online: true, rank: true, err: 6 },
+  rk3:     { label: 'ranqueada diamante', entry: 10e6, pay: 1.9, online: true, rank: true, err: 5 },
 };
 // aposta entre jogadores: cada um paga o valor e quem vence leva 1,9x (5% fica com a casa). Chave bet<valor>, criada quando aparece.
 export const BETS = [50e3, 500e3, 5e6, 50e6];
@@ -344,7 +344,7 @@ function begin(arena, seed, me, seats, room = null, mapKey = null) {
     Object.assign(t, { team: tm, dir: tm ? -1 : 1, ang: tm ? 50 : 45, pid: st.pid || null, lv: st.lv || 1, inbox: [], npc: !!st.bot && !!st.npc || !!st.bot && !!room });
     t.look = st.look || Object.values(NPC_LOOKS)[i * 3 % Object.keys(NPC_LOOKS).length]; t.img = face(t.look);
     if (room && i !== me) { if (st.bot && room.boss) t.relay = true; else { t.bot = false; t.remote = true; } }
-    if (st.bot && (!room || room.boss)) t.err = st.err ?? Math.max(3, 8.5 - (st.lv || 10) / 9);
+    if (st.bot && (!room || room.boss)) t.err = st.err ?? Math.max(5.5, 11 - (st.lv || 10) / 10);
     return t;
   });
   // mochila: a minha sai do estoque (cada espaço precisa de uma unidade); bot de arena paga leva itens; o do adversário online chega no uso
@@ -1522,7 +1522,8 @@ document.addEventListener('click', e => {
   else if (a === 'room-map' && isHost()) { room.map = id; pushRoom(); }
   else if (a === 'room-ok') roomAnswer(id, true);
   else if (a === 'room-no') roomAnswer(id, false);
-  else if (a === 'room-bot') { const [tm, i] = id.split(':').map(Number); roomBot(tm, i); }
+  else if (a === 'room-bot') { const [tm, i] = id.split(':').map(Number); roomSearch(tm, i); }
+  else if (a === 'room-unsearch') { const [tm, i] = id.split(':').map(Number); if (isHost() && room.teams[tm][i]?.searching) { room.teams[tm][i] = null; pushRoom(); } }
   else if (a === 'room-kick') { const [tm, i] = id.split(':').map(Number); roomKick(tm, i); }
   else if (a === 'room-team') roomSet({ team: +id });
   else if (a === 'nr-size') { newRoom.size = +id; render(); }
@@ -1704,29 +1705,39 @@ function roomAnswer(pid, ok) {
   if (!roomPut(room, { ...q, ready: false })) { lobby.no.send({ why: 'cheia' }, { target: pid }); return pushRoom(); }
   chatSys(`${q.name} entrou na sala.`); sfx.tick?.(0.6); pushRoom();
 }
+const mmss = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+let searchTick = 0;
+function roomSearch(tm, i) {   // vaga vazia: procura um jogador (de 30 s a 4 min) e só então ele entra
+  if (!isHost() || room.teams[tm][i]) return;
+  const rid = room.id, at = Date.now(), wait = 30e3 + Math.random() * 210e3;
+  room.teams[tm][i] = { searching: true, bot: true, at, name: 'procurando…', ready: false }; pushRoom();
+  searchTick ||= setInterval(() => { if (!room || !slotsOf(room).some(x => x?.searching)) { clearInterval(searchTick); searchTick = 0; return; } paintRoom(); }, 1000);
+  setTimeout(() => { if (!room || room.id !== rid || !room.teams[tm][i]?.searching || room.teams[tm][i].at !== at) return; room.teams[tm][i] = null; roomBot(tm, i); }, wait);
+}
 async function roomBot(tm, i) {   // vaga vazia: chama um jogador do mundo
   if (!isHost() || room.teams[tm][i]) return; await botsSync();
-  const used = new Set(slotsOf(room).filter(x => x?.bot).map(x => x.npc));
+  const used = new Set(slotsOf(room).filter(x => x?.bot && !x.searching).map(x => x.npc));
   const b = [...peers].filter(([k, p]) => isBot(k) && !used.has(p.npc)); if (!b.length) return say('Nenhum jogador do mundo livre agora.');
   const [, p] = b[Math.floor(Math.random() * b.length)];
-  room.teams[tm][i] = { pid: null, bot: true, npc: p.npc, name: p.name, veh: p.veh, look: p.look, lv: p.lv, ready: true, err: Math.max(3, 8.5 - p.lv / 9) };
+  room.teams[tm][i] = { pid: null, bot: true, npc: p.npc, name: p.name, veh: p.veh, look: p.look, lv: p.lv, ready: true, err: Math.max(5.5, 11 - p.lv / 10) };
   chatSys(`${p.name} entrou na vaga.`); pushRoom();
 }
 function roomKick(tm, i) { if (!isHost()) return; const x = room.teams[tm][i]; if (!x || x.pid === myPid()) return; room.teams[tm][i] = null; if (x.pid) lobby.rbye.send({ rid: room.id, kick: true }, { target: x.pid }); chatSys(`${x.name} saiu da vaga.`); pushRoom(); }
 function roomGo() {
   if (!isHost()) return;
-  const hs = humans(room), ok = hs.every(x => x.ready), t0 = room.teams[0].filter(Boolean).length, t1 = room.teams[1].filter(Boolean).length;
+  const hs = humans(room), ok = hs.every(x => x.ready), t0 = room.teams[0].filter(x => x && !x.searching).length, t1 = room.teams[1].filter(x => x && !x.searching).length;
   if (!ok || !t0 || !t1) return say(!t0 || !t1 ? 'Os dois times precisam de pelo menos um jogador.' : 'Espere todos ficarem prontos.', true);
   const id = Math.random().toString(36).slice(2, 10), seed = (Math.random() * 2 ** 31) | 0, map = room.map === 'aleatorio' ? null : room.map, ar = room.ar;
-  const seats = []; for (let k = 0; k < room.size; k++) for (const tm of [0, 1]) { const x = room.teams[tm][k]; if (x) seats.push({ name: x.name, veh: VEH[x.veh] ? x.veh : 'trator', look: x.look, lv: x.lv, team: tm, pid: x.pid, bot: !!x.bot, npc: x.npc, err: x.err }); }
+  const seats = []; for (let k = 0; k < room.size; k++) for (const tm of [0, 1]) { const x = room.teams[tm][k]; if (x && !x.searching) seats.push({ name: x.name, veh: VEH[x.veh] ? x.veh : 'trator', look: x.look, lv: x.lv, team: tm, pid: x.pid, bot: !!x.bot, npc: x.npc, err: x.err }); }
   for (const x of hs) if (x.pid !== myPid()) lobby.rgo.send({ id, seed, map, seats, ar }, { target: x.pid });
   room = null;
   match(id, seed, seats.findIndex(x => x.pid === myPid()), seats, null, map, ar, true);
 }
 function slotHTML(x, tm, i, host) {
   const mine = x && x.pid === myPid();
+  if (x?.searching) return `<div class="ar-slot is-empty is-search"><span class="ar-slot__pic"><span class="ar-spin"></span></span><b>procurando jogador… ${mmss(Date.now() - x.at)}</b>${host ? `<button class="btn btn--glass btn--sm" data-ar="room-unsearch" data-id="${tm}:${i}">cancelar</button>` : '<small>o dono está procurando alguém</small>'}</div>`;
   if (!x) return `<div class="ar-slot is-empty"><span class="ar-slot__pic">＋</span><b>vaga livre</b>
-    ${host ? `<button class="btn btn--glass btn--sm" data-ar="room-bot" data-id="${tm}:${i}">chamar jogador do mundo</button>` : mySlot(room) && mySlot(room) && !room.teams[tm].includes(mySlot(room)) ? `<button class="btn btn--glass btn--sm" data-ar="room-team" data-id="${tm}">trocar para este time</button>` : '<small>esperando…</small>'}</div>`;
+    ${host ? `<button class="btn btn--glass btn--sm" data-ar="room-bot" data-id="${tm}:${i}">🔎 procurar jogador</button>` : mySlot(room) && mySlot(room) && !room.teams[tm].includes(mySlot(room)) ? `<button class="btn btn--glass btn--sm" data-ar="room-team" data-id="${tm}">trocar para este time</button>` : '<small>esperando…</small>'}</div>`;
   return `<div class="ar-slot${x.ready ? ' is-ready' : ''}${mine ? ' is-me' : ''}" style="--c:${VEH[x.veh]?.col || '#64748b'}">
     <span class="ar-slot__badge">${x.pid === room.host ? '👑 dono' : x.bot ? '🌎 mundo' : 'jogador'}</span>
     ${host && !mine ? `<button class="ar-slot__x" data-ar="room-kick" data-id="${tm}:${i}" aria-label="tirar ${esc(x.name)} da vaga">✕</button>` : ''}
@@ -1824,7 +1835,7 @@ async function accept(id) {
   match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh, look: d.look }, { ...meSeat() }], id, null, ar);
 }
 // partida rápida: quem está na fila chama o outro da fila; só o de id menor chama, para os dois não se chamarem juntos
-function quickGo(ar = 'online') { ar = arK(ar); if (ARENAS[ar]?.entry) { const e = canEnter(G.S, ar); if (e) return say(e, true); } quickAr = ar; quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true, quickAr); }, 9000 + Math.random() * 14000); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
+function quickGo(ar = 'online') { ar = arK(ar); if (ARENAS[ar]?.entry) { const e = canEnter(G.S, ar); if (e) return say(e, true); } quickAr = ar; quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true, quickAr); }, 30e3 + Math.random() * 210e3); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
 function quickStop() { if (!quick) return; quick = 0; lobby?.hi.send(hello()); paintOnline(); }
 function quickTry() {
   if (!quick || !lobby || (M && !M.over) || room || [...sentInv.values()].some(d => d.auto)) return;
@@ -1905,7 +1916,7 @@ function botStart(id, d) {
   const ar = arK(d.ar), A = ARENAS[ar];
   if (A.entry) { const e = enter(G.S, ar); if (e) return say(e, true); note(`artilharia: entrada na ${A.label}`, -A.entry); save(); G.render?.(); }
   begin(ar, d.seed, 0, [{ ...meSeat() }, { name: p.name, veh: p.veh, look: p.look, bot: true }]);
-  const b = M.t[1]; b.err = Math.min(Math.max(3, 8.5 - p.lv / 9), A.err ?? 9); b.npc = true;
+  const b = M.t[1]; b.err = Math.max(Math.max(5.5, 11 - p.lv / 10), A.err ?? 0); b.npc = true;
   b.bag = p.lv > 12 ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.floor(Math.random() * 3)], 'calmaria'] : ['reparo'];
   M.peer = id; M.botp = p; $('#ar-stage')?.classList.add('is-online');
   setTimeout(() => botTalk('start', 0.35), 2500 + Math.random() * 5000);
@@ -1928,7 +1939,7 @@ function botTalk(kind, p = 0.6) {
   const me = M.t[M.me], b = M.t.find(t => t.npc && !t.dead && t.team !== me.team) || M.t.find(t => t.npc); if (!b) return;
   const l = BOT_SAY[kind], txt = human(l[Math.floor(Math.random() * l.length)]), m0 = M;
   if (kind === 'reply') replyAt = Date.now(); else talkAt = Date.now();
-  setTimeout(() => { if (M === m0) talk(seatOfT(b), txt); }, (kind === 'reply' ? 3500 : 1200) + txt.length * 220 + Math.random() * (kind === 'reply' ? 6000 : 2500));   // tempo de digitar
+  setTimeout(() => { if (M === m0) talk(seatOfT(b), txt); }, (kind === 'reply' ? 5000 : 2000) + txt.length * 320 + Math.random() * (kind === 'reply' ? 9000 : 4000));   // tempo de digitar
 }
 // ---------- chat da luta: balão sobre o veículo e as últimas mensagens no canto do campo ----------
 let CH = null;
