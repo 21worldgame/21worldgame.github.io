@@ -17,9 +17,9 @@ export const ARENAS = {
   coliseu: { label: 'coliseu',         entry: 2e6,  pay: 1.8, err: 1.4, txt: 'adversário de elite: erra pouco', bot: 'Coronel Ferraz' },
   online:  { label: 'duelo online',    entry: 0,    pay: 0,   prize: 10000, online: true },
   amistoso: { label: 'amistoso', entry: 0, pay: 0, prize: 0, online: true, free: true },
-  rk1:     { label: 'ranqueada bronze', entry: 100e3, pay: 1.9, online: true, rank: true, err: 3.2 },
-  rk2:     { label: 'ranqueada ouro',   entry: 1e6,   pay: 1.9, online: true, rank: true, err: 2.4 },
-  rk3:     { label: 'ranqueada diamante', entry: 10e6, pay: 1.9, online: true, rank: true, err: 1.7 },
+  rk1:     { label: 'ranqueada bronze', entry: 100e3, pay: 1.9, online: true, rank: true, err: 4.4 },
+  rk2:     { label: 'ranqueada ouro',   entry: 1e6,   pay: 1.9, online: true, rank: true, err: 3.6 },
+  rk3:     { label: 'ranqueada diamante', entry: 10e6, pay: 1.9, online: true, rank: true, err: 2.8 },
 };
 // aposta entre jogadores: cada um paga o valor e quem vence leva 1,9x (5% fica com a casa). Chave bet<valor>, criada quando aparece.
 export const BETS = [50e3, 500e3, 5e6, 50e6];
@@ -344,7 +344,7 @@ function begin(arena, seed, me, seats, room = null, mapKey = null) {
     Object.assign(t, { team: tm, dir: tm ? -1 : 1, ang: tm ? 50 : 45, pid: st.pid || null, lv: st.lv || 1, inbox: [], npc: !!st.bot && !!st.npc || !!st.bot && !!room });
     t.look = st.look || Object.values(NPC_LOOKS)[i * 3 % Object.keys(NPC_LOOKS).length]; t.img = face(t.look);
     if (room && i !== me) { if (st.bot && room.boss) t.relay = true; else { t.bot = false; t.remote = true; } }
-    if (st.bot && (!room || room.boss)) t.err = st.err ?? Math.max(1.6, 7 - (st.lv || 10) / 8);
+    if (st.bot && (!room || room.boss)) t.err = st.err ?? Math.max(3, 8.5 - (st.lv || 10) / 9);
     return t;
   });
   // mochila: a minha sai do estoque (cada espaço precisa de uma unidade); bot de arena paga leva itens; o do adversário online chega no uso
@@ -407,7 +407,7 @@ function explode(p, x, y) {
     t.hp = Math.max(0, t.hp - dmg); t.flash = 0.3; if (dmg > 40) sfx.play(VEH[t.veh].mount ? 'punch' : 'metal', 0.5);
     M.nums.push({ x: t.x, y: t.y - 40, v: dmg, life: 1.2, self: t === p.from });
     if (direct) banner('acerto em cheio!');
-    if (t !== p.from) { p.from.ss = Math.min(100, p.from.ss + dmg / 5); t.ss = Math.min(100, t.ss + dmg / 4); if (dmg > 60) botTalk(t.npc ? 'hurt' : 'hit', 0.45); }
+    if (t !== p.from) { p.from.ss = Math.min(100, p.from.ss + dmg / 5); t.ss = Math.min(100, t.ss + dmg / 4); if (dmg > 120) botTalk(t.npc ? 'hurt' : 'hit', 0.18); }
   }
 }
 function stepProj(p) {
@@ -468,7 +468,7 @@ function planAI(t) {
     if (!best || c < best.c) best = { ang, pow, c };
   }
   const ang = Math.round(best.ang + gauss() * err * 0.6), pow = Math.max(10, Math.min(100, best.pow + gauss() * err));
-  return { ang: Math.max(V.a0, Math.min(V.a1, ang)), pow, wait: rnd(0.8, 1.6), walk: Math.random() < 0.3 ? rnd(-30, 30) : 0 };
+  return { ang: Math.max(V.a0, Math.min(V.a1, ang)), pow, wait: t.npc ? rnd(1.8, 5.5) : rnd(0.8, 1.6), walk: Math.random() < (t.npc ? 0.45 : 0.3) ? rnd(-40, 40) : 0 };
 }
 function runAI(t, dt) {
   const ai = M.ai; if (!ai) return fire(t, 50);
@@ -524,7 +524,7 @@ function update(dt) {
 }
 function end(won) {
   M.over = true;
-  setTimeout(() => botTalk(won ? 'lose' : 'win', 1), 700);
+  talkAt = 0; setTimeout(() => botTalk(won ? 'lose' : 'win', 0.7), 1200);
   const s = G.S, A = ARENAS[M.arena], v = finish(s, M.arena, won);
   if (v) note(`artilharia: vitória ${A.online ? `${A.label} contra ${M.t.filter(x => x.team !== M.t[M.me].team).map(x => x.name).join(', ')}` : `na ${A.label}`}`, v);
   if (M.room) { send({ k: 'bye', s: M.me }); const rm = M.room; setTimeout(() => rm.leave?.(), 1500); }
@@ -1026,6 +1026,10 @@ function sea() {
 const FXIMG = {};
 const fxImg = n => (FXIMG[n] ??= typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: `assets/fx/${n}.webp` }));
 const glowC = (c, a) => `rgba(${c},${a})`;
+const VHUE = { trator: 0, jipe: 24, blindado: -28, colhe: 48, moto: 92, caminhao: -62, monster: 140, hover: 180, mecha: -118, raptor: 70, tricera: -40, rex: 160, escorpiao: -150, aranha: 210, cobra: 115 };
+const VSIZE = v => (VEH[v]?.mount ? 1.18 : ['caminhao', 'mecha', 'monster', 'blindado'].includes(v) ? 1.1 : v === 'moto' || v === 'hover' ? 0.92 : 1);
+const WFX = { anjo: ['divineSmite', 1, 7, 0.8], morcego: ['voidCollapse', 1, 7, 0.5], borboleta: ['starfallBarrage', 2, 7, 0.72], dragao: ['fireball', 4, 7, 0.62], fenix: ['phoenixDive', 1, 7, 0.78], cristal: ['frostNova', 0, 7, 0.5], trovao: ['thunderGod', 2, 7, 0.84], trevas: ['blackHoleVortex', 0, 7, 0.5], arcoiris: ['spiritBomb', 2, 7, 0.68] };
+const hueOf = t => VHUE[t.veh] || 0;
 const isSS = p => p.S === VEH[p.from.veh]?.shots[2];   // especial: orbe brilhante mesmo sem poder
 const powKey = look => (GEAR.poder.items[look?.ar?.poder] ? look.ar.poder : null);
 // quadro da tira: f0..f1 ao longo da vida da partícula (loop = repete)
@@ -1048,7 +1052,8 @@ function projFx(p) {
     return;
   }
   const size = ss ? 74 : 54, f = Math.floor(tSea * 16);
-  if (!sprite(ctx, 'animeSpiralEnergySphere', f, p.x, p.y, size, 0.5, 1, P?.hue ? `hue-rotate(${P.hue}deg) saturate(1.4)` : '')) {
+  const hue = (P?.hue || 0) + hueOf(p.from);
+  if (!sprite(ctx, 'animeSpiralEnergySphere', f, p.x, p.y, size * VSIZE(p.from.veh), 0.5, 1, hue ? `hue-rotate(${hue}deg) saturate(1.4)` : '')) {
     const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3); g.addColorStop(0, '#fff'); g.addColorStop(0.4, glowC(P?.c || '186,230,253', 0.9)); g.addColorStop(1, glowC(P?.c || '186,230,253', 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r * 3, 0, 7); ctx.fill();
   }
   if (k === 'meteoro') { ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.2, 0, 7); ctx.fill(); }
@@ -1060,14 +1065,17 @@ function boomFx(p, x, y, r) {
   const c = P?.c || '186,230,253', big = ss ? 1.35 : 1;
   M.parts.push({ x, y, fx: true, flash: true, r: r * 1.5 * big, life: 0.4, max: 0.4, c, c2: '255,255,255' });
   const F = P?.fx || { n: 'spiritBomb', f0: 4, f1: 7, ay: 0.7, s: 3.2, d: 0.55 };
-  M.parts.push({ x, y, fx: true, spr: F.n, f0: F.f0, f1: F.f1, ay: F.ay, size: Math.max(150, r * F.s * big), life: F.d, max: F.d, loop: F.loop || 0 });
+  const vh = hueOf(p.from), sz = VSIZE(p.from.veh);
+  M.parts.push({ x, y, fx: true, spr: F.n, f0: F.f0, f1: F.f1, ay: F.ay, size: Math.max(150, r * F.s * big) * sz, life: F.d, max: F.d, loop: F.loop || 0, filt: vh ? `hue-rotate(${vh}deg) saturate(1.25)` : '' });
+  const wk = p.from.look?.ar?.asas, Wx = WFX[wk];   // asas: segunda camada por cima (menor, um pouco depois)
+  if (Wx) setTimeout(() => { if (M) M.parts.push({ x, y, fx: true, spr: Wx[0], f0: Wx[1], f1: Wx[2], ay: Wx[3], size: Math.max(110, r * 2.6 * big), life: 0.75, max: 0.75, filt: '' }); }, 160);
   for (let i = 0; i < 18 * big; i++) M.parts.push({ x, y, vx: rnd(-5, 5), vy: rnd(-7, 1), life: rnd(0.4, 0.9), glow: true, s: rnd(2, 4), c, g: -0.1 });
   if (k === 'meteoro' || k === 'abismo' || k === 'raio') M.shake = Math.min(26, M.shake + 8);
 }
 // partículas de efeito: tira animada, clarão e brilho
 function partFx(p) {
   if (p.spr) { const t = 1 - p.life / p.max, n = p.f1 - p.f0 + 1, f = p.f0 + (p.loop ? Math.floor(t * n * p.loop) % n : Math.min(n - 1, Math.floor(t * n)));
-    sprite(ctx, p.spr, f, p.x, p.y, p.size, p.ay, Math.min(1, p.life / Math.min(0.25, p.max) + 0.2)); return; }
+    sprite(ctx, p.spr, f, p.x, p.y, p.size, p.ay, Math.min(1, p.life / Math.min(0.25, p.max) + 0.2), p.filt || ''); return; }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if (p.flash) { const f = p.life / p.max, g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * (1.3 - f * 0.5)); g.addColorStop(0, glowC(p.c2, f)); g.addColorStop(0.4, glowC(p.c, f * 0.8)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.3, 0, 7); ctx.fill(); }
   else { ctx.globalAlpha = Math.min(1, p.life * 2.2); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 2); g.addColorStop(0, glowC(p.c, 1)); g.addColorStop(1, glowC(p.c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 2, 0, 7); ctx.fill(); }
@@ -1426,7 +1434,7 @@ function garageHTML() {
       <span class="ar-bars">${bars(V).map(([n, v]) => `<span><em>${n}</em><i><u style="width:${Math.round(Math.min(1, v) * 100)}%"></u></i></span>`).join('')}</span>
       <span class="ar-veh__sh">${V.shots.map((S, i) => `<em class="${i === 2 ? 'ss' : ''}">${i === 2 ? '★' : i + 1} ${esc(S.n)}</em>`).join('')}</span>
       <ul class="ar-gar__eq">${eqList}</ul>
-      <p class="muted small">Asas, poderes, pintura, bandeira e rastro são visuais: o adversário vê tudo, mas não mudam dano nem vida.</p>
+      <p class="muted small">Asas, poderes, pintura, bandeira e rastro são visuais: o adversário vê tudo, mas não mudam dano nem vida. Cada veículo ou montaria muda a cor e o tamanho do efeito do poder, e cada asa soma uma segunda explosão: centenas de combinações.</p>
     </div>
     <div class="ar-gar__inv">
       <div class="ar-gar__tabs" role="tablist">${GTABS.map(([k, ic, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'is-on' : ''}" data-ar="gtab" data-id="${k}">${ic} ${n}</button>`).join('')}</div>
@@ -1494,7 +1502,7 @@ document.addEventListener('click', e => {
   else if (a === 'nr-bet') { newRoom.ar = arK(`bet${id}`); render(); }
   else if (a === 'quick-x') { quickStop(); }
   else if (a === 'rematch') rematch();
-  else if (a === 'emo' && (M?.room || M?.botp) && !M.over) { talk(M.me, b.dataset.e); if (M.room) send({ k: 'emo', s: M.me, e: b.dataset.e }); else botTalk('reply', 0.5); }
+  else if (a === 'emo' && (M?.room || M?.botp) && !M.over) { talk(M.me, b.dataset.e); if (M.room) send({ k: 'emo', s: M.me, e: b.dataset.e }); else botTalk('reply', 0.3); }
   else if (a === 'bag') openBag();
   else if (a === 'bag-x') document.getElementById('ar-bagdlg')?.close();
   else if (a === 'tier') { pick.tier = id; render(); }
@@ -1701,7 +1709,7 @@ async function roomBot(tm, i) {   // vaga vazia: chama um jogador do mundo
   const used = new Set(slotsOf(room).filter(x => x?.bot).map(x => x.npc));
   const b = [...peers].filter(([k, p]) => isBot(k) && !used.has(p.npc)); if (!b.length) return say('Nenhum jogador do mundo livre agora.');
   const [, p] = b[Math.floor(Math.random() * b.length)];
-  room.teams[tm][i] = { pid: null, bot: true, npc: p.npc, name: p.name, veh: p.veh, look: p.look, lv: p.lv, ready: true, err: Math.max(1.6, 7 - p.lv / 8) };
+  room.teams[tm][i] = { pid: null, bot: true, npc: p.npc, name: p.name, veh: p.veh, look: p.look, lv: p.lv, ready: true, err: Math.max(3, 8.5 - p.lv / 9) };
   chatSys(`${p.name} entrou na vaga.`); pushRoom();
 }
 function roomKick(tm, i) { if (!isHost()) return; const x = room.teams[tm][i]; if (!x || x.pid === myPid()) return; room.teams[tm][i] = null; if (x.pid) lobby.rbye.send({ rid: room.id, kick: true }, { target: x.pid }); chatSys(`${x.name} saiu da vaga.`); pushRoom(); }
@@ -1816,7 +1824,7 @@ async function accept(id) {
   match(d.id, d.seed, 1, [{ name: d.name, veh: d.veh, look: d.look }, { ...meSeat() }], id, null, ar);
 }
 // partida rápida: quem está na fila chama o outro da fila; só o de id menor chama, para os dois não se chamarem juntos
-function quickGo(ar = 'online') { ar = arK(ar); if (ARENAS[ar]?.entry) { const e = canEnter(G.S, ar); if (e) return say(e, true); } quickAr = ar; quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true, quickAr); }, 6000 + Math.random() * 5000); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
+function quickGo(ar = 'online') { ar = arK(ar); if (ARENAS[ar]?.entry) { const e = canEnter(G.S, ar); if (e) return say(e, true); } quickAr = ar; quick = Date.now(); const q0 = quick; setTimeout(() => { if (quick !== q0 || (M && !M.over) || room) return; const b = [...peers].filter(([k, p]) => isBot(k) && !p.busy); if (b.length) botInvite(b[Math.floor(Math.random() * b.length)][0], true, quickAr); }, 9000 + Math.random() * 14000); lobby?.hi.send(hello()); ensureTick(); paintOnline(); quickTry(); }
 function quickStop() { if (!quick) return; quick = 0; lobby?.hi.send(hello()); paintOnline(); }
 function quickTry() {
   if (!quick || !lobby || (M && !M.over) || room || [...sentInv.values()].some(d => d.auto)) return;
@@ -1889,7 +1897,7 @@ function botInvite(id, auto, ar = 'online') {
     if (sentInv.get(id) !== d || (M && !M.over) || room) return;
     if (!auto && Math.random() < 0.12) { sentInv.delete(id); paintOnline(); return say('Esse jogador está numa partida agora.'); }
     botStart(id, d);
-  }, auto ? 600 : 1800 + Math.random() * 3200);
+  }, auto ? 600 : 3500 + Math.random() * 7500);
 }
 function botStart(id, d) {
   const p = peers.get(id); if (!p) return;
@@ -1897,25 +1905,30 @@ function botStart(id, d) {
   const ar = arK(d.ar), A = ARENAS[ar];
   if (A.entry) { const e = enter(G.S, ar); if (e) return say(e, true); note(`artilharia: entrada na ${A.label}`, -A.entry); save(); G.render?.(); }
   begin(ar, d.seed, 0, [{ ...meSeat() }, { name: p.name, veh: p.veh, look: p.look, bot: true }]);
-  const b = M.t[1]; b.err = Math.min(Math.max(1.6, 7 - p.lv / 8), A.err ?? 9); b.npc = true;
+  const b = M.t[1]; b.err = Math.min(Math.max(3, 8.5 - p.lv / 9), A.err ?? 9); b.npc = true;
   b.bag = p.lv > 12 ? ['reparo', ['reforco', 'escudo', 'duplo'][Math.floor(Math.random() * 3)], 'calmaria'] : ['reparo'];
   M.peer = id; M.botp = p; $('#ar-stage')?.classList.add('is-online');
-  setTimeout(() => botTalk('start'), 1500 + Math.random() * 1500);
+  setTimeout(() => botTalk('start', 0.35), 2500 + Math.random() * 5000);
 }
 // fala dos jogadores do mundo (balão em cima do veículo e no chat da luta)
 const BOT_SAY = {
-  start: ['boa sorte!', 'bora!', 'vamo que vamo', 'oi! bom jogo', 'hoje eu tô na mira', 'gl hf', 'preparado?', 'eae, bora uma'],
-  hit: ['toma! 💥', 'na mosca 🎯', 'kkkk pegou', 'essa doeu', 'sentiu?', 'mira de sniper', 'foi lindo esse'],
-  hurt: ['aiii', 'sorte sua', 'foi de raspão', 'eita', 'boa essa', 'putz', 'ok ok, boa'],
-  miss: ['errou feio kkk', 'quase', 'o vento te pegou', 'passou longe', 'tenta de novo'],
-  win: ['gg', 'gg ez', 'gg, quer revanche?', 'boa partida!', 'gg wp'],
-  lose: ['gg, mandou bem', 'gg, revanche depois', 'boa! me pegou', 'gg wp', 'vou treinar mais kkk'],
-  reply: ['kkkk', 'veremos', 'foco no jogo', '👍', 'tá confiante hein', 'kkk calma', 'vai sonhando', 'boa', 'haha', 'tmj'],
+  start: ['boa sorte', 'bora', 'vamo q vamo', 'oi bom jogo', 'gl', 'eae', 'bora uma', 'salve', 'vamo ver'],
+  hit: ['toma', 'pegou kkk', 'essa doeu', 'acertei', 'na mosca', 'kkkkk', 'boa minha'],
+  hurt: ['aff', 'sorte sua', 'raspão isso', 'eita', 'boa', 'putz', 'ok ok', 'pqp kkk', 'nossa'],
+  win: ['gg', 'gg wp', 'ggs', 'boa partida', 'gg mano', 'gg, revanche?'],
+  lose: ['gg', 'gg mandou bem', 'ggs', 'boa, me pegou', 'gg wp', 'vou treinar kkk', 'droga gg'],
+  reply: ['kkkk', 'kkk', 'veremos', 'foco', 'calma', 'haha', 'tmj', 'blz', 'sei', 'vamo ver', 'aham', 'kkkkk confia', 'pode ser'],
 };
+// escreve como gente: às vezes sem acento, às vezes em maiúscula, às vezes sem nada
+const human = t => { let x = t; if (Math.random() < 0.35) x = x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (Math.random() < 0.1) x = x.toUpperCase(); return x; };
+let talkAt = 0, replyAt = 0;
 function botTalk(kind, p = 0.6) {
   if (!M || !M.t.some(t => t.npc) || M.over && kind !== 'win' && kind !== 'lose' || Math.random() > p) return;
+  if (kind === 'reply' ? Date.now() - replyAt < 7000 : Date.now() - talkAt < 28000) return;   // não fala toda hora
   const me = M.t[M.me], b = M.t.find(t => t.npc && !t.dead && t.team !== me.team) || M.t.find(t => t.npc); if (!b) return;
-  const l = BOT_SAY[kind]; talk(seatOfT(b), l[Math.floor(Math.random() * l.length)]);
+  const l = BOT_SAY[kind], txt = human(l[Math.floor(Math.random() * l.length)]), m0 = M;
+  if (kind === 'reply') replyAt = Date.now(); else talkAt = Date.now();
+  setTimeout(() => { if (M === m0) talk(seatOfT(b), txt); }, (kind === 'reply' ? 3500 : 1200) + txt.length * 220 + Math.random() * (kind === 'reply' ? 6000 : 2500));   // tempo de digitar
 }
 // ---------- chat da luta: balão sobre o veículo e as últimas mensagens no canto do campo ----------
 let CH = null;
@@ -1934,7 +1947,7 @@ document.addEventListener('submit', async e => {
   const i = $('#ar-say-in'), raw = i.value.trim(); if (!raw || !M) return; i.value = ''; i.blur();
   const txt = await cleanTxt(raw.slice(0, 60)); talk(M.me, txt);
   if (M.room) send({ k: 'say', s: M.me, t: txt });
-  setTimeout(() => botTalk('reply', 0.75), 900 + Math.random() * 1600);
+  botTalk('reply', 0.7);
 });
 function inbox(t) {
   while (t.inbox.length && M.phase === 'aim') {
