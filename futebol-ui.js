@@ -4,6 +4,8 @@ import { G, $, esc, brl, int, say, save, note, award, confetti, ms } from './sto
 import * as Live from './live.js';
 import * as sfx from './sfx.js';
 import { openDeal } from './deal-ui.js';
+import * as FM from './futmundo.js';
+import * as AP from './aposta.js';
 
 let view = 'jogo', playing = false, pickDiv = 2;
 const f = () => G.S.fut;
@@ -11,6 +13,7 @@ const crest = (c, size = 'md') => `<span class="crest crest--${size}" style="--c
 const colorsOf = name => FT.club(name)?.c;
 
 export function render() {
+  FM.render();
   const has = !!f()?.club;
   $('#ft-found').hidden = has; $('#ft-club').hidden = !has;
   if (!has) return renderPick();
@@ -32,10 +35,10 @@ export function setPickDiv(d) { pickDiv = Number(d); renderPick(); }
 
 function renderPick() {
   document.querySelectorAll('[data-ftdiv]').forEach(b => b.classList.toggle('is-on', Number(b.dataset.ftdiv) === pickDiv));
-  $('#ft-clubs').innerHTML = FT.CLUBS[pickDiv].map(c => {
-    const price = FT.clubPrice(c.n), ok = G.S.money >= price;
+  $('#ft-clubs').innerHTML = AP.divsOf(FM.nowSeason())[pickDiv].map(c => {
+    const price = FT.clubPrice(c.n), ok = G.S.money >= price, tr = FM.trend(c.n), tt = FM.titles(c.n).length;
     return `<button class="clubcard glass${ok ? '' : ' is-locked'}" data-act="ft-take" data-id="${esc(c.n)}" style="--c1:${c.c[0]};--c2:${c.c[1]}">
-      ${crest(c.c)}<span class="clubcard__name">${esc(c.n)}</span><span class="clubcard__r">força ${c.r}</span><b>${brl(price)}</b></button>`;
+      ${crest(c.c)}<span class="clubcard__name">${esc(c.n)}</span><span class="clubcard__r">força ${c.r}${tt ? ` · 🏆${tt}` : ''}</span><b>${brl(price)}</b>${tr ? `<small class="${tr > 0 ? 'good' : 'bad'}">${tr > 0 ? '▲' : '▼'} ${Math.abs(Math.round(tr * 100))}% na temporada</small>` : ''}</button>`;
   }).join('');
 }
 
@@ -56,7 +59,8 @@ function renderNext() {
         <p class="muted small">Jogos restantes neste mês do mundo: ${FT.roundsLeft(G.S)} de ${FT.ROUNDS_PER_MONTH}.</p>
         <div class="row"><button class="btn btn--gold btn--lg" data-act="ft-play" ${playing || !FT.roundsLeft(G.S) ? 'disabled' : ''}>assistir ao jogo</button>
           <button class="btn btn--glass" data-act="ft-quick" ${playing || !FT.roundsLeft(G.S) ? 'disabled' : ''}>simular rápido</button></div>
-        <div class="ft-stadium"><span>Estádio nível ${c.stadium || 1} de ${FT.STADIUM_MAX}: cada nível aumenta a bilheteria em 20%.</span>
+        <div class="ft-stadium"><div><b>🏟️ ${esc(FT.stadName(c))}</b> <button class="btn btn--glass btn--sm" data-act="ft-stadname">dar nome</button><br><span>nível ${c.stadium || 1} de ${FT.STADIUM_MAX} · ${int(FT.CAPACITY[c.stadium || 1])} lugares · cada nível aumenta a bilheteria em 20%</span>
+          ${c.gate ? `<br><span class="muted small">último jogo em casa: ${int(c.gate.pub)} torcedores (${Math.round(c.gate.pub / c.gate.cap * 100)}% de ocupação) contra ${esc(c.gate.opp)}, renda de <b class="good">${brl(c.gate.val)}</b> · na temporada: ${brl(c.gate.tot || 0)} em ${c.gate.n || 0} jogos · recorde de público ${int(c.gate.best || 0)}</span>` : ''}</div>
           ${(c.stadium || 1) < FT.STADIUM_MAX ? `<button class="btn btn--glass btn--sm" data-act="ft-stadium">ampliar por ${brl(FT.stadiumCost(c))}</button>` : ''}</div>`;
     })();
   $('#ft-pitch').innerHTML = pitch(c);

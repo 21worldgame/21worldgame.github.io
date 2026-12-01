@@ -16,6 +16,8 @@ export const POS = { GOL: 'goleiro', ZAG: 'zagueiro', LAT: 'lateral', VOL: 'vola
 export const FORMATIONS = { '4-4-2': [4, 4, 2], '4-3-3': [4, 3, 3], '3-5-2': [3, 5, 2], '5-3-2': [5, 3, 2], '4-5-1': [4, 5, 1] };
 export const STYLES = { defensivo: [-0.06, 0.07], equilibrado: [0, 0], ofensivo: [0.07, -0.06], contra: [0.03, 0.03] };
 export const STADIUM_MAX = 5;
+export const CAPACITY = [0, 18000, 30000, 44000, 60000, 78000];   // lugares por nível do estádio
+export const stadName = f => f.stadName || `Arena ${f.club}`;
 const DEF = ['ZAG', 'LAT'], MID = ['VOL', 'MEI'];
 
 // [nome, cor 1, cor 2, força]
@@ -35,11 +37,13 @@ export const CLUBS = [
    T('Itabaiana', '#0057b8', '#c8102e', 53), T('Maringá', '#111', '#fff', 53), T('Ituano', '#c8102e', '#111', 53), T('Anápolis', '#c8102e', '#fff', 52), T('Barra-SC', '#0057b8', '#fff', 52)],
 ];
 export const club = name => CLUBS.flat().find(c => c.n === name);
-export const divOf = name => CLUBS.findIndex(d => d.some(c => c.n === name));
+// ganchos do futebol do mundo (futmundo.js): divisão e valor de mercado mudam com acesso, rebaixamento e títulos
+const HK = {}; export const setHooks = h => Object.assign(HK, h);
+export const divOf = name => HK.div?.(name) ?? CLUBS.findIndex(d => d.some(c => c.n === name));
 const divAvg = d => CLUBS[d].reduce((t, c) => t + c.r, 0) / CLUBS[d].length;
 // tamanho do clube: clube grande tem mais torcida, patrocínio e valor (mesma conta para preço, bilheteria e patrocínio)
 export const bigness = (name, d = divOf(name)) => { const c = club(name); return !c || d < 0 ? 1 : 1.07 ** (c.r - divAvg(d)); };   // comparado com a divisão em que o clube joga
-export const clubPrice = name => { const d = divOf(name); return d < 0 ? PRICE[2] : Math.round(PRICE[d] * bigness(name) / 1000) * 1000; };
+export const clubPrice = name => { if (HK.price) return HK.price(name); const d = divOf(name); return d < 0 ? PRICE[2] : Math.round(PRICE[d] * bigness(name) / 1000) * 1000; };
 export const sponsorOf = f => Math.round(SPONSOR[f.div] * bigness(f.club, f.div) / 1000) * 1000;   // patrocínio da temporada na divisão em que o clube está
 
 const FIRST = ['Ademir', 'Bruno', 'Caio', 'Diego', 'Edu', 'Fábio', 'Gabriel', 'Hugo', 'Igor', 'João', 'Kauã', 'Léo', 'Marcos', 'Nando', 'Otávio', 'Pedro', 'Rafael', 'Samuel', 'Tiago', 'Vitor', 'Wesley', 'Yuri', 'Davi', 'Renan', 'Murilo', 'Luan', 'Enzo', 'Heitor', 'Matheus', 'Gustavo', 'Arthur', 'Ruan'];
@@ -280,7 +284,9 @@ export function playRound(s, rng = Math.random, prizeMult = 1) {
     }
     if (home) {
       const t = Math.round(TICKET[f.div] * bigness(f.club, f.div) * (1 + 0.2 * ((f.stadium || 1) - 1)) * PK.mult(s, 'ticket') * (0.7 + Math.min(0.6, lg.table.user.pts / Math.max(1, lg.table.user.p) / 5)));
-      cash += t; lines.push({ txt: 'bilheteria', val: t });
+      const cap = CAPACITY[f.stadium || 1], occ = Math.max(0.22, Math.min(1, 0.38 + lg.table.user.pts / Math.max(1, lg.table.user.p) / 3 * 0.38 + (bigness(f.club, f.div) - 1) * 0.6 + (f.morale || 0) * 0.03)), pub = Math.round(cap * occ / 10) * 10;
+      f.gate = { pub, cap, val: t, opp: lg.teams.find(x => x.id === mine.a)?.name || '', tot: (f.gate?.tot || 0) + t, n: (f.gate?.n || 0) + 1, best: Math.max(f.gate?.best || 0, pub) };
+      cash += t; lines.push({ txt: `bilheteria no ${stadName(f)} (${pub.toLocaleString('pt-BR')} torcedores)`, val: t });
     }
     if (my > their) { const w = Math.round(WIN_PRIZE[f.div] * prizeMult); cash += w; lines.push({ txt: 'prêmio por vitória', val: w }); }
     f.morale = clamp((f.morale || 0) + (my > their ? 1 : my < their ? -1 : 0), -3, 3);
@@ -304,7 +310,7 @@ export function endSeason(s, rng = Math.random, prizeMult = 1) {
   if (pos <= z && f.div > 0) move = -1;
   if (pos > n - z && f.div < 2) move = 1;
   if (pos === 1) f.trophies++;
-  f.history.unshift({ season: f.season, div: f.div, pos, pts: f.league.table.user.pts, prize });
+  f.history.unshift({ season: f.season, div: f.div, pos, pts: f.league.table.user.pts, prize, gate: f.gate?.tot || 0 }); if (f.gate) { f.gate.tot = 0; f.gate.n = 0; }
   f.div += move; f.season++;
   for (const p of f.squad) {
     p.age++;

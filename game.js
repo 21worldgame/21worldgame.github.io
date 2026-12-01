@@ -1274,6 +1274,7 @@ const ACTS = {
   'ft-haggle'(id) { FUI.haggle(id); },
   'ft-quick'() { FUI.quick(); },
   'ft-stadium'() { FUI.stadium(); },
+  'ft-stadname'() { const c = S().fut; if (!c) return; const n = (prompt('Nome do estádio:', FT.stadName(c)) || '').replace(/[<>]/g, '').trim().slice(0, 32); if (!n) return; c.stadName = n; save(); render(); say(`Estádio batizado: ${n}.`); },
   'ft-offer-yes'(id) { FUI.answer(id, true); },
   'ft-offer-no'(id) { FUI.answer(id, false); },
   'trade-invite'(id) { const d = $('#dlg-profile'); if (d.open) d.close(); TUI.invite(id); },
@@ -1888,7 +1889,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 404;
+const APP_VERSION = 405;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

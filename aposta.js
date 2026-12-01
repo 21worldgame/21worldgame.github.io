@@ -30,11 +30,39 @@ export function phase(slot, now) { const t = now - slotStart(slot); return t < P
 export const minuteAt = (slot, now) => Math.max(0, Math.min(90, Math.floor((now - slotStart(slot) - PRE) / (LIVE / 90))));
 export const kickoffIn = (slot, now) => Math.max(0, slotStart(slot) + PRE - now);
 export const seasonOf = slot => Math.floor(slot / ROUNDS), roundOf = slot => ((slot % ROUNDS) + ROUNDS) % ROUNDS;
+// ---------- acesso e rebaixamento (a partir da temporada DYN): 4 sobem e 4 caem entre A, B e C, pela tabela final ----------
+// Igual em todo aparelho (tudo sai das sementes). As divisões de cada temporada ficam guardadas no aparelho.
+export const DYN = 291, UPDOWN = 4;
+const BYN = new Map(CLUBS.flat().map(c => [c.n, c]));
+const divMap = new Map(), tabMap = new Map();
+const LSK = k => `21world.fut.${k}`;
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(LSK(k)) || 'null'); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(LSK(k), JSON.stringify(v)); } catch {} };
+export function divsOf(season) {
+  if (season <= DYN) return CLUBS;
+  if (divMap.has(season)) return divMap.get(season);
+  let k = season; while (k > DYN && !divMap.has(k)) { const j = lsGet(`div${k}`); if (j && j.every(l => l.every(n => BYN.has(n)))) { divMap.set(k, j.map(l => l.map(n => BYN.get(n)))); break; } k--; }
+  for (let x = k + 1; x <= season; x++) {   // da última conhecida até a pedida, uma temporada por vez
+    const [A, B, C] = seasonTables(x - 1).map(t => t.map(r => r.n)), Z = UPDOWN, n = A.length;
+    const next = [[...A.slice(0, n - Z), ...B.slice(0, Z)], [...A.slice(n - Z), ...B.slice(Z, n - Z), ...C.slice(0, Z)], [...B.slice(n - Z), ...C.slice(Z)]];
+    divMap.set(x, next.map(l => l.map(nm => BYN.get(nm)))); lsSet(`div${x}`, next);
+  }
+  return divMap.get(season);
+}
+// tabela final de uma temporada já encerrada (as três séries), da melhor para a pior
+export function seasonTables(season) {
+  if (tabMap.has(season)) return tabMap.get(season);
+  const j = season >= DYN ? lsGet(`tab${season}`) : null;
+  if (j) { const t = j.map(d => d.map(([n, pts, v, e, dd, gp, gc]) => ({ n, c: BYN.get(n)?.c, r: BYN.get(n)?.r, pts, v, e, d: dd, gp, gc, j: v + e + dd }))); tabMap.set(season, t); return t; }
+  const t = [0, 1, 2].map(d => table(season, d, ROUNDS));
+  tabMap.set(season, t); if (season >= DYN) lsSet(`tab${season}`, t.map(d => d.map(r => [r.n, r.pts, r.v, r.e, r.d, r.gp, r.gc])));
+  return t;
+}
 // tabela de jogos da temporada (método do círculo; ordem dos clubes sorteada por temporada)
 const fixCache = new Map();
 export function fixtures(season, div) {
   const k = `${season}:${div}`; if (fixCache.has(k)) return fixCache.get(k);
-  const r = rng(season * 9973 + div * 31 + 7), t = CLUBS[div].map((_, i) => i);
+  const r = rng(season * 9973 + div * 31 + 7), t = divsOf(season)[div].map((_, i) => i);
   for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
   const n = t.length, rounds = [];
   for (let rd = 0; rd < n - 1; rd++) {
@@ -53,14 +81,28 @@ export function rates(h, a) {
 }
 const EV = [['gol', 'gh', 'ga'], ['esc', 'ch', 'ca'], ['cart', 'yh', 'ya'], ['chute', 'sh', 'sa']];
 
+const pois = (l, e) => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= e(); } while (p > L && k < 40); return k - 1; };
+const gCache = new Map();
+function goalsOf(slot) {   // [div, casa, fora, gols casa, gols fora] na ordem de matches(slot); mesmos sorteios (gol é o primeiro tipo sorteado)
+  if (gCache.has(slot)) return gCache.get(slot);
+  const season = seasonOf(slot), rd = roundOf(slot), DV = divsOf(season), pairs = [0, 1, 2].flatMap(d => fixtures(season, d)[rd].map(([h, a]) => [d, DV[d][h], DV[d][a]]));
+  const out = pairs.map(([div, home, away], i) => {
+    const e = rng(slot * 131 + i * 17 + 1); e(); const real = slot >= HARD_FROM ? field(home, away, e) : rates(home, away);
+    const gh = pois(real.gh, e); for (let q = 0; q < gh; q++) e(); const ga = pois(real.ga, e);
+    return [div, home.n, away.n, gh, ga];
+  });
+  gCache.set(slot, out); if (gCache.size > 400) gCache.delete(gCache.keys().next().value);
+  return out;
+}
 const cache = new Map();
 export function matches(slot) {
   if (cache.has(slot)) return cache.get(slot);
-  const season = seasonOf(slot), rd = roundOf(slot), pairs = [0, 1, 2].flatMap(d => fixtures(season, d)[rd].map(([h, a]) => [d, CLUBS[d][h], CLUBS[d][a]]));
+  const season = seasonOf(slot), rd = roundOf(slot), DV = divsOf(season), pairs = [0, 1, 2].flatMap(d => fixtures(season, d)[rd].map(([h, a]) => [d, DV[d][h], DV[d][a]]));
   const list = pairs.map(([div, home, away], i) => {
     const rt = rates(home, away), e = rng(slot * 131 + i * 17 + 1), events = [];
     const kick = e() < 0.5 ? 'h' : 'a', real = slot >= HARD_FROM ? field(home, away, e) : rt;
-    for (let m = 1; m <= 90; m++) for (const [type, kh, ka] of EV) {
+    if (season >= DYN) { for (const [type, kh, ka] of EV) for (const [k, side] of [[kh, 'h'], [ka, 'a']]) { const n = pois(real[k], e); for (let q = 0; q < n; q++) events.push({ m: 1 + Math.floor(e() * 90), type, side }); } events.sort((x, y) => x.m - y.m); }
+    else for (let m = 1; m <= 90; m++) for (const [type, kh, ka] of EV) {
       if (e() < real[kh] / 90) events.push({ m, type, side: 'h' });
       if (e() < real[ka] / 90) events.push({ m, type, side: 'a' });
     }
@@ -79,13 +121,17 @@ export function finals(slot) {
 }
 export function standings(div, now) {
   const slot = slotOf(now), season = seasonOf(slot), first = season * ROUNDS, played = slot - first + (phase(slot, now) === 'post' ? 1 : 0);
-  const tb = CLUBS[div].map(c => ({ n: c.n, c: c.c, r: c.r, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, pts: 0, last: [] }));
-  const idx = new Map(CLUBS[div].map((c, i) => [c.n, i]));
+  return table(season, div, played);
+}
+function table(season, div, played) {
+  const first = season * ROUNDS, CL = divsOf(season)[div];
+  const tb = CL.map(c => ({ n: c.n, c: c.c, r: c.r, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, pts: 0, last: [] }));
+  const idx = new Map(CL.map((c, i) => [c.n, i]));
   for (let sl = first; sl < first + played; sl++) {
-    const ms = matches(sl), fin = finals(sl);
-    ms.forEach((mt, k) => {
-      if (mt.div !== div) return;
-      const [h, a] = fin[k], H = tb[idx.get(mt.home.n)], A = tb[idx.get(mt.away.n)];
+    const rows = season >= DYN ? goalsOf(sl) : (() => { const fin = finals(sl); return matches(sl).map((mt, k) => [mt.div, mt.home.n, mt.away.n, fin[k][0], fin[k][1]]); })();
+    rows.forEach(([dv, hn, an, h, a]) => {
+      if (dv !== div) return;
+      const H = tb[idx.get(hn)], A = tb[idx.get(an)];
       H.j++; A.j++; H.gp += h; H.gc += a; A.gp += a; A.gc += h;
       if (h > a) { H.v++; A.d++; H.pts += 3; H.last.push('V'); A.last.push('D'); } else if (h < a) { A.v++; H.d++; A.pts += 3; A.last.push('V'); H.last.push('D'); } else { H.e++; A.e++; H.pts++; A.pts++; H.last.push('E'); A.last.push('E'); }
     });
