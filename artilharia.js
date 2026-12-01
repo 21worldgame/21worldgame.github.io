@@ -350,6 +350,7 @@ function begin(arena, seed, me, seats, room = null, mapKey = null) {
   show(true);
   if (!a.help) { a.help = 1; save(); help(true); }   // primeira partida: mostra as teclas
   if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
+  sfx.preload?.('shot', 'shotPow', 'boom', 'boomBig', 'metal', 'punch', 'power', ...new Set(T.map(t => EQ(t.look, 'poder')?.snd).filter(Boolean)));
 }
 const seatOfT = t => M.t.indexOf(t);
 const foeOf = t => M.t.filter(o => o.team !== t.team && !o.dead).sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];

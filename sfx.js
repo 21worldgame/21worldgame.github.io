@@ -18,16 +18,21 @@ const SETS = {
 const KEY = '21world.mute';
 let muted = false;
 try { muted = localStorage.getItem(KEY) === '1'; } catch {}
-const cache = {};
+// toca pelo Web Audio (o mesmo contexto dos sons sintetizados): funciona fora do toque (explosão depois do tiro) e no iPhone,
+// destravado no primeiro toque ou tecla. iPhone/Safari não tocam .ogg: usam a cópia .mp3 de cada arquivo.
+const EXT = typeof Audio !== 'undefined' && new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
+const bufs = {};
+const ac = () => { try { ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } };
+const load = file => (bufs[file] ??= fetch(`assets/sfx/${file}.${EXT}`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac().decodeAudioData(b, ok, no))).catch(() => { delete bufs[file]; return null; }));
+if (typeof addEventListener !== 'undefined') for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => { const c = ac(); if (c && c.state !== 'running') c.resume(); }, { capture: true, passive: true });
 export function play(name, vol = 0.6) {
   if (muted) return;
   const list = SETS[name]; if (!list) return;
-  const file = list[Math.floor(Math.random() * list.length)];
-  const base = cache[file] ??= new Audio(`assets/sfx/${file}.ogg`);
-  const a = base.cloneNode();
-  a.volume = vol;
-  a.play().catch(() => {});
+  const file = list[Math.floor(Math.random() * list.length)], c = ac(); if (!c) return;
+  load(file).then(buf => { if (!buf || muted) return; const src = c.createBufferSource(), g = c.createGain(); g.gain.value = vol; src.buffer = buf; src.connect(g).connect(c.destination); src.start(); });
 }
+// carrega antes os sons da artilharia (a primeira explosão já sai na hora)
+export const preload = (...names) => { for (const n of names) for (const f of SETS[n] || []) load(f); };
 export const isMuted = () => muted;
 export function toggleMute() {
   muted = !muted;
