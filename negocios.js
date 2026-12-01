@@ -174,7 +174,7 @@ export function analysis(cat, brand, m) {
   const invest = price + n * U.price + (hub ? Math.ceil(n / hub.slots) * hub.price : 0);
   let rep = d ? DEAL.rep : 0.75, vg = 1, cash = 0, firstProfit = null, payback = null;
   for (let k = 1; k <= 600 && payback == null; k++) {
-    const costM = n * U.cost * g + fixed + (hub ? hub.cost * Math.ceil(n / hub.slots) : 0), r = Math.max(n * unitAt(rep, sectorTrend(cat, m + k)) - fixed - (hub ? hub.cost * Math.ceil(n / hub.slots) : 0), Math.min(costM * MIN_MARGIN, n * U.rev * g - costM));   // mesmo piso de lucro do mês
+    const costM = n * U.cost * g + fixed + (hub ? hub.cost * Math.ceil(n / hub.slots) : 0), r = Math.max(n * unitAt(rep, sectorTrend(cat, m + k)) - fixed - (hub ? hub.cost * Math.ceil(n / hub.slots) : 0), costM * MIN_MARGIN);   // mesmo piso de lucro do mês
     const trend = sectorTrend(cat, m + k);
     cash += r; if (firstProfit == null && r > 0) firstProfit = k;
     vg = Math.max(0.6, Math.min(2.5, vg * (1 + brandGrowth(rep, trend))));
@@ -197,7 +197,9 @@ export function sectorCalc(s, cat, b, m, level, rep, jit) {
   for (const u of b.units || []) { const U = S.units[u.t]; rev += U.rev * L.mult * occ * unitGrow(m); cost += U.cost * unitGrow(m); }
   if (cat === 'jewel' && s?.mina) cost *= 0.92;
   let o = occ, floor = false;
-  if (rev > 0 && rev < cost * (1 + MIN_MARGIN)) { o = Math.min(1, occ * cost * (1 + MIN_MARGIN) / rev); rev = rev * o / occ; floor = true; }   // piso: clientes fiéis seguram a casa
+  // piso: clientes fiéis seguram a casa. Sem teto de 100%: com poucas unidades (1 casa numa imobiliária) a sede da marca
+  // custava mais que o faturamento cheio e dava prejuízo todo mês (Buu 30/11)
+  if (rev > 0 && rev < cost * (1 + MIN_MARGIN)) { o = Math.min(1, occ * cost * (1 + MIN_MARGIN) / rev); rev = cost * (1 + MIN_MARGIN); floor = true; }
   return { rev, cost, occ: o, tr, floor };
 }
 export function sectorMonth(s, cat, b, m, rng) {
