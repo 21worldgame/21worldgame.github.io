@@ -319,7 +319,7 @@ function useItem(t, i) {
   return true;
 }
 const pickOf = o => { const k = Object.keys(o); return k[Math.random() * k.length | 0]; };
-const botLook = A => ({ ...Object.values(NPC_LOOKS)[Math.random() * Object.keys(NPC_LOOKS).length | 0], ar: A.entry ? Object.fromEntries(Object.keys(GEAR).filter(() => Math.random() < (A.entry >= 2e6 ? 0.8 : 0.45)).map(g => [g, pickOf(GEAR[g].items)])) : {} });
+const botLook = A => ({ ...Object.values(NPC_LOOKS)[Math.random() * Object.keys(NPC_LOOKS).length | 0], ar: A.entry ? cheapGear(A.entry >= 2e6 ? 30 : 15, () => Math.random()) : {} });
 const myName = () => G.S.avatar?.name || 'você';
 const myLook = () => ({ ...G.S.avatar, ar: { ...ensure(G.S).eq } });   // avatar + equipamentos da garagem (ar): aparece igual no aparelho do adversário
 export function start(arena, veh) {
@@ -327,7 +327,7 @@ export function start(arena, veh) {
   const A = ARENAS[arena];
   if (A.entry) note(`artilharia: entrada na ${A.label}`, -A.entry);
   save(); G.render?.();
-  begin(arena, (Math.random() * 2 ** 31) | 0, 0, [{ name: myName(), veh, look: myLook() }, { name: A.bot, veh: Object.keys(VEH)[Math.random() * Object.keys(VEH).length | 0], bot: true, look: botLook(A) }]);
+  begin(arena, (Math.random() * 2 ** 31) | 0, 0, [{ name: myName(), veh, look: myLook() }, { name: A.bot, veh: (vs => vs[Math.random() * vs.length | 0])(Object.keys(VEH).filter(k => (VEH[k].price || 0) <= capOf(A.entry >= 2e6 ? 30 : 10))), bot: true, look: botLook(A) }]);
 }
 // seats: cada um com team (0 esquerda, 1 direita; sem team = alterna), pid (aparelho) e bot; me = índice deste aparelho.
 // Sala online: o dono (room.boss) joga pelos jogadores do mundo e manda os lances deles; os outros aparelhos só recebem.
@@ -412,6 +412,7 @@ function stepProj(p) {
   if (p.wait > 0) { p.wait--; return false; }   // segundo tiro do tiro duplo
   const wind = p.S.nowind ? 0 : M.wind * WIND_K;
   for (let k = 0; k < 2; k++) {
+    if (p.spin) { if (spinStep(p)) continue; }
     p.vx += wind / 2; p.vy += GRAV / 2; p.x += p.vx / 2; p.y += p.vy / 2;
     if (p.x < -300 || p.x > W + 300 || p.y > H + 20) return true;
     if (M.vort?.length && vortexHit(p, p.x, p.y)) { sfx.play('zap', 0.4); continue; }
@@ -449,7 +450,7 @@ function simulate(t, ang, pow, S) {
   const a = ang * Math.PI / 180, v = pow / 100 * VMAX, wind = S.nowind ? 0 : M.wind * WIND_K;
   let x = t.x + t.dir * 14 * Math.cos(a), y = t.y - OY(t) - 14 * Math.sin(a), vx = t.dir * Math.cos(a) * v, vy = -Math.sin(a) * v;
   const sp = { inV: null };
-  for (let i = 0; i < 1600; i++) { vx += wind; vy += GRAV; x += vx; y += vy; if (M.vort?.length) { const q = { vx, vy, inV: sp.inV }; if (vortexHit(q, x, y)) { vx = q.vx; vy = q.vy; } sp.inV = q.inV; } if (x < -300 || x > W + 300 || y > H) return { x, y }; if (isSolid(x, y) && i > 4) return { x, y }; }
+  for (let i = 0; i < 1600; i++) { vx += wind; vy += GRAV; x += vx; y += vy; if (M.vort?.length) { const q = { x, y, vx, vy, inV: sp.inV }; if (vortexHit(q, x, y)) { while (q.spin) spinStep(q); x = q.x; y = q.y; vx = q.vx; vy = q.vy; } sp.inV = q.inV; } if (x < -300 || x > W + 300 || y > H) return { x, y }; if (isSolid(x, y) && i > 4) return { x, y }; }
   return { x, y };
 }
 function planAI(t) {
@@ -1071,10 +1072,18 @@ function partFx(p) {
   ctx.restore();
 }
 // ---------- vida no mapa: clima (partículas), redemoinho de raios e câmera ----------
-// redemoinho: coluna de vento elétrico que devolve o tiro para cima e para trás (igual em todo aparelho: depende só da posição do tiro)
+// redemoinho: coluna de vento elétrico que pega o tiro, gira com ele subindo e solta para o outro lado (igual em todo aparelho:
+// depende só da posição e da velocidade do tiro). spinStep anda um passo do giro; devolve false quando solta.
+const SPIN_N = 64;
+function spinStep(p) {
+  const S = p.spin; S.k++; S.cy = Math.max(40, S.cy - 1.5);
+  const a = S.a + S.k * 0.24; p.x = S.v.x + Math.cos(a) * 30; p.y = S.cy + Math.sin(a) * 12;
+  if (S.k < SPIN_N) return true;
+  p.vx = -(S.vx0 || 2) * 0.85; p.vy = -Math.abs(S.vy0) * 0.45 - 4.5; p.spin = null; return false;
+}
 function vortexHit(p, x, y) {
   for (const v of M.vort || []) if (!p.inV?.includes(v.i) && Math.abs(x - v.x) < 34 && y > v.top && y < v.bot) {
-    (p.inV ??= []).push(v.i); p.vx = -p.vx * 0.65; p.vy = -Math.abs(p.vy) * 0.55 - 3.2; return true;
+    (p.inV ??= []).push(v.i); p.spin = { v, k: 0, a: x < v.x ? Math.PI : 0, cy: y, vx0: p.vx, vy0: p.vy }; return true;   // pega o tiro: gira subindo e solta para o outro lado
   }
   return false;
 }
@@ -1850,10 +1859,16 @@ async function match(id, seed, me, seats, peer, map = null, arena = 'online', bo
 // Duelo com eles vale como duelo online (prêmio, pontos, retrospecto online). Mira pelo nível: quanto maior, menos erra.
 const hh = (s, k = 0) => { let h = 2166136261 ^ k; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 const BOTV = Object.keys(VEH);
+// teto de gasto dos jogadores do mundo na artilharia (realidade do 21 World: nada de T-Rex de R$ 12 mi): R$ 100 mil + 25 mil por nível
+const capOf = lv => 100e3 + lv * 25e3;
+function cheapGear(lv, h) {   // poucos itens, baratos, mais comuns nos níveis altos
+  const out = {}; Object.keys(GEAR).forEach((g, i) => { if (h(10 + i) > 0.12 + lv / 160) return; const ks = Object.keys(GEAR[g].items).filter(k => GEAR[g].items[k].price <= capOf(lv)); if (ks.length) out[g] = ks[Math.floor(h(20 + i) * ks.length)]; });
+  return out;
+}
 function botOf(n, now = Date.now()) {
   const h = k => hh(n.id, k), lv = 3 + Math.floor(h(1) * 42), w = Math.floor(lv * (1.5 + h(2) * 3)), l = Math.floor(lv * (1 + h(3) * 2.5));
-  const ar = Object.fromEntries(Object.keys(GEAR).filter((g, i) => h(10 + i) < 0.25 + lv / 90).map((g, i) => { const ks = Object.keys(GEAR[g].items); return [g, ks[Math.floor(h(20 + i) * ks.length)]]; }));
-  return { bot: true, npc: n.id, name: n.nick, veh: BOTV[Math.floor(h(4) * BOTV.length)], look: { ...(n.look || NPC_LOOKS.dealer), ar }, lv, w, l, seen: Infinity, q: false, at: now,
+  const ar = cheapGear(lv, h), vs = BOTV.filter(k => (VEH[k].price || 0) <= capOf(lv));
+  return { bot: true, npc: n.id, name: n.nick, veh: vs[Math.floor(h(4) * vs.length)], look: { ...(n.look || NPC_LOOKS.dealer), ar }, lv, w, l, seen: Infinity, q: false, at: now,
     busy: hh(n.id, Math.floor(now / 150000)) < 0.28 };   // de vez em quando está "jogando"
 }
 let NPCm = null;
@@ -1955,9 +1970,9 @@ async function rankBots() {
   NPCm ??= await import('./npcs.js').catch(() => null); if (!NPCm) return [];
   const days = Math.max(0, (Date.now() - RANK0) / 864e5);
   return NPCm.NPCS.filter(n => hh(n.id, 77) < 0.6).slice(0, 80).map(n => {
-    const h = k => hh(n.id, k), skill = Math.pow(h(1), 2.2), pts = Math.round((20 + skill * 900) * (1 + days * (0.05 + h(2) * 0.1)) + h(3) * 30);
-    const w = Math.round(pts / (12 + h(4) * 10) + h(5) * 8), l = Math.round(w * (0.5 + (1 - skill) * 0.9)), ow = Math.round(w * (0.4 + h(6) * 0.4)), ol = Math.round(l * (0.4 + h(7) * 0.4));
-    const b = botOf(n); return { user_id: `bot:${n.id}`, name: n.nick, look: b.look, veh: b.veh, pts, w, l, ow, ol, earned: Math.round((w * (40e3 + skill * 900e3)) / 1000) * 1000 };
+    const h = k => hh(n.id, k), skill = Math.pow(h(1), 2.6), pts = Math.round((4 + skill * 170) * (1 + days * (0.01 + h(2) * 0.02)) + h(3) * 8);
+    const w = Math.round(pts / (10 + h(4) * 8) + h(5) * 4), l = Math.round(w * (0.5 + (1 - skill) * 0.9)), ow = Math.round(w * (0.4 + h(6) * 0.4)), ol = Math.round(l * (0.4 + h(7) * 0.4));
+    const b = botOf(n); return { user_id: `bot:${n.id}`, name: n.nick, look: b.look, veh: b.veh, pts, w, l, ow, ol, earned: Math.round((w * (5e3 + skill * 40e3)) / 1000) * 1000 };
   });
 }
 async function loadRank(force) {

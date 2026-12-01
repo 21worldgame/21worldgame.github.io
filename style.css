@@ -4624,3 +4624,26 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .ar-team .ar-slot.is-empty > .btn { grid-area: info; }
 .ar-team .ar-slot.is-empty > small { grid-area: info; }
 @media (max-width: 520px) { .ar-team .ar-slot { grid-template-columns: 72px minmax(0, 1fr); min-height: 80px; } .ar-team .ar-slot__pic { width: 72px; height: 62px; } }
+
+/* ranking alinhado: foto dentro da moldura, nome numa linha, patente e veículo embaixo; nada por cima de nada */
+.ar-pod__p { grid-template-rows: auto auto auto auto auto auto; align-content: end; }
+.ar-pod__medal { position: absolute; top: 8px; left: 10px; font-size: 1.5rem; z-index: 1; }
+.ar-pod__pic { height: 110px; width: 100%; overflow: hidden; border-radius: 14px; background: radial-gradient(70% 25% at 50% 92%, rgba(0, 0, 0, .45), transparent 70%); }
+.ar-pod__pic img { width: 100%; height: 100%; max-width: 100%; object-fit: contain; }
+.ar-pod__p--1 .ar-pod__pic { height: 136px; }
+.ar-pod__p > b { display: block; width: 100%; padding: 0 6px; font-size: 1rem; line-height: 1.25; }
+.ar-pod__p .ar-pat { margin: 0 auto; }
+.ar-pod__p > small { display: block; width: 100%; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-rlist li { align-items: center; min-height: 64px; }
+.ar-rlist .ar-pl__pic { width: 64px; height: 48px; overflow: hidden; }
+.ar-rlist__name { display: grid; gap: 3px; min-width: 0; }
+.ar-rlist__name > b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .98rem; line-height: 1.2; }
+.ar-rlist__name > span { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+.ar-rlist__name > span .ar-pat { flex: none; }
+.ar-rlist__name > span small { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .65; }
+.ar-rlist__pos { display: grid; place-items: center; }
+.ar-rlist__pts { display: grid; justify-items: end; line-height: 1.1; white-space: nowrap; }
+.ar-rlist__on, .ar-rlist__wr { white-space: nowrap; }
+@media (max-width: 760px) { .ar-pod__pic { height: 84px; } .ar-pod__p--1 .ar-pod__pic { height: 100px; } .ar-pod__p > b { font-size: .86rem; } .ar-pod__p .ar-pat { font-size: .64rem; } .ar-rlist .ar-pl__pic { width: 52px; height: 40px; } }
+.ar-pod__pic, .ar-rlist .ar-pl__pic, .ar-mecard__pic { position: relative; }
+.ar-pod__pic img, .ar-rlist .ar-pl__pic img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); max-width: none; object-fit: contain; }
