@@ -490,17 +490,24 @@ function planAI(t) {
   return { ang: Math.max(V.a0, Math.min(V.a1, ang)), pow, wait: t.npc ? rnd(1.8, 5.5) : rnd(0.8, 1.6), walk: Math.random() < (t.npc ? 0.45 : 0.3) ? rnd(-40, 40) : 0 };
 }
 function runAI(t, dt) {
-  const ai = M.ai; if (!ai) return fire(t, 50);
+  const ai = M.ai; if (!ai || !Number.isFinite(ai.ang) || !Number.isFinite(ai.pow)) return fire(t, 45 + Math.random() * 30);   // sem plano: atira assim mesmo
+  ai.spent = (ai.spent || 0) + dt;
+  if (ai.spent > (ai.wait0 ??= (ai.wait || 0)) + 9) { M.charging = true; return fire(t, Math.max(10, Math.min(100, ai.pow))); }   // trava de segurança: nunca passa a vez sem atirar
   if (ai.wait > 0) { ai.wait -= dt; return; }
   if (!t.used && t.bag.length) {   // bot de arena: conserta quando está mal, senão às vezes reforça o tiro
     const want = t.hp < t.max * 0.45 ? 'reparo' : Math.random() < 0.3 ? t.bag.find(k => k && k !== 'reparo' && k !== 'calmaria') : null, i = want ? t.bag.indexOf(want) : -1;
-    if (i >= 0) { useItem(t, i); ai.wait = 0.5; return; }
-    t.used = true;   // decidiu não usar neste turno
+    const ok = i >= 0 && useItem(t, i); t.used = true;   // decide uma vez por turno (antes podia ficar tentando)
+    if (ok) { ai.wait = 0.5; return; }
   }
-  if (Math.abs(ai.walk) > 1 && t.fuel > 0) { const d = Math.sign(ai.walk); move(t, d); ai.walk -= d * 1.1; t.dir = (foeOf(t)?.x ?? t.x) > t.x ? 1 : -1; if (Math.abs(ai.walk) <= 1) M.ai = { ...planAI(t), wait: 0.4, walk: 0 }; return; }
-  if (Math.abs(t.ang - ai.ang) > 0.5) { t.ang += Math.sign(ai.ang - t.ang) * 1.2; return; }
+  if (Math.abs(ai.walk) > 1 && t.fuel > 0) {
+    const d = Math.sign(ai.walk), x0 = t.x; move(t, d); ai.walk -= d * 1.1; t.dir = (foeOf(t)?.x ?? t.x) > t.x ? 1 : -1;
+    if (t.x === x0) ai.walk = 0;   // bateu num degrau: para de andar
+    if (Math.abs(ai.walk) <= 1) { const n = planAI(t); if (n) Object.assign(ai, { ang: n.ang, pow: n.pow }); ai.walk = 0; ai.wait = 0.4; }
+    return;
+  }
+  const da = ai.ang - t.ang; if (Math.abs(da) > 0.5) { t.ang += Math.max(-1.2, Math.min(1.2, da)); return; }   // chega no ângulo sem passar do ponto
   M.charging = true; M.pow = Math.min(100, M.pow + 70 * dt);
-  if (M.pow >= ai.pow) fire(t, M.pow);
+  if (M.pow >= Math.min(100, ai.pow)) fire(t, M.pow);
 }
 
 // ---------- ciclo ----------
@@ -2070,13 +2077,16 @@ async function pushRank() {
 }
 // jogadores do mundo no ranking: 80 artilheiros com pontos que crescem por dia (mesma conta em todo aparelho)
 const RANK0 = Date.UTC(2026, 10, 30);
-async function rankBots() {
+async function rankBots() {   // irregular de propósito: pontos sem sequência, muitos com mais derrotas que vitórias, alguns quase zerados
   NPCm ??= await import('./npcs.js').catch(() => null); if (!NPCm) return [];
   const days = Math.max(0, (Date.now() - RANK0) / 864e5);
-  return NPCm.NPCS.filter(n => hh(n.id, 77) < 0.6).slice(0, 80).map(n => {
-    const h = k => hh(n.id, k), skill = Math.pow(h(1), 2.4), pts = Math.round((2 + skill * 60) * (1 + days * (0.015 + h(2) * 0.02)) + h(3) * 4);
-    const w = Math.round(pts / (4 + h(4) * 3) + h(5) * 2), l = Math.round(w * (0.5 + (1 - skill) * 0.9)), ow = Math.round(w * (0.4 + h(6) * 0.4)), ol = Math.round(l * (0.4 + h(7) * 0.4));
-    const b = botOf(n); return { user_id: `bot:${n.id}`, name: n.nick, look: b.look, veh: b.veh, pts, w, l, ow, ol, earned: Math.round((w * (2e3 + skill * 8e3)) / 1000) * 1000 };
+  return NPCm.NPCS.filter((n, i) => seeded(i * 131 + 7)() < 0.55).slice(0, 70).map(n => {
+    const g = seeded(n.i * 7919 + 1013), v = Array.from({ length: 12 }, () => g()), h = k => v[k % 12];
+    const skill = h(1) ** 1.8, grow = 1 + days * (0.005 + h(2) * 0.03);
+    const w = Math.round((h(3) * 8 + skill * 13) * grow), l = Math.round((h(4) * 10 + (1 - skill) * 6) * grow);   // derrotas independentes: muitos no negativo
+    const pts = Math.max(0, Math.round((w * (2 + h(5) * 2.5) - l * (0.8 + h(6) * 1.2)) + h(7) * 9));
+    const ow = Math.round(w * h(8) * 0.8), ol = Math.round(l * h(9) * 0.8);
+    const b = botOf(n); return { user_id: `bot:${n.id}`, name: n.nick, look: b.look, veh: b.veh, pts, w, l, ow, ol, earned: Math.round((w * (1e3 + h(10) * 9e3)) / 1000) * 1000 };
   });
 }
 async function loadRank(force) {
