@@ -85,7 +85,7 @@ export function monthly(s, rng = Math.random, now = Date.now()) {
   const m = s.mina; if (!m) return [];
   m.from ??= now;
   if (m.vein != null) { m.ore = m.vein; delete m.vein; }
-  ensure(s); const out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val), big: false }); };
+  ensure(s); const out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val * 100) / 100, big: false }); };
   const k = costK(m, now);
   add(`${MINE.name}: custos fixos (licenças ambientais, segurança, alojamento, administração e energia)`, -MINE.upkeep * k);
   if (m.crews) add(`${MINE.name}: ${m.crews} ${m.crews === 1 ? 'equipe' : 'equipes'} de mineiros`, -m.crews * MINE.crew * k);

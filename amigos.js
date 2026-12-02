@@ -219,7 +219,7 @@ export const lentTotal = s => (s.lent || []).reduce((t, p) => t + p.bal, 0);
 
 // fecha o mês: depois do L.tick (que já cobrou parcelas, aluguéis e calotes). lines = o que o tick lançou.
 export function monthly(s, lines = [], rng = Math.random) {
-  const a = ensure(s), out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val) }); };
+  const a = ensure(s), out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val * 100) / 100 }); };
   const bump = (nick, d) => { const f = a.list[nick]; if (f) f.conf = Math.max(0, Math.min(100, f.conf + d)); };
   for (const nick of Object.keys(a.list)) bump(nick, 3);
   for (const l of lines) {

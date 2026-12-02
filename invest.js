@@ -45,7 +45,7 @@ export function monthly(s, now = Date.now()) {
     s.invest = s.invest.filter(x => x !== i);
     s.money += i.amt + i.acc;
     out.push({ txt: `resgate de investimento: ${P.name} (valor aplicado de volta)`, val: i.amt });
-    out.push({ txt: `${P.exempt ? 'rendimento isento' : 'rendimento'}: ${P.name} venceu`, val: Math.round(i.acc) });
+    out.push({ txt: `${P.exempt ? 'rendimento isento' : 'rendimento'}: ${P.name} venceu`, val: i.acc });
   }
   return out;   // o dinheiro já entrou no caixa acima: quem chama só lança no livro-caixa
 }

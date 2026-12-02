@@ -58,7 +58,7 @@ const dryMonth = month => [7, 8, 9, 10].includes(((month - 1) % 12) + 1);
 
 export function monthly(s, rng = Math.random) {
   ensure(s);
-  const out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val) }); };
+  const out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val * 100) / 100 }); };
   if (s.caneHarvester) { s.caneHarvester.value = Math.round(s.caneHarvester.value * (1 - HARVESTER.deprec)); add('colhedora: manutenção, diesel e operador', -HARVESTER.upkeep); }
   for (const l of s.lands || []) {
     const c = l.cane; if (!c) continue;

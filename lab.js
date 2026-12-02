@@ -105,7 +105,7 @@ export function sell(s) {
 
 // fechamento do mês. nBiz = empresas de fachada (negocios.js). Custos saem primeiro do dinheiro sujo.
 export function monthly(s, nBiz = 0, rng = Math.random, now = Date.now()) {
-  const L = s.lab, out = [], add = (txt, val = 0, extra) => { s.money += val; out.push({ txt, val: Math.round(val), ...extra }); };
+  const L = s.lab, out = [], add = (txt, val = 0, extra) => { s.money += val; out.push({ txt, val: Math.round(val * 100) / 100, ...extra }); };
   if (!L && !(s.sujo > 0)) return out;
   ensure(s);
   const pay = (txt, v) => { const d = Math.min(s.sujo, v); s.sujo -= d; if (v - d > 0) add(txt, -(v - d)); };

@@ -69,7 +69,7 @@ export function sellLot(s, lid) {
 
 // um mês do mundo: crescem, comem, alguns morrem; eventos de doença e calor
 export function monthly(s, rng = Math.random) {
-  const g = ensure(s), out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val) }); };
+  const g = ensure(s), out = [], add = (txt, val = 0) => { s.money += val; out.push({ txt, val: Math.round(val * 100) / 100 }); };
   for (const h of g.houses) h.value = Math.round(h.value * (1 - HOUSE_DEPREC));
   for (const l of g.lots) {
     const H = HOUSES[g.houses.find(x => x.id === l.house)?.type] || HOUSES.pequeno;

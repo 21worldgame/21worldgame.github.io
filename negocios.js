@@ -339,7 +339,7 @@ export const compF = (cat, now) => (econOn(now) ? 1 / (1 + COMP * Math.max(0, (E
 export const plr = (profit, base, now) => (econOn(now) && profit > base * PLR_TARGET ? (profit - base * PLR_TARGET) * PLR_SHARE : 0);
 const laborTxt = (name, L) => `${name}: ${L.gave && L.lost ? 'aumento dos funcionários e equipe desfalcada' : L.gave ? 'aumento salarial (participação dos funcionários no faturamento)' : 'equipe desfalcada (funcionários pediram as contas): faturamento menor'}`;
 export function monthly(s, rng = Math.random, off = null) {   // off: ids das empresas paradas no apagão (tempestade.js)
-  ensure(s); const out = [], m = s.month || 1, add = (txt, val = 0, parts) => { if (val > 0) val *= T.bizMult * mult(s, 'biz'); s.money += val; out.push({ txt, val: Math.round(val), ...(parts ? { parts } : {}) }); };   // bizMult: painel admin
+  ensure(s); const out = [], m = s.month || 1, add = (txt, val = 0, parts) => { if (val > 0) val *= T.bizMult * mult(s, 'biz'); s.money += val; out.push({ txt, val: Math.round(val * 100) / 100, ...(parts ? { parts } : {}) }); };   // bizMult: painel admin
   const labor = (b, cat, name, rev) => { const L = laborCut(b, cat); if (L.keep >= 1 || !(rev > 0)) return 0; const cut = rev * (1 - L.keep); add(laborTxt(name, L), -cut); return cut; };
   // bancos
   for (const b of s.biz.banks) {
