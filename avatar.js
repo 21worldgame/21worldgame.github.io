@@ -15,7 +15,7 @@ export const CATALOG = {
   cloth: { label: 'cor da roupa', opts: [1, 2, 3, 4, 5, 6].map(n => ({ id: n, swatch: `var(--cloth-${n})` })) },
   acc: {
     label: 'acessório',
-    opts: [{ id: 'nenhum' }, { id: 'brinco', price: 1200 }, { id: 'óculos escuros', price: 2500 }, { id: 'fone gamer', price: 4000 }, { id: 'boné de marca', price: 6000 }, { id: 'chapéu de peão', price: 9000 }, { id: 'chapéu de granjeiro', price: 35000 }, { id: 'pulseira de prata', price: 15000 }, { id: 'corrente de ouro', price: 25000 }, { id: 'relógio de luxo', price: 60000 }, { id: 'grillz de ouro', price: 90000 }, { id: 'anel de diamante', price: 150000 },
+    opts: [{ id: 'nenhum' }, { id: 'brinco', price: 1200 }, { id: 'óculos escuros', price: 2500 }, { id: 'fone gamer', price: 4000 }, { id: 'boné de marca', price: 6000 }, { id: 'chapéu de peão', price: 9000 }, { id: 'chapéu de granjeiro', price: 35000 }, { id: 'pulseira de prata', price: 15000 }, { id: 'corrente de ouro fina', price: 12000 }, { id: 'corrente de ouro', price: 25000 }, { id: 'corrente de ouro grossa', price: 120000 }, { id: 'relógio de aço', price: 30000 }, { id: 'relógio de luxo', price: 60000 }, { id: 'relógio cravejado', price: 300000 }, { id: 'grillz de ouro', price: 90000 }, { id: 'anel de diamante', price: 150000 },
       { id: 'tênis de grife', price: 8000 }, { id: 'bota de borracha', price: 30000 }, { id: 'luvas de colheita', price: 30000 }, { id: 'chapéu de palha', price: 40000 },
       { id: 'cinto de fivela', price: 50000 }, { id: 'gravata de seda', price: 120000 }, { id: 'capacete de mineiro', price: 900000 }],
   },
@@ -36,7 +36,7 @@ export const NPC_LOOKS = {
 
 // vários acessórios ao mesmo tempo, um por lugar do corpo (dois chapéus ou dois relógios não)
 export const SLOT = { brinco: 'orelha', 'óculos escuros': 'olhos', 'fone gamer': 'cabeça', 'boné de marca': 'cabeça', 'chapéu de peão': 'cabeça', 'chapéu de granjeiro': 'cabeça',
-  'pulseira de prata': 'pulso', 'relógio de luxo': 'pulso', 'corrente de ouro': 'pescoço', 'grillz de ouro': 'boca', 'anel de diamante': 'mão', gravata: 'peito', 'gravata de seda': 'peito',
+  'pulseira de prata': 'pulso', 'relógio de luxo': 'pulso', 'relógio de aço': 'pulso', 'relógio cravejado': 'pulso', 'corrente de ouro': 'pescoço', 'corrente de ouro fina': 'pescoço', 'corrente de ouro grossa': 'pescoço', 'grillz de ouro': 'boca', 'anel de diamante': 'mão', gravata: 'peito', 'gravata de seda': 'peito',
   'tênis de grife': 'pés', 'bota de borracha': 'pés', 'luvas de colheita': 'luvas', 'chapéu de palha': 'cabeça', 'cinto de fivela': 'cintura', 'capacete de mineiro': 'cabeça' };
 // save antigo guarda um texto ('brinco' ou 'nenhum'); o novo guarda a lista
 export const accsOf = a => [].concat(a?.acc ?? []).filter(x => typeof x === 'string' && x && x !== 'nenhum').slice(0, 12);
@@ -81,7 +81,7 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   const neck = `<path d="M86 110 L86 148 Q100 156 114 148 L114 110 Z" fill="${skin}"/>${vol('M86 110 L86 148 Q100 156 114 148 L114 110 Z')}${shade('M86 114 Q100 134 114 114 L114 130 Q100 142 86 130 Z', 0.3)}${line('M86 112 L86 146 M114 112 L114 146', 1.6)}`;
 
   // tronco e roupa
-  const torsoD = 'M18 200 C20 166 46 150 80 145 Q100 154 120 145 C154 150 180 166 182 200 Z';
+  const torsoD = full ? 'M40 200 C38 180 40 164 50 156 C60 149 72 146 84 144 Q100 153 116 144 C128 146 140 149 150 156 C160 164 162 180 160 200 Z' : 'M18 200 C20 166 46 150 80 145 Q100 154 120 145 C154 150 180 166 182 200 Z';
   const torsoShade = shade('M140 152 C164 160 178 176 182 200 L150 200 C150 182 146 166 140 152 Z', 0.22) + glow('M44 162 C56 154 68 150 78 148 C66 158 56 168 50 182 Z', 0.12);
   const outfits = {
     camiseta: `<path d="${torsoD}" fill="${cloth}"/>${torsoShade}${line('M84 147 Q100 160 116 147', 2)}${line('M60 176 Q66 186 64 200 M140 178 Q134 188 136 200', 1.2, 'opacity=".45"')}`,
@@ -171,6 +171,8 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   const ACC = {
     'óculos escuros': `<path d="M74 70 Q74 82 84 83 Q95 83 96 72 Q96 66 86 66 Q74 66 74 70 Z" fill="url(#${id}-lens)"/><path d="M126 70 Q126 82 116 83 Q105 83 104 72 Q104 66 114 66 Q126 66 126 70 Z" fill="url(#${id}-lens)"/>
       <path d="M74 70 Q74 82 84 83 Q95 83 96 72 Q96 66 86 66 Q74 66 74 70 Z M126 70 Q126 82 116 83 Q105 83 104 72 Q104 66 114 66 Q126 66 126 70 Z M96 69 Q100 66 104 69 M74 69 L68 67 M126 69 L132 67" fill="none" stroke="url(#${id}-gold)" stroke-width="1.8"/>${glow('M78 70 L84 68 L80 76 Z M108 70 L114 68 L110 76 Z', 0.4)}`,
+    'corrente de ouro fina': `<path d="M84 148 Q100 172 116 148" fill="none" stroke="url(#${id}-gold)" stroke-width="1.4"/><circle cx="100" cy="160.5" r="2.2" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width=".5"/>`,
+    'corrente de ouro grossa': `<path d="M78 147 Q100 184 122 147" fill="none" stroke="var(--gold-lo)" stroke-width="7.5"/><path d="M78 147 Q100 184 122 147" fill="none" stroke="url(#${id}-gold)" stroke-width="6" stroke-dasharray="4.5 1.6"/><path d="M90 176 L100 164 L110 176 L100 194 Z" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width="1.2"/><path d="M96 176 L100 171 L104 176 L100 183 Z" fill="#dff6ff" stroke="#7dd3fc" stroke-width=".6"/>`,
     'corrente de ouro': `<path d="M82 148 Q100 176 118 148" fill="none" stroke="url(#${id}-gold)" stroke-width="3.2" stroke-dasharray="3 1.4"/><path d="M95 166 L100 160 L105 166 L100 176 Z" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width=".8"/>`,
     'fone gamer': `<path d="M64 64 C58 10 142 10 136 64" fill="none" stroke="${INK}" stroke-width="7"/><path d="M64 64 C58 10 142 10 136 64" fill="none" stroke="var(--hud-accent)" stroke-width="2.4"/>
       <rect x="56" y="58" width="14" height="26" rx="6" fill="${INK}"/><rect x="130" y="58" width="14" height="26" rx="6" fill="${INK}"/><rect x="58" y="62" width="4" height="18" rx="2" fill="var(--hud-accent)"/><rect x="138" y="62" width="4" height="18" rx="2" fill="var(--hud-accent)"/>`,
@@ -204,10 +206,10 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     const gloves = accs.includes('luvas de colheita'), hand = gloves ? '#9a6a35' : skin;
     const mirror = g => `${g}<g transform="translate(200 0) scale(-1 1)">${g}</g>`;   // lado direito = espelho do esquerdo
     // braço: ombro escondido atrás do tronco, cotovelo e punho; manga curta ou comprida conforme a roupa
-    const armD = 'M24 184 C12 214 9 248 12 286 L33 287 C33 258 37 228 45 202 Z';
-    const arm = `<path d="${armD}" fill="${short ? skin : sleeve}"/>${vol(armD)}${shade('M24 184 C15 206 12 226 12 246 L20 246 C20 226 23 206 30 190 Z', 0.22)}
-      ${short ? '' : `${line('M12 278 Q22 282 33 279', 1.4)}${line('M15 236 Q22 240 30 236', 1, 'opacity=".45"')}`}
-      ${['camiseta', 'camisa de time', 'havaiana', 'polo', 'macacão'].includes(a.outfit) ? `<path d="M24 184 C16 202 13 214 13 224 L39 227 C39 214 41 206 45 200 Z" fill="${a.outfit === 'macacão' ? 'var(--shirt)' : cloth}"/>${line('M13 224 L39 227', 1.4)}` : ''}${line(armD, 1.8)}`;
+    const armD = 'M52 155 C38 159 31 174 30 192 C29 222 29 254 30 284 L46 285 C46 256 47 226 50 198 Z';
+    const arm = `<path d="${armD}" fill="${short ? skin : sleeve}"/>${vol(armD)}${shade('M42 160 C34 176 31 200 31 230 L37 230 C37 204 39 184 46 166 Z', 0.22)}
+      ${short ? '' : `${line('M30 278 Q38 282 46 279', 1.4)}${line('M30 236 Q38 240 46 236', 1, 'opacity=".45"')}`}
+      ${['camiseta', 'camisa de time', 'havaiana', 'polo', 'macacão'].includes(a.outfit) ? `<path d="M52 155 C38 159 31 174 30 192 L30 214 L48 216 C48 204 49 196 50 190 Z" fill="${a.outfit === 'macacão' ? 'var(--shirt)' : cloth}"/>${line('M30 214 L48 216', 1.4)}` : ''}${line(armD, 1.8)}`;
     // mão: palma com polegar para dentro, dedos marcados e sombra embaixo
     const handD = 'M13 286 C9 296 10 310 17 316 C22 320 30 319 33 312 C35 306 35 298 34 287 Z';
     const handG = `<path d="${handD}" fill="${hand}"/><path d="M33 293 C40 292 43 299 39 305 C37 308 34 307 33 304 Z" fill="${hand}"/>${shade('M13 300 C13 310 18 317 25 318 C20 312 18 306 18 298 Z', 0.25)}
@@ -217,22 +219,24 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     // calçado: bico arredondado, sola, cadarço; bota tem cano alto, tênis tem sola colorida e faixa
     const boot = accs.includes('bota de borracha'), sneaker = accs.includes('tênis de grife');
     const shoeC = boot ? '#1f3a2a' : sneaker ? '#f4f4f5' : '#4a2e1b', top = boot ? 338 : 372;
-    const shoeD = `M54 ${top} L97 ${top} L98 388 C99 394 97 399 90 399 L44 399 C36 399 35 392 39 386 C42 381 47 378 54 376 Z`;
-    const shoe = `<path d="${shoeD}" fill="${shoeC}"/>${shade(`M40 392 L98 392 L98 399 L44 399 C38 399 37 395 40 392 Z`, sneaker ? 0 : 0.35)}
-      ${sneaker ? '<path d="M38 392 L99 392 L99 399 L44 399 C37 399 36 395 38 392 Z" fill="#e11d48"/><path d="M50 384 Q68 380 92 386" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>' : ''}
-      ${boot ? `<path d="M54 ${top} L97 ${top} L97 ${top + 8} L54 ${top + 8} Z" fill="#163020"/>${line(`M54 ${top + 8} L97 ${top + 8}`, 1.2)}` : line('M64 378 L80 378 M63 382 L81 382', 1.4, 'opacity=".6"')}
-      ${glow('M46 384 C50 380 56 378 62 378 C56 382 50 386 46 390 Z', sneaker ? 0.5 : 0.18)}${line(shoeD, 1.8)}`;
+    const shoeD = `M56 ${top} L96 ${top} L97 383 C98 391 95 396 88 396 L56 396 C47 396 43 392 45 386 C47 381 51 379 56 378 Z`;
+    const sole = 'M44 391 C45 396 49 399 56 399 L88 399 C94 399 97 396 97.5 391 C96 395 93 396 88 396 L56 396 C50 396 46 394 44 391 Z';
+    const shoe = `<path d="${shoeD}" fill="${shoeC}"/><path d="${sole}" fill="${sneaker ? '#e11d48' : '#1a120c'}"/>${shade('M84 380 L97 380 L97 386 C97 391 94 395 88 396 L82 396 Z', 0.25)}<ellipse cx="58" cy="387" rx="9" ry="3.6" fill="${HI}" opacity="${sneaker ? 0.5 : 0.28}"/>
+      ${sneaker ? '<path d="M52 388 Q70 382 94 387" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>' : ''}
+      ${boot ? `<path d="M54 ${top} L97 ${top} L97 ${top + 8} L54 ${top + 8} Z" fill="#163020"/>${line(`M54 ${top + 8} L97 ${top + 8}`, 1.2)}` : line('M66 376 L86 376 M65 380 L87 380', 1.2, 'opacity=".55"')}${line(shoeD, 1.8)}${line('M44 391 C45 396 49 399 56 399 L88 399 C94 399 97 396 97.5 391', 1.2)}`;
     // perna: calça com vinco do joelho e barra
     const legD = 'M42 260 L98 260 L97 378 L54 378 Z';
     const leg = `<path d="${legD}" fill="${pants}"/>${vol(legD)}${shade('M42 260 L60 260 L64 378 L54 378 Z', 0.18)}${line('M58 318 Q70 322 84 318', 1, 'opacity=".4"')}${boot ? '' : line('M54 372 L97 372', 1.2, 'opacity=".5"')}${line(legD, 1.8)}`;
     const wear = {
-      'pulseira de prata': `<rect x="11" y="275" width="24" height="6" rx="3" fill="#cfd6df" stroke="#8b96a3" stroke-width="1"/>`,
-      'relógio de luxo': `<rect x="165" y="273" width="24" height="9" rx="3" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width="1"/><circle cx="177" cy="277.5" r="4" fill="#10243f" stroke="var(--gold-hi)" stroke-width="1"/>`,
-      'anel de diamante': `<circle cx="176" cy="311" r="3" fill="none" stroke="url(#${id}-gold)" stroke-width="2"/><path d="M173 306 L176 302 L179 306 L176 309 Z" fill="#dff6ff" stroke="#7dd3fc" stroke-width=".8"/>`,
+      'pulseira de prata': `<rect x="28" y="274" width="24" height="6" rx="3" fill="#cfd6df" stroke="#8b96a3" stroke-width="1"/>`,
+      'relógio de luxo': `<rect x="148" y="272" width="24" height="9" rx="3" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width="1"/><circle cx="160" cy="276.5" r="4" fill="#10243f" stroke="var(--gold-hi)" stroke-width="1"/>`,
+      'relógio de aço': `<rect x="148" y="272" width="24" height="9" rx="3" fill="#cfd6df" stroke="#6b7785" stroke-width="1"/><circle cx="160" cy="276.5" r="4" fill="#1e293b" stroke="#e2e8f0" stroke-width="1"/>`,
+      'relógio cravejado': `<rect x="147" y="271" width="26" height="11" rx="3" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width="1"/><circle cx="160" cy="276.5" r="5" fill="#0b1f3a" stroke="#dff6ff" stroke-width="1.6" stroke-dasharray="1.2 1"/>${[150, 154, 166, 170].map(x => `<circle cx="${x}" cy="276.5" r="1.3" fill="#f0fbff"/>`).join('')}`,
+      'anel de diamante': `<circle cx="159" cy="310" r="3" fill="none" stroke="url(#${id}-gold)" stroke-width="2"/><path d="M156 305 L159 301 L162 305 L159 308 Z" fill="#dff6ff" stroke="#7dd3fc" stroke-width=".8"/>`,
       'cinto de fivela': `<rect x="42" y="250" width="116" height="10" fill="#4a2e17"/><rect x="88" y="247" width="24" height="16" rx="3" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width="1.2"/><rect x="94" y="252" width="12" height="6" rx="1" fill="#4a2e17"/>`,
     };
-    body = `<ellipse cx="100" cy="399" rx="74" ry="5" fill="${SH}" opacity=".3"/><path d="M18 200 L182 200 C178 226 166 246 158 262 L42 262 C34 246 22 226 18 200 Z" fill="${lower}"/>${shade('M150 200 L182 200 C178 226 166 246 158 262 L144 262 C152 240 154 220 150 200 Z', 0.22)}${line('M18 200 C22 226 34 246 42 262 M182 200 C178 226 166 246 158 262', 1.8)}
-      ${mirror(leg)}${dress ? `<path d="M42 256 L158 256 L176 330 Q100 342 24 330 Z" fill="${cloth}"/>${vol('M42 256 L158 256 L176 330 Q100 342 24 330 Z')}${shade('M140 256 L158 256 L176 330 L156 333 Z', 0.22)}${line('M42 256 L24 330 Q100 342 176 330 L158 256 M70 262 L58 334 M100 262 L100 338 M130 262 L142 334', 1.4)}` : line('M100 262 L100 300', 1.2, 'opacity=".5"')}${mirror(shoe)}${mirror(handG)}
+    body = `<ellipse cx="100" cy="399" rx="74" ry="5" fill="${SH}" opacity=".3"/><path d="M40 200 L160 200 L158 232 L156 262 L44 262 L42 232 Z" fill="${lower}"/>${shade('M140 200 L160 200 L158 232 L156 262 L142 262 C146 240 146 220 140 200 Z', 0.22)}${line('M40 200 L42 232 L44 262 M160 200 L158 232 L156 262', 1.8)}
+      ${mirror(leg)}${dress ? `<path d="M42 256 L158 256 L176 330 Q100 342 24 330 Z" fill="${cloth}"/>${vol('M42 256 L158 256 L176 330 Q100 342 24 330 Z')}${shade('M140 256 L158 256 L176 330 L156 333 Z', 0.22)}${line('M42 256 L24 330 Q100 342 176 330 L158 256 M70 262 L58 334 M100 262 L100 338 M130 262 L142 334', 1.4)}` : line('M100 262 L100 300', 1.2, 'opacity=".5"')}${mirror(shoe)}${mirror(`<g transform="translate(17 -1)">${handG}</g>`)}
       ${accs.map(k => wear[k] || '').join('')}`;
   }
 
@@ -241,5 +245,5 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   const mus = B.m ? `${line('M64 170 Q82 182 98 172 M102 172 Q118 182 136 170', 1.4, `opacity="${0.2 + B.m * 0.12}"`)}${B.m > 1 ? line('M40 172 Q50 160 66 156 M160 172 Q150 160 134 156', 1.2, 'opacity=".35"') : ''}${B.m > 2 && full ? line('M100 186 L100 240 M86 204 Q100 208 114 204 M86 222 Q100 226 114 222', 1.1, 'opacity=".35"') : ''}` : '';
   const belly = B.b ? (full ? `<path d="M34 214 C34 268 70 280 100 280 C130 280 166 268 166 214 Z" fill="${a.outfit === 'terno' || a.outfit === 'colete' ? 'var(--suit)' : a.outfit === 'regata' ? cloth : cloth}"/>${vol('M34 214 C34 268 70 280 100 280 C130 280 166 268 166 214 Z')}${line('M34 214 C34 268 70 280 100 280 C130 280 166 268 166 214', 1.8)}` : line('M56 190 Q100 206 144 190', 1.2, 'opacity=".35"')) : '';
   const vb = `0 0 200 ${full ? 404 : 200}`;
-  return `<svg viewBox="${vb}" role="img" overflow="visible" aria-label="${label || 'personagem'}"${full ? ' class="is-full"' : ''}>${defs}<g${sx(B.x)}>${limbs}${body}</g>${backHair}<g${sx(B.n)}>${neck}</g><g${sx(B.x)}>${outfits[a.outfit] || outfits.camiseta}${vol(full ? torsoD.replace('Z', 'L182 200 C178 226 166 246 158 262 L42 262 C34 246 22 226 18 200 Z') : torsoD)}${mus}${belly}${tie}</g>${ears}${head}${beard}${eye(86, false)}${eye(114, true)}${brows}${nose}${mouth}${top}${hairVol}${acc}</svg>`;
+  return `<svg viewBox="${vb}" role="img" overflow="visible" aria-label="${label || 'personagem'}"${full ? ' class="is-full"' : ''}>${defs}<g${sx(B.x)}>${limbs}${body}</g>${backHair}<g${sx(B.n)}>${neck}</g><g${sx(B.x)}>${full ? `<clipPath id="${id}-tor"><path d="${torsoD} M78 126 L122 126 L122 160 L78 160 Z"/></clipPath>` : ''}<g${full ? ` clip-path="url(#${id}-tor)"` : ''}>${outfits[a.outfit] || outfits.camiseta}</g>${vol(full ? torsoD.replace('Z', 'L158 232 L156 262 L44 262 L42 232 Z') : torsoD)}${mus}${belly}${tie}</g>${ears}${head}${beard}${eye(86, false)}${eye(114, true)}${brows}${nose}${mouth}${top}${hairVol}${acc}</svg>`;
 }

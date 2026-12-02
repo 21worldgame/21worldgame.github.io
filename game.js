@@ -261,8 +261,9 @@ function renderChar() {
       s.pioneer ? tile('selo', '🌱 pioneiro', 'jogou no começo do 21 World') : '',
     ].join('');
   }
+  const wornBar = () => { const w = accsOf(a); return w.length ? `<div class="acc-worn"><span class="muted small">usando agora (toque para tirar):</span>${w.map(x => `<button type="button" class="acc-chip" data-act="look" data-k="acc" data-id="${esc(x)}">${SLOT_ICON[SLOT[x]] || '✨'} ${esc(x)} <b aria-hidden="true">✕</b></button>`).join('')}<button type="button" class="acc-chip acc-chip--all" data-act="look" data-k="acc" data-id="nenhum">tirar tudo</button></div>` : ''; };
   if (charTab === 'aparencia') {
-    $('#wardrobe').innerHTML = Object.entries(CATALOG).filter(([k]) => k !== 'acc' && !(k === 'beard' && a.sex === 'menina')).map(([k, g]) => `
+    $('#wardrobe').innerHTML = wornBar() + Object.entries(CATALOG).filter(([k]) => k !== 'acc' && !(k === 'beard' && a.sex === 'menina')).map(([k, g]) => `
       <fieldset class="opts"><legend>${g.label}</legend>
         ${g.opts.map(o => {
           const on = String(a[k]) === String(o.id), lk = o.price && !s.owned.includes(`${k}:${o.id}`);
@@ -280,7 +281,7 @@ function renderChar() {
       return `<button class="acc-card${on ? ' is-on' : ''}${own ? ' is-own' : ''}" aria-pressed="${on}" data-act="look" data-k="acc" data-id="${esc(o.id)}">
         <b>${esc(o.id)}</b>${perk ? `<span class="good">${esc(PK.label(perk))}</span>` : ''}
         <small>${on ? '✔ equipado' : own ? 'seu: toque para usar' : `${brl(o.price)} ${stockTag(o)}`}</small></button>`; };
-    $('#wardrobe-acc').innerHTML = `<div class="acc-head"><p class="small muted">Use um por lugar do corpo. A vantagem vale para todos que você possui, usando ou não, até o teto de cada efeito.</p>
+    $('#wardrobe-acc').innerHTML = wornBar() + `<div class="acc-head"><p class="small muted">Use um por lugar do corpo. A vantagem vale para todos que você possui, usando ou não, até o teto de cada efeito.</p>
       <button type="button" class="btn btn--glass btn--sm" data-act="look" data-k="acc" data-id="nenhum" ${worn.length ? '' : 'disabled'}>tirar todos</button></div>`
       + [...SLOT_ORDER, ...Object.keys(bySlot).filter(k => !SLOT_ORDER.includes(k))].filter(k => bySlot[k]).map(k => `<fieldset class="accslot"><legend>${SLOT_ICON[k] || '✨'} ${k}</legend><div class="accgrid">${bySlot[k].map(card).join('')}</div></fieldset>`).join('');
   }
@@ -1907,7 +1908,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 426;
+const APP_VERSION = 427;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

@@ -4888,3 +4888,11 @@ body.is-abroad::before { content: ""; position: fixed; inset: 0 0 auto 0; height
 svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out infinite; }
 @keyframes av-respira { 50% { transform: scale(1.008, 1.014); } }
 @media (prefers-reduced-motion: reduce) { svg.is-full { animation: none; } }
+
+/* personagem: o que está usando, um toque tira (game.js wornBar) */
+.acc-worn { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--glass-edge); background: color-mix(in oklab, var(--hud-accent, #fbbf24) 8%, transparent); }
+.acc-worn > span { width: 100%; }
+.acc-chip { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--glass-edge); background: rgba(255,255,255,.06); color: inherit; font: inherit; font-size: .85rem; cursor: pointer; }
+.acc-chip b { color: #f87171; }
+.acc-chip:hover { border-color: #f87171; background: rgba(248,113,113,.12); }
+.acc-chip--all { border-style: dashed; }
