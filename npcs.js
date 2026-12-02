@@ -124,7 +124,14 @@ export const isGirl = nick => String(nick || '').replace(/([a-z])([A-Z])/g, '$1 
   .some(t => FEM_W.includes(t) || FEM_P.some(p => t.startsWith(p)));
 const GIRL_HAIR = ['longo', 'rabo de cavalo', 'cacheado', 'franja longa', 'coque', 'longo'], GIRL_OUT = ['vestido', 'blusa', 'camiseta', 'regata', 'jaqueta', 'blusa'];
 const girlLook = (l, i) => ({ ...l, sex: 'menina', beard: 'nenhuma', hair: GIRL_HAIR[Math.floor(r0(i + 5100) * GIRL_HAIR.length)], outfit: l.outfit === 'terno' ? 'terno' : GIRL_OUT[Math.floor(r0(i + 5300) * GIRL_OUT.length)], acc: l.acc === 'nenhum' && r0(i + 5500) < 0.5 ? 'brinco' : l.acc });
-export const NPCS = [...BASE, ...EXTRA, ...FRESHB].map(n => ({ ...n, ...(isGirl(n.nick) ? { look: girlLook(n.look, n.i) } : {}), bio: hash(n.i * 59 + 11) < 0.45 ? '' : FRESH[Math.floor(hash(n.i * 61 + 3) * FRESH.length)] }));   // ~45% sem recado no perfil
+// corpo de cada bot (sempre o mesmo): pelo nick quando ele diz (Bola de Aço, Karate UFC, Vózinha, Churras) e sorteado no resto; uns 40% com roupa nova
+const BODY_NICK = [[/ufc|karate|killer|a[cç]o|brabo|tigresa|furia|rocha|maromba|monstro|king|rei/i, 'musculoso'], [/churras|fofo|bola|nenem|neném/i, 'gordinho'], [/v[oó]zinha|vovo|vov[oó]|inss|aposent/i, 'magro'], [/sniper|ninja|flick|ace|clutch/i, 'atleta']];
+const BODY_SORT = [['raquítico', 0.07], ['magro', 0.2], ['normal', 0.35], ['atleta', 0.15], ['musculoso', 0.11], ['fisiculturista', 0.05], ['gordinho', 0.07]];
+const OUT_NEW = ['camisa de time', 'xadrez', 'havaiana', 'polo', 'agasalho', 'macacão'], OUT_NEW_F = ['cropped', 'camisa de time', 'agasalho', 'havaiana', 'polo'];
+function bodyOf(nick, i) { const hit = BODY_NICK.find(([re]) => re.test(nick)); if (hit) return hit[1]; let r = r0(i + 6100); for (const [b, p] of BODY_SORT) if ((r -= p) < 0) return b; return 'normal'; }
+const dress = (l, n) => { const girl = l.sex === 'menina', body = bodyOf(n.nick, n.i), nova = r0(n.i + 6300) < 0.4 && l.outfit !== 'terno';
+  return { ...l, body: girl && body === 'fisiculturista' ? 'atleta' : body, ...(nova ? { outfit: (girl ? OUT_NEW_F : OUT_NEW)[Math.floor(r0(n.i + 6500) * (girl ? OUT_NEW_F : OUT_NEW).length)] } : {}) }; };
+export const NPCS = [...BASE, ...EXTRA, ...FRESHB].map(n => ({ ...n, look: dress(isGirl(n.nick) ? girlLook(n.look, n.i) : n.look, n), bio: hash(n.i * 59 + 11) < 0.45 ? '' : FRESH[Math.floor(hash(n.i * 61 + 3) * FRESH.length)] }));   // ~45% sem recado no perfil
 // 24/11/2026 13:40: a fortuna de cassino do ReiDoGado e da A Boiadeira foi tomada (TV 21: "mafioso do cassino", sem nomes).
 // Caem para o 13º/14º lugar e voltam bem devagar, só com gado, terra e negócios (rivals.js calcula e guarda aqui). Perfil sempre aberto.
 export const FALL = Date.UTC(2026, 10, 24, 16, 40), FALLEN = new Set(['n0', 'n1']);

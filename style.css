@@ -4883,3 +4883,8 @@ body.is-abroad::before { content: ""; position: fixed; inset: 0 0 auto 0; height
 .ex-ops .btn.is-certa { border-color: #4ade80; background: rgba(74,222,128,.15); opacity: 1; }
 .ex-msg { min-height: 1.4em; margin: 10px 0 6px; }
 @media (prefers-reduced-motion: reduce) { .ex-map.is-bate, .ex-c.is-alvo { animation: none; } .ex-c.is-alvo { background: #15803d; } }
+
+/* personagem de corpo inteiro respira de leve (avatar.js) */
+svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out infinite; }
+@keyframes av-respira { 50% { transform: scale(1.008, 1.014); } }
+@media (prefers-reduced-motion: reduce) { svg.is-full { animation: none; } }
