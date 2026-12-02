@@ -23,7 +23,7 @@ export const TIE = 0.0001;
 const coinOf = t => (COINS[t?.asset] ? t.asset : 'BTC-USD');   // operação de antes da v298 = BTC
 const spTxt = (p, m) => `${(COINS[p].sp[m] * 100).toFixed(2).replace('.', ',')}%`;
 const MSG = { login: 'Entre na sua conta.', banned: 'Conta bloqueada.', min: 'Valor abaixo do mínimo.', max: 'Máximo de R$ 100 mil por operação.', dia: 'Você já lucrou R$ 300 mil na mesa hoje: ela abre de novo amanhã.', auditoria: 'Auditoria da corretora: 5 acertos seguidos é improvável demais. A mesa abre de novo amanhã.',
-  saldo: 'Saldo insuficiente na mesa. Deposite primeiro.', abertas: 'Você já tem 5 operações abertas.', rapido: 'Aguarde 5 segundos entre operações.',
+  saldo: 'Saldo insuficiente na mesa. Deposite primeiro.', abertas: 'Máximo de 10 operações abertas ao mesmo tempo.', rapido: 'Aguarde 5 segundos entre operações.',
   preco: 'A cotação real não respondeu agora. Tente de novo em instantes.', args: 'Operação inválida.', worth: 'Valor maior que o seu patrimônio.',
   limit: 'Muitas movimentações seguidas. Aguarde um minuto.', fee: 'A comissão vai de 5% a 20%.', notrader: 'Este jogador não oferece serviço de Trader na Central.',
   nocontract: 'O copy só é liberado depois de contratar um serviço deste trader na Central de Profissionais (contrato ativo).', self: 'Você não pode copiar a si mesmo.',
@@ -99,7 +99,7 @@ export function candles(tf = 1, count = 60) {
   const last = out.at(-1); if (spot && last) { last.c = spot; last.h = Math.max(last.h, spot); last.l = Math.min(last.l, spot); }
   return out.slice(-count);
 }
-export const sizeHTML = (amt, dur) => `Acertou em ${dur} min: recebe <b class="good">${brl(Math.floor(amt * PAY[dur]))}</b> (${String(PAY[dur]).replace('.', ',')}x). <details class="tr-rules"><summary>regras</summary>Preço <b>real</b> do ${COINS[coin].name} (Coinbase): a entrada é a cotação no clique e o contador começa em <b>${dur - 1}:59</b>. Vale o preço real no segundo em que ele zera. Acerto só conta se o preço andar <b>mais de ${spTxt(coin, dur)}</b> para o seu lado (spread da corretora); andou menos que isso, você <b>perde</b>. Só com o preço parado (até 0,01%) é <b>empate e o valor volta</b>. Sai do <b>saldo da mesa</b> (deposite abaixo). De R$ 100 a R$ 100 mil por operação, lucro de até R$ 300 mil por dia, até 30 operações por hora. <b>Proteção não vale</b>: com operação aberta num sentido, não dá para abrir o contrário em nenhuma moeda. Ritmo de robô fecha a mesa até amanhã.</details>`;
+export const sizeHTML = (amt, dur) => `Acertou em ${dur} min: recebe <b class="good">${brl(Math.floor(amt * PAY[dur]))}</b> (${String(PAY[dur]).replace('.', ',')}x). <details class="tr-rules"><summary>regras</summary>Preço <b>real</b> do ${COINS[coin].name} (Coinbase): a entrada é a cotação no clique e o contador começa em <b>${dur - 1}:59</b>. Vale o preço real no segundo em que ele zera. Acerto só conta se o preço andar <b>mais de ${spTxt(coin, dur)}</b> para o seu lado (spread da corretora); andou menos que isso, você <b>perde</b>. Só com o preço parado (até 0,01%) é <b>empate e o valor volta</b>. Sai do <b>saldo da mesa</b> (deposite abaixo). De R$ 100 a R$ 100 mil por operação, até 5 entradas iguais num clique (10 abertas no máximo), lucro de até R$ 300 mil por dia, até 30 operações por hora. <b>Proteção não vale</b>: com operação aberta num sentido, não dá para abrir o contrário em nenhuma moeda. Ritmo de robô fecha a mesa até amanhã.</details>`;
 export const posHTML = () => openList();
 export const histHTML = () => { const d = trades.filter(t => t.status !== 'aberta' && !t.copy_id).slice(0, 15); return d.length ? d.map(row).join('') : '<li class="muted small">Sem operações encerradas.</li>'; };
 export function acctHTML() {
@@ -111,11 +111,11 @@ export function acctHTML() {
     ${followers.length ? `<p class="small"><b>${followers.length} seguidor(es)</b> copiam você (${brl(followers.reduce((t, c) => t + Number(c.bal), 0))}): cada operação sua é repetida na mesma proporção.</p>` : ''}
     ${isTrader || followers.length ? `<label class="field"><span>sua comissão sobre o lucro de quem copia</span><select class="input" id="mesa-fee">${[5, 10, 15, 20].map(v => `<option value="${v}"${Number(acct?.fee_pct) === v ? ' selected' : ''}>${v}%</option>`).join('')}</select></label>` : ''}`;
 }
-export async function openReal(side, stake, dur) {
+export async function openReal(side, stake, dur, k = 1) {
   await act(async () => {
-    const r = await rpc('tr_open', { p_side: side > 0 ? 1 : -1, p_minutes: dur, p_stake: Math.floor(Number(stake) || 0), ...(coin === 'BTC-USD' ? {} : { p_asset: coin }) }); if (!r) return;
+    const r = await rpc('tr_open', { p_side: side > 0 ? 1 : -1, p_minutes: dur, p_stake: Math.floor(Number(stake) || 0), p_asset: coin, ...(k > 1 ? { p_n: k } : {}) }); if (!r) return;
     const [, , px, n] = r.split(':');
-    say(`Valendo! ${COINS[coin].tk} em ${usd(px)}. Se ${side > 0 ? 'subir' : 'descer'} em ${dur} min, você recebe ${brl(Math.floor(stake * PAY[dur]))}.${Number(n) ? ` ${n} seguidor(es) copiaram.` : ''}`);
+    say(`Valendo${k > 1 ? ` ${k} entradas de ${brl(stake)}` : ''}! ${COINS[coin].tk} em ${usd(px)}. Se ${side > 0 ? 'subir' : 'descer'} em ${dur} min, você recebe ${brl(Math.floor(stake * PAY[dur]) * k)}.${Number(n) ? ` ${n} seguidor(es) copiaram.` : ''}`);
     await load(); paintAcct(); });
 }
 const paintAcct = () => { const h = document.getElementById('mesa-acct'); if (h && !h.hidden && !h.contains(document.activeElement)) h.innerHTML = acctHTML(); };

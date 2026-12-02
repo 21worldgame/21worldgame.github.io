@@ -54,14 +54,14 @@ export const pickDur = pickTf;
 export const pickLev = () => {};
 
 export function open(side) {
-  const stake = Math.floor(Number($('[name="tr-amt"]').value) || 0);
-  if (real()) return MESA.openReal(side, stake, dur).then(render);
-  const r = MK.open(G.S, { asset: cur, side, stake, minutes: dur }, now());
-  if (r.err) return say(r.err[0].toUpperCase() + r.err.slice(1), true);
+  const stake = Math.floor(Number($('[name="tr-amt"]').value) || 0), k = Number($('[name="tr-n"]')?.value) || 1;
+  if (real()) return MESA.openReal(side, stake, dur, k).then(render);
+  let r, n = 0;
+  for (let i = 0; i < k; i++) { const o = MK.open(G.S, { asset: cur, side, stake, minutes: dur }, now()); if (o.err) { if (!r) return say(o.err[0].toUpperCase() + o.err.slice(1), true); break; } r = o; n++; }
   const t = r.trade, tk = MK.ASSETS[cur].ticker;
-  note(`trader: apostou que ${tk} ${side > 0 ? 'sobe' : 'desce'} em ${dur} min`, -stake);
+  note(`trader: apostou que ${tk} ${side > 0 ? 'sobe' : 'desce'} em ${dur} min${n > 1 ? ` (${n} entradas)` : ""}`, -stake * n);
   sfx.play('chip', 0.5);
-  say(`Valendo! ${tk} em ${MK.fmt(cur, t.entry)}. Se ${side > 0 ? 'subir' : 'descer'} em ${dur} min, você recebe ${brl(Math.round(stake * t.pay))} (${x(t.pay)}).`);
+  say(`Valendo! ${tk} em ${MK.fmt(cur, t.entry)}. Se ${side > 0 ? 'subir' : 'descer'} em ${dur} min, você recebe ${brl(Math.round(stake * t.pay) * n)} (${x(t.pay)}).`);
   save(); G.render(); render();
 }
 export const close = () => {};          // não existe mais sair antes do tempo: o dinheiro já está em jogo
