@@ -61,7 +61,7 @@ export function buyNavio(s) { if (s.navio) return 'você já tem um navio.'; if 
 // leilão da saída: quanto sobra (bloqueado no Brasil) depois da taxa de embarque
 export const leilao = worth => Math.max(0, Math.round((worth - TAXA) * KEEP));
 // começa do zero lá fora: fica só o personagem, VIP, troféus, conquistas, amigos e bloqueios
-const KEEP_KEYS = ['avatar', 'acct', 'pioneer', 'vipUntil', 'trophies', 'ach', 'amigos', 'blocked', 'stats', 'daily'];
+const KEEP_KEYS = ['avatar', 'acct', 'pioneer', 'vipUntil', 'trophies', 'ach', 'amigos', 'blocked', 'stats', 'daily', 'gIds', 'pixOut', 'proGot'];   // gIds/pixOut/proGot: ids das ordens do admin, Pix e pagamentos já aplicados (sem eles o servidor recusa o save novo como "save velho" e o Pix seria descontado de novo)
 export function partir(s, fresh, pais, worth, now = Date.now()) {
   const n = fresh;
   for (const k of KEEP_KEYS) if (s[k] !== undefined) n[k] = structuredClone(s[k]);
