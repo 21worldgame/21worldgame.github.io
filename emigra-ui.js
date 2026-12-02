@@ -232,7 +232,7 @@ function regrasHTML(s, P) {
     ['🛏️', 'Custo de vida', `Albergue e comida saem todo mês: ${usd(EM.LIFE_USD * P.life)}. Sem dinheiro, você dorme na rua.`],
     ['🏢', 'Empresas locais', open ? `Liberadas: os bancos, mercados, lojas, hotéis e as outras marcas de ${esc(P.city)} estão à venda na aba negócios, com as mesmas regras do Brasil.` : `Imigrante sem histórico não compra empresa: as marcas de ${esc(P.city)} abrem quando você juntar US$ 50 mil trabalhando (já tem ${usd(e.total || 0)}).`],
     ['🌾', 'O que ficou para trás', 'Fazenda, gado, granja, haras, mina, frigorífico, armazém, banco, mesa de operações, loja, equipe e as coleções de cartas são do Brasil: essas abas não abrem lá fora.'],
-    ['📚', 'Estudo e carreira', 'No lugar das cartas, a aba estudar e carreira: cursos com prova, carreira de motoboy a diretor (o salário cai todo mês) e, com 3 anos de carreira e os diplomas, a sua própria empresa, que começa com 0 clientes.'],
+    ['📚', 'Estudo e carreira', 'No lugar das cartas, a aba estudar e carreira: cursos com prova, carreira de motoboy a diretor (o salário cai todo mês) e, quando chegar a diretor (12 anos de carreira) com os diplomas, a sua própria empresa, que começa com 0 clientes.'],
     ['🧺', 'Aba trabalho', 'O turno, a barra de cansaço e o mural de empregos ficam na aba trabalho.'],
     ['🎮', 'Jogos online', 'Você continua jogando com quem está no Brasil (cassino, pôquer, artilharia). No seu perfil e nas mesas aparece a bandeira do país onde você mora.'],
     ['🏆', 'Ranking e perfil', 'O seu patrimônio lá fora continua no ranking do 21 World, com a sua bandeira.'],

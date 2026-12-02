@@ -82,10 +82,10 @@ export const CARGOS = [
   { k: 'analista', name: 'analista', icon: '💻', usd: 200, exp: 24, need: ['vendas', 'financas'] },
   { k: 'supervisor', name: 'supervisor de equipe', icon: '🧭', usd: 320, exp: 36, need: ['lideranca'] },
   { k: 'gerente', name: 'gerente', icon: '👔', usd: 500, exp: 48, need: ['marketing'] },
-  { k: 'diretor', name: 'diretor', icon: '🏛️', usd: 800, exp: 60, need: ['empreender'] },
+  { k: 'diretor', name: 'diretor', icon: '🏛️', usd: 800, exp: 144, need: ['empreender'] },   // de gerente a diretor: 8 anos (8 horas de jogo)
 ];
-// empresa própria: 3 anos de carreira e os diplomas de administração e empreendedorismo
-export const ABRIR = { exp: 36, need: ['admin', 'empreender'] };
+// empresa própria: só quem chegou a diretor (12 anos de carreira) e tem os diplomas de administração e empreendedorismo
+export const ABRIR = { cargo: 6, need: ['admin', 'empreender'] };
 
 // ---------- nichos da empresa própria (valores em dólar por mês) ----------
 // abre: custo de abertura · ticket: quanto cada cliente paga por mês · cac: custo do anúncio por cliente novo
@@ -117,8 +117,8 @@ export function falta(c) {
   for (const k of nx.need) if (!c.dipl[k]) out.push(`diploma de ${CURSOS[k].name}`);
   return { nx, out };
 }
-export const podeAbrir = c => c.exp >= ABRIR.exp && ABRIR.need.every(k => c.dipl[k]);
-export const faltaAbrir = c => [...(c.exp < ABRIR.exp ? [`${anos(ABRIR.exp - c.exp)} de experiência`] : []), ...ABRIR.need.filter(k => !c.dipl[k]).map(k => `diploma de ${CURSOS[k].name}`)];
+export const podeAbrir = c => (c.cargo ?? -1) >= ABRIR.cargo && ABRIR.need.every(k => c.dipl[k]);
+export const faltaAbrir = c => [...((c.cargo ?? -1) < ABRIR.cargo ? [`chegar a diretor (mais ${anos(Math.max(0, CARGOS[ABRIR.cargo].exp - c.exp))} de carreira)`] : []), ...ABRIR.need.filter(k => !c.dipl[k]).map(k => `diploma de ${CURSOS[k].name}`)];
 
 // ---------- ações (fx = câmbio do dia: { USD: reais por dólar }) ----------
 const reais = (usd, fx) => Math.round(usd * (fx.USD || 5));
