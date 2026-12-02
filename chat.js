@@ -32,7 +32,14 @@ export function accept(m) {
   const text = clean(m.text);
   if (!text) return null;
   return { id: String(m.id || '').slice(0, 24), name: String(m.name || 'jogador').replace(/[<>&"]/g, '').slice(0, 18), level: Math.max(1, Math.min(999, Number(m.level) || 1)),
-    text, hi: !!m.hi && !m.pv, pv: !!m.pv, toName: m.pv ? String(m.toName || '').replace(/[<>&"]/g, '').slice(0, 18) : '', at: Math.min(Date.now(), Number(m.at) || Date.now()) };
+    text, hi: !!m.hi && !m.pv, pv: !!m.pv, toName: m.pv ? String(m.toName || '').replace(/[<>&"]/g, '').slice(0, 18) : '', at: Math.min(Date.now(), Number(m.at) || Date.now()), inv: m.pv ? null : invite(m.inv) };
+}
+// convite para entrar numa sala (artilharia): vem de outro aparelho, então só passa o que é seguro e do tamanho certo
+const n0 = (v, a, b) => Math.max(a, Math.min(b, Math.round(Number(v) || 0)));
+export function invite(v) {
+  if (!v || v.g !== 'art' || typeof v.rid !== 'string' || !v.rid) return null;
+  const s = t => String(t ?? '').replace(/[<>&"]/g, '').slice(0, 40);
+  return { g: 'art', rid: s(v.rid), host: s(v.host).slice(0, 64), name: s(v.name).slice(0, 28), size: n0(v.size, 1, 5), map: s(v.map).slice(0, 20), ar: s(v.ar).slice(0, 20), n: n0(v.n, 0, 10), cap: n0(v.cap, 2, 10) };
 }
 
 // menção: @Nome em qualquer lugar da mensagem (sem diferenciar maiúsculas)

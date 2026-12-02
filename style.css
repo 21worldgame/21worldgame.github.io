@@ -4902,3 +4902,14 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 .em-hero__me svg { width: 100%; height: 100%; display: block; }
 .em-hero--fora .em-hero__in { position: relative; z-index: 1; padding-right: min(30%, 190px); }
 @media (max-width: 640px) { .em-hero__me { height: 46%; right: 6px; top: 10px; bottom: auto; opacity: .95; } .em-hero--fora .em-hero__in { padding-right: 0; } .em-hero--fora .em-city { padding-right: 96px; } }
+
+/* convite de sala na Resenha (chat-ui.js invCard): um toque entra na sala */
+.chat-inv { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 340px; margin: 6px 0 2px; padding: 8px 10px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--gold, #fbbf24) 55%, transparent); background: linear-gradient(135deg, color-mix(in oklab, var(--gold, #fbbf24) 16%, transparent), rgba(255,255,255,.03)); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.chat-inv:hover:not(:disabled) { border-color: var(--gold, #fbbf24); box-shadow: 0 0 0 1px var(--gold, #fbbf24); }
+.chat-inv:disabled { cursor: default; opacity: .65; }
+.chat-inv__ic { font-size: 1.4rem; }
+.chat-inv__t { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.chat-inv__t b { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-inv__t small { font-size: .74rem; color: var(--color-muted); }
+.chat-inv__go { font-weight: 800; font-size: .8rem; color: var(--gold, #fbbf24); white-space: nowrap; }
+.chat-inv.is-old .chat-inv__go { color: var(--color-muted); }

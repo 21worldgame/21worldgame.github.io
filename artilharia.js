@@ -1694,6 +1694,8 @@ function openLobby() {
       if (!isHost() || room.id !== d?.rid) return no.send({ why: 'fechada' }, { target: peerId });
       if (slotsOf(room).every(Boolean)) return no.send({ why: 'cheia' }, { target: peerId });
       if (!room.pend.some(q => q.pid === peerId)) room.pend.push({ pid: peerId, name: String(d.name || '?').slice(0, 18), veh: VEH[d.veh] ? d.veh : 'trator', look: d.look, lv: d.lv || 1 });
+      const sv = d.via === 'chat' && slotsOf(room).find(x => x?.searching);   // veio do convite da Resenha e há vaga procurando: entra direto
+      if (sv) { for (const t of room.teams) { const i = t.indexOf(sv); if (i >= 0) t[i] = null; } return roomAnswer(peerId, true); }
       chatSys(`${String(d.name || '?').slice(0, 18)} pediu para entrar.`); paintRoom(); sfx.tick?.(0.7); say(`🚪 ${String(d.name || '?').slice(0, 18)} quer entrar na sua sala.`);
     };
     rs.onMessage = (d, { peerId }) => {
@@ -1745,9 +1747,9 @@ const myPid = () => lobby?.selfId;
 const mySlot = r => slotsOf(r).find(x => x && x.pid === myPid());
 const roomSum = r => ({ id: r.id, name: r.name, map: r.map, size: r.size, n: slotsOf(r).filter(Boolean).length, cap: r.size * 2, ar: r.ar, h: r.teams[0].find(x => x?.pid === r.host)?.name || '' });
 const ROOM_NAMES = ['x1 rapidinho', 'só os bons', 'bora jogar', 'treino de mira', 'duo da madrugada', 'quem perder paga', 'sala tranquila', 'valendo nada kkk', 'chega mais', 'x1 sem choro', 'time do agro', 'amistoso'];
-function botRooms() {   // muda a cada 4 min, igual para todos; nome e dono são jogadores do mundo
+function botRooms(t = Date.now()) {   // muda a cada 4 min, igual para todos; nome e dono são jogadores do mundo
   if (!NPCm) return [];
-  const slot = Math.floor(Date.now() / 240e3), mk = Object.keys(MAPS), out = [];
+  const slot = Math.floor(t / 240e3), mk = Object.keys(MAPS), out = [];
   for (let k = 0; k < 4; k++) { const g = seeded(slot * 7919 + k * 104729 + 17), v = Array.from({ length: 12 }, () => g()), r = x => v[x]; if (r(1) < 0.25) continue;
     const n = NPCm.NPCS[Math.floor(r(2) * Math.min(150, NPCm.NPCS.length))], size = r(3) < 0.55 ? 1 : r(3) < 0.85 ? 2 : 3, cap = size * 2, playing = r(4) < 0.5;
     const ar = r(5) < 0.7 ? (r(6) < 0.5 ? 'online' : 'amistoso') : arK('bet50000');
@@ -1809,13 +1811,65 @@ async function roomNew(size = newRoom.size) {
   chatSys(`Sala ${size}x${size} criada. Quem quiser entrar pede e você aceita. Vagas vazias podem ser completadas com jogadores do mundo.`);
   lobby.hi.send(hello()); render();
 }
-function roomJoin(hostId) {
+function roomJoin(hostId, via) {
   if (String(hostId).startsWith('broom:')) return botRoomJoin(hostId);
   const p = peers.get(hostId); if (!p?.room || !lobby) return;
   const rk = arK(p.room.ar), A = ARENAS[rk]; if (A?.entry) { const e = canEnter(G.S, rk); if (e) return say(e, true); }
   quickStop(); joining = p.room.id; paintOnline();
-  lobby.rj.send({ rid: p.room.id, ...meSeat() }, { target: hostId });
+  lobby.rj.send({ rid: p.room.id, ...meSeat(), via }, { target: hostId });
   setTimeout(() => { if (joining === p.room.id) { joining = null; paintOnline(); say('O dono da sala não respondeu.'); } }, 45000);
+}
+// ---------- convite na Resenha (Geral) ----------
+// Quem procura jogador anuncia a sala; quem clica no convite entra direto (o dono estava procurando).
+// Os jogadores do mundo também anunciam as salas deles (as mesmas da lista de salas, iguais em todos os aparelhos).
+const announced = new Map();   // sala -> hora do último anúncio (no máximo 1 a cada 2 min por sala)
+const curto = v => (v >= 1e6 ? `${(v / 1e6).toLocaleString('pt-BR')} mi` : `${Math.round(v / 1e3)} mil`);   // como gente escreve: 50 mil, 5 mi
+const modo = ar => { const A = ARENAS[arK(ar)]; return A.free ? 'amistoso' : A.bet ? `valendo ${curto(A.entry)}` : A.entry ? A.label : 'normal'; };
+function announceRoom() {
+  if (!room || !isHost() || room.botHost || !G.chatInvite || Date.now() - (announced.get(room.id) || 0) < 120e3) return;
+  announced.set(room.id, Date.now());
+  const n = slotsOf(room).filter(x => x && !x.searching).length, cap = room.size * 2, s = room.size;
+  G.chatInvite(`🔎 procurando jogador: artilharia ${s}x${s} (${modo(room.ar)}), ${cap - n} ${cap - n === 1 ? 'vaga' : 'vagas'}. Entra aí!`,
+    { g: 'art', host: myPid(), rid: room.id, name: room.name, size: s, map: MAPS[room.map]?.label || 'mapa aleatório', ar: room.ar, n, cap });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+export async function joinInvite(inv) {
+  if (!inv?.rid) return;
+  G.goto?.('artilharia');
+  if (room?.id === inv.rid) return;
+  if (room || (M && !M.over)) return say('Saia da sala ou da partida em que você está para entrar em outra.', true);
+  if (!(await openLobby())) return say('Sem conexão com a artilharia online agora. Tente de novo em instantes.', true);
+  if (String(inv.rid).startsWith('broom:')) {
+    await botsSync(); const r = botRooms().find(([k]) => k === inv.rid);
+    if (!r || r[1].busy || r[1].room.n >= r[1].room.cap) return say('Essa sala já começou a partida ou encheu. Veja as outras salas abertas.', true);
+    return botRoomJoin(inv.rid);
+  }
+  if (inv.host === myPid()) return;
+  lobby.hi.send(hello());
+  for (let k = 0; k < 24; k++) { const p = peers.get(inv.host); if (p?.room?.id === inv.rid) return roomJoin(inv.host, 'chat'); await wait(500); }
+  say('Essa sala já fechou ou encheu. Veja as outras salas abertas.', true);
+}
+const INV_TXT = [
+  (s, f, R) => (s === 1 ? 'x1 de artilharia? entra ai' : `bora artilharia ${s}x${s}? falta ${f}`),
+  (s, f) => `sala aberta ${s}x${s}, entra ai`,
+  (s, f) => (s === 1 ? 'alguem pra um x1?' : `alguem pra completar ${s}x${s}?`),
+  (s, f, R) => `${R.name} ta aberta, bora`,
+  (s, f) => `falta ${f} pra fechar o ${s}x${s}, chega mais`,
+  (s, f) => (s === 1 ? 'qm topa um x1? entra na sala' : `montando time ${s}x${s}, entra ai`),
+];
+export async function botInvites(now = Date.now()) {
+  NPCm ??= await import('./npcs.js').catch(() => null); if (!NPCm) return [];
+  const out = [], cur = Math.floor(now / 240e3);
+  for (let sl = cur - 1; sl <= cur; sl++) {
+    const g = seeded(sl * 48271 + 911); if (g() > 0.45) continue;   // ~1 convite a cada 9 min
+    const t = sl * 240e3, on = NPCm.onlineSet(t), rooms = botRooms(t).filter(([, p]) => !p.busy && p.room.n < p.room.cap && on.has(p.npc));
+    if (!rooms.length) continue;
+    const [rid, p] = rooms[Math.floor(g() * rooms.length)], R = p.room, at = t + 15e3 + Math.floor(g() * 150e3);
+    if (at > now) continue;
+    const f = R.cap - R.n, txt = INV_TXT[Math.floor(g() * INV_TXT.length)](R.size, f, R) + (ARENAS[arK(R.ar)].bet ? ` (${modo(R.ar)})` : '');
+    out.push({ id: `ainv${sl}`, name: p.name, npc: p.npc, lv: p.lv, text: txt, at, inv: { g: 'art', host: '', rid, name: R.name, size: R.size, map: MAPS[R.map]?.label || 'mapa aleatório', ar: R.ar, n: R.n, cap: R.cap } });
+  }
+  return out;
 }
 function pushRoom() {
   if (!isHost()) return; const { chat, ...st } = room;
@@ -1853,7 +1907,7 @@ let searchTick = 0;
 function roomSearch(tm, i) {   // vaga vazia: procura um jogador (de 30 s a 4 min) e só então ele entra
   if (!isHost() || room.teams[tm][i]) return;
   const rid = room.id, at = Date.now(), wait = 30e3 + Math.random() * 210e3;
-  room.teams[tm][i] = { searching: true, bot: true, at, name: 'procurando…', ready: false }; pushRoom();
+  room.teams[tm][i] = { searching: true, bot: true, at, name: 'procurando…', ready: false }; pushRoom(); announceRoom();
   searchTick ||= setInterval(() => { if (!room || !slotsOf(room).some(x => x?.searching)) { clearInterval(searchTick); searchTick = 0; return; } paintRoom(); }, 1000);
   setTimeout(() => { if (!room || room.id !== rid || !room.teams[tm][i]?.searching || room.teams[tm][i].at !== at) return; room.teams[tm][i] = null; roomBot(tm, i); }, wait);
 }

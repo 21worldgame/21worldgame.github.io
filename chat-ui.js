@@ -127,7 +127,7 @@ function drawConv() {
     const d = new Date(m.at).toLocaleDateString('pt-BR'), sep = d !== day ? `<li class="rz__day">${(day = d) === new Date().toLocaleDateString('pt-BR') ? 'hoje' : d}</li>` : '';
     return `${sep}<li class="${m.hi ? 'is-hi' : ''} ${m.mine ? 'is-me' : ''} ${m.pv ? 'is-pv' : ''} ${m.mention ? 'is-mention' : ''}">
       ${!m.mine && conv === 'all' ? `<button class="chat-name" type="button" data-mention="${esc(m.name)}" title="mencionar ${esc(m.name)}"><span class="${VIP.cls(m.name)}">${esc(m.name)}</span>${VIP.tag(m.name)}</button><small>nv ${m.level}</small>${m.pid && who(m.pid) ? `<button class="chat-pvbtn" type="button" data-conv="${esc(m.pid)}" title="conversar no privado">PV</button>` : ''}` : ''}
-      <span class="rz__msg">${esc(m.text).replace(/@([^\s@]{2,18})/g, '<b class="chat-at">@$1</b>')}</span><time>${time(m.at)}</time></li>`;
+      <span class="rz__msg">${esc(m.text).replace(/@([^\s@]{2,18})/g, '<b class="chat-at">@$1</b>')}</span>${m.inv ? invCard(m) : ''}<time>${time(m.at)}</time></li>`;
   }).join('') || `<li class="is-sys">${conv === 'all' ? 'Ninguém falou ainda. Anuncie o que você vende ou procura!' : 'Comece a conversa. Só vocês dois veem.'}</li>`;
   if (stick) el.scrollTop = el.scrollHeight;
   $('#chat-fee').textContent = brl(CH.highlightFee(idx));
@@ -137,6 +137,29 @@ function drawConv() {
   $('#chat-form').hidden = locked; $('#chat-lock').hidden = !locked;
   $('#chat-lock').textContent = `Você lê a Resenha, mas só escreve a partir do nível ${CH.MIN_LEVEL} (você está no ${lvl}). Jogue uma mesa ou faça um turno de entregas para subir.`;
 }
+// convite de sala (artilharia): mapa, modo e vagas; um toque entra direto
+const MAPN = { aleatorio: 'mapa aleatório' };
+function invCard(m) {
+  const v = m.inv, f = Math.max(0, v.cap - v.n), old = Date.now() - m.at > 8 * 60e3;
+  return `<button type="button" class="chat-inv${old ? ' is-old' : ''}" data-chat-inv="${esc(m.id)}" ${m.mine || old ? 'disabled' : ''}>
+    <span class="chat-inv__ic" aria-hidden="true">🎯</span><span class="chat-inv__t"><b>Artilharia ${v.size}x${v.size} · ${esc(v.name || 'sala')}</b>
+    <small>${esc(MAPN[v.map] || v.map || '')}${v.map ? ' · ' : ''}${v.n}/${v.cap} jogadores${f ? ` · ${f} ${f === 1 ? 'vaga' : 'vagas'}` : ''}</small></span>
+    <span class="chat-inv__go">${m.mine ? 'sua sala' : old ? 'encerrado' : 'entrar ▶'}</span></button>`;
+}
+// quem procura jogador anuncia a sala na Geral (artilharia.js chama isto)
+G.chatInvite = (text, inv) => {
+  if (!lobby?.sendChat) return;
+  const m = { id: Math.random().toString(36).slice(2, 12), name: myName(), level: G.S.level || 1, text: CH.clean(text), hi: false, pv: false, at: Date.now(), inv };
+  lobby.sendChat(m); add(m, true, null, { conv: 'all' });
+};
+// os jogadores do mundo anunciam as salas deles (iguais para todos, no mesmo horário)
+async function botInv() {
+  try {
+    const A = await import('./artilharia.js');
+    for (const l of await A.botInvites(Live.now())) { if (seen.has(l.id)) continue; const n = NPC.byId(l.npc); add({ ...l, text: BC.styleLine(l.name, l.text), level: n ? NPC.levelFor(NPC.worthAt(n, G.S?.month || 1)) : l.lv || 5 }, false); }
+  } catch {}
+}
+setTimeout(botInv, 4000); setInterval(botInv, 15000);
 function draw() { if (!isOpen()) return; $('#rz-conv').hidden ? drawPeople() : drawConv(); $('#chat-online').textContent = onlineLabel(); }
 
 function openConv(c, focus = true) {
@@ -224,6 +247,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-rz-close]')) return setOpen(false);
   if (e.target.closest('#rz-back')) return home();
   const c = e.target.closest('[data-conv]'); if (c) return openConv(c.dataset.conv);
+  const iv = e.target.closest('[data-chat-inv]');
+  if (iv) { const m = msgs.find(x => x.id === iv.dataset.chatInv); if (!m?.inv) return; if (!docked.matches) setOpen(false); import('./artilharia.js').then(A => A.joinInvite(m.inv)).catch(() => say('Não deu para abrir a artilharia agora.', true)); return; }
   const mn = e.target.closest('[data-mention]');
   if (mn) { const i = $('#chat-in'); i.value = `${i.value.trim()} @${mn.dataset.mention} `.trimStart(); i.focus(); }
 });
