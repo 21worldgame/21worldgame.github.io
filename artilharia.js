@@ -1750,7 +1750,7 @@ const ROOM_NAMES = ['x1 rapidinho', 'só os bons', 'bora jogar', 'treino de mira
 function botRooms(t = Date.now()) {   // muda a cada 4 min, igual para todos; nome e dono são jogadores do mundo
   if (!NPCm) return [];
   const slot = Math.floor(t / 240e3), mk = Object.keys(MAPS), out = [];
-  for (let k = 0; k < 4; k++) { const g = seeded(slot * 7919 + k * 104729 + 17), v = Array.from({ length: 12 }, () => g()), r = x => v[x]; if (r(1) < 0.25) continue;
+  for (let k = 0; k < 7; k++) { const g = seeded(slot * 7919 + k * 104729 + 17), v = Array.from({ length: 12 }, () => g()), r = x => v[x]; if (r(1) < 0.25) continue;
     const n = NPCm.NPCS[Math.floor(r(2) * Math.min(150, NPCm.NPCS.length))], size = r(3) < 0.55 ? 1 : r(3) < 0.85 ? 2 : 3, cap = size * 2, playing = r(4) < 0.5;
     const ar = r(5) < 0.7 ? (r(6) < 0.5 ? 'online' : 'amistoso') : arK('bet50000');
     out.push([`broom:${slot}:${k}`, { name: n.nick, lv: botOf(n).lv, busy: playing, bot: true, npc: n.id, room: { id: `broom:${slot}:${k}`, name: ROOM_NAMES[Math.floor(r(7) * ROOM_NAMES.length)], map: r(8) < 0.3 ? 'aleatorio' : mk[Math.floor(r(9) * mk.length)], size, cap, n: playing ? cap : 1 + Math.floor(r(10) * (cap - 1)), ar, h: n.nick } }]); }
@@ -2092,7 +2092,7 @@ function botOf(n, now = Date.now()) {
 let NPCm = null;
 async function botsSync() {
   NPCm ??= await import('./npcs.js').catch(() => null); if (!NPCm) return;
-  const now = Date.now(), on = NPCm.onlineNow(now, 9), keep = new Set(on.map(n => `bot:${n.id}`));
+  const now = Date.now(), on = NPCm.onlineNow(now, 30), keep = new Set(on.map(n => `bot:${n.id}`));
   for (const k of [...peers.keys()]) if (k.startsWith('bot:') && !keep.has(k) && !sentInv.has(k)) peers.delete(k);
   for (const n of on) peers.set(`bot:${n.id}`, botOf(n, now));
 }

@@ -4913,3 +4913,6 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 .chat-inv__t small { font-size: .74rem; color: var(--color-muted); }
 .chat-inv__go { font-weight: 800; font-size: .8rem; color: var(--gold, #fbbf24); white-space: nowrap; }
 .chat-inv.is-old .chat-inv__go { color: var(--color-muted); }
+
+/* artilharia: com mais gente online a lista rola dentro da caixa, sem empurrar a página */
+.ar-players { max-height: min(560px, 70vh); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
