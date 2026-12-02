@@ -6,7 +6,7 @@ import { has as hasGear } from './gear.js';
 export const BARNS = {
   pequeno: { label: 'barracão pequeno', cap: 300, price: 600000, conv: 2.75, mort: 0.012, fixed: 9000, img: 'barn-pequeno' },
   medio: { label: 'barracão de terminação', cap: 1000, price: 1800000, conv: 2.6, mort: 0.009, fixed: 24000, img: 'barn-medio' },
-  tecnificado: { label: 'granja tecnificada (climatizada)', cap: 3000, price: 4800000, conv: 2.42, mort: 0.006, fixed: 58000, img: 'barn-tecnificado' },
+  tecnificado: { label: 'barracão tecnificado (climatizado)', cap: 3000, price: 4800000, conv: 2.42, mort: 0.006, fixed: 58000, img: 'barn-tecnificado' },
 };
 export const PRICES = { leitao: 330, suino: 6.9, racaoSuino: 1.35 };   // Cepea out/2026: suíno vivo ~R$ 6,9/kg; ração com milho a R$ 64 a saca   // R$ por leitão, R$ por kg vivo, R$ por kg de ração (milho + farelo)
 export const START_KG = 23, VACCINE = 12, FEE = 0.02, RESALE = 0.7;

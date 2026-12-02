@@ -1058,7 +1058,7 @@ async function readVigia() {
       hist: (H[x.user_id] || []).map(h => ({ t: Date.parse(h.saved_at), money: Number(h.money) || 0 })), pixIn: Pin[x.user_id] || [], pixOut: Pout[x.user_id] || [],
       receita: (R[x.user_id] || []).length, gifts: Math.max(0, (Gf[x.user_id] || []).reduce((t, g) => (g.kind === 'reset' ? 0 : t + Number(g.amount)), 0)),   // envio desfeito (valor negativo) desconta; recomeço zera
       farm: F[x.user_id], farmSender: FS[x.user_id], gap: GP[x.user_id]?.gap || 0, gapN: GP[x.user_id]?.gapN || 0, gapPass: GP[x.user_id]?.gapPass || 0, gapOld: GP[x.user_id]?.gapOld || 0, gapOther: GP[x.user_id]?.gapOther || 0, gapList: GP[x.user_id]?.gapList || [], jump: JP[x.user_id] || 0, jumpAt: JA[x.user_id], jumpCloud: JC[x.user_id] || 0, rep: GP[x.user_id]?.rep }; });
-    vg = { ...AE.watch(players), pix, pix30, propay, saves, farm, UI, acc: Object.fromEntries(acc.map(a => [a.user_id, a])), book: by(diary, 'user_id'), top: Object.fromEntries(DR.players.map(p => [p.id, p.top])) };
+    rdGot.clear(); vg = { ...AE.watch(players), pix, pix30, propay, saves, farm, UI, acc: Object.fromEntries(acc.map(a => [a.user_id, a])), book: by(diary, 'user_id'), top: Object.fromEntries(DR.players.map(p => [p.id, p.top])) };
     st.textContent = `${players.length} contas analisadas às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
     await handled(takes);
     drawVigia(); loadRecursos(); loadAdv();
@@ -1733,6 +1733,18 @@ function drawRadar() {
   $('#ad-rd-st').textContent = `${vg.rows.length} contas · lido às ${new Date(vgAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
   if (rdPick) drawRdBook(rdPick);
 }
+// o radar baixa o diário de todo mundo de uma vez (~140 mil linhas); se uma parte falha, o livro vinha vazio.
+// Ao abrir o livro de alguém, busca os 7 dias dessa pessoa direto (índice por jogador, rápido) e redesenha.
+const rdGot = new Set();
+async function rdFetch(id) {
+  if (rdGot.has(id)) return; rdGot.add(id);
+  const box = $('#ad-rd-book'); if (box && !(vg.book[id] || []).length) box.innerHTML = '<p class="muted">Lendo o livro-caixa...</p>';
+  try {
+    const rows = await pageAll(() => sb.from('diario').select('user_id, at, created, m, kind, txt, val, money, worth, acts, tab').eq('user_id', id).in('kind', ['gap', 'inicio', 'log']).gt('at', new Date(Date.now() - 7 * 864e5).toISOString()));
+    vg.book[id] = rows;
+    if (rdPick === id) drawRdBook(id);
+  } catch (e) { rdGot.delete(id); fail(e, 'ler o livro-caixa'); }
+}
 // livro-caixa de uma pessoa (7 dias do diário): resumo, por atividade e cada lançamento com a tela em que estava
 function drawRdBook(id) {
   const r = vg.rows.find(x => x.id === id); if (!r) return;
@@ -1753,7 +1765,7 @@ function drawRdBook(id) {
       ${tl.map(x => `<tr${x.kind === 'gap' ? ' class="ad-alert"' : ''}><td>${hm(x.created || x.at)}</td><td>${esc(tela(x.tab || ''))}</td><td>${x.kind === 'gap' ? '<b class="bad">💥 dinheiro sem lançamento</b> ' : x.kind === 'inicio' ? '▶️ abriu o jogo ' : ''}${esc(x.txt || '')}</td><td class="num">${Number(x.val) ? sgn(Number(x.val)) : ''}</td><td class="num">${x.money != null ? brl(Number(x.money)) : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">nada</td></tr>'}</tbody></table></div></div></div></div>`;
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-rd-book]'); if (b) { rdPick = b.dataset.rdBook; drawRadar(); $('#ad-rd-book')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  const b = e.target.closest('[data-rd-book]'); if (b) { rdPick = b.dataset.rdBook; rdFetch(rdPick); drawRadar(); $('#ad-rd-book')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   if (e.target.closest('[data-rd-close]')) { rdPick = null; $('#ad-rd-book').innerHTML = ''; drawRadar(); }
   if (e.target.closest('#ad-rd-reload')) loadVigia();
 });

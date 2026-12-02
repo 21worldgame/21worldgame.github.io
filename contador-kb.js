@@ -74,15 +74,15 @@ export const KB = [
     'Frigorífico próprio: custa R$ 5 mi, abate até 300 cabeças por mês, paga +10% e o couro (R$ 60 por cabeça), com custo de R$ 25 por cabeça + R$ 15 mil fixos por mês. Desvaloriza 0,4% ao mês.'] },
   // ---------- granja e suínos ----------
   { t: 'granja', k: ['granja', 'frango', 'frangos', 'pintinho', 'pintinhos', 'galpao', 'galpoes', 'aviario', 'lote', 'racao'], a: [
-    'Galpões: pequeno (5.000 aves, R$ 150 mil), convencional (15.000, R$ 420 mil) e climatizado (30.000, R$ 1,1 mi). Quanto melhor o galpão, menos ave morre e menos ração gasta por kg.',
-    'Cada pintinho custa uns R$ 4,20 + R$ 0,25 de vacina. Ração uns R$ 1,90/kg. O frango vivo vale uns R$ 6,20/kg.',
+    'Galpões da granja (frango): pequeno (5.000 aves, R$ 450 mil), convencional (15.000, R$ 1,3 mi) e climatizado, o dark house (30.000, R$ 2,8 mi). Quanto melhor o galpão, menos ave morre e menos ração gasta por kg. O pequeno e o convencional sofrem com onda de calor; o climatizado não.',
+    'Cada pintinho custa uns R$ 4,00 + R$ 0,25 de vacina. Ração uns R$ 1,75/kg. O frango vivo vale uns R$ 5,90/kg (o preço do dia está no mercado), com taxa de 1% do frigorífico.',
     'Peso médio por mês de idade: 1,3 kg no 1º mês, 2,8 kg no 2º, 3,5 kg no 3º, 3,8 kg no 4º.',
     'Ração e energia só são cobradas com lote alojado: galpão vazio não paga nada. O galpão perde 0,5% do valor por mês e na revenda vale 90%.',
     'O chapéu de granjeiro paga +8% na venda do frango.'] },
   { t: 'suínos', k: ['suino', 'suinos', 'porco', 'porcos', 'leitao', 'leitoes', 'barracao', 'suinocultura'], a: [
-    'Barracões: pequeno (300 cabeças, R$ 480 mil, R$ 9 mil fixos por mês), terminação (1.000, R$ 1,35 mi, R$ 24 mil) e tecnificada (3.000, R$ 3,6 mi, R$ 58 mil).',
-    'O leitão chega com 23 kg, custa uns R$ 380 + R$ 12 de vacina. Ração uns R$ 1,55/kg. O suíno vivo vale uns R$ 8,20/kg, com taxa de 2% na venda.',
-    'Na revenda o barracão vale 70% do preço.'] },
+    'Barracões da suinocultura (porcos): pequeno (300 cabeças, R$ 600 mil, R$ 9 mil fixos por mês), terminação (1.000, R$ 1,8 mi, R$ 24 mil) e tecnificado e climatizado (3.000, R$ 4,8 mi, R$ 58 mil).',
+    'O leitão chega com 23 kg, custa uns R$ 330 + R$ 12 de vacina. Ração uns R$ 1,35/kg. O suíno vivo vale uns R$ 6,90/kg (o preço do dia está no mercado), com taxa de 2% na venda.',
+    'Barracão vazio ainda paga 40% do custo fixo (energia, água e mão de obra). Na revenda o barracão vale 70% do preço.'] },
   // ---------- lavouras ----------
   { t: 'lavoura', k: ['lavoura', 'plantar', 'plantio', 'colheita', 'colher', 'soja', 'milho', 'cafe', 'saca', 'sacas', 'safra'], a: [
     'Soja: R$ 6.300 por ha, 5 meses, uns 60 sacas por ha. Milho: R$ 4.800 por ha, 4 meses, uns 100 sacas. Café: R$ 34.000 por ha, 10 meses, uns 30 sacas. São os custos reais de produção.',
