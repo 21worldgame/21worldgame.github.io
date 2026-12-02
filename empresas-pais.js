@@ -81,6 +81,7 @@ const FAMOSAS = {
   cu: { destilaria: ['Havana Clube'] }, jm: { destilaria: ['Apleton Rum'] },
   se: { montadora: ['Volvô'] }, fi: { eletronica: ['Nokiá'] }, es: { moda: ['Zarah'] },
 };
+export const ramosDe = cc => Object.keys(FAMOSAS[cc] || {});   // o que o país tem de famoso (vagas e acontecimentos da cidade, emigra.js)
 // fotos (Wikimedia Commons, créditos em assets/credits.json): a da marca, se tiver, senão a do ramo
 const FOTOS = new Set(['chadega1', 'chair1', 'chcars2', 'chbanks2', 'chboat1', 'chchoco1', 'chchoco2', 'chfood1', 'chfood2', 'chhotel2', 'chqueijo1', 'chqueijo2', 'chqueijo3', 'chrelogio1', 'chrelogio3', 'chrelogio4', 'chski1', 'chski2', 'chski3']);
 const RAMO_FOTO = new Set(['banks', 'markets', 'food', 'cars', 'tech', 'jewel', 'realty', 'hotel', 'air', 'boat', 'adega', ...Object.keys(ESPECIAIS)]);

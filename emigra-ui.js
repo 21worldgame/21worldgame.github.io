@@ -4,6 +4,7 @@ import * as EM from './emigra.js';
 import * as L from './logic.js';
 import * as Auth from './auth.js';
 import * as CR from './carreira.js';
+import { ramosDe } from './empresas-pais.js';
 import { G, $, esc, brl, reais, int, say, save, note, adopt, blankState, profileOf, FX, CUR, confetti, every } from './store.js';
 import { FX0 } from './paises.js';
 for (const [k, v] of Object.entries(FX0)) if (!FX[k]) FX[k] = v;   // todas as moedas (reserva); o câmbio ao vivo atualiza abaixo
@@ -219,8 +220,22 @@ function brHTML() {
 }
 
 // ---------- lá fora: o trabalho ----------
-const gm = { z: 0.4, w: 0.2, t0: 0, sp: 1.1, raf: 0, msg: '', cls: '' };
-function newRound() { const e = G.S.exterior; gm.w = EM.zoneW(e.streak || 0); gm.z = Math.random() * (1 - gm.w); gm.sp = EM.speedOf(G.S, e.streak || 0) * (0.85 + Math.random() * 0.3); gm.t0 = performance.now() - Math.random() * 1000; }
+const gm = { z: 0.4, w: 0.2, t0: 0, sp: 1.1, raf: 0, msg: '', cls: '', ev: null };
+// imprevistos do turno: aparecem do nada e duram alguns acertos (velocidade, faixa e pagamento mudam)
+const IMPREVISTOS = [
+  { k: 'rush', icon: '🔥', t: 'hora do rush', d: 'tudo mais rápido, pagando 50% a mais', n: 8, sp: 1.35, m: 1.5 },
+  { k: 'vip', icon: '⭐', t: 'cliente VIP', d: 'o próximo acerto perfeito vale 5 vezes', n: 1, vip: 5 },
+  { k: 'chefe', icon: '👀', t: 'o chefe está olhando', d: 'acerto vale 30% a mais, erro desconta em dobro', n: 6, m: 1.3, miss: 2 },
+  { k: 'gorjeta', icon: '💸', t: 'chuva de gorjeta', d: 'cada acerto vale o dobro', n: 5, m: 2 },
+  { k: 'chuva', icon: '🌧️', t: 'tempo fechou', d: 'faixa menor, pagando 80% a mais', n: 6, zw: 0.75, m: 1.8, rua: true },
+];
+const cidadeEv = () => { const e = G.S.exterior; return EM.eventoCidade(e.pais, G.S.month || 0, ramosDe(e.pais)); };
+function evHTML(ev, J, k) {
+  if (!ev) return '';
+  const meu = ev.m > 1 && ev.jobs.includes(k);
+  return `<div class="em-cidade${meu ? ' is-meu' : ''}"><span>${ev.icon}</span><div><small>acontece em ${esc(C().city)} este mês</small><b>${esc(ev.t)}</b><p>${esc(ev.d)}${ev.m > 1 ? ` <b class="good">+${Math.round((ev.m - 1) * 100)}% para ${ev.jobs.map(j => EM.JOBS[j]?.name).filter(Boolean).slice(0, 3).join(', ')}</b>` : ''}${meu ? ' · <b>vale para o seu trabalho!</b>' : ''}</p></div></div>`;
+}
+function newRound() { const e = G.S.exterior; gm.w = EM.zoneW(e.streak || 0) * (gm.ev?.zw || 1); gm.z = Math.random() * (1 - gm.w); gm.sp = EM.speedOf(G.S, e.streak || 0) * (0.85 + Math.random() * 0.3) * (gm.ev?.sp || 1); gm.t0 = performance.now() - Math.random() * 1000; }
 const pos = now => { const f = (((now - gm.t0) / 1000) * gm.sp) % 2; return f < 1 ? f : 2 - f; };
 // regras de quem mora fora: o que mudou depois da migração (aberto nos primeiros 3 dias, depois fica fechado à mão)
 function regrasHTML(s, P) {
@@ -228,7 +243,8 @@ function regrasHTML(s, P) {
   const R = [
     ['💱', 'Dinheiro', `Tudo aparece em ${esc(P.cur)}, a moeda de ${esc(P.name)}, pelo câmbio do dia. O que ficou no Brasil (${reais(s.brFrozen?.val || 0)}) está bloqueado no Banco Central do Brasil e não entra na sua carteira.`],
     ['🚫', 'Pix', 'O Pix é do Brasil: você não manda nem recebe Pix de ninguém enquanto morar fora, nem de quem está no Brasil.'],
-    ['🧺', 'Trabalho e cansaço', `Você começa lavando pratos. Cada tentativa cansa; em 100% o turno acaba e só volta abaixo de ${EM.REST}% (baixa ${EM.FAT_REC}% por minuto). Com US$ 10 mil ganhos abre o mural de empregos.`],
+    ['🧺', 'Trabalho e cansaço', `Você começa lavando pratos. Cada tentativa cansa; em 100% o turno acaba e só volta abaixo de ${EM.REST}% (baixa ${EM.FAT_REC}% por minuto). Com US$ 10 mil ganhos abre o mural de empregos, com vagas do que o país tem de mais famoso. No turno aparecem imprevistos (hora do rush, cliente VIP, o chefe olhando) e 10 acertos seguidos viram combo (+10% a cada 10, até +30%).`],
+    ['📰', 'Acontece na cidade', 'Todo mês do mundo a cidade tem um acontecimento (feriado, greve, festival, nevasca, semana de moda) que paga mais em certos trabalhos.'],
     ['🛏️', 'Custo de vida', `Albergue e comida saem todo mês: ${usd(EM.LIFE_USD * P.life)}. Sem dinheiro, você dorme na rua.`],
     ['🏢', 'Empresas locais', open ? `Liberadas: os bancos, mercados, lojas, hotéis e as outras marcas de ${esc(P.city)} estão à venda na aba negócios, com as mesmas regras do Brasil.` : `Imigrante sem histórico não compra empresa: as marcas de ${esc(P.city)} abrem quando você juntar US$ 50 mil trabalhando (já tem ${usd(e.total || 0)}).`],
     ['🌾', 'O que ficou para trás', 'Fazenda, gado, granja, haras, mina, frigorífico, armazém, banco, mesa de operações, loja, equipe e as coleções de cartas são do Brasil: essas abas não abrem lá fora.'],
@@ -253,13 +269,14 @@ function lifeHTML(part) {
   const job = J ? `<section class="glass em-job"><h3>${J.icon} ${esc(J.name)} <small class="muted">${esc(J.place)}</small></h3>
     ${J.goal ? `<p class="small">Meta antes de ser despedido: <b id="em-prog">${usd(Math.min(J.goal, (e.earned[e.job] || 0) + Math.max(0, e.shift || 0)))}</b> de ${usd(J.goal)}</p><span class="bar"><i id="em-progb" style="transform:scaleX(${Math.min(1, ((e.earned[e.job] || 0) + Math.max(0, e.shift || 0)) / J.goal).toFixed(3)})"></i></span>` : ''}
     <p class="small muted">Aperte <kbd>espaço</kbd> (ou toque no botão) quando a marca passar na <b class="good">faixa verde</b>: ${usd(J.usd * P.pay)} por ${esc(J.item)} perfeito, ${usd(J.ok * P.pay)} na beirada, e errar desconta ${usd(-J.miss * P.pay)} (${esc(J.missTxt)}). O gerente paga no fim do turno.</p>
-    <div class="em-track" id="em-track"><i class="em-zone" id="em-zone"></i><b class="em-mark" id="em-mark"></b></div>
+    ${evHTML(cidadeEv(), J, e.job)}<div class="em-ev" id="em-ev" ${gm.ev ? '' : 'hidden'}>${gm.ev ? `${gm.ev.icon} <b>${esc(gm.ev.t)}</b> · ${esc(gm.ev.d)}` : ''}</div>
+    <div class="em-track em-track--${EM.pista(e.job)[1]}" id="em-track"><i class="em-zone" id="em-zone"></i><b class="em-mark" id="em-mark">${EM.pista(e.job)[0]}</b><span class="em-combo" id="em-combo" ${EM.combo(e.streak) ? '' : 'hidden'}>🔥 combo +${Math.round(EM.combo(e.streak) * 100)}%</span></div>
     <p class="em-msg" id="em-msg" aria-live="polite">${esc(gm.msg)}</p>
     <button class="btn btn--gold em-hit" type="button" data-em="hit" ${EM.tired(e) ? 'disabled' : ''}>${J.icon} ${esc(J.verb)} <small>(espaço)</small></button>
     <div class="biz-kpis"><span><small>turno de hoje</small><b id="em-shift">${usd(e.shift || 0)}</b></span><span><small>sequência</small><b id="em-streak">${e.streak || 0}</b></span><span><small>melhor sequência</small><b>${e.best || 0}</b></span></div>
     <div class="em-fat${EM.tired(e) ? ' is-tired' : f >= 70 ? ' is-high' : ''}"><div class="em-fat__h"><span>😮‍💨 cansaço</span><b id="em-fat">${Math.round(f)}%</b></div><span class="em-fat__t"><i id="em-fatb" style="width:${f.toFixed(1)}%"></i><em style="left:${EM.REST}%" title="volta a trabalhar abaixo de ${EM.REST}%"></em></span><small id="em-fatmsg" class="muted"></small></div>
     <button class="btn btn--glass btn--sm" data-em="pagar" ${(e.shift || 0) === 0 ? 'disabled' : ''}>encerrar o turno e receber</button></section>` : '';
-  const mural = (e.total || 0) >= 10000 ? `<section class="glass"><h3>📌 mural de empregos</h3><div class="em-mural">${EM.MURAL.map(k => { const M = EM.JOBS[k], open = EM.jobOpen(e, k);
+  const mural = (e.total || 0) >= 10000 ? `<section class="glass"><h3>📌 mural de empregos</h3><div class="em-mural">${EM.muralDe(ramosDe(e.pais)).map(k => { const M = EM.JOBS[k], open = EM.jobOpen(e, k);
     return `<article class="em-vaga${e.job === k ? ' is-on' : ''}"><h4>${M.icon} ${esc(M.name)}</h4><p class="small muted">${esc(M.place)} · ${usd(M.usd * P.pay)} por ${esc(M.item)}</p>${e.job === k ? '<span class="tag tag--green">seu emprego</span>' : open ? `<button class="btn btn--glass btn--sm" data-em="job" data-job="${k}">aceitar a vaga</button>` : `<p class="small muted">exige ${usd(M.need)} ganhos aqui</p>`}</article>`; }).join('')}</div></section>` : '';
   const open = (e.total || 0) >= 50000 || Auth.HIDDEN.on;
   const prox = `<section class="glass em-lock"><h3>🏦 bancos e 🏢 empresas locais</h3><p class="small muted">${open ? `Você já tem histórico aqui: os bancos, supermercados, lojas, hotéis e as outras marcas de ${esc(P.city)} estão à venda na aba negócios.` : `Quem é imigrante sem histórico não abre conta nem compra empresa. Os bancos e as marcas locais abrem quando você juntar ${usd(50000)} trabalhando. Já dá para conhecer as empresas da praça na aba negócios.`}</p><button class="btn ${open ? 'btn--gold' : 'btn--glass'} btn--sm" data-em="empresas">🏢 ver as empresas locais</button></section>`;
@@ -267,7 +284,7 @@ function lifeHTML(part) {
   const atalho = `<section class="glass em-atalhos"><button class="em-atalho" data-em="trabalho"><span>${J?.icon || '🧺'}</span><b>trabalho</b><small>${J ? esc(J.name) : 'mural de empregos'} · cansaço ${Math.round(f)}%</small></button>
     <button class="em-atalho" data-em="estudo"><span>📚</span><b>estudar e carreira</b><small>cursos com prova, promoções e a sua empresa</small></button>
     <button class="em-atalho" data-em="empresas"><span>🏢</span><b>empresas locais</b><small>marcas de ${esc(P.city)} à venda</small></button></section>`;
-  return head + atalho + regrasHTML(s, P) + prox;
+  return head + evHTML(cidadeEv(), J, e.job) + atalho + regrasHTML(s, P) + prox;
 }
 function loop(now) {
   gm.raf = 0;
@@ -276,12 +293,27 @@ function loop(now) {
 }
 function startLoop() { const z = $('#em-zone'); if (!z) return; z.style.left = `${gm.z * 100}%`; z.style.width = `${gm.w * 100}%`; if (!gm.raf) gm.raf = requestAnimationFrame(loop); }
 let unsaved = 0;
+// o valor do acerto sobe da pista e some
+function pop(v, q) {
+  const t = $('#em-track'), mk = $('#em-mark'); if (!t || !mk) return;
+  const p = document.createElement('span'); p.className = `em-pop is-${q}`; p.textContent = `${v >= 0 ? '+' : ''}${usd(v)}`; p.style.left = mk.style.left;
+  t.append(p); setTimeout(() => p.remove(), 900);
+  t.classList.remove('is-perfeito', 'is-ok', 'is-erro'); void t.offsetWidth; t.classList.add(`is-${q}`);
+}
 function hit() {
   const s = G.S, e = s.exterior; if (!e?.job) return;
-  const q = EM.judge(pos(performance.now()), gm.z, gm.w), r = EM.work(s, q);
+  const q = EM.judge(pos(performance.now()), gm.z, gm.w), ev = gm.ev, cid = cidadeEv();
+  let m = (1 + EM.combo(e.streak)) * (cid?.jobs.includes(e.job) ? cid.m : 1);
+  if (ev) m *= q === 'erro' ? ev.miss || 1 : ev.vip ? (q === 'perfeito' ? ev.vip : 1) : ev.m || 1;
+  const r = EM.work(s, q, Date.now(), m);
   if (r.err === 'rapido') return;
   if (r.err === 'cansado') { if (e.shift) pagar('turno encerrado pelo cansaço'); else say(`😮‍💨 Exausto: descanse até o cansaço baixar para ${EM.REST}%.`, true); return; }
   const J = EM.JOBS[e.job];
+  pop(r.usd, q);
+  if (ev && --ev.left <= 0) gm.ev = null;
+  else if (!ev && (e.n || 0) > 5 && Math.random() < 0.05) { const op = IMPREVISTOS.filter(x => !x.rua || ['rua', 'neve', 'savana', 'mar'].includes(EM.pista(e.job)[1])); gm.ev = { ...op[Math.floor(Math.random() * op.length)] }; gm.ev.left = gm.ev.n; }
+  { const b = $('#em-ev'); if (b) { b.hidden = !gm.ev; b.innerHTML = gm.ev ? `${gm.ev.icon} <b>${esc(gm.ev.t)}</b> · ${esc(gm.ev.d)}${gm.ev.n > 1 ? ` <small>(${gm.ev.left} acertos)</small>` : ''}` : ''; if (gm.ev && gm.ev.left === gm.ev.n) { b.classList.remove('is-new'); void b.offsetWidth; b.classList.add('is-new'); } } }
+  { const c = $('#em-combo'), v = EM.combo(e.streak); if (c) { c.hidden = !v; c.textContent = `🔥 combo +${Math.round(v * 100)}%`; } }
   gm.msg = q === 'perfeito' ? `✨ ${J.item} perfeito! +${usd(r.usd)}` : q === 'ok' ? `👍 quase: +${usd(r.usd)}` : `💥 ${J.missTxt}: ${usd(r.usd)}`;
   const msg = $('#em-msg'); if (msg) { msg.textContent = gm.msg; msg.className = `em-msg is-${q}`; }
   if ($('#em-shift')) $('#em-shift').textContent = usd(e.shift);
@@ -359,7 +391,7 @@ document.addEventListener('click', e => {
   if (a === 'visto') return pedir('visto', b.dataset.pais);
   if (a === 'partir') { b.disabled = true; return partir().finally(() => { b.disabled = false; }); }
   if (a === 'pagar') return pagar('fim do turno');
-  if (a === 'job') { const err = EM.trocar(G.S, b.dataset.job); if (err) return say(err[0].toUpperCase() + err.slice(1), true); save(); say(`Você começou como ${EM.JOBS[b.dataset.job].name}.`); G.render(); }
+  if (a === 'job') { const err = EM.trocar(G.S, b.dataset.job, EM.muralDe(ramosDe(G.S.exterior.pais))); if (err) return say(err[0].toUpperCase() + err.slice(1), true); save(); say(`Você começou como ${EM.JOBS[b.dataset.job].name}.`); G.render(); }
 });
 document.addEventListener('pointerdown', e => { if (e.target.closest('[data-em="hit"]') && e.isTrusted) { e.preventDefault(); hit(); } });
 document.addEventListener('keydown', e => {

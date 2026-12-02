@@ -34,6 +34,58 @@ export const JOBS = {
   motorista: { name: 'motorista de aplicativo', place: 'carro alugado', icon: '🚗', verb: 'dirigir', item: 'corrida', usd: 12, ok: 4, miss: -10, missTxt: 'avaliação ruim, corrida perdida', need: 40000 },
 };
 export const MURAL = ['garcom', 'entregador', 'cozinheiro', 'motorista'];
+// vagas do que o país tem de mais famoso (ramo de empresas-pais.js): só aparecem no mural de quem mora num país com esse ramo
+Object.assign(JOBS, {
+  esp_relogio: { name: 'aprendiz de relojoeiro', place: 'manufatura de relógios', icon: '⌚', verb: 'encaixar', item: 'engrenagem', usd: 10, ok: 3.5, miss: -10, missTxt: 'engrenagem torta, peça perdida', need: 20000, ramo: 'relogio' },
+  esp_choco: { name: 'chocolateiro', place: 'fábrica de chocolate', icon: '🍫', verb: 'temperar', item: 'bombom', usd: 8, ok: 2.5, miss: -7, missTxt: 'chocolate queimado', need: 15000, ramo: 'choco' },
+  esp_queijo: { name: 'queijeiro da montanha', place: 'queijaria alpina', icon: '🧀', verb: 'virar', item: 'peça de queijo', usd: 7, ok: 2.5, miss: -6, missTxt: 'peça rachada na cave', need: 12000, ramo: 'queijo' },
+  esp_ski: { name: 'instrutor de esqui', place: 'escola de esqui', icon: '⛷️', verb: 'descer', item: 'aula', usd: 11, ok: 4, miss: -9, missTxt: 'aluno caiu na pista, aula devolvida', need: 25000, ramo: 'ski' },
+  esp_cerveja: { name: 'chopeiro', place: 'bar da cervejaria', icon: '🍺', verb: 'tirar', item: 'chope', usd: 7, ok: 2.5, miss: -6, missTxt: 'chope só de espuma', need: 12000, ramo: 'cerveja' },
+  esp_destilaria: { name: 'ajudante de alambique', place: 'destilaria', icon: '🥃', verb: 'provar', item: 'barril', usd: 9, ok: 3, miss: -8, missTxt: 'barril vazando', need: 18000, ramo: 'destilaria' },
+  esp_cafe: { name: 'barista', place: 'cafeteria famosa', icon: '☕', verb: 'extrair', item: 'espresso', usd: 7, ok: 2.5, miss: -6, missTxt: 'café amargo, cliente devolveu', need: 12000, ramo: 'cafe' },
+  esp_moda: { name: 'costureiro de ateliê', place: 'ateliê de alta-costura', icon: '🧵', verb: 'costurar', item: 'peça', usd: 10, ok: 3.5, miss: -10, missTxt: 'costura torta, tecido perdido', need: 22000, ramo: 'moda' },
+  esp_montadora: { name: 'montador de linha', place: 'fábrica de carros', icon: '🔧', verb: 'apertar', item: 'carro', usd: 11, ok: 4, miss: -10, missTxt: 'parafuso solto, carro voltou da inspeção', need: 25000, ramo: 'montadora' },
+  esp_petroleo: { name: 'plataformista', place: 'plataforma de petróleo', icon: '🛢️', verb: 'soldar', item: 'duto', usd: 14, ok: 5, miss: -14, missTxt: 'vazamento, a solda refeita', need: 40000, ramo: 'petroleo' },
+  esp_safari: { name: 'guia de safári', place: 'lodge na savana', icon: '🐘', verb: 'avistar', item: 'animal', usd: 10, ok: 3.5, miss: -8, missTxt: 'o bicho fugiu, turistas sem foto', need: 20000, ramo: 'safari' },
+  esp_eletronica: { name: 'técnico de chips', place: 'fábrica de eletrônicos', icon: '🔌', verb: 'soldar', item: 'placa', usd: 12, ok: 4, miss: -11, missTxt: 'placa em curto', need: 30000, ramo: 'eletronica' },
+  esp_cha: { name: 'colhedor de chá', place: 'plantação de chá', icon: '🍵', verb: 'colher', item: 'folha', usd: 6, ok: 2, miss: -5, missTxt: 'folha amassada', need: 10000, ramo: 'cha' },
+});
+// cara de cada trabalho no mini-jogo: o que desliza na pista e o cenário
+export const PISTA = { lavador: ['🍽️', 'pia'], pedreiro: ['🧱', 'obra'], garcom: ['🍷', 'salao'], entregador: ['🚲', 'rua'], cozinheiro: ['🍳', 'fogao'], motorista: ['🚗', 'rua'],
+  esp_ski: ['⛷️', 'neve'], esp_safari: ['🦒', 'savana'], esp_cha: ['🍃', 'campo'], esp_petroleo: ['🔥', 'mar'] };
+export const pista = k => PISTA[k] || [JOBS[k]?.icon || '⭐', 'oficina'];
+export const muralDe = ramos => [...MURAL, ...Object.keys(JOBS).filter(k => JOBS[k].ramo && ramos.includes(JOBS[k].ramo))];
+// combo: a cada 10 acertos seguidos o turno paga 10% a mais (até 30%)
+export const combo = streak => Math.min(0.3, Math.floor((streak || 0) / 10) * 0.1);
+// acontece na cidade: um por mês do mundo (o mesmo para todos no país); paga mais nos trabalhos ligados a ele
+const EVENTOS = [
+  { icon: '🎉', t: 'Feriado nacional', d: 'Restaurantes e bares lotados o dia inteiro.', jobs: ['lavador', 'garcom', 'cozinheiro', 'esp_cerveja', 'esp_cafe'], m: 1.3 },
+  { icon: '🚇', t: 'Greve do transporte público', d: 'A cidade inteira pede entrega e corrida.', jobs: ['entregador', 'motorista'], m: 1.4 },
+  { icon: '🎤', t: 'Congresso internacional', d: 'Hotéis cheios de executivos com cartão corporativo.', jobs: ['garcom', 'motorista', 'cozinheiro'], m: 1.25 },
+  { icon: '🏗️', t: 'Obra do metrô novo', d: 'As construtoras contratam turno extra.', jobs: ['pedreiro'], m: 1.35 },
+  { icon: '🛍️', t: 'Black Friday', d: 'Pedido atrás de pedido nos aplicativos.', jobs: ['entregador', 'esp_eletronica'], m: 1.5 },
+  { icon: '🏟️', t: 'Final do campeonato', d: 'Torcida na rua, bares lotados até de madrugada.', jobs: ['garcom', 'esp_cerveja', 'motorista', 'lavador'], m: 1.3 },
+  { icon: '🌤️', t: 'Semana tranquila', d: 'Nada demais na cidade: dia comum de trabalho.', jobs: [], m: 1 },
+];
+const EVENTOS_RAMO = {
+  relogio: { icon: '⌚', t: 'Feira mundial de relojoaria', d: 'Colecionadores do mundo todo na cidade.', jobs: ['esp_relogio', 'motorista'], m: 1.4 },
+  choco: { icon: '🍫', t: 'Festival do chocolate', d: 'Fila na porta de toda chocolataria.', jobs: ['esp_choco', 'garcom'], m: 1.4 },
+  queijo: { icon: '🧀', t: 'Festa do queijo na montanha', d: 'As queijarias abrem para os turistas.', jobs: ['esp_queijo', 'cozinheiro'], m: 1.35 },
+  ski: { icon: '❄️', t: 'Nevasca: pistas perfeitas', d: 'As estações de esqui estão lotadas.', jobs: ['esp_ski', 'garcom'], m: 1.5 },
+  cerveja: { icon: '🍺', t: 'Festival da cerveja', d: 'Tendas, música e chope sem parar.', jobs: ['esp_cerveja', 'garcom', 'lavador'], m: 1.45 },
+  destilaria: { icon: '🥃', t: 'Feira internacional de destilados', d: 'Compradores do mundo inteiro provando os barris.', jobs: ['esp_destilaria'], m: 1.4 },
+  cafe: { icon: '☕', t: 'Campeonato mundial de baristas', d: 'A cidade vira a capital do café.', jobs: ['esp_cafe', 'garcom'], m: 1.4 },
+  moda: { icon: '👗', t: 'Semana de moda', d: 'Desfiles, modelos e fotógrafos por toda parte.', jobs: ['esp_moda', 'motorista'], m: 1.45 },
+  montadora: { icon: '🚘', t: 'Salão do automóvel', d: 'As fábricas aceleram a produção para os lançamentos.', jobs: ['esp_montadora'], m: 1.4 },
+  petroleo: { icon: '🛢️', t: 'Petróleo em alta', d: 'O barril disparou: as plataformas pagam hora extra.', jobs: ['esp_petroleo'], m: 1.5 },
+  safari: { icon: '🦓', t: 'A grande migração', d: 'Milhões de gnus cruzando o rio: turistas do mundo todo.', jobs: ['esp_safari', 'motorista'], m: 1.5 },
+  eletronica: { icon: '📱', t: 'Lançamento do celular novo', d: 'As fábricas rodam 24 horas.', jobs: ['esp_eletronica', 'entregador'], m: 1.4 },
+  cha: { icon: '🍵', t: 'Primeira colheita do ano', d: 'As folhas mais caras da safra.', jobs: ['esp_cha'], m: 1.4 },
+};
+export function eventoCidade(cc, month, ramos = []) {
+  const list = [...EVENTOS, ...ramos.map(r => EVENTOS_RAMO[r]).filter(Boolean)], h = [...String(cc)].reduce((t, ch) => t * 31 + ch.charCodeAt(0), 17) + (month || 0) * 7919;
+  return list[Math.abs(h) % list.length];
+}
 export const REST = 30;   // exausto: só volta a trabalhar quando o cansaço baixar para 30%
 export const FAT_HIT = 0.4, FAT_REC = 1.5, LIFE_USD = 12, MIN_GAP = 180;   // cansaço: % por tentativa, % recuperado por minuto · albergue e comida por mês do mundo · ms mínimos entre toques (robô não ganha)
 
@@ -81,12 +133,12 @@ export const tired = (e, now = Date.now()) => !!e?.tired && fatNow(e, now) > RES
 export const fatNow = (e, now = Date.now()) => Math.max(0, (e.fat || 0) - Math.max(0, now - (e.fatAt || now)) / 60000 * FAT_REC);
 export const jobOpen = (e, k) => (k === 'lavador' || k === 'pedreiro') ? false : (e.total || 0) >= (JOBS[k]?.need || Infinity);
 // uma tentativa: devolve { q, usd, fired } e acumula no turno (o gerente paga no fim do turno: pagar())
-export function work(s, q, now = Date.now()) {
+export function work(s, q, now = Date.now(), m = 1) {   // m: imprevisto do turno, combo e acontecimento da cidade (emigra-ui.js)
   const e = s.exterior, J = JOBS[e.job], C = COUNTRIES[e.pais]; if (!J || !C) return { err: 'sem emprego.' };
   const f = fatNow(e, now); if (e.tired && f > REST) return { err: 'cansado' }; e.tired = false; if (f >= 100) { e.tired = true; return { err: 'cansado' }; }
   if (e.last && now - e.last < MIN_GAP) return { err: 'rapido' };
   e.last = now; e.fat = Math.min(100, f + FAT_HIT * mult(s, 'cansaco')); if (e.fat >= 100) e.tired = true; e.fatAt = now; e.n = (e.n || 0) + 1;
-  const usd = (q === 'perfeito' ? J.usd : q === 'ok' ? J.ok : J.miss) * C.pay;
+  const usd = (q === 'perfeito' ? J.usd : q === 'ok' ? J.ok : J.miss) * C.pay * m;
   e.streak = q === 'erro' ? 0 : (e.streak || 0) + 1; e.best = Math.max(e.best || 0, e.streak);
   e.shift = Math.max(-200, (e.shift || 0) + usd);
   const got = (e.earned[e.job] || 0) + Math.max(0, e.shift);
@@ -102,7 +154,7 @@ export function pagar(s, fx, why = 'fim do turno') {
   if (J.goal && (e.earned[e.job] || 0) >= J.goal) { out.fired = J.fired; e.job = J.next || null; e.streak = 0; }
   return out;
 }
-export function trocar(s, k) { const e = s.exterior; if (!MURAL.includes(k) || !jobOpen(e, k)) return 'esse emprego ainda não está aberto para você.'; if ((e.shift || 0) !== 0) return 'feche o turno antes de trocar de emprego.'; e.job = k; e.streak = 0; return null; }
+export function trocar(s, k, mural = MURAL) { const e = s.exterior; if (!mural.includes(k) || !jobOpen(e, k)) return 'esse emprego ainda não está aberto para você.'; if ((e.shift || 0) !== 0) return 'feche o turno antes de trocar de emprego.'; e.job = k; e.streak = 0; return null; }
 // mês do mundo lá fora: albergue e comida (cobra o que tiver)
 export function monthly(s, fx) {
   if (!abroad(s)) return [];
