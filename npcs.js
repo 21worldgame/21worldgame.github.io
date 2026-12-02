@@ -224,7 +224,7 @@ export function deals(n, worth, now = Date.now(), max = 6) {
 
 // 24/11/2026: os jogadores do mundo largaram o cassino e vivem de agro e empresas. As partidas de antes continuam no perfil, paradas nesse dia
 export const CASINO_STOP = Date.UTC(2026, 10, 24, 3);
-const BIZ = Object.entries(LISTS).filter(([c]) => c !== 'usinas').flatMap(([cat, L]) => Object.entries(L).map(([brand, v]) => ({ cat, brand, price: v.price })));
+const BIZ = Object.entries(LISTS).filter(([c]) => c !== 'usinas').flatMap(([cat, L]) => Object.entries(L).filter(([, v]) => !v.pais).map(([brand, v]) => ({ cat, brand, price: v.price })));
 // o que cada um tem (empresas, terras, granja...), fixo por pessoa e do tamanho da fortuna: o perfil fica igual ao de quem tem conta
 function assets(n, worth, lands, ha, age) {
   const r = k => hash(n.i * 43 + k), can = BIZ.filter(b => b.price <= worth * 0.3), want = worth < 3e6 ? 0 : Math.min(can.length, 1 + Math.floor(r(1) * Math.min(5, worth / 8e6))), biz = [];

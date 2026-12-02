@@ -156,7 +156,7 @@ export function accept(d) {
 // ---------- notícias dos jogadores do mundo ----------
 function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const pick = (r, a) => a[Math.floor(r() * a.length)];
-const cars = Object.values(CARS).filter(c => c.type !== 'maquina'), brands = Object.values(LISTS).flatMap(L => Object.values(L)).filter(b => b?.name && b.price);
+const cars = Object.values(CARS).filter(c => c.type !== 'maquina'), brands = Object.values(LISTS).flatMap(L => Object.values(L)).filter(b => b?.name && b.price && !b.pais);
 const GEN = [
   r => { const c = pick(r, cars); return { kind: 'compra', what: `um ${c.name} zero quilômetro`, val: -c.price }; },
   r => { const g = pick(r, REGIONS), ha = pick(r, [80, 150, 300, 600, 1000]); return { kind: 'compra', what: `${ha} ha em ${g.name}`, val: -g.perHa * ha }; },

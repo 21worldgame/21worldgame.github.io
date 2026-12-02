@@ -46,7 +46,7 @@ export function due(from, to) {
 
 // ---------- grandes negócios ----------
 const cars = Object.values(CARS).filter(c => c.type !== 'maquina').sort((a, b) => a.price - b.price);
-const brands = Object.values(LISTS).flatMap(L => Object.values(L)).filter(b => b?.name && b.price).sort((a, b) => a.price - b.price);
+const brands = Object.values(LISTS).flatMap(L => Object.values(L)).filter(b => b?.name && b.price && !b.pais).sort((a, b) => a.price - b.price);
 const clubs = Object.values(CLUBS).flat().map(c => ({ n: c.n, price: clubPrice(c.n) })).sort((a, b) => a.price - b.price);
 const fit = (list, v) => { const ok = list.filter(x => x.price <= v); return ok.length ? ok.slice(-3) : null; };
 const pick = (r, a) => a[Math.floor(r() * a.length)];

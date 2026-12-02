@@ -1,7 +1,8 @@
 import { T, LABOR, ECON } from './tune.js';
 import { mult } from './perks.js';
 import * as CY from './ciclo.js';
-import { on as gearOn, has as hasGear, silos, SILO_T } from './gear.js';   // ciclo do mercado: movimento das empresas
+import { on as gearOn, has as hasGear, silos, SILO_T } from './gear.js';
+import { brandsOf } from './empresas-pais.js';   // ciclo do mercado: movimento das empresas
 // Negócios (regras puras): bancos, provedores de internet, supermercados e galpões de armazenagem.
 // Você compra só a MARCA (sem caixa); todos os custos mensais saem do seu bolso. Lucro baixo de propósito,
 // mas a marca valoriza devagar com o tempo do mundo: é investimento de longo prazo.
@@ -113,6 +114,11 @@ export const SECTORS = {
     desc: 'Os mais caros do setor: diárias altas, mas a folha, a manutenção e a energia não param. Férias de verão e de julho enchem os quartos.',
     brands: { copapalacio: { name: 'Copacabana Palácio', price: 85000000, color: '#f8fafc' }, fazzano: { name: 'Fazzano Hotéis', price: 60000000, color: '#78350f' }, tchai: { name: 'Tchai Resort', price: 34000000, color: '#065f46' } },
     units: { boutique: { label: 'hotel boutique (40 quartos)', price: 26000000, rev: 1500000, cost: 975000 }, resort: { label: 'resort (200 quartos)', price: 92000000, rev: 5200000, cost: 3380000 } } },
+  // eletrônicos: só lá fora (empresas-pais.js). Black Friday e Natal (novembro e dezembro) vendem mais.
+  tech: { label: 'lojas de eletrônicos', one: 'loja de eletrônicos', icon: '📱', base: 0.86, max: 30, season: [11, 12], seasonPull: 1.3,
+    desc: 'Celulares, computadores e videogames. A loja de shopping gira rápido; a loja conceito (flagship) vende o lançamento mais caro e dá mais margem. Black Friday e Natal enchem as lojas.',
+    brands: {},
+    units: { loja: { label: 'loja de shopping', price: 3000000, rev: 200000, cost: 128000 }, flagship: { label: 'loja conceito (flagship)', price: 12000000, rev: 760000, cost: 490000 } } },
   // adegas: loja e wine bar vendem no balcão; a logística (centro de distribuição + vans e caminhões refrigerados) entrega para
   // restaurantes, hotéis e clientes. Inverno (junho e julho) e fim de ano (dezembro) vendem mais vinho.
   adega: { label: 'adegas e distribuidoras de vinho', one: 'adega', icon: '🍷', base: 0.86, max: 40, season: [6, 7, 12], seasonPull: 1.25,
@@ -158,7 +164,7 @@ export const brandGrowth = (rep, trend) => 0.002 + 0.006 * (rep - 0.6) + 0.02 * 
 export const DEAL = { off: 0.3, rep: 0.45, every: 6 };
 const hsh = n => { const x = Math.sin(n * 91.345 + 7.7) * 43758.5453; return x - Math.floor(x); };
 export function dealOf(cat, brand, m) {
-  const all = Object.entries(SECTORS).flatMap(([c, S]) => Object.keys(S.brands).map(b => `${c}:${b}`)), w = Math.floor((m || 1) / DEAL.every);
+  const all = Object.entries(SECTORS).flatMap(([c, S]) => Object.keys(S.brands).filter(b => !S.brands[b].pais).map(b => `${c}:${b}`)), w = Math.floor((m || 1) / DEAL.every);
   return all[Math.floor(hsh(w) * all.length)] === `${cat}:${brand}` ? { off: DEAL.off, until: (w + 1) * DEAL.every } : null;
 }
 export const priceOf = (cat, brand, m) => { const p = LISTS[cat]?.[brand]?.price || 0, d = dealOf(cat, brand, m); return d ? Math.round(p * (1 - d.off) / 1000) * 1000 : p; };
@@ -226,7 +232,18 @@ export const whPrice = (type, month) => Math.round(WAREHOUSES[type].price * grow
 export const LISTS = { banks: BANKS, isps: ISPS, markets: MARKETS, usinas: USINAS, ...Object.fromEntries(Object.entries(SECTORS).map(([k, S]) => [k, S.brands])) };
 export const CAT_KEYS = Object.keys(LISTS);
 export const CAT_LABEL = { banks: 'bancos', isps: 'provedores de internet', markets: 'supermercados', usinas: 'usinas', ...Object.fromEntries(Object.entries(SECTORS).map(([k, S]) => [k, S.label])) };
+// morar fora: as marcas do país onde o jogador está entram nas listas (uma vez); a loja mostra só as do lugar (here)
+const used = new Set();
+export function useCountry(cc) {
+  if (!cc || used.has(cc)) return; used.add(cc);
+  for (const [cat, L] of Object.entries(brandsOf(cc))) Object.assign(LISTS[cat], L);
+}
+export const here = s => s?.exterior?.pais || 'br';
+export const LOCK_USD = 50000;   // lá fora: imigrante sem histórico só compra empresa depois de juntar isso trabalhando (emigra-ui.js)
+export const lockedAbroad = s => !!s?.exterior && (s.exterior.total || 0) < LOCK_USD;
+export const isHere = (s, c) => (c?.pais || 'br') === here(s);
 export function ensure(s) {
+  useCountry(s?.exterior?.pais);
   s.biz ??= { banks: [], isps: [], markets: [], wh: [] };
   for (const k of [...CAT_KEYS, 'wh']) s.biz[k] = (s.biz[k] || []).filter(Boolean);
   { const ids = new Set(); for (const k of [...CAT_KEYS, 'wh']) for (const x of s.biz[k]) { if (ids.has(x.id)) x.id = nid(s); ids.add(x.id); } }
@@ -252,7 +269,7 @@ export function buy(s, cat, brand) {
   const price = SECTORS[cat] ? priceOf(cat, brand, s.month || 1) : C.price, deal = SECTORS[cat] && dealOf(cat, brand, s.month || 1);
   if (s.money < price) return 'dinheiro insuficiente para comprar a marca.';
   s.money -= price;
-  const b = { id: nid(s), brand, at: s.month || 1, ...(SECTORS[cat] ? { paid: price, vg: 1 } : {}) };
+  const b = { id: nid(s), brand, at: s.month || 1, ...(SECTORS[cat] ? { paid: price, vg: 1 } : C.pais ? { paid: price } : {}) };   // paid: o servidor (srv_biz) avalia a marca de fora pelo que foi pago
   if (cat === 'banks') Object.assign(b, { capital: 0, loans: [], policy: 'moderado' });
   if (cat === 'isps') Object.assign(b, { ports: 0, subs: 0, plan: 69, net: 0 });
   if (cat === 'markets') Object.assign(b, { markup: 22, rep: 0.6 });

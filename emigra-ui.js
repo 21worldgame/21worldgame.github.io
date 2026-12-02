@@ -184,7 +184,8 @@ function lifeHTML() {
     <button class="btn btn--glass btn--sm" data-em="pagar" ${(e.shift || 0) === 0 ? 'disabled' : ''}>encerrar o turno e receber</button></section>` : '';
   const mural = (e.total || 0) >= 10000 ? `<section class="glass"><h3>📌 mural de empregos</h3><div class="em-mural">${EM.MURAL.map(k => { const M = EM.JOBS[k], open = EM.jobOpen(e, k);
     return `<article class="em-vaga${e.job === k ? ' is-on' : ''}"><h4>${M.icon} ${esc(M.name)}</h4><p class="small muted">${esc(M.place)} · ${usd(M.usd * P.pay)} por ${esc(M.item)}</p>${e.job === k ? '<span class="tag tag--green">seu emprego</span>' : open ? `<button class="btn btn--glass btn--sm" data-em="job" data-job="${k}">aceitar a vaga</button>` : `<p class="small muted">exige ${usd(M.need)} ganhos aqui</p>`}</article>`; }).join('')}</div></section>` : '';
-  const prox = `<section class="glass em-lock"><h3>🏦 bancos e 🏢 marcas internacionais</h3><p class="small muted">Quem é imigrante sem histórico não abre conta nem compra empresa. Os bancos e as marcas locais abrem quando você juntar ${usd(50000)} trabalhando.</p></section>`;
+  const open = (e.total || 0) >= 50000 || Auth.HIDDEN.on;
+  const prox = `<section class="glass em-lock"><h3>🏦 bancos e 🏢 empresas locais</h3><p class="small muted">${open ? `Você já tem histórico aqui: os bancos, supermercados, lojas, hotéis e as outras marcas de ${esc(P.city)} estão à venda na aba negócios.` : `Quem é imigrante sem histórico não abre conta nem compra empresa. Os bancos e as marcas locais abrem quando você juntar ${usd(50000)} trabalhando. Já dá para conhecer as empresas da praça na aba negócios.`}</p><button class="btn ${open ? 'btn--gold' : 'btn--glass'} btn--sm" data-em="empresas">🏢 ver as empresas locais</button></section>`;
   return head + job + mural + prox;
 }
 function loop(now) {
@@ -263,6 +264,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-em]'); if (!b) return;
   const a = b.dataset.em;
   if (a === 'hit') return;   // pointerdown cuida
+  if (a === 'empresas') return G.goto('negocios');
   if (a === 'navio') { const err = EM.buyNavio(G.S); if (err) return say(err[0].toUpperCase() + err.slice(1), true); note('Estaleiro Atlântico: navio próprio', -EM.NAVIO); confetti(80); say('🚢 Navio próprio entregue no porto de Santos.'); save(); G.render(); return; }
   if (a === 'pass' || a === 'carta') return pedir(a);
   if (a === 'visto') return pedir('visto', b.dataset.pais);

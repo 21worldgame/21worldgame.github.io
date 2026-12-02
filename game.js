@@ -1584,8 +1584,8 @@ const tabs = [...document.querySelectorAll('[role="tab"]')];
 // menu por categoria: a linha de cima escolhe a categoria, a de baixo mostra só as páginas dela
 const CATS = { inicio: ['inicio'], jogos: ['mesa', 'corridas', 'artilharia', 'pesca', 'futebol'], fazenda: ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras'],
   negocios: ['negocios', 'trader', 'mercado', 'banco', 'livro', 'equipe', 'pro'], voce: ['personagem', 'inventario', 'cartas', 'loja', 'ranking'], mundo: ['exterior'], vip: ['vip'] };
-// quem mora fora (emigra.js) não tem fazenda, empresas nem banco no Brasil: essas abas somem e levam para "morar fora"
-const BR_ONLY = ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras', 'negocios', 'trader', 'mercado', 'banco', 'equipe', 'pro', 'loja', 'pesca', 'futebol'];
+// quem mora fora (emigra.js) não tem fazenda nem banco no Brasil: essas abas levam para "morar fora". A aba negócios mostra as empresas do país (empresas-pais.js)
+const BR_ONLY = ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras', 'trader', 'mercado', 'banco', 'equipe', 'pro', 'loja', 'pesca', 'futebol'];
 const CAT_NAME = { inicio: 'início', jogos: 'jogos', fazenda: 'fazenda', negocios: 'negócios', voce: 'você', mundo: 'morar fora', vip: 'VIP' };
 const catOf = n => Object.keys(CATS).find(c => CATS[c].includes(n)) || 'jogos';
 const lastIn = {};
@@ -1893,7 +1893,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 415;
+const APP_VERSION = 416;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
