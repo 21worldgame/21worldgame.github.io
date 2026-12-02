@@ -2,7 +2,7 @@
 import * as L from './logic.js';
 import { Table } from './table.js';
 import { openLobby, openTableRoom, net } from './net.js';
-import { NPC_LOOKS, avatarSVG } from './avatar.js';
+import { avatarSVG } from './avatar.js';
 import { G, $, esc, int, ms, sleep, say, save, award, profileOf, confetti, every, flagImg, foraTag } from './store.js';
 import * as sfx from './sfx.js';
 import * as Auth from './auth.js';
@@ -115,7 +115,7 @@ const summary = v => ({ id: v.id, lock: !!cur?.pass, name: v.name, minBet: v.min
   seats: v.seats.map(s => ({ kind: s.kind, name: s.name, look: s.look })) });
 
 const TIERS = ['bronze', 'prata', 'ouro', 'esmeralda', 'vip', 'diamante', 'high', 'magnata'];
-const lookOf = s => (s.kind === 'human' ? s.look : NPC.byNick(s.name)?.look || NPC_LOOKS.Dorival);
+const lookOf = s => (s.kind === 'human' ? s.look : NPC.lookFor(s.name));
 function tableCard(t, kind, host) {
   const seats = (t.seats || sitting(t.id || 'am-21').map(name => ({ kind: 'bot', name }))).filter(s => !s.absent);
   const humans = seats.filter(s => s.kind === 'human').length, tier = kind === 'online' ? 'online' : TIERS[SOLO.indexOf(t)] || 'bronze';
@@ -576,7 +576,7 @@ function status(v, me) {
 
 function whoList(v, me) {
   $('#who-list').innerHTML = v.seats.map((s, i) => s.absent ? '' : `<li><button class="who" ${s.kind === 'human' ? `data-profile="${i === me ? 'me' : s.pid}"` : NPC.byNick(s.name) ? `data-profile="npc:${NPC.byNick(s.name).id}"` : 'disabled'}>
-    <span class="who__av">${avatarSVG(s.kind === 'bot' ? NPC.byNick(s.name)?.look || NPC_LOOKS.Dorival : s.look, { label: s.name })}</span>
+    <span class="who__av">${avatarSVG(s.kind === 'bot' ? NPC.lookFor(s.name) : s.look, { label: s.name })}</span>
     <span>${esc(s.name)}${i === me && s.name !== 'você' ? ' (você)' : ''}</span><small>${s.kind === 'bot' ? `nível ${NPC.byNick(s.name) ? NPC.levelFor(NPC.worthAt(NPC.byNick(s.name), G.S.month)) : 1}` : `nível ${s.profile?.level ?? 1}`}</small></button></li>`).join('');
 }
 

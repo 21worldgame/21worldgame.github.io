@@ -1059,8 +1059,7 @@ function renderPeers() {
     <span class="inv-peers__a">${AMU.partnerBox(S(), n.nick)}<button class="btn btn--gold btn--sm" data-act="trade-bot" data-id="${n.id}">negociar</button><button class="btn btn--glass btn--sm" data-profile="npc:${n.id}">perfil</button></span></li>`; }).join(''));
 }
 // visual estável por nome de bot
-const NPC_LOOK = n => NPC.byNick(n)?.look || NPC_LOOK_HASH(n);
-const NPC_LOOK_HASH = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return { skin: 1 + h % 5, hair: ['curto', 'degradê', 'longo', 'coque', 'raspado', 'boné'][h % 6], hairColor: 1 + (h >> 3) % 5, beard: ['nenhuma', 'por fazer', 'cavanhaque'][(h >> 5) % 3], outfit: ['camisa', 'jaqueta', 'terno'][(h >> 7) % 3], cloth: 1 + (h >> 9) % 6, acc: ['óculos escuros', 'corrente de ouro', 'nenhum'][(h >> 11) % 3] }; };
+const NPC_LOOK = n => NPC.lookFor(n);   // bot do mundo ou nome solto: menina, corpo e roupa pelas mesmas regras (npcs.js)
 // cartas: coleções (padrão e sazonais), pacotes, suas cartas e o que cada coleção completa dá
 function renderCartas() {
   const s = S(); CD.ensure(s);
@@ -1908,7 +1907,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 427;
+const APP_VERSION = 428;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

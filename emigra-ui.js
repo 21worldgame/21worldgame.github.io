@@ -7,6 +7,7 @@ import * as CR from './carreira.js';
 import { ramosDe } from './empresas-pais.js';
 import { G, $, esc, brl, reais, int, say, save, note, adopt, blankState, profileOf, FX, CUR, confetti, every } from './store.js';
 import { FX0 } from './paises.js';
+import { avatarSVG } from './avatar.js';
 for (const [k, v] of Object.entries(FX0)) if (!FX[k]) FX[k] = v;   // todas as moedas (reserva); o câmbio ao vivo atualiza abaixo
 
 const flag = (p, cls = 'em-flag') => `<img class="${cls}" src="assets/flags/${p}.png" alt="" width="20" height="14" loading="lazy">`;
@@ -259,7 +260,7 @@ function regrasHTML(s, P) {
 function lifeHTML(part) {
   const s = G.S, e = s.exterior, P = C(), J = EM.JOBS[e.job], f = EM.fatNow(e), fr = s.brFrozen;
   const dias = Math.floor((Date.now() - (e.since || Date.now())) / 864e5);
-  const head = `<div class="em-hero em-hero--fora glass" style="--fl:url(assets/flags/${e.pais}.png)"><i class="em-hero__fl" aria-hidden="true"></i>${skyline(e.pais)}<div class="em-hero__in">
+  const head = `<div class="em-hero em-hero--fora glass" style="--fl:url(assets/flags/${e.pais}.png)"><i class="em-hero__fl" aria-hidden="true"></i>${skyline(e.pais)}<span class="em-hero__me" aria-hidden="true">${avatarSVG(s.avatar, { full: true })}</span><div class="em-hero__in">
     <div class="em-hero__top"><span class="em-pass">${flag(e.pais)} ✈️ ${esc(P.air || '')} · visto de imigrante</span><span class="em-clock"><small>hora local</small><b id="em-clock">${horaLocal(P)}</b></span></div>
     <h2 class="em-city">${esc(P.city)}</h2><p class="em-sub">${esc(P.name)} · ${dias < 1 ? 'primeiro dia aqui' : dias === 1 ? '1 dia aqui' : `${dias} dias aqui`} · ${esc(P.look || '')}</p>
     <p class="small muted">Você chegou com uma mala e nenhum ${esc(P.cur)}. Aqui ninguém sabe quem você era no Brasil.</p>

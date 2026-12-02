@@ -118,7 +118,7 @@ for (const n of [...BASE, ...EXTRA]) {
 // mundo recomeçado: as bios antigas falavam de time, haras, galgo, fazenda e carta que ninguém tem mais. Todo bot começa com uma frase de quem acabou de chegar
 const FRESH = ['bora', 'sem tempo, só passando', 'foco no gado', 'aceito parceria', 'chama no pv', 'devagar e sempre', '🐂', 'agro é a base de tudo', 'comecei agora, bora', 'recomeçando do zero kkk', 'primeiro dia por aqui', 'sem nada ainda, vamos ver', 'rumo ao primeiro milhão', 'recomecei do zero, sem drama', 'novo por aqui, pega leve', 'meta: sair dos 10 mil', 'soja, gado e empresa', 'vivendo de safra e dividendo', 'compro na baixa, vendo na alta', 'diversificar é a regra', 'compro terra, chama no pv'];
 // nick de menina (palavra inteira ou começo de nick gamer: biaDeagle, flick.gabi, MariDrake): personagem menina, sem barba, cabelo e roupa de menina
-const FEM_W = ['menina', 'rainha', 'boiadeira', 'tigresa', 'arlequina', 'ana', 'aninha', 'luiza', 'paula', 'vitoria', 'cassia', 'renatinha', 'bruninha', 'noemia', 'vozinha', 'lara', 'dona', 'cida', 'diana', 'moca', 'mel'];
+const FEM_W = ['menina', 'rainha', 'boiadeira', 'tigresa', 'arlequina', 'ana', 'aninha', 'luiza', 'paula', 'vitoria', 'cassia', 'renatinha', 'bruninha', 'noemia', 'vozinha', 'lara', 'dona', 'cida', 'diana', 'moca', 'mel', 'maria', 'joana', 'julia', 'juliana', 'fernanda', 'camila', 'beatriz', 'larissa', 'amanda', 'patricia', 'carla', 'sandra', 'rosa', 'neide', 'lucia', 'helena', 'rita', 'sofia', 'alice', 'laura', 'valentina', 'isabela', 'gabriela', 'leticia', 'vanessa', 'bianca', 'carol', 'jessica', 'priscila', 'tati', 'tatiana', 'debora', 'aline', 'bruna', 'natalia', 'renata', 'tia', 'mae', 'princesa', 'gata', 'lady', 'miss', 'queen'];
 const FEM_P = ['bia', 'duda', 'lari', 'mari', 'gabi', 'manu', 'dama', 'esmeralda'];
 export const isGirl = nick => String(nick || '').replace(/([a-z])([A-Z])/g, '$1 $2').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/)
   .some(t => FEM_W.includes(t) || FEM_P.some(p => t.startsWith(p)));
@@ -159,6 +159,18 @@ export const dropOf = t => (1 - 0.25 * ss((t - FALL) / (3 * 36e5))) * crashOf(t)
 export const AWAY = { 'ReiDoGado': Date.UTC(2026, 10, 21, 15, 20), 'A Boiadeira': Date.UTC(2026, 10, 21, 15, 20) };
 export const isAway = (n, now = Date.now()) => (AWAY[typeof n === 'string' ? byNick(n)?.orig ?? n : n?.orig ?? n?.nick] || 0) > now;
 export const byId = id => NPCS.find(n => n.id === id);
+// nome que não é de nenhum bot (mesa da casa, vendedor do Feirão): visual estável pelo nome, com as mesmas regras dos bots
+const lookCache = new Map();
+export function lookFor(name) {
+  const hit = byNick(name)?.look; if (hit) return hit;
+  const k = String(name || ''); if (lookCache.has(k)) return lookCache.get(k);
+  let h = 7; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const i = 9000 + (h % 50000), r = j => r0(i + j);
+  const base = { name: k, skin: 1 + Math.floor(r(1) * 5), hair: HAIR[Math.floor(r(2) * 6)], hairColor: 1 + Math.floor(r(3) * 5), beard: ['nenhuma', 'por fazer', 'cavanhaque', 'bigode', 'cheia'][Math.floor(r(4) * 5)],
+    eyes: 1 + (i % 4), outfit: OUT[Math.floor(r(5) * 6)], cloth: 1 + Math.floor(r(6) * 6), acc: ACC[Math.floor(r(7) * ACC.length)] };
+  const look = dress(isGirl(k) ? girlLook(base, i) : base, { nick: k, i });
+  lookCache.set(k, look); return look;
+}
 export const byNick = nick => NPCS.find(n => n.nick === nick) || NPCS.find(n => n.orig === nick || n.gnick === nick || n.unick === nick);   // nick antigo ainda acha o jogador
 const OLDN = () => NPCS.filter(x => !x.arriveAt);
 export const nicks = (from, n) => { const o = OLDN(); return Array.from({ length: n }, (_, k) => o[(from + k * 7) % o.length].nick); };

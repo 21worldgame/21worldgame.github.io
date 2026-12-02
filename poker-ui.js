@@ -5,7 +5,7 @@ import * as PK from './poker.js';
 import * as C from './casino.js';
 import * as NPC from './npcs.js';
 import { openTableRoom } from './net.js';
-import { NPC_LOOKS, avatarSVG } from './avatar.js';
+import { avatarSVG } from './avatar.js';
 import { G, $, esc, int, say, save, note, profileOf, confetti } from './store.js';
 import * as sfx from './sfx.js';
 import { botsFor, sitting } from './botpool.js';
@@ -30,7 +30,7 @@ const rid = () => Math.random().toString(36).slice(2, 8);
 const me = () => { const p = profileOf(); return { name: p.name, look: p.look }; };
 const RN = { A: 'ace', J: 'jack', Q: 'queen', K: 'king' }, SU = { '♠': 'spades', '♥': 'hearts', '♦': 'diamonds', '♣': 'clubs' };
 const card = (c, cls = '') => (c ? `<img class="tr-card pk-card ${cls}" src="assets/cards/${RN[c.r] || c.r}_of_${SU[c.s]}.webp" alt="${c.r}${c.s}">` : `<span class="tr-card tr-card--back pk-card ${cls}"></span>`);
-const lookOf = s => (s.kind === 'human' ? s.look : NPC.byNick(s.name)?.look || NPC_LOOKS.Dorival) || {};
+const lookOf = s => (s.kind === 'human' ? s.look : NPC.lookFor(s.name)) || {};
 
 // ---------- fichas na mesa ----------
 function settle(why) {   // devolve as fichas da mesa para o caixa

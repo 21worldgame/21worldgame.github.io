@@ -6,7 +6,7 @@
 // o que faz na sua vez (posição, ângulo, tiro); a física roda igual nos dois. Vitória online paga um prêmio fixo da casa.
 import * as sfx from './sfx.js';
 import { G, $, esc, brl, int, say, save, note, today, foraTag } from './store.js';
-import { avatarSVG, NPC_LOOKS } from './avatar.js';
+import { avatarSVG, NPC_LOOKS, BODY } from './avatar.js';
 
 // ---------- regras ----------
 export const ARENAS = {
@@ -622,9 +622,10 @@ const SKIN = ['#f6d7b8', '#e9b98f', '#c98b5f', '#8d5a3b', '#5b3a29'], HAIRC = ['
 function riderCols(look) {
   const a = { skin: 3, hairColor: 1, cloth: 1, outfit: 'camiseta', hair: 'curto', beard: 'nenhuma', ...look };
   const suit = a.outfit === 'terno' || a.outfit === 'colete';
-  return { a, skin: cv0(`--skin-${a.skin}`, SKIN[(a.skin - 1) % 5] || SKIN[2]), hair: cv0(`--hair-${a.hairColor}`, HAIRC[(a.hairColor - 1) % 5] || HAIRC[0]),
-    cloth: suit ? cv0('--suit', '#1f2937') : cv0(`--cloth-${a.cloth}`, '#2563eb'), sleeve: a.outfit === 'regata' ? null : suit ? cv0('--suit', '#1f2937') : cv0(`--cloth-${a.cloth}`, '#2563eb'),
-    pants: a.outfit === 'terno' ? cv0('--suit', '#1f2937') : a.outfit === 'vestido' ? cv0(`--cloth-${a.cloth}`, '#2563eb') : '#2f3d63', accs: [].concat(a.acc ?? []).filter(x => typeof x === 'string') };
+  const cl = a.outfit === 'jaleco' ? '#f1f5f9' : a.outfit === 'macacão' ? cv0('--shirt', '#e5e7eb') : cv0(`--cloth-${a.cloth}`, '#2563eb');
+  return { a, bx: (BODY[a.body] || BODY.normal).x, skin: cv0(`--skin-${a.skin}`, SKIN[(a.skin - 1) % 5] || SKIN[2]), hair: cv0(`--hair-${a.hairColor}`, HAIRC[(a.hairColor - 1) % 5] || HAIRC[0]),
+    cloth: suit ? cv0('--suit', '#1f2937') : a.outfit === 'jaleco' ? '#f1f5f9' : cv0(`--cloth-${a.cloth}`, '#2563eb'), sleeve: ['regata', 'cropped', 'vestido'].includes(a.outfit) ? null : suit ? cv0('--suit', '#1f2937') : cl,
+    pants: a.outfit === 'terno' ? cv0('--suit', '#1f2937') : ['vestido', 'macacão', 'agasalho'].includes(a.outfit) ? cv0(`--cloth-${a.cloth}`, '#2563eb') : '#2f3d63', accs: [].concat(a.acc ?? []).filter(x => typeof x === 'string') };
 }
 // sentado no banco em (x, seatY), virado para a direita; k = escala (1 = cabeça com ~16 px)
 function rider(c, x, seatY, look, k = 1, ph = 0) {
@@ -634,13 +635,17 @@ function rider(c, x, seatY, look, k = 1, ph = 0) {
   c.strokeStyle = R.pants; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-2, -2); c.lineTo(9, -2); c.lineTo(11, 9); c.stroke();
   c.fillStyle = R.accs.includes('bota de borracha') ? '#1f3a2a' : '#3b2416'; c.beginPath(); c.roundRect(8, 7, 9, 5, 2); c.fill();
   // tronco levemente inclinado para a frente
+  c.save(); c.scale(R.bx, 1);   // corpo largo ou fino (raquítico a fisiculturista)
+  if ((BODY[a.body] || {}).b) { c.fillStyle = R.cloth; c.beginPath(); c.ellipse(3, -6, 6.5, 5.5, 0, 0, 7); c.fill(); }   // barriga do gordinho
   c.fillStyle = R.cloth; c.strokeStyle = ink; c.lineWidth = 1.1; c.beginPath(); c.moveTo(-6, 0); c.lineTo(-5, -15); c.quadraticCurveTo(-2, -20, 4, -18); c.lineTo(6, -3); c.quadraticCurveTo(2, 1, -6, 0); c.fill(); c.stroke();
   c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.moveTo(-4, -15); c.quadraticCurveTo(-1, -18, 2, -17); c.lineTo(-3, -4); c.fill();   // luz no ombro
   if (a.outfit === 'terno') { c.fillStyle = '#e5e7eb'; c.beginPath(); c.moveTo(3, -17); c.lineTo(5.5, -12); c.lineTo(3, -10); c.fill(); }
+  if (a.outfit === 'cropped') { c.fillStyle = R.skin; c.beginPath(); c.moveTo(-6, 0); c.lineTo(-5.6, -6); c.lineTo(5.4, -6); c.lineTo(6, -3); c.quadraticCurveTo(2, 1, -6, 0); c.fill(); }
+  c.restore();
   // braço esticado segurando o comando, mexe um pouco
   const sw = Math.sin(ph * 2) * 0.8;
-  c.strokeStyle = R.sleeve || R.skin; c.lineWidth = 4.2; c.beginPath(); c.moveTo(0, -15); c.lineTo(6, -9 + sw); c.lineTo(12, -11 + sw); c.stroke();
-  if (R.sleeve && (a.outfit === 'camiseta')) { c.strokeStyle = R.skin; c.beginPath(); c.moveTo(5, -10 + sw); c.lineTo(12, -11 + sw); c.stroke(); }
+  c.strokeStyle = R.sleeve || R.skin; c.lineWidth = 4.2 * Math.min(1.35, Math.max(0.75, R.bx)); c.beginPath(); c.moveTo(0, -15); c.lineTo(6, -9 + sw); c.lineTo(12, -11 + sw); c.stroke();
+  if (R.sleeve && ['camiseta', 'blusa', 'camisa de time', 'havaiana', 'polo', 'macacão'].includes(a.outfit)) { c.strokeStyle = R.skin; c.beginPath(); c.moveTo(5, -10 + sw); c.lineTo(12, -11 + sw); c.stroke(); }
   c.fillStyle = R.accs.includes('luvas de colheita') ? '#9a6a35' : R.skin; c.beginPath(); c.arc(12.5, -11 + sw, 2.2, 0, 7); c.fill();
   // pescoço e cabeça de perfil
   c.fillStyle = R.skin; c.fillRect(-0.5, -21, 4, 4);

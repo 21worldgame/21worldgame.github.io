@@ -4,7 +4,7 @@ import * as TR from './truco.js';
 import * as C from './casino.js';
 import * as NPC from './npcs.js';
 import { openTableRoom } from './net.js';
-import { NPC_LOOKS, avatarSVG } from './avatar.js';
+import { avatarSVG } from './avatar.js';
 import { G, $, esc, int, say, save, note, award, profileOf, confetti } from './store.js';
 import * as sfx from './sfx.js';
 import { botsFor, sitting } from './botpool.js';
@@ -22,7 +22,7 @@ const me = () => { const p = profileOf(); return { name: p.name, look: p.look };
 const RN = { A: 'ace', J: 'jack', Q: 'queen', K: 'king' }, SN = { '♠': 'spades', '♥': 'hearts', '♦': 'diamonds', '♣': 'clubs' };
 const src = c => `assets/cards/${RN[c.r] || c.r}_of_${SN[c.s]}.webp`;
 const cardImg = (c, cls = '') => (c && !c.hidden ? `<img class="tr-card ${cls}" src="${src(c)}" alt="${c.r}${c.s}">` : `<span class="tr-card tr-card--back ${cls}"></span>`);
-const lookOf = s => (s.kind === 'human' ? s.look : NPC.byNick(s.name)?.look || NPC_LOOKS.Dorival) || {};
+const lookOf = s => (s.kind === 'human' ? s.look : NPC.lookFor(s.name)) || {};
 
 // ---------- salão ----------
 export function renderLobby() {
