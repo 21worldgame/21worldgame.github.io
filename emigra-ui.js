@@ -3,6 +3,7 @@
 import * as EM from './emigra.js';
 import * as L from './logic.js';
 import * as Auth from './auth.js';
+import * as CR from './carreira.js';
 import { G, $, esc, brl, reais, int, say, save, note, adopt, blankState, profileOf, FX, CUR, confetti, every } from './store.js';
 import { FX0 } from './paises.js';
 for (const [k, v] of Object.entries(FX0)) if (!FX[k]) FX[k] = v;   // todas as moedas (reserva); o câmbio ao vivo atualiza abaixo
@@ -67,7 +68,7 @@ function fatPaint() {
   $('#em-fatmsg').textContent = t ? `Exausto: volta a trabalhar quando baixar para ${EM.REST}% (faltam uns ${Math.ceil((f - EM.REST) / EM.FAT_REC)} min).` : f >= 70 ? 'Quase no limite: em 100% o turno acaba e você precisa descansar.' : f > 0 ? `Descansando: baixa ${EM.FAT_REC}% por minuto.` : 'Descansado: pode trabalhar à vontade.';
   const hit = document.querySelector('[data-em="hit"]'); if (hit) hit.disabled = t;
 }
-setInterval(() => { if (EM.abroad(G.S) && !document.getElementById('p-exterior')?.hidden) { fatPaint(); const c = $('#em-clock'); if (c) c.textContent = horaLocal(C()); } }, 1000);
+setInterval(() => { if (EM.abroad(G.S)) { fatPaint(); const c = $('#em-clock'); if (c) c.textContent = horaLocal(C()); } }, 1000);
 export function syncCur() {
   const on = EM.abroad(G.S); CUR.code = on ? C().cur : null;
   document.body.classList.toggle('is-abroad', on);
@@ -230,14 +231,16 @@ function regrasHTML(s, P) {
     ['🧺', 'Trabalho e cansaço', `Você começa lavando pratos. Cada tentativa cansa; em 100% o turno acaba e só volta abaixo de ${EM.REST}% (baixa ${EM.FAT_REC}% por minuto). Com US$ 10 mil ganhos abre o mural de empregos.`],
     ['🛏️', 'Custo de vida', `Albergue e comida saem todo mês: ${usd(EM.LIFE_USD * P.life)}. Sem dinheiro, você dorme na rua.`],
     ['🏢', 'Empresas locais', open ? `Liberadas: os bancos, mercados, lojas, hotéis e as outras marcas de ${esc(P.city)} estão à venda na aba negócios, com as mesmas regras do Brasil.` : `Imigrante sem histórico não compra empresa: as marcas de ${esc(P.city)} abrem quando você juntar US$ 50 mil trabalhando (já tem ${usd(e.total || 0)}).`],
-    ['🌾', 'O que ficou para trás', 'Fazenda, gado, granja, haras, mina, frigorífico, armazém, banco, mesa de operações, loja e equipe são do Brasil: essas abas não abrem lá fora.'],
+    ['🌾', 'O que ficou para trás', 'Fazenda, gado, granja, haras, mina, frigorífico, armazém, banco, mesa de operações, loja, equipe e as coleções de cartas são do Brasil: essas abas não abrem lá fora.'],
+    ['📚', 'Estudo e carreira', 'No lugar das cartas, a aba estudar e carreira: cursos com prova, carreira de motoboy a diretor (o salário cai todo mês) e, com 3 anos de carreira e os diplomas, a sua própria empresa, que começa com 0 clientes.'],
+    ['🧺', 'Aba trabalho', 'O turno, a barra de cansaço e o mural de empregos ficam na aba trabalho.'],
     ['🎮', 'Jogos online', 'Você continua jogando com quem está no Brasil (cassino, pôquer, artilharia). No seu perfil e nas mesas aparece a bandeira do país onde você mora.'],
     ['🏆', 'Ranking e perfil', 'O seu patrimônio lá fora continua no ranking do 21 World, com a sua bandeira.'],
   ];
   return `<details class="glass em-regras"${dias < 3 ? ' open' : ''}><summary>📜 <b>regras de quem mora fora</b> <small class="muted">o que mudou depois da migração</small></summary>
     <ul>${R.map(([i, t, x]) => `<li><span>${i}</span><p><b>${t}.</b> ${x}</p></li>`).join('')}</ul></details>`;
 }
-function lifeHTML() {
+function lifeHTML(part) {
   const s = G.S, e = s.exterior, P = C(), J = EM.JOBS[e.job], f = EM.fatNow(e), fr = s.brFrozen;
   const dias = Math.floor((Date.now() - (e.since || Date.now())) / 864e5);
   const head = `<div class="em-hero em-hero--fora glass" style="--fl:url(assets/flags/${e.pais}.png)"><i class="em-hero__fl" aria-hidden="true"></i>${skyline(e.pais)}<div class="em-hero__in">
@@ -255,17 +258,20 @@ function lifeHTML() {
     <button class="btn btn--gold em-hit" type="button" data-em="hit" ${EM.tired(e) ? 'disabled' : ''}>${J.icon} ${esc(J.verb)} <small>(espaço)</small></button>
     <div class="biz-kpis"><span><small>turno de hoje</small><b id="em-shift">${usd(e.shift || 0)}</b></span><span><small>sequência</small><b id="em-streak">${e.streak || 0}</b></span><span><small>melhor sequência</small><b>${e.best || 0}</b></span></div>
     <div class="em-fat${EM.tired(e) ? ' is-tired' : f >= 70 ? ' is-high' : ''}"><div class="em-fat__h"><span>😮‍💨 cansaço</span><b id="em-fat">${Math.round(f)}%</b></div><span class="em-fat__t"><i id="em-fatb" style="width:${f.toFixed(1)}%"></i><em style="left:${EM.REST}%" title="volta a trabalhar abaixo de ${EM.REST}%"></em></span><small id="em-fatmsg" class="muted"></small></div>
-    <p class="small muted">${EM.tired(e) ? `😮‍💨 Exausto: descanse até o cansaço baixar para ${EM.REST}%. Ele baixa sozinho com o tempo (${EM.FAT_REC}% por minuto).` : 'Cada tentativa cansa um pouco; com 100% o turno acaba e você precisa descansar.'}</p>
     <button class="btn btn--glass btn--sm" data-em="pagar" ${(e.shift || 0) === 0 ? 'disabled' : ''}>encerrar o turno e receber</button></section>` : '';
   const mural = (e.total || 0) >= 10000 ? `<section class="glass"><h3>📌 mural de empregos</h3><div class="em-mural">${EM.MURAL.map(k => { const M = EM.JOBS[k], open = EM.jobOpen(e, k);
     return `<article class="em-vaga${e.job === k ? ' is-on' : ''}"><h4>${M.icon} ${esc(M.name)}</h4><p class="small muted">${esc(M.place)} · ${usd(M.usd * P.pay)} por ${esc(M.item)}</p>${e.job === k ? '<span class="tag tag--green">seu emprego</span>' : open ? `<button class="btn btn--glass btn--sm" data-em="job" data-job="${k}">aceitar a vaga</button>` : `<p class="small muted">exige ${usd(M.need)} ganhos aqui</p>`}</article>`; }).join('')}</div></section>` : '';
   const open = (e.total || 0) >= 50000 || Auth.HIDDEN.on;
   const prox = `<section class="glass em-lock"><h3>🏦 bancos e 🏢 empresas locais</h3><p class="small muted">${open ? `Você já tem histórico aqui: os bancos, supermercados, lojas, hotéis e as outras marcas de ${esc(P.city)} estão à venda na aba negócios.` : `Quem é imigrante sem histórico não abre conta nem compra empresa. Os bancos e as marcas locais abrem quando você juntar ${usd(50000)} trabalhando. Já dá para conhecer as empresas da praça na aba negócios.`}</p><button class="btn ${open ? 'btn--gold' : 'btn--glass'} btn--sm" data-em="empresas">🏢 ver as empresas locais</button></section>`;
-  return head + regrasHTML(s, P) + job + mural + prox;
+  if (part === 'trabalho') return job + mural || '<p class="empty glass">Sem emprego agora: escolha uma vaga no mural.</p>';
+  const atalho = `<section class="glass em-atalhos"><button class="em-atalho" data-em="trabalho"><span>${J?.icon || '🧺'}</span><b>trabalho</b><small>${J ? esc(J.name) : 'mural de empregos'} · cansaço ${Math.round(f)}%</small></button>
+    <button class="em-atalho" data-em="estudo"><span>📚</span><b>estudar e carreira</b><small>cursos com prova, promoções e a sua empresa</small></button>
+    <button class="em-atalho" data-em="empresas"><span>🏢</span><b>empresas locais</b><small>marcas de ${esc(P.city)} à venda</small></button></section>`;
+  return head + atalho + regrasHTML(s, P) + prox;
 }
 function loop(now) {
   gm.raf = 0;
-  const m = $('#em-mark'); if (!m || document.getElementById('p-exterior')?.hidden || !G.S.exterior?.job) return;
+  const m = $('#em-mark'); if (!m || document.getElementById('p-trabalho')?.hidden || !G.S.exterior?.job) return;
   m.style.left = `${pos(now) * 100}%`; gm.raf = requestAnimationFrame(loop);
 }
 function startLoop() { const z = $('#em-zone'); if (!z) return; z.style.left = `${gm.z * 100}%`; z.style.width = `${gm.w * 100}%`; if (!gm.raf) gm.raf = requestAnimationFrame(loop); }
@@ -299,11 +305,18 @@ function pagar(why) {
 export function render() {
   const el = $('#p-exterior'); if (!el) return;
   syncCur();
-  if (EM.abroad(G.S)) { el.innerHTML = lifeHTML(); fatPaint(); if (!gm.t0) newRound(); startLoop(); return; }
+  if (EM.abroad(G.S)) { el.innerHTML = lifeHTML(); return; }
   el.innerHTML = brHTML();
   if (Auth.account() && Date.now() - rowAt > 60000) loadRow().then(() => { if (!el.hidden) el.innerHTML = brHTML(); });
 }
-export const monthly = s => EM.monthly(s, FX);
+// aba trabalho (só lá fora): o emprego com o mini-jogo, a barra de cansaço e o mural
+export function renderWork() {
+  const el = $('#p-trabalho'); if (!el) return; syncCur();
+  if (!EM.abroad(G.S)) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="listhead"><h2>trabalho</h2><span class="muted small">${esc(C().city)}: o turno, o cansaço e o mural de empregos.</span></div>${lifeHTML('trabalho')}`;
+  fatPaint(); if (!gm.t0) newRound(); startLoop();
+}
+export const monthly = s => [...EM.monthly(s, FX), ...CR.monthly(s, FX)];
 
 async function partir() {
   const s = G.S, r = await loadRow(true), P = EM.COUNTRIES[r?.pais];
@@ -340,6 +353,7 @@ document.addEventListener('click', e => {
   const a = b.dataset.em;
   if (a === 'hit') return;   // pointerdown cuida
   if (a === 'empresas') return G.goto('negocios');
+  if (a === 'trabalho' || a === 'estudo') return G.goto(a);
   if (a === 'navio') { const err = EM.buyNavio(G.S); if (err) return say(err[0].toUpperCase() + err.slice(1), true); note('Estaleiro Atlântico: navio próprio', -EM.NAVIO); confetti(80); say('🚢 Navio próprio entregue no porto de Santos.'); save(); G.render(); return; }
   if (a === 'pass' || a === 'carta') return pedir(a);
   if (a === 'visto') return pedir('visto', b.dataset.pais);
@@ -349,7 +363,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('pointerdown', e => { if (e.target.closest('[data-em="hit"]') && e.isTrusted) { e.preventDefault(); hit(); } });
 document.addEventListener('keydown', e => {
-  if (e.code !== 'Space' || e.repeat || !e.isTrusted || !EM.abroad(G.S) || document.getElementById('p-exterior')?.hidden) return;
+  if (e.code !== 'Space' || e.repeat || !e.isTrusted || !EM.abroad(G.S) || document.getElementById('p-trabalho')?.hidden) return;
   if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) && !e.target.closest('[data-em="hit"]') || e.target.isContentEditable) return;
   e.preventDefault(); hit();
 });
@@ -361,6 +375,6 @@ export function arrival() {
   d.innerHTML = `<div class="glass em-arrive__b">${flag(G.S.exterior.pais, 'em-flag em-flag--big')}<p class="em-stamp">ADMITIDO · ${esc(P.air)} · ${new Date().toLocaleDateString('pt-BR')}</p>
     <h2>Bem-vindo a ${esc(P.city)}</h2><p>O agente da imigração carimba o seu passaporte e aponta a saída. Você tem uma mala, ${esc(P.cur)} 0 no bolso e o endereço de um albergue.</p>
     <p class="small muted">O restaurante da esquina procura lavador de pratos. É por aí que começa. As regras de quem mora fora (Pix, dinheiro, empresas, jogos) estão no topo da tela.</p><button class="btn btn--gold" type="button">ir trabalhar</button></div>`;
-  d.querySelector('button').onclick = () => { d.remove(); G.goto('exterior'); };
+  d.querySelector('button').onclick = () => { d.remove(); G.goto('trabalho'); };
   document.body.append(d); return true;
 }

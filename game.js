@@ -41,6 +41,7 @@ import './aba.js';   // uma aba só: as outras abas deste aparelho encerram a se
 import * as LBU from './lab-ui.js';
 import * as EM from './emigra.js';
 import * as EMU from './emigra-ui.js';
+import * as CRU from './carreira-ui.js';
 import './bolao-ui.js';   // Bolão 21: botão no alto, entrar e roleta ao vivo
 import * as RL from './roulette.js';
 import * as TR from './trader.js';
@@ -956,6 +957,16 @@ function pfTabs(p, me, X, st, rate) {
   return `<nav class="pf__nav" aria-label="categorias do perfil">${secs.map(([id, t], i) => `<button type="button" class="${i ? '' : 'is-on'}" data-pftab="${id}" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</nav>
     ${secs.map(([id, , html], i) => `<section class="pf__sec" data-pf="${id}"${i ? ' hidden' : ''}>${html}</section>`).join('')}`;
 }
+// perfil: por onde a pessoa passou (Brasil → países onde morou) e, lá fora, o cargo e a empresa própria (carreira.js)
+const lugar = cc => (cc === 'br' ? ['Brasil', '21 World'] : [EM.COUNTRIES[cc]?.name || cc, EM.COUNTRIES[cc]?.city || '']);
+const dataBR = t => (t ? new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '');
+function viagensHTML(p) {
+  const v = (p.passou || []).filter(x => x?.pais === 'br' || EM.COUNTRIES[x?.pais]); if (v.length < 2 && !p.carreira) return '';
+  const CG = ['motoboy de entregas', 'aprendiz de escritório', 'assistente administrativo', 'analista', 'supervisor de equipe', 'gerente', 'diretor'];
+  const cr = p.carreira, rota = v.map((x, i) => { const [nome, cid] = lugar(x.pais), now = i === v.length - 1;
+    return `<li class="pf-rota__p${now ? ' is-now' : ''}"><img src="assets/flags/${x.pais}.png" alt="" width="22" height="15" loading="lazy"><b>${esc(nome)}</b><small>${esc(cid)}${x.desde ? ` · desde ${dataBR(x.desde)}` : ''}${x.ate && !now ? ` · até ${dataBR(x.ate)}` : ''}${now ? ' · mora aqui' : ''}</small></li>`; }).join('<li class="pf-rota__seta" aria-hidden="true">✈️</li>');
+  return `<div class="pf-rota"><h4>🌍 por onde passou</h4><ol>${rota}</ol>${cr ? `<p class="small">${cr.cargo != null ? `💼 <b>${esc(CG[cr.cargo] || '')}</b> · ` : ''}${cr.exp ? `${cr.exp < 12 ? `${cr.exp} meses` : `${Math.floor(cr.exp / 12)} ${cr.exp < 24 ? 'ano' : 'anos'}`} de carreira lá fora · ` : ''}🎓 ${cr.dipl} ${cr.dipl === 1 ? 'diploma' : 'diplomas'}${cr.emp ? ` · 🚀 dono de <b>${esc(cr.emp.nome)}</b> (${int(cr.emp.cli)} clientes)` : ''}</p>` : ''}</div>`;
+}
 function openProfile(pid, fetched) {
   if (!pid) return;
   let p = fetched || C.findProfile(pid);
@@ -977,7 +988,7 @@ function openProfile(pid, fetched) {
     <div class="pf__head">
       <span class="pf__avatar is-full"${prTop ? ` data-prest="${prTop.id}"` : ''}>${avatarSVG(p.look, { label: p.name, full: true })}</span>
       <div><h2 id="pf-name">${esc(p.name)}${prTop ? ` <span class="prest-badge prest-badge--${prTop.id}" title="${esc(prTop.trophy)}">${prTop.icon}</span>` : ''}</h2><p><span class="tag tag--gold">nível ${p.level}</span>${VIP.chip(me ? Auth.account()?.id : p.name)}${foraOf(p.look) ? ` <span class="tag tag--fora"><img src="assets/flags/${foraOf(p.look).cc}.png" alt="" width="16" height="11"> mora em ${esc(foraOf(p.look).city)}, ${esc(foraOf(p.look).name)}</span>` : ''} <span class="tag ${prTop ? 'tag--prest' : 'tag--dark'}">${esc(prTop ? prTop.title : p.rank)}</span>${p.pioneer ? ' <span class="tag tag--gold" title="jogou no começo do 21 World: só quem estava lá tem">🌱 pioneiro</span>' : ''}</p>
-      ${ceo.length ? `<p class="pf__ceo">${ceo.slice(0, 6).map(n => `<span class="tag tag--ceo" title="dono da empresa">💼 CEO · ${esc(n)}</span>`).join(' ')}${ceo.length > 6 ? ` <span class="tag tag--dark">+${ceo.length - 6} empresas</span>` : ''}</p>` : ''}
+      ${viagensHTML(p)}${ceo.length ? `<p class="pf__ceo">${ceo.slice(0, 6).map(n => `<span class="tag tag--ceo" title="dono da empresa">💼 CEO · ${esc(n)}</span>`).join(' ')}${ceo.length > 6 ? ` <span class="tag tag--dark">+${ceo.length - 6} empresas</span>` : ''}</p>` : ''}
       <p class="big">${brl(p.worth)}</p><p class="muted small">patrimônio</p>${xp}${p.bio ? `<p class="pf__bio">“${esc(p.bio)}”</p>` : ''}</div>
     </div>
     ${pfTabs(p, me, X, st, rate)}
@@ -1136,7 +1147,7 @@ G.onPeers = () => { if (currentTab === 'inventario') renderInv(); SHUI.onPeers()
 document.addEventListener('submit', e => { if (e.target.id === 'tr-chat-form') { e.preventDefault(); TUI.chat(); } });
 
 // desempenho: cada aba só é desenhada quando está aberta (ou quando o usuário entra nela)
-const PANELS = { exterior: () => EMU.render(), inicio: () => HOME.render(), personagem: () => renderChar(), terras: () => renderTerras(), gado: () => renderGado(), mercado: () => renderMercado(),
+const PANELS = { exterior: () => EMU.render(), trabalho: () => EMU.renderWork(), estudo: () => CRU.render(), inicio: () => HOME.render(), personagem: () => renderChar(), terras: () => renderTerras(), gado: () => renderGado(), mercado: () => renderMercado(),
   carros: () => renderLoja('carros'), suinos: () => SUU.render(), pesca: () => PEU.render(), artilharia: () => ARU.render(), negocios: () => { NGU.render(); renderAbate(); }, banco: () => renderBanco(), livro: () => renderLivro(), equipe: () => SFU.render(), haras: () => { SUI.render(); LEU.render(); }, futebol: () => FUI.render(), inventario: () => renderInv(), ranking: () => RKUI.render(), vip: () => VIP.render(), laranja: () => renderPomar(), cana: () => renderCana(), cartas: () => renderCartas(), granja: () => renderGranja(), loja: () => renderLoja(), mesa: () => C.renderLobby() };
 let currentTab = 'mesa';
 // cada parte da tela desenha separada: se uma der erro, as outras continuam (a tela nunca fica travada)
@@ -1583,7 +1594,7 @@ for (const ev of ['mouseover', 'mouseout', 'focusin', 'focusout']) {
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 // menu por categoria: a linha de cima escolhe a categoria, a de baixo mostra só as páginas dela
 const CATS = { inicio: ['inicio'], jogos: ['mesa', 'corridas', 'artilharia', 'pesca', 'futebol'], fazenda: ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras'],
-  negocios: ['negocios', 'trader', 'mercado', 'banco', 'livro', 'equipe', 'pro'], voce: ['personagem', 'inventario', 'cartas', 'loja', 'ranking'], mundo: ['exterior'], vip: ['vip'] };
+  negocios: ['negocios', 'trader', 'mercado', 'banco', 'livro', 'equipe', 'pro'], voce: ['personagem', 'inventario', 'cartas', 'loja', 'ranking'], mundo: ['exterior', 'trabalho', 'estudo'], vip: ['vip'] };
 // quem mora fora (emigra.js) não tem fazenda nem banco no Brasil: essas abas levam para "morar fora". A aba negócios mostra as empresas do país (empresas-pais.js)
 const BR_ONLY = ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras', 'trader', 'mercado', 'banco', 'equipe', 'pro', 'loja', 'pesca', 'futebol'];
 const CAT_NAME = { inicio: 'início', jogos: 'jogos', fazenda: 'fazenda', negocios: 'negócios', voce: 'você', mundo: 'morar fora', vip: 'VIP' };
@@ -1593,6 +1604,8 @@ document.getElementById('cats')?.addEventListener('click', e => { const b = e.ta
 function show(name, focus = false) {
   if (!tabs.some(t => t.dataset.tab === name)) name = 'inicio';
   if (EM.abroad(S()) && BR_ONLY.includes(name)) name = 'exterior';
+  if (EM.abroad(S()) && name === 'cartas') name = 'estudo';   // lá fora não tem coleção de cartas: no lugar, estudar e carreira (carreira.js)
+  if (!EM.abroad(S()) && (name === 'trabalho' || name === 'estudo')) name = 'exterior';   // no Brasil essas abas não existem
   const cat = catOf(name); lastIn[cat] = name;
   for (const t of tabs) t.classList.toggle('is-off', catOf(t.dataset.tab) !== cat);
   for (const b of document.querySelectorAll('#cats [data-cat]')) b.setAttribute('aria-current', String(b.dataset.cat === cat));
@@ -1807,7 +1820,7 @@ function worldMonths0() {
     for (const l of CTR.monthly(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '.', !l.ok); }   // contrato de exportação vencido
     for (const l of MI.monthly(s)) { N(l); if (l.big) { confetti(220); say(l.txt); } }
     for (const l of LB.monthly(s, LBU.fachadas(s), Math.random, Live.now())) N(l);   // laboratório clandestino e lavagem do dinheiro sujo
-    for (const l of EMU.monthly(s)) N(l);   // morar fora: albergue e comida
+    for (const l of EMU.monthly(s)) { N(l); if (l.marco === 'primeiro') { confetti(220); say(`🎉 ${l.txt}`); } else if (l.marco || l.promo) say(`📈 ${l.txt}.`); }   // morar fora: albergue e comida, salário da carreira e a empresa própria
     for (const l of NG.enforce(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '. Compre galpões na loja.', true); }
     for (const l of AB.monthly(s)) N(l);
     for (const l of AM.monthly(s, lines)) N(l);
@@ -1893,7 +1906,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 417;
+const APP_VERSION = 418;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

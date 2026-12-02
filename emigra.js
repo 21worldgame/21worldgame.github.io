@@ -61,12 +61,13 @@ export function buyNavio(s) { if (s.navio) return 'você já tem um navio.'; if 
 // leilão da saída: quanto sobra (bloqueado no Brasil) depois da taxa de embarque
 export const leilao = worth => Math.max(0, Math.round((worth - TAXA) * KEEP));
 // começa do zero lá fora: fica só o personagem, VIP, troféus, conquistas, amigos e bloqueios
-const KEEP_KEYS = ['avatar', 'acct', 'pioneer', 'vipUntil', 'trophies', 'ach', 'amigos', 'blocked', 'stats', 'daily', 'gIds', 'pixOut', 'proGot'];   // gIds/pixOut/proGot: ids das ordens do admin, Pix e pagamentos já aplicados (sem eles o servidor recusa o save novo como "save velho" e o Pix seria descontado de novo)
+const KEEP_KEYS = ['passou', 'avatar', 'acct', 'pioneer', 'vipUntil', 'trophies', 'ach', 'amigos', 'blocked', 'stats', 'daily', 'gIds', 'pixOut', 'proGot'];   // gIds/pixOut/proGot: ids das ordens do admin, Pix e pagamentos já aplicados (sem eles o servidor recusa o save novo como "save velho" e o Pix seria descontado de novo)
 export function partir(s, fresh, pais, worth, now = Date.now()) {
   const n = fresh;
   for (const k of KEEP_KEYS) if (s[k] !== undefined) n[k] = structuredClone(s[k]);
   n.avatar = { ...(n.avatar || {}), pais };
   n.money = 0; n.chips = 0; n.resetAt = now;
+  n.passou = [...(n.passou || [{ pais: 'br' }])]; n.passou[n.passou.length - 1] = { ...n.passou[n.passou.length - 1], ate: now }; n.passou.push({ pais, desde: now });   // lugares por onde passou (perfil)
   n.brFrozen = { val: leilao(worth), worth: Math.round(worth), at: now };
   n.exterior = { pais, since: now, job: 'lavador', earned: {}, total: 0, shift: 0, n: 0, fat: 0, fatAt: now, streak: 0, best: 0 };
   return n;
