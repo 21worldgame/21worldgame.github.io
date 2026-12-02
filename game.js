@@ -1353,6 +1353,7 @@ const ACTS = {
     if (k === 'acc') toggleAcc(S().avatar, opt.id); else S().avatar[k] = typeof CATALOG[k].opts[0].id === 'number' ? Number(id) : id;
     if (k === 'sex' && id === 'menina') { const av = S().avatar; av.beard = 'nenhuma'; if (['curto', 'degradê', 'raspado'].includes(av.hair || 'curto')) av.hair = 'longo'; }   // virou menina: tira a barba e solta o cabelo
     C.updateInfo();
+    save(); render();   // a compra espera o estoque do servidor: o clique já tinha redesenhado a tela antes, então redesenha de novo com a peça nova (antes parecia que o "ok" não fazia nada)
   },
   'buy-land'(idv) {
     const o = find(S().offers, idv);
@@ -1907,7 +1908,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 432;
+const APP_VERSION = 433;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
