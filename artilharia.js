@@ -349,16 +349,28 @@ export function start(arena, veh) {
 }
 // seats: cada um com team (0 esquerda, 1 direita; sem team = alterna), pid (aparelho) e bot; me = índice deste aparelho.
 // Sala online: o dono (room.boss) joga pelos jogadores do mundo e manda os lances deles; os outros aparelhos só recebem.
+// chão firme para nascer: grosso (não é ponte fina), sem buraco nem beirada por perto e longe de quem já nasceu (3x3, 4x4, 5x5)
+const firm = x => { let lo = H, hi = 0; for (let d = -26; d <= 26; d += 6) { const y = groundY(x + d, 0); if (y == null || y > SEA_Y - 30 || !isSolid(x + d, y + 40)) return false; lo = Math.min(lo, y); hi = Math.max(hi, y); } return hi - lo < 48; };
+let taken = [];
+function spot(tm, want) {
+  const a0 = tm ? W / 2 + 90 : 40, a1 = tm ? W - 40 : W / 2 - 90, cand = [];
+  for (let x = a0; x <= a1; x += 4) if (firm(x)) cand.push(x);
+  if (!cand.length) for (let x = a0; x <= a1; x += 4) { const y = groundY(x, 0); if (y != null && y < SEA_Y) cand.push(x); }
+  const score = x => Math.abs(x - want) + (taken.some(o => Math.abs(o - x) < 64) ? 5000 : 0);
+  const x = cand.length ? cand.reduce((b, x) => (score(x) < score(b) ? x : b)) : want;
+  taken.push(x); return x;
+}
 function begin(arena, seed, me, seats, room = null, mapKey = null) {
   SR = seeded(seed);
   const keys = Object.keys(MAPS), rk = keys[SR() * keys.length | 0], mk = MAPS[mapKey] ? mapKey : rk, map = MAPS[mk];
   setup();
   genTerrain(map); buildBg(map);
+  taken = [];
   const teamOf = i => seats[i].team ?? (i % 2), side = [0, 1].map(tm => seats.map((_, i) => i).filter(i => teamOf(i) === tm));
   const T = seats.map((st, i) => {
     const tm = teamOf(i), list = side[tm], k = list.indexOf(i), m = list.length;
     const x0 = m === 1 ? srnd(180, 330) : 140 + (k + 0.5) * ((W / 2 - 300) / m) + srnd(-22, 22);
-    const t = tank(i, st.name, st.veh, tm ? W - x0 : x0, !!st.bot);
+    const t = tank(i, st.name, st.veh, spot(tm, tm ? W - x0 : x0), !!st.bot);
     Object.assign(t, { team: tm, dir: tm ? -1 : 1, ang: tm ? 50 : 45, pid: st.pid || null, lv: st.lv || 1, inbox: [], npc: !!st.bot && !!st.npc || !!st.bot && !!room });
     t.look = st.look || Object.values(NPC_LOOKS)[i * 3 % Object.keys(NPC_LOOKS).length]; t.img = face(t.look);
     if (room && i !== me) { if (st.bot && room.boss) t.relay = true; else { t.bot = false; t.remote = true; } }
