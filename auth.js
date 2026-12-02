@@ -349,13 +349,15 @@ function scheduleSync() {
   timer = setTimeout(() => { timer = 0; push().catch(() => {}); }, Math.max(1500, PUSH_GAP - (Date.now() - lastPushAt)));
 }
 // terras dos outros jogadores de verdade, para o mapa
-let mapCache = null;
+let mapCache = null, hidIds = null;
+// contas invisíveis (conta de teste): o admin lê o perfil delas, mas ranking, mapa e economia do mundo não mostram (admin_hidden_list só responde ao admin)
+const hiddenIds = () => (hidIds ??= sb.rpc('admin_hidden_list').then(r => new Set((r.data || []).map(x => x.user_id)), () => new Set()));
 export async function mapLands(maxAge = 60000) {
   if (!sb || !user) return [];
   if (mapCache && Date.now() - mapCache.at < maxAge) return mapCache.rows;
   const { data, error } = await sb.from('public_profiles').select('user_id, name, ml:card->mapLands').not('card->mapLands', 'is', null).limit(300);
   if (error) return mapCache?.rows || [];
-  const rows = data.filter(p => p.user_id !== user.id && Array.isArray(p.ml)).flatMap(p => p.ml.map(l => ({ owner: p.name, pid: `u:${p.user_id}`, region: String(l.r || ''), city: String(l.c || ''), use: String(l.u || ''), ha: Number(l.ha) || 0, lat: Number(l.lat), lon: Number(l.lon) }))).filter(l => Number.isFinite(l.lat) && Number.isFinite(l.lon));
+  const hid = await hiddenIds(), rows = data.filter(p => p.user_id !== user.id && !hid.has(p.user_id) && Array.isArray(p.ml)).flatMap(p => p.ml.map(l => ({ owner: p.name, pid: `u:${p.user_id}`, region: String(l.r || ''), city: String(l.c || ''), use: String(l.u || ''), ha: Number(l.ha) || 0, lat: Number(l.lat), lon: Number(l.lon) }))).filter(l => Number.isFinite(l.lat) && Number.isFinite(l.lon));
   mapCache = { at: Date.now(), rows };
   return rows;
 }
@@ -366,19 +368,18 @@ export async function cropsCloud(maxAge = 300000) {
   if (cropCache && Date.now() - cropCache.at < maxAge) return cropCache.rows;
   const { data, error } = await sb.from('public_profiles').select('user_id, cr:card->crops').not('card->crops', 'is', null).limit(500);
   if (error) return cropCache?.rows || [];
-  cropCache = { at: Date.now(), rows: data.map(p => p.cr).filter(c => c && typeof c === 'object') };
+  const hid = await hiddenIds(); cropCache = { at: Date.now(), rows: data.filter(p => !hid.has(p.user_id)).map(p => p.cr).filter(c => c && typeof c === 'object') };
   return cropCache.rows;
 }
 const RANK_CUT = '2026-11-22T21:20:00Z';
-let hidIds = null;   // v161: zeramento geral; v159: só entra no ranking quem já abriu o jogo depois do recomeço com R$ 10 mil
+// v161: zeramento geral; v159: só entra no ranking quem já abriu o jogo depois do recomeço com R$ 10 mil
 export async function ranking(maxAge = 60000) {
   if (!sb || !user) return null;
   if (rankCache && Date.now() - rankCache.at < maxAge) return rankCache.rows;
   let { data, error } = await sb.from('public_profiles').select('user_id, name, level, worth, rank, look').gte('updated_at', RANK_CUT).order('worth', { ascending: false }).limit(12);
   if (error) return rankCache?.rows || null;
-  // contas invisíveis (conta de teste): o admin e ela mesma leem o perfil, mas o ranking não mostra (admin_hidden_list só responde ao admin)
-  hidIds ??= sb.rpc('admin_hidden_list').then(r => new Set((r.data || []).map(x => x.user_id)), () => new Set());
-  const hid = await hidIds; data = data.filter(r => !hid.has(r.user_id) && !(HIDDEN.on && r.user_id === user.id));
+  const hid = await hiddenIds();   // conta invisível: nem o admin nem ela mesma a veem no ranking
+  data = data.filter(r => !hid.has(r.user_id) && !(HIDDEN.on && r.user_id === user.id));
   rankCache = { at: Date.now(), rows: data };
   return data;
 }
