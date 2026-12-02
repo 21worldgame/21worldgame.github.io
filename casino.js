@@ -165,7 +165,7 @@ export function rankingRows(limit = 10) {
   const w = Live.world(), t = Live.now(), month = W.current(w, t) + W.progress(w, t);
   const meP = profileOf(), myId = Auth.account()?.id;
   const cloud = (Auth.account() ? globalRows || [] : []).filter(r => r.user_id !== myId).map(r => ({ pid: `u:${r.user_id}`, name: r.name, level: r.level, rank: r.rank || '', worth: Number(r.worth), look: r.look || {} }));
-  return RV.merge({ cloud, me: { ...meP, pid: 'me' }, peers, rivalRows: botRows(month, meP, cloud, peers, t), limit });
+  return RV.merge({ cloud, me: Auth.HIDDEN.on ? null : { ...meP, pid: 'me' }, peers, rivalRows: botRows(month, meP, cloud, peers, t), limit });
 }
 export function renderRanking() {
   const el = $('#ranking'); if (!el) return;
@@ -173,7 +173,7 @@ export function renderRanking() {
   const w = Live.world(), t = Live.now(), month = W.current(w, t) + W.progress(w, t);
   const meP = profileOf(), myId = Auth.account()?.id;
   const cloud = (Auth.account() ? globalRows || [] : []).filter(r => r.user_id !== myId).map(r => ({ pid: `u:${r.user_id}`, name: r.name, level: r.level, rank: r.rank || '', worth: Number(r.worth), look: r.look || {} }));
-  const list = RV.merge({ cloud, me: { ...meP, pid: 'me' }, peers, rivalRows: botRows(month, meP, cloud, peers, t), limit: 10 });
+  const list = RV.merge({ cloud, me: Auth.HIDDEN.on ? null : { ...meP, pid: 'me' }, peers, rivalRows: botRows(month, meP, cloud, peers, t), limit: 10 });
   $('#ranking-title').textContent = 'ranking global ao vivo';
   const now = new Map(list.map((x, i) => [x.name, i]));
   if (!list.length) { el.innerHTML = '<li class="empty glass">Ranking vazio: o mundo recomeçou e ninguém passou de R$ 10 mil ainda. Passe dos R$ 10 mil e seja o primeiro.</li>'; lastRank = new Map(); return; }

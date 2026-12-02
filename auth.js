@@ -369,12 +369,16 @@ export async function cropsCloud(maxAge = 300000) {
   cropCache = { at: Date.now(), rows: data.map(p => p.cr).filter(c => c && typeof c === 'object') };
   return cropCache.rows;
 }
-const RANK_CUT = '2026-11-22T21:20:00Z';   // v161: zeramento geral; v159: só entra no ranking quem já abriu o jogo depois do recomeço com R$ 10 mil
+const RANK_CUT = '2026-11-22T21:20:00Z';
+let hidIds = null;   // v161: zeramento geral; v159: só entra no ranking quem já abriu o jogo depois do recomeço com R$ 10 mil
 export async function ranking(maxAge = 60000) {
   if (!sb || !user) return null;
   if (rankCache && Date.now() - rankCache.at < maxAge) return rankCache.rows;
-  const { data, error } = await sb.from('public_profiles').select('user_id, name, level, worth, rank, look').gte('updated_at', RANK_CUT).order('worth', { ascending: false }).limit(10);
+  let { data, error } = await sb.from('public_profiles').select('user_id, name, level, worth, rank, look').gte('updated_at', RANK_CUT).order('worth', { ascending: false }).limit(12);
   if (error) return rankCache?.rows || null;
+  // contas invisíveis (conta de teste): o admin e ela mesma leem o perfil, mas o ranking não mostra (admin_hidden_list só responde ao admin)
+  hidIds ??= sb.rpc('admin_hidden_list').then(r => new Set((r.data || []).map(x => x.user_id)), () => new Set());
+  const hid = await hidIds; data = data.filter(r => !hid.has(r.user_id) && !(HIDDEN.on && r.user_id === user.id));
   rankCache = { at: Date.now(), rows: data };
   return data;
 }
