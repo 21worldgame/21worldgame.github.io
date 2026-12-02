@@ -79,7 +79,7 @@ const card = (n, big) => `<span class="tv__kick tv__kick--${n.kind}">${N.KINDS[n
 // apresentadores: visual fixo (o mesmo para todo mundo)
 export const LOOKS = {
   'Willian Borner': { skin: 2, hair: 'curto', hairColor: 5, beard: 'nenhuma', eyes: 2, outfit: 'terno', cloth: 6, acc: 'nenhum' },
-  'Retana Rater': { skin: 3, hair: 'longo', hairColor: 4, beard: 'nenhuma', eyes: 3, outfit: 'terno', cloth: 2, acc: 'brinco' },
+  'Retana Rater': { sex: 'menina', skin: 3, hair: 'longo', hairColor: 4, beard: 'nenhuma', eyes: 3, outfit: 'terno', cloth: 2, acc: 'brinco' },
 };
 const MODE_KEY = '21world.tvMode';
 const mode = () => { try { const m = localStorage.getItem(MODE_KEY); if (m === 'fixo' || m === 'min') return m; } catch {} return matchMedia('(max-width: 40rem)').matches ? 'min' : 'fixo'; };

@@ -1,14 +1,15 @@
 // Personagem em SVG por camadas, com traço de contorno e sombreamento em volumes (luz vindo do alto à esquerda).
 // Cores vêm dos tokens (--skin-n, --hair-n, --cloth-n, --iris-n); sombra e brilho são camadas por cima.
 export const CATALOG = {
+  sex: { label: 'personagem', opts: ['menino', 'menina'].map(id => ({ id })) },
   skin: { label: 'pele', opts: [1, 2, 3, 4, 5].map(n => ({ id: n, swatch: `var(--skin-${n})` })) },
-  hair: { label: 'cabelo', opts: ['curto', 'degradê', 'longo', 'coque', 'raspado', 'boné'].map(id => ({ id })) },
+  hair: { label: 'cabelo', opts: ['curto', 'degradê', 'longo', 'coque', 'raspado', 'boné', 'rabo de cavalo', 'cacheado', 'franja longa'].map(id => ({ id })) },
   hairColor: { label: 'cor do cabelo', opts: [1, 2, 3, 4, 5].map(n => ({ id: n, swatch: `var(--hair-${n})` })) },
   beard: { label: 'barba', opts: ['nenhuma', 'por fazer', 'cavanhaque', 'bigode', 'cheia'].map(id => ({ id })) },
   eyes: { label: 'olhos', opts: [1, 2, 3, 4].map(n => ({ id: n, swatch: `var(--iris-${n})` })) },
   outfit: {
     label: 'roupa',
-    opts: [{ id: 'camiseta' }, { id: 'moletom' }, { id: 'regata' }, { id: 'camisa', price: 1500 }, { id: 'jaqueta', price: 3000 }, { id: 'terno', price: 12000 }],
+    opts: [{ id: 'camiseta' }, { id: 'moletom' }, { id: 'regata' }, { id: 'blusa' }, { id: 'vestido' }, { id: 'camisa', price: 1500 }, { id: 'jaqueta', price: 3000 }, { id: 'terno', price: 12000 }],
   },
   cloth: { label: 'cor da roupa', opts: [1, 2, 3, 4, 5, 6].map(n => ({ id: n, swatch: `var(--cloth-${n})` })) },
   acc: {
@@ -19,13 +20,13 @@ export const CATALOG = {
   },
 };
 
-export const DEFAULT = { name: 'você', skin: 3, hair: 'curto', hairColor: 1, beard: 'por fazer', eyes: 1, outfit: 'camiseta', cloth: 1, acc: 'nenhum' };
+export const DEFAULT = { name: 'você', sex: 'menino', skin: 3, hair: 'curto', hairColor: 1, beard: 'por fazer', eyes: 1, outfit: 'camiseta', cloth: 1, acc: 'nenhum' };
 
 export const NPC_LOOKS = {
   dealer: { skin: 2, hair: 'degradê', hairColor: 1, beard: 'nenhuma', eyes: 2, outfit: 'colete', cloth: 6, acc: 'nenhum' },
   Dorival: { skin: 4, hair: 'boné', hairColor: 2, beard: 'cheia', eyes: 1, outfit: 'jaqueta', cloth: 3, acc: 'nenhum' },
-  Rosa: { skin: 2, hair: 'longo', hairColor: 4, beard: 'nenhuma', eyes: 3, outfit: 'regata', cloth: 4, acc: 'corrente de ouro' },
-  Neide: { skin: 1, hair: 'coque', hairColor: 3, beard: 'nenhuma', eyes: 4, outfit: 'camisa', cloth: 2, acc: 'brinco' },
+  Rosa: { sex: 'menina', skin: 2, hair: 'longo', hairColor: 4, beard: 'nenhuma', eyes: 3, outfit: 'regata', cloth: 4, acc: 'corrente de ouro' },
+  Neide: { sex: 'menina', skin: 1, hair: 'coque', hairColor: 3, beard: 'nenhuma', eyes: 4, outfit: 'camisa', cloth: 2, acc: 'brinco' },
   Tião: { skin: 5, hair: 'raspado', hairColor: 1, beard: 'cavanhaque', eyes: 1, outfit: 'moletom', cloth: 5, acc: 'óculos escuros' },
 };
 
@@ -46,7 +47,8 @@ let uid = 0;
 
 // full: corpo inteiro (braços, cintura, pernas e pés); sem full, só o busto (fotos redondas)
 export function avatarSVG(raw, { label = '', full = false } = {}) {
-  const a = { ...DEFAULT, ...raw };
+  const a = { ...DEFAULT, ...raw }, girl = a.sex === 'menina';
+  if (girl) a.beard = 'nenhuma';
   if (a.outfit === 'jaqueta' && !CATALOG.outfit.opts.some(o => o.id === a.outfit)) a.outfit = 'camiseta';
   const id = `av${++uid}`;
   const skin = `var(--skin-${a.skin})`, hair = `var(--hair-${a.hairColor})`, cloth = `var(--cloth-${a.cloth})`, iris = `var(--iris-${a.eyes || 1})`;
@@ -64,7 +66,11 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   </defs>`;
 
   // cabelo comprido fica atrás de tudo
-  const backHair = a.hair === 'longo'
+  const backHair = a.hair === 'cacheado'
+    ? `<path d="M60 56 C44 96 48 146 70 164 C86 172 114 172 130 164 C152 146 156 96 140 56 C130 36 70 36 60 56 Z" fill="${hair}"/>${[[58, 96], [62, 128], [76, 156], [142, 96], [138, 128], [124, 156]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="${hair}"/>`).join('')}${shade('M128 60 C150 96 150 140 130 164 L118 164 C134 136 134 96 124 64 Z', 0.25)}${line('M60 56 C44 96 48 146 70 164 M140 56 C156 96 152 146 130 164', 2)}`
+    : a.hair === 'rabo de cavalo'
+    ? `<path d="M122 36 C150 40 158 84 148 120 C144 136 136 146 128 150 C134 130 136 106 132 84 C130 64 126 50 116 42 Z" fill="${hair}"/>${shade('M140 60 C152 90 150 124 128 150 C138 124 140 92 134 66 Z', 0.25)}<path d="M128 52 Q142 80 138 120" fill="none" stroke="${HI}" stroke-width="1.2" opacity=".22" stroke-linecap="round"/>${line('M122 36 C150 40 158 84 148 120 C144 136 136 146 128 150', 2)}`
+    : a.hair === 'longo' || a.hair === 'franja longa'
     ? `<path d="M64 60 C56 100 52 150 66 168 L134 168 C148 150 144 100 136 60 C132 40 68 40 64 60 Z" fill="${hair}"/>${shade('M118 60 C138 90 140 140 134 168 L120 168 C128 130 126 90 118 60 Z', 0.25)}${line('M64 60 C56 100 52 150 66 168 M136 60 C144 100 148 150 134 168', 2)}`
     : '';
 
@@ -81,6 +87,8 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     camisa: `<path d="${torsoD}" fill="${cloth}"/>${torsoShade}<path d="M84 145 L96 160 L100 150 Z M116 145 L104 160 L100 150 Z" fill="${cloth}"/>${glow('M84 145 L96 160 L100 150 Z M116 145 L104 160 L100 150 Z', 0.25)}${line('M84 145 L96 160 L100 150 L104 160 L116 145', 1.8)}${line('M100 152 L100 200', 1.4)}<circle cx="100" cy="170" r="1.6" fill="${INK}"/><circle cx="100" cy="186" r="1.6" fill="${INK}"/>`,
     jaqueta: `<path d="${torsoD}" fill="${cloth}"/><path d="M86 147 L100 200 L114 147 Q100 156 86 147 Z" fill="var(--shirt)"/>${torsoShade}
       <path d="M80 145 L98 200 L84 200 L62 160 Z M120 145 L102 200 L116 200 L138 160 Z" fill="${cloth}"/>${shade('M120 145 L102 200 L116 200 L138 160 Z', 0.25)}${glow('M66 162 L80 150 L86 168 Z', 0.22)}${line('M80 145 L98 200 M120 145 L102 200 M62 160 L80 145 M138 160 L120 145', 1.8)}`,
+    blusa: `<path d="${torsoD}" fill="${cloth}"/>${torsoShade}<path d="M80 146 Q100 166 120 146 Q100 156 80 146 Z" fill="${skin}"/>${line('M80 146 Q100 166 120 146', 2)}${line('M78 150 q4 5 8 3 q4 5 8 3 q4 5 8 0 q4 3 8 -3 q4 2 8 -3', 1.2, 'opacity=".55"')}${line('M60 176 Q66 186 64 200 M140 178 Q134 188 136 200', 1.2, 'opacity=".45"')}`,
+    vestido: `<path d="${torsoD}" fill="${skin}"/><path d="M58 154 C66 150 76 148 82 147 Q100 176 118 147 C124 148 134 150 142 154 L150 200 L50 200 Z" fill="${cloth}"/>${torsoShade}<path d="M66 154 L70 140 M134 154 L130 140" stroke="${cloth}" stroke-width="4" stroke-linecap="round"/>${line('M58 154 C66 150 76 148 82 147 Q100 176 118 147 C124 148 134 150 142 154', 1.8)}${line('M70 186 Q100 194 130 186', 1.2, 'opacity=".45"')}`,
     colete: `<path d="${torsoD}" fill="var(--shirt)"/>${torsoShade}<path d="M84 145 L96 160 L100 150 Z M116 145 L104 160 L100 150 Z" fill="var(--shirt)"/>${line('M84 145 L96 160 L100 150 L104 160 L116 145', 1.4)}
       <path d="M46 160 C58 152 72 148 84 147 L99 200 L40 200 C40 184 42 170 46 160 Z M154 160 C142 152 128 148 116 147 L101 200 L160 200 C160 184 158 170 154 160 Z" fill="var(--suit)"/>${glow('M50 164 C60 156 70 152 80 150 L88 176 L56 190 Z', 0.08)}
       <path d="M97 152 L103 152 L106 184 L100 192 L94 184 Z" fill="${INK}"/>${line('M46 160 C58 152 72 148 84 147 L99 200 M154 160 C142 152 128 148 116 147 L101 200', 1.6)}<circle cx="108" cy="178" r="1.6" fill="var(--rim-metal)"/><circle cx="110" cy="190" r="1.6" fill="var(--rim-metal)"/>`,
@@ -100,7 +108,7 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   const head = `<path d="${headD}" fill="${skin}"/>
     <g clip-path="url(#${id}-head)">
       ${vol(headD)}
-      <ellipse cx="80" cy="93" rx="8" ry="5" fill="var(--lip)" opacity=".13"/><ellipse cx="120" cy="93" rx="8" ry="5" fill="var(--lip)" opacity=".13"/>
+      <ellipse cx="80" cy="93" rx="8" ry="5" fill="var(--lip)" opacity="${girl ? '.26' : '.13'}"/><ellipse cx="120" cy="93" rx="8" ry="5" fill="var(--lip)" opacity="${girl ? '.26' : '.13'}"/>
       ${shade('M116 36 C134 50 134 72 131 88 C128 106 116 122 100 124 C114 110 121 96 122 80 C123 62 122 48 116 36 Z', 0.2)}
       ${shade('M74 66 Q86 60 96 66 L96 70 Q86 66 76 70 Z M104 66 Q114 60 124 66 L124 70 Q114 66 104 70 Z', 0.18)}
       ${shade('M90 116 Q100 126 110 116 Q100 120 90 116 Z', 0.25)}
@@ -114,15 +122,16 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     return `<path d="M${x(-9)} 74 Q${cx} 67 ${x(9)} 73 Q${cx} 78 ${x(-9)} 74 Z" fill="var(--sclera)"/>
       <circle cx="${cx}" cy="73.4" r="3.8" fill="${iris}" stroke="${INK}" stroke-width=".7" stroke-opacity=".55"/><circle cx="${cx}" cy="73.4" r="1.7" fill="${INK}"/><circle cx="${x(-1.3)}" cy="72.1" r="1.1" fill="${HI}"/><circle cx="${x(1.4)}" cy="74.8" r=".5" fill="${HI}" opacity=".7"/>
       <path d="M${x(-9)} 74 Q${cx} 67 ${x(9)} 73 Q${cx} 70.6 ${x(-9)} 74 Z" fill="${SH}" opacity=".28"/>
-      ${line(`M${x(-10)} 74 Q${cx} 65.5 ${x(10)} 72.5`, 2.2)}${line(`M${x(-7)} 77 Q${cx} 79 ${x(7)} 76.5`, 0.9, 'opacity=".5"')}`;
+      ${line(`M${x(-10)} 74 Q${cx} 65.5 ${x(10)} 72.5`, 2.2)}${line(`M${x(-7)} 77 Q${cx} 79 ${x(7)} 76.5`, 0.9, 'opacity=".5"')}${girl ? line(`M${x(-10)} 74 L${x(-14)} 70.5 M${x(-8)} 71 L${x(-11)} 67 M${x(-5)} 69.4 L${x(-7)} 65.6`, 1.5) : ''}`;
   };
-  const brows = `<path d="M75 64 Q85 58 96 61 L96 64.5 Q85 62.5 76 67 Z" fill="${hair}"/><path d="M125 64 Q115 58 104 61 L104 64.5 Q115 62.5 124 67 Z" fill="${hair}"/>
+  const brows = girl ? `<path d="M76 63 Q86 56 96 60 L96 62 Q86 58.5 77 65 Z" fill="${hair}"/><path d="M124 63 Q114 56 104 60 L104 62 Q114 58.5 123 65 Z" fill="${hair}"/>
+    ${line('M76 63 Q86 56 96 60 M124 63 Q114 56 104 60', 0.8, 'opacity=".55"')}` : `<path d="M75 64 Q85 58 96 61 L96 64.5 Q85 62.5 76 67 Z" fill="${hair}"/><path d="M125 64 Q115 58 104 61 L104 64.5 Q115 62.5 124 67 Z" fill="${hair}"/>
     ${line('M75 64 Q85 58 96 61 M125 64 Q115 58 104 61', 1, 'opacity=".6"')}`;
   const nose = `${shade('M101 70 Q105 82 106 93 L102 94 Q102 82 100 72 Z', 0.28)}${glow('M97 80 a1.6 5 0 1 0 3.2 0 a1.6 5 0 1 0 -3.2 0', 0.25)}
     ${line('M93 94 Q96 98 100 96.5 Q104 98 107 94', 1.6)}<ellipse cx="96.5" cy="94" rx="1.8" ry="1" fill="${SH}" opacity=".5"/><ellipse cx="103.5" cy="94" rx="1.8" ry="1" fill="${SH}" opacity=".5"/>`;
   const mouth = `<path d="M88 105 Q95 101.5 100 103.5 Q105 101.5 112 105 Q100 107.5 88 105 Z" fill="var(--lip)"/>
     <path d="M89.5 105.6 Q100 113 110.5 105.6 Q100 108.6 89.5 105.6 Z" fill="var(--lip)"/>${glow('M95 108 Q100 110.4 105 108 Q100 109 95 108 Z', 0.35)}
-    ${line('M88 105 Q100 108 112 105', 1.4)}`;
+    ${line('M88 105 Q100 108 112 105', 1.4)}${girl ? '<path d="M88 105 Q95 101.5 100 103.5 Q105 101.5 112 105 Q100 107.5 88 105 Z M89.5 105.6 Q100 113 110.5 105.6 Q100 108.6 89.5 105.6 Z" fill="#c2185b" opacity=".45"/>' : ''}`;
 
   const beard = {
     'por fazer': `<path d="M72 88 C74 108 86 123 100 124 C114 123 126 108 128 88 C124 100 116 106 112 112 Q100 118 88 112 C84 106 76 100 72 88 Z" fill="${hair}" opacity=".28"/><path d="M88 101 Q100 97 112 101 Q100 103 88 101 Z" fill="${hair}" opacity=".3"/>`,
@@ -136,6 +145,9 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   const top = {
     curto: `<path d="M66 64 C60 30 80 14 100 14 C122 14 142 30 134 64 C130 50 124 40 112 37 C100 44 84 41 76 39 C70 46 68 55 66 64 Z" fill="${hair}"/>${shade('M118 22 C136 32 140 48 134 64 C130 50 124 40 112 37 Z', 0.25)}${strands('M78 26 Q90 20 102 24 M96 18 Q112 16 124 26 M74 38 Q84 30 96 32')}${line('M66 64 C60 30 80 14 100 14 C122 14 142 30 134 64', 2.2)}`,
     'degradê': `<path d="M68 62 C66 52 68 46 72 42 C76 52 76 58 70 66 Z M132 62 C134 52 132 46 128 42 C124 52 124 58 130 66 Z" fill="${hair}" opacity=".45"/><path d="M70 46 C66 20 92 8 108 12 C128 14 138 28 130 46 C120 34 100 32 84 38 C78 40 74 42 70 46 Z" fill="${hair}"/>${shade('M118 16 C134 24 136 36 130 46 C124 38 118 34 110 33 Z', 0.25)}${strands('M80 26 Q96 14 116 18 M84 34 Q100 26 120 28')}${line('M70 46 C66 20 92 8 108 12 C128 14 138 28 130 46', 2.2)}`,
+    'franja longa': `<path d="M64 66 C58 28 80 12 100 12 C122 12 144 28 136 66 C134 56 130 48 124 44 C116 52 104 52 96 46 C88 52 76 54 68 50 C66 56 65 60 64 66 Z" fill="${hair}"/><path d="M66 62 C64 84 64 104 70 122 L77 119 C72 98 72 78 74 60 Z M134 62 C136 84 136 104 130 122 L123 119 C128 98 128 78 126 60 Z" fill="${hair}"/>${shade('M120 20 C138 30 142 48 136 66 C134 56 130 48 124 44 Z', 0.25)}${strands('M76 26 Q92 16 108 20 M98 16 Q116 16 128 28 M80 46 Q90 40 96 46 M104 46 Q114 42 122 46')}${line('M64 66 C58 28 80 12 100 12 C122 12 144 28 136 66 M68 50 C76 54 88 52 96 46 C104 52 116 52 124 44', 2)}`,
+    'rabo de cavalo': `<path d="M68 58 C66 28 84 16 100 16 C118 16 134 28 132 58 C126 42 114 34 100 34 C86 34 74 42 68 58 Z" fill="${hair}"/><circle cx="124" cy="38" r="5" fill="${cloth}"/>${shade('M116 20 C130 28 134 44 132 58 C128 46 122 38 112 35 Z', 0.25)}${strands('M78 30 Q90 22 100 22 M100 22 Q112 22 122 30')}${line('M68 58 C66 28 84 16 100 16 C118 16 134 28 132 58', 2)}`,
+    cacheado: `${[[70, 52], [76, 34], [92, 22], [108, 22], [124, 34], [130, 52], [84, 30], [116, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${hair}"/>`).join('')}<path d="M66 64 C62 40 80 26 100 26 C120 26 138 40 134 64 C126 50 114 44 100 44 C86 44 74 50 66 64 Z" fill="${hair}"/>${strands('M76 30 a8 8 0 0 1 12 -4 M104 18 a8 8 0 0 1 12 4 M66 50 a8 8 0 0 1 6 -10')}${line('M58 52 C56 30 76 12 100 12 C124 12 144 30 142 52', 1.6, 'opacity=".5"')}`,
     longo: `<path d="M64 66 C58 28 80 12 100 12 C122 12 144 28 136 66 C132 50 124 38 108 36 C96 42 82 44 72 42 C68 50 66 58 64 66 Z" fill="${hair}"/><path d="M66 62 C64 84 64 104 70 122 L77 119 C72 98 72 78 74 60 Z M134 62 C136 84 136 104 130 122 L123 119 C128 98 128 78 126 60 Z" fill="${hair}"/>${shade('M120 20 C138 30 142 48 136 66 C132 50 124 38 112 36 Z', 0.25)}${strands('M76 26 Q92 16 108 20 M98 16 Q116 16 128 28 M68 70 Q66 96 72 116 M132 70 Q134 96 128 116')}${line('M64 66 C58 28 80 12 100 12 C122 12 144 28 136 66', 2.2)}`,
     coque: `<circle cx="100" cy="12" r="11" fill="${hair}"/>${line('M89 12 a11 11 0 1 1 22 0', 2)}<path d="M68 58 C66 28 84 18 100 18 C118 18 134 28 132 58 C126 42 114 34 100 34 C86 34 74 42 68 58 Z" fill="${hair}"/>${shade('M116 22 C130 30 134 44 132 58 C128 46 122 38 112 35 Z', 0.25)}${strands('M78 30 Q90 22 100 22 M100 22 Q112 22 122 30')}${line('M68 58 C66 28 84 18 100 18 C118 18 134 28 132 58', 2)}`,
     raspado: `<path d="M68 60 C66 30 84 20 100 20 C118 20 134 30 132 60 C126 44 114 36 100 36 C86 36 74 44 68 60 Z" fill="${hair}" opacity=".5"/>`,
@@ -175,8 +187,8 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
     const suit = a.outfit === 'terno' || a.outfit === 'colete';
     const sleeve = a.outfit === 'regata' ? skin : suit ? 'var(--suit)' : cloth;
     const lower = suit ? 'var(--suit)' : cloth;
-    const pants = a.outfit === 'terno' ? 'var(--suit)' : '#2f3d63';
-    const short = a.outfit === 'camiseta' || a.outfit === 'regata';
+    const dress = a.outfit === 'vestido', pants = a.outfit === 'terno' ? 'var(--suit)' : dress ? skin : '#2f3d63';
+    const short = ['camiseta', 'regata', 'vestido', 'blusa'].includes(a.outfit);
     const gloves = accs.includes('luvas de colheita'), hand = gloves ? '#9a6a35' : skin;
     const mirror = g => `${g}<g transform="translate(200 0) scale(-1 1)">${g}</g>`;   // lado direito = espelho do esquerdo
     // braço: ombro escondido atrás do tronco, cotovelo e punho; manga curta ou comprida conforme a roupa
@@ -208,7 +220,7 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
       'cinto de fivela': `<rect x="42" y="250" width="116" height="10" fill="#4a2e17"/><rect x="88" y="247" width="24" height="16" rx="3" fill="url(#${id}-gold)" stroke="var(--gold-lo)" stroke-width="1.2"/><rect x="94" y="252" width="12" height="6" rx="1" fill="#4a2e17"/>`,
     };
     body = `<ellipse cx="100" cy="399" rx="74" ry="5" fill="${SH}" opacity=".3"/><path d="M18 200 L182 200 C178 226 166 246 158 262 L42 262 C34 246 22 226 18 200 Z" fill="${lower}"/>${shade('M150 200 L182 200 C178 226 166 246 158 262 L144 262 C152 240 154 220 150 200 Z', 0.22)}${line('M18 200 C22 226 34 246 42 262 M182 200 C178 226 166 246 158 262', 1.8)}
-      ${mirror(leg)}${line('M100 262 L100 300', 1.2, 'opacity=".5"')}${mirror(shoe)}${mirror(handG)}
+      ${mirror(leg)}${dress ? `<path d="M42 256 L158 256 L176 330 Q100 342 24 330 Z" fill="${cloth}"/>${vol('M42 256 L158 256 L176 330 Q100 342 24 330 Z')}${shade('M140 256 L158 256 L176 330 L156 333 Z', 0.22)}${line('M42 256 L24 330 Q100 342 176 330 L158 256 M70 262 L58 334 M100 262 L100 338 M130 262 L142 334', 1.4)}` : line('M100 262 L100 300', 1.2, 'opacity=".5"')}${mirror(shoe)}${mirror(handG)}
       ${accs.map(k => wear[k] || '').join('')}`;
   }
 

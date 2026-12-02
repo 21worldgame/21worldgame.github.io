@@ -624,7 +624,7 @@ function riderCols(look) {
   const suit = a.outfit === 'terno' || a.outfit === 'colete';
   return { a, skin: cv0(`--skin-${a.skin}`, SKIN[(a.skin - 1) % 5] || SKIN[2]), hair: cv0(`--hair-${a.hairColor}`, HAIRC[(a.hairColor - 1) % 5] || HAIRC[0]),
     cloth: suit ? cv0('--suit', '#1f2937') : cv0(`--cloth-${a.cloth}`, '#2563eb'), sleeve: a.outfit === 'regata' ? null : suit ? cv0('--suit', '#1f2937') : cv0(`--cloth-${a.cloth}`, '#2563eb'),
-    pants: a.outfit === 'terno' ? cv0('--suit', '#1f2937') : '#2f3d63', accs: [].concat(a.acc ?? []).filter(x => typeof x === 'string') };
+    pants: a.outfit === 'terno' ? cv0('--suit', '#1f2937') : a.outfit === 'vestido' ? cv0(`--cloth-${a.cloth}`, '#2563eb') : '#2f3d63', accs: [].concat(a.acc ?? []).filter(x => typeof x === 'string') };
 }
 // sentado no banco em (x, seatY), virado para a direita; k = escala (1 = cabeça com ~16 px)
 function rider(c, x, seatY, look, k = 1, ph = 0) {
@@ -650,11 +650,14 @@ function rider(c, x, seatY, look, k = 1, ph = 0) {
   c.fillStyle = '#1c1917'; c.beginPath(); c.ellipse(5.6, -29.6, 0.9, 1.2, 0, 0, 7); c.fill();   // olho
   c.strokeStyle = R.hair; c.lineWidth = 1; c.beginPath(); c.moveTo(4, -31.8); c.lineTo(7.2, -31.6); c.stroke();   // sobrancelha
   c.strokeStyle = 'rgba(80,30,20,.7)'; c.beginPath(); c.moveTo(6.4, -24.6); c.lineTo(8.4, -24.8); c.stroke();   // boca
-  if (a.beard && a.beard !== 'nenhuma') { c.fillStyle = R.hair; c.globalAlpha = a.beard === 'por fazer' ? 0.35 : 0.95; c.beginPath(); if (a.beard === 'bigode') { c.ellipse(7.5, -25.8, 2.2, 0.9, 0, 0, 7); } else { c.moveTo(-1, -26); c.quadraticCurveTo(0, -21, 5, -21); c.quadraticCurveTo(9, -22, 8.8, -25.5); c.lineTo(5, -25); c.quadraticCurveTo(2, -24, 1, -26.5); } c.fill(); c.globalAlpha = 1; }
+  if (a.sex !== 'menina' && a.beard && a.beard !== 'nenhuma') { c.fillStyle = R.hair; c.globalAlpha = a.beard === 'por fazer' ? 0.35 : 0.95; c.beginPath(); if (a.beard === 'bigode') { c.ellipse(7.5, -25.8, 2.2, 0.9, 0, 0, 7); } else { c.moveTo(-1, -26); c.quadraticCurveTo(0, -21, 5, -21); c.quadraticCurveTo(9, -22, 8.8, -25.5); c.lineTo(5, -25); c.quadraticCurveTo(2, -24, 1, -26.5); } c.fill(); c.globalAlpha = 1; }
   // cabelo (atrás e no topo) conforme o estilo
   c.fillStyle = R.hair; const hs = a.hair;
   if (hs !== 'raspado' && hs !== 'boné') { c.beginPath(); c.moveTo(-6.5, -27); c.quadraticCurveTo(-7, -38, 1, -38.5); c.quadraticCurveTo(8.5, -38.5, 9, -32); c.quadraticCurveTo(4, -35, 1, -33); c.quadraticCurveTo(-1, -29, -3, -26); c.closePath(); c.fill(); }
-  if (hs === 'longo') { c.beginPath(); c.moveTo(-6.5, -30); c.quadraticCurveTo(-9, -22, -7, -14); c.lineTo(-3, -16); c.quadraticCurveTo(-4, -22, -2.5, -27); c.fill(); }
+  if (a.sex === 'menina') { c.strokeStyle = '#1c1917'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(6.2, -30.4); c.lineTo(7.4, -31.4); c.stroke(); c.fillStyle = 'rgba(194,24,91,.55)'; c.fillRect(6.2, -25.2, 2.3, 0.9); c.fillStyle = R.hair; }   // cílio e batom
+  if (hs === 'cacheado') { for (const [hx, hy] of [[-7, -33], [-4, -38], [2, -39], [7, -36], [-8, -27], [-7, -21]]) { c.beginPath(); c.arc(hx, hy, 3.4, 0, 7); c.fill(); } }
+  if (hs === 'rabo de cavalo') { c.beginPath(); c.moveTo(-6, -33); c.quadraticCurveTo(-14, -30, -12, -18); c.quadraticCurveTo(-9, -24, -5, -29); c.fill(); }
+  if (hs === 'longo' || hs === 'franja longa') { c.beginPath(); c.moveTo(-6.5, -30); c.quadraticCurveTo(-9, -22, -7, -14); c.lineTo(-3, -16); c.quadraticCurveTo(-4, -22, -2.5, -27); c.fill(); }
   if (hs === 'coque') { c.beginPath(); c.arc(-6, -35, 3.4, 0, 7); c.fill(); }
   if (hs === 'raspado') { c.globalAlpha = 0.45; c.beginPath(); c.moveTo(-6, -29); c.quadraticCurveTo(-6, -37.5, 1, -37.5); c.quadraticCurveTo(7.5, -37.5, 8, -33); c.quadraticCurveTo(1, -35, -6, -29); c.fill(); c.globalAlpha = 1; }
   // chapéu, boné ou capacete

@@ -117,7 +117,14 @@ for (const n of [...BASE, ...EXTRA]) {
 }
 // mundo recomeçado: as bios antigas falavam de time, haras, galgo, fazenda e carta que ninguém tem mais. Todo bot começa com uma frase de quem acabou de chegar
 const FRESH = ['bora', 'sem tempo, só passando', 'foco no gado', 'aceito parceria', 'chama no pv', 'devagar e sempre', '🐂', 'agro é a base de tudo', 'comecei agora, bora', 'recomeçando do zero kkk', 'primeiro dia por aqui', 'sem nada ainda, vamos ver', 'rumo ao primeiro milhão', 'recomecei do zero, sem drama', 'novo por aqui, pega leve', 'meta: sair dos 10 mil', 'soja, gado e empresa', 'vivendo de safra e dividendo', 'compro na baixa, vendo na alta', 'diversificar é a regra', 'compro terra, chama no pv'];
-export const NPCS = [...BASE, ...EXTRA, ...FRESHB].map(n => ({ ...n, bio: hash(n.i * 59 + 11) < 0.45 ? '' : FRESH[Math.floor(hash(n.i * 61 + 3) * FRESH.length)] }));   // ~45% sem recado no perfil
+// nick de menina (palavra inteira ou começo de nick gamer: biaDeagle, flick.gabi, MariDrake): personagem menina, sem barba, cabelo e roupa de menina
+const FEM_W = ['menina', 'rainha', 'boiadeira', 'tigresa', 'arlequina', 'ana', 'aninha', 'luiza', 'paula', 'vitoria', 'cassia', 'renatinha', 'bruninha', 'noemia', 'vozinha', 'lara', 'dona', 'cida', 'diana', 'moca', 'mel'];
+const FEM_P = ['bia', 'duda', 'lari', 'mari', 'gabi', 'manu', 'dama', 'esmeralda'];
+export const isGirl = nick => String(nick || '').replace(/([a-z])([A-Z])/g, '$1 $2').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/)
+  .some(t => FEM_W.includes(t) || FEM_P.some(p => t.startsWith(p)));
+const GIRL_HAIR = ['longo', 'rabo de cavalo', 'cacheado', 'franja longa', 'coque', 'longo'], GIRL_OUT = ['vestido', 'blusa', 'camiseta', 'regata', 'jaqueta', 'blusa'];
+const girlLook = (l, i) => ({ ...l, sex: 'menina', beard: 'nenhuma', hair: GIRL_HAIR[Math.floor(r0(i + 5100) * GIRL_HAIR.length)], outfit: l.outfit === 'terno' ? 'terno' : GIRL_OUT[Math.floor(r0(i + 5300) * GIRL_OUT.length)], acc: l.acc === 'nenhum' && r0(i + 5500) < 0.5 ? 'brinco' : l.acc });
+export const NPCS = [...BASE, ...EXTRA, ...FRESHB].map(n => ({ ...n, ...(isGirl(n.nick) ? { look: girlLook(n.look, n.i) } : {}), bio: hash(n.i * 59 + 11) < 0.45 ? '' : FRESH[Math.floor(hash(n.i * 61 + 3) * FRESH.length)] }));   // ~45% sem recado no perfil
 // 24/11/2026 13:40: a fortuna de cassino do ReiDoGado e da A Boiadeira foi tomada (TV 21: "mafioso do cassino", sem nomes).
 // Caem para o 13º/14º lugar e voltam bem devagar, só com gado, terra e negócios (rivals.js calcula e guarda aqui). Perfil sempre aberto.
 export const FALL = Date.UTC(2026, 10, 24, 16, 40), FALLEN = new Set(['n0', 'n1']);
