@@ -442,7 +442,9 @@ export function tick(s, rng = Math.random) {
   }
 
   for (const c of s.cars || []) {
-    add(`${upkeepTxt(c.model)}, ${CARS[c.model].name}`, -c.value * carUpkeep(c.model));
+    // sucata (sem conserto) não paga seguro; e conta de menos de R$ 1 (carro que já não vale quase nada) não é cobrada nem vira linha no livro
+    const up = c.broken?.condemned ? 0 : c.value * carUpkeep(c.model);
+    if (up >= 1) add(`${upkeepTxt(c.model)}, ${CARS[c.model].name}`, -up);
     c.value = Math.round(c.value * (1 - CAR_DEPREC));
     // máquina de trabalho quebra de vez em quando e para até ir à oficina; o plano de manutenção do Wallmarte (tempestade.js GEAR.frota) evita
     if (!c.broken && !c.lentTo && breaks(c.model) && !gearOn(c, 'frota') && rng() < BREAK_P) {
