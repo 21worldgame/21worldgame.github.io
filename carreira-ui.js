@@ -34,8 +34,8 @@ function cursosHTML(c) {
       const st = d ? `<span class="tag tag--green">🎓 diploma · nota ${d.nota}/${CR.PROVA.n}</span>`
         : lib ? `<button class="btn btn--gold btn--sm" data-cr="prova">📝 fazer a prova${c.curso.rep ? ` (${c.curso.rep + 1}ª tentativa)` : ''}</button>`
         : cur ? `<span class="tag tag--gold">estudando: ${m < c.curso.fim ? `prova em ${c.curso.fim - m} ${c.curso.fim - m === 1 ? 'mês' : 'meses'}` : `nova prova em ${c.curso.prova - m} mês`}</span>`
-        : `<button class="btn btn--glass btn--sm" data-cr="matricular" data-k="${k}" ${c.curso ? 'disabled title="termine o curso atual"' : ''}>matricular · ${usd(x.usd)}</button>`;
-      return `<article class="cr-curso${d ? ' is-done' : cur ? ' is-on' : ''}"><span class="cr-curso__i">${x.icon}</span><div><h4>${esc(x.name)}</h4><small class="muted">${x.meses} meses do mundo · ${usd(x.usd)}</small></div>${st}</article>`; }).join('')}</div></section>`;
+        : `<button class="btn btn--glass btn--sm" data-cr="matricular" data-k="${k}" ${c.curso ? 'disabled title="termine o curso atual"' : ''}>matricular · ${usd(CR.precoCurso(G.S, k))}</button>`;
+      return `<article class="cr-curso${d ? ' is-done' : cur ? ' is-on' : ''}"><span class="cr-curso__i">${x.icon}</span><div><h4>${esc(x.name)}</h4><small class="muted">${x.meses} meses do mundo · ${usd(CR.precoCurso(G.S, k))}</small></div>${st}</article>`; }).join('')}</div></section>`;
 }
 function empresaHTML(c) {
   if (!c.emp) {
@@ -93,7 +93,7 @@ document.addEventListener('click', e => {
   if (a === 'nicho') { abrindo = b.dataset.k; return render(); }
   if (a === 'comecar') { err = CR.comecar(s); if (!err) { note(`${C().city}: contratado como motoboy de entregas (carteira assinada)`, 0); say('🛵 Contratado! O salário de motoboy entra no fechamento de cada mês do mundo.'); } }
   if (a === 'promover') { err = CR.promover(s); if (!err) { const cg = CR.cargo(CR.ensure(s)); note(`${C().city}: promovido a ${cg.name}`, 0); confetti(150); say(`📈 Promovido a ${cg.name}! Salário novo: ${usd(CR.salario(s, CR.ensure(s).cargo))} por mês.`); } }
-  if (a === 'matricular') { const x = CR.CURSOS[b.dataset.k]; if (!confirm(`Matricular em ${x.name} por ${usd(x.usd)}? Dura ${x.meses} meses do mundo e termina com a prova.`)) return; err = CR.matricular(s, b.dataset.k, FX); if (!err) { note(`curso: matrícula em ${x.name}`, -Math.round(x.usd * (FX.USD || 5))); say(`📚 Matriculado em ${x.name}. A prova fica liberada em ${x.meses} meses do mundo.`); } }
+  if (a === 'matricular') { const x = CR.CURSOS[b.dataset.k]; if (!confirm(`Matricular em ${x.name} por ${usd(CR.precoCurso(s, b.dataset.k))}? Dura ${x.meses} meses do mundo e termina com a prova.`)) return; err = CR.matricular(s, b.dataset.k, FX); if (!err) { note(`curso: matrícula em ${x.name}`, -Math.round(CR.precoCurso(s, b.dataset.k) * (FX.USD || 5))); say(`📚 Matriculado em ${x.name}. A prova fica liberada em ${x.meses} meses do mundo.`); } }
   if (a === 'abrir') { const N = CR.NICHOS[abrindo]; if (!N || !confirm(`Abrir ${N.name} por ${usd(N.abre)}? Começa com 0 clientes.`)) return; err = CR.abrir(s, abrindo, $('#cr-nome')?.value, FX); if (!err) { note(`abertura da empresa ${CR.ensure(s).emp.nome} (${N.name})`, -Math.round(N.abre * (FX.USD || 5))); abrindo = null; confetti(120); say(`🚀 ${CR.ensure(s).emp.nome} está aberta! Agora invista em anúncio para conquistar o primeiro cliente.`); } }
   if (a === 'vender') { if (!confirm(`Vender a empresa por ${brl(CR.valor(s, FX))}?`)) return; const nome = CR.ensure(s).emp?.nome, r = CR.vender(s, FX); err = r.err; if (!err) { note(`venda da empresa ${nome}`, r.value); say(`Empresa vendida por ${brl(r.value)}.`); } }
   if (err) return say(err[0].toUpperCase() + err.slice(1), true);

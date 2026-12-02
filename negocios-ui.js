@@ -12,7 +12,7 @@ const CATS = { banks: { label: 'bancos', list: NG.BANKS, icon: '🏦' }, isps: {
   ...Object.fromEntries(Object.entries(NG.SECTORS).map(([k, S]) => [k, { label: S.label, list: S.brands, icon: S.icon }])) };
 // marca de fora (empresas-pais.js) não tem foto: fica o logo na cor da marca
 const locked = () => NG.lockedAbroad(G.S) && !Auth.HIDDEN.on;   // conta de teste do admin: tudo liberado
-const bimg = id => (NG.CAT_KEYS.some(c => NG.LISTS[c][id]?.pais) ? 'none' : `url(assets/biz/${id}.webp)`);
+const bimg = id => { const c = NG.CAT_KEYS.find(k => NG.LISTS[k][id]), im = c ? NG.imgOf(c, id) : id; return im ? `url(assets/biz/${im}.webp)` : 'none'; };
 const logo = (c, txt) => `<span class="biz-logo" style="--c:${c.color}">${esc(txt.split(' ').map(w => w[0]).join('').slice(0, 3))}</span>`;
 
 // ---------- dono único de cada marca no jogo inteiro (tabela company_owner, empresas.sql) ----------

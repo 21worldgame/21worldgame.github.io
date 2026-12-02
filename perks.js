@@ -1,11 +1,39 @@
 // Vantagens de quem tem carro e acessórios (regras puras). Vale o que a pessoa POSSUI, não só o que está usando.
 // Cada efeito é um multiplicador somado: dois itens de +10% dão +20%.
 import { rewards as collRewards, SETS } from './cards.js';
+import { PAISES } from './paises.js';
 export const EFFECTS = {
   xp: 'XP ganho', daily: 'roleta do dia', perda: 'pontos de perda (mortalidade e praga)', casino: 'ganho de fichas no cassino', animais: 'preço de pintinhos, leitões e bezerros',
   loan: 'juros do banco', race: 'prêmios das provas', ticket: 'bilheteria do clube', cattle: 'preço de venda do gado', frango: 'preço de venda do frango', plant: 'custo do plantio',
   suino: 'preço de venda do suíno', grain: 'venda de soja, milho e café', laranja: 'venda da laranja', cana: 'preço da cana na usina', ouro: 'venda do ouro da mina', biz: 'faturamento das empresas',
+  // lá fora (emigra.js, carreira.js): o que conta é o país onde mora e os diplomas
+  salario: 'salário da carreira', trabalho: 'pagamento do turno', cansaco: 'cansaço por tentativa', estudo: 'preço dos cursos', cliente: 'clientes novos da sua empresa', vida: 'custo de vida (albergue e comida)',
 };
+// vantagens que aparecem para quem mora fora (as do Brasil, de gado a cana, não existem lá)
+export const FORA_KEYS = ['salario', 'trabalho', 'cansaco', 'estudo', 'cliente', 'vida', 'biz', 'xp', 'daily'];
+// cada país tem o seu jeito: os mais procurados feitos à mão; os outros pela renda do país e pelo continente
+export const PAIS_PERKS = {
+  ch: { salario: 0.12, biz: 0.03, vida: 0.12 }, us: { cliente: 0.15, salario: 0.06, vida: 0.06 }, jp: { trabalho: 0.1, salario: 0.05, cansaco: 0.1 },
+  pt: { estudo: -0.25, vida: -0.1 }, ae: { biz: 0.05, salario: 0.1, estudo: 0.1 }, gb: { salario: 0.08, cliente: 0.05, vida: 0.08 }, de: { trabalho: 0.08, salario: 0.05 },
+  fr: { cliente: 0.06, xp: 0.03, vida: 0.06 }, it: { cliente: 0.08, daily: 0.05 }, es: { vida: -0.08, daily: 0.05 }, ar: { estudo: -0.2, vida: -0.15, salario: -0.05 },
+  ca: { salario: 0.06, cansaco: -0.08 }, au: { salario: 0.08, cansaco: -0.1 }, kr: { trabalho: 0.1, cansaco: 0.08 }, cn: { cliente: 0.1, trabalho: 0.05 },
+};
+const TIER_PERKS = { A: { salario: 0.06, vida: 0.08 }, B: { cliente: 0.05, estudo: -0.08 }, C: { vida: -0.12, estudo: -0.12 }, D: { vida: -0.2, cansaco: -0.08, salario: -0.05 } };
+const REGION_PERKS = { Europe: { estudo: -0.05 }, Americas: { cliente: 0.05 }, Asia: { trabalho: 0.05 }, Africa: { vida: -0.08 }, Oceania: { cansaco: -0.08 } };
+export function paisPerks(cc) {
+  if (PAIS_PERKS[cc]) return PAIS_PERKS[cc];
+  const p = PAISES[cc]; if (!p) return {};
+  const out = {}; add(out, TIER_PERKS[p[3]]); add(out, REGION_PERKS[p[6]]); return out;
+}
+// cada diploma lá fora dá uma vantagem pequena (carreira.js)
+export const DIPL_PERKS = { idioma: { salario: 0.03, trabalho: 0.03 }, vendas: { cliente: 0.05 }, admin: { biz: 0.02 }, financas: { vida: -0.05 }, lideranca: { cansaco: -0.1 }, marketing: { cliente: 0.05 }, empreender: { biz: 0.02 } };
+const DIPL_NOME = { idioma: 'Idioma e cultura local', vendas: 'Vendas e atendimento', admin: 'Administração de empresas', financas: 'Finanças e contabilidade', lideranca: 'Gestão de pessoas e liderança', marketing: 'Marketing digital', empreender: 'Empreendedorismo' };
+function foraBonuses(s) {
+  const out = {}; if (!s?.exterior?.pais) return { pais: out, diplomas: {} };
+  add(out, paisPerks(s.exterior.pais));
+  const d = {}; for (const k of Object.keys(s.exterior.car?.dipl || {})) add(d, DIPL_PERKS[k]);
+  return { pais: out, diplomas: d };
+}
 // carros (chave = modelo em logic.CARS); trator e caminhão já têm vantagem própria em logic.js
 export const CAR_PERKS = {
   onix: { xp: 0.04, daily: 0.05 },
@@ -51,7 +79,7 @@ export const ACC_PERKS = {
 };
 // teto de cada efeito somando TUDO (carros, terras, acessórios, coleções e prestígio). Sem teto, quem junta tudo dobra a economia dos outros.
 // v311: teto que dá para alcançar. Plantio (terras 5%), filhotes (coleção 5%) e ouro (capacete 1%) tinham teto acima de tudo o que existe.
-export const CAPS = { xp: 0.25, daily: 0.5, race: 0.3, ticket: 0.1, loan: -0.2, plant: -0.05, animais: -0.05, cattle: 0.08, frango: 0.08, suino: 0.08, grain: 0.08, laranja: 0.08, cana: 0.08, ouro: 0.01, biz: 0.07, casino: 0.02 };
+export const CAPS = { salario: 0.3, trabalho: 0.2, cansaco: -0.3, estudo: -0.3, cliente: 0.3, vida: -0.3, xp: 0.25, daily: 0.5, race: 0.3, ticket: 0.1, loan: -0.2, plant: -0.05, animais: -0.05, cattle: 0.08, frango: 0.08, suino: 0.08, grain: 0.08, laranja: 0.08, cana: 0.08, ouro: 0.01, biz: 0.07, casino: 0.02 };
 
 // escala da produção (v311): quem produz muito fecha contrato de volume e vende um pouco mais caro, como na vida real.
 // Antes frango, suíno, laranja e cana só tinham o acessório (2%) e o teto de 8% era inalcançável.
@@ -76,6 +104,8 @@ export function paths(k) {
   if (LAND_HOW[k]) out.push({ src: 'land', txt: LAND_HOW[k] });
   if (SCALE[k]) { const [u, size, max] = SCALE[k]; out.push({ src: 'scale', txt: `1% a cada ${size.toLocaleString('pt-BR')} ${u}, até ${Math.round(max * 100)}%` }); }
   for (const [id, c] of Object.entries(SETS)) if (c.reward?.[k]) out.push({ src: 'coll', id, txt: `coleção ${c.name} completa`, v: c.reward[k] });
+  for (const [id, p] of Object.entries(DIPL_PERKS)) if (p[k]) out.push({ src: 'dipl', id, txt: `diploma de ${DIPL_NOME[id]} (lá fora)`, v: p[k] });
+  { const ex = Object.entries(PAIS_PERKS).filter(([, p]) => p[k]).sort((a, b) => Math.abs(b[1][k]) - Math.abs(a[1][k])).slice(0, 3); if (ex.length) out.push({ src: 'pais', txt: `morar num país que dá essa vantagem (ex.: ${ex.map(([cc, p]) => `${PAISES[cc]?.[0]} ${p[k] > 0 ? '+' : ''}${Math.round(p[k] * 100)}%`).join(', ')})` }); }
   for (const p of PRESTIGE) if (p.perk[k]) out.push({ src: 'prest', id: p.min, txt: `${p.icon} ${p.title} (patrimônio de R$ ${p.min >= 1e9 ? `${p.min / 1e9} bi` : `${p.min / 1e6} mi`})`, v: p.perk[k] });
   return out;
 }
@@ -104,7 +134,7 @@ export const landPerk = l => {
   if (Number(l.ha) >= 100) p.loan = -0.05;
   return p;
 };
-const add = (out, p) => { for (const [k, v] of Object.entries(p || {})) out[k] = (out[k] || 0) + v; };
+function add(out, p) { for (const [k, v] of Object.entries(p || {})) out[k] = (out[k] || 0) + v; }
 // marcos de prestígio (troféus a partir de R$ 100 mi): título, selo, troféu com nome e uma vantagem pequena para sempre
 // (as vantagens são pequenas de propósito: prestígio sem quebrar a economia)
 export const PRESTIGE = [
@@ -125,13 +155,14 @@ export function bonuses(s) {
   for (const tag of s.owned || []) if (tag.startsWith('acc:')) add(out, ACC_PERKS[tag.slice(4)]);
   for (const r of collRewards(s)) add(out, r);                                                // coleções de cartas completas
   for (const p of prestigeOf(s.trophies)) add(out, p.perk);                                   // marcos de R$ 100 mi para cima
+  { const f = foraBonuses(s); add(out, f.pais); add(out, f.diplomas); }                        // lá fora: país onde mora e diplomas
   for (const [k, c] of Object.entries(CAPS)) if (k in out) out[k] = c >= 0 ? Math.min(out[k], c) : Math.max(out[k], c);   // teto geral de cada efeito
   return out;
 }
 // de onde vem cada vantagem (para a página do personagem): total (já com o teto), soma crua e o que cada fonte dá
-export const SOURCES = { carros: 'carros e máquinas', terras: 'terras', escala: 'escala da produção', acessorios: 'acessórios', colecoes: 'coleções de cartas', prestigio: 'troféus' };
+export const SOURCES = { carros: 'carros e máquinas', terras: 'terras', escala: 'escala da produção', acessorios: 'acessórios', colecoes: 'coleções de cartas', prestigio: 'troféus', pais: 'país onde mora', diplomas: 'diplomas' };
 export function breakdown(s) {
-  const src = { carros: {}, terras: landBonuses(s.lands), escala: scaleBonuses(s), acessorios: {}, colecoes: {}, prestigio: {} };
+  const fb = foraBonuses(s), src = { carros: {}, terras: landBonuses(s.lands), escala: scaleBonuses(s), acessorios: {}, colecoes: {}, prestigio: {}, pais: fb.pais, diplomas: fb.diplomas };
   for (const c of new Set((s.cars || []).filter(c => !c.broken).map(c => c.model))) add(src.carros, CAR_PERKS[c]);
   for (const tag of s.owned || []) if (tag.startsWith('acc:')) add(src.acessorios, ACC_PERKS[tag.slice(4)]);
   for (const r of collRewards(s)) add(src.colecoes, r);

@@ -2,7 +2,7 @@ import { T, LABOR, ECON } from './tune.js';
 import { mult } from './perks.js';
 import * as CY from './ciclo.js';
 import { on as gearOn, has as hasGear, silos, SILO_T } from './gear.js';
-import { brandsOf } from './empresas-pais.js';   // ciclo do mercado: movimento das empresas
+import { brandsOf, ESPECIAIS } from './empresas-pais.js';   // ciclo do mercado: movimento das empresas
 // Negócios (regras puras): bancos, provedores de internet, supermercados e galpões de armazenagem.
 // Você compra só a MARCA (sem caixa); todos os custos mensais saem do seu bolso. Lucro baixo de propósito,
 // mas a marca valoriza devagar com o tempo do mundo: é investimento de longo prazo.
@@ -129,6 +129,8 @@ export const SECTORS = {
       cd: { label: 'centro de distribuição (6 veículos)', price: 4500000, rev: 0, cost: 20000, slots: 6 }, van: { label: 'van de entrega', price: 260000, rev: 22000, cost: 14000, slot: 1 },
       caminhao: { label: 'caminhão refrigerado', price: 850000, rev: 70000, cost: 45000, slot: 1 } } },
 };
+// ramos do que cada país tem de mais famoso (empresas-pais.js): mesmas regras, marcas só lá fora
+for (const [k, E] of Object.entries(ESPECIAIS)) { const { price, ...S } = E; SECTORS[k] = { ...S, brands: {} }; }
 export const LEVELS = { popular: { label: 'preço popular', mult: 0.85, pull: 1.18 }, normal: { label: 'preço normal', mult: 1, pull: 1 }, premium: { label: 'preço premium', mult: 1.22, pull: 0.8 } };
 export const SECTOR_FIXED = 0.0012;
 // piso de lucro: empresa com unidades funcionando fatura pelo menos os custos + 4%, mesmo com o setor em baixa ou em excesso
@@ -239,6 +241,8 @@ export function useCountry(cc) {
   for (const [cat, L] of Object.entries(brandsOf(cc))) Object.assign(LISTS[cat], L);
 }
 // nome de qualquer marca, também das de fora que não estão carregadas neste aparelho
+// foto da marca: a do Brasil pelo id; a de fora pela marca ou pelo ramo (null = só o logo)
+export const imgOf = (cat, id) => { const b = LISTS[cat]?.[id] || brandsOf(String(id).slice(0, 2))[cat]?.[id]; return b?.pais ? b.img || null : id; };
 export const nameOf = (cat, id) => LISTS[cat]?.[id]?.name || brandsOf(String(id).slice(0, 2))[cat]?.[id]?.name || null;
 export const here = s => s?.exterior?.pais || 'br';
 export const LOCK_USD = 50000;   // lá fora: imigrante sem histórico só compra empresa depois de juntar isso trabalhando (emigra-ui.js)

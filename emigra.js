@@ -5,6 +5,7 @@
 export const PASS = { price: 25e6, days: 3 }, CARTA = 10e6, NAVIO = 300e6, TAXA = 50e6, KEEP = 0.3, QUARENTENA = 30;
 // pay: quanto o trabalho paga (× a tabela em dólar) · life: custo de vida · speed: a barra do trabalho corre mais rápido · visa e min em reais
 import { PAISES } from './paises.js';
+import { mult } from './perks.js';   // vantagens do país onde mora e dos diplomas (cansaço, pagamento do turno, custo de vida)
 // renda do país: quanto paga o trabalho do imigrante, custo de vida, velocidade da barra, taxa consular e patrimônio mínimo (em reais)
 export const TIERS = {
   A: { pay: 1, life: 1.3, speed: 1.1, visa: 200e6, min: 400e6, diff: 4, look: 'país rico: salário alto, custo de vida alto e imigração rigorosa' },
@@ -84,7 +85,7 @@ export function work(s, q, now = Date.now()) {
   const e = s.exterior, J = JOBS[e.job], C = COUNTRIES[e.pais]; if (!J || !C) return { err: 'sem emprego.' };
   const f = fatNow(e, now); if (e.tired && f > REST) return { err: 'cansado' }; e.tired = false; if (f >= 100) { e.tired = true; return { err: 'cansado' }; }
   if (e.last && now - e.last < MIN_GAP) return { err: 'rapido' };
-  e.last = now; e.fat = Math.min(100, f + FAT_HIT); if (e.fat >= 100) e.tired = true; e.fatAt = now; e.n = (e.n || 0) + 1;
+  e.last = now; e.fat = Math.min(100, f + FAT_HIT * mult(s, 'cansaco')); if (e.fat >= 100) e.tired = true; e.fatAt = now; e.n = (e.n || 0) + 1;
   const usd = (q === 'perfeito' ? J.usd : q === 'ok' ? J.ok : J.miss) * C.pay;
   e.streak = q === 'erro' ? 0 : (e.streak || 0) + 1; e.best = Math.max(e.best || 0, e.streak);
   e.shift = Math.max(-200, (e.shift || 0) + usd);
@@ -95,7 +96,7 @@ export function work(s, q, now = Date.now()) {
 export function pagar(s, fx, why = 'fim do turno') {
   const e = s.exterior, J = JOBS[e.job], C = COUNTRIES[e.pais]; if (!J) return null;
   const usd = Math.round((e.shift || 0) * 100) / 100; e.shift = 0;
-  const val = Math.round(usd * (fx.USD || 5)); s.money += val;
+  const val = Math.round(usd * (fx.USD || 5) * (usd > 0 ? mult(s, 'trabalho') : 1)); s.money += val;
   if (usd > 0) { e.earned[e.job] = (e.earned[e.job] || 0) + usd; e.total = (e.total || 0) + usd; }
   const out = { txt: `${C.city}: ${J.name}, ${why}`, val, usd };
   if (J.goal && (e.earned[e.job] || 0) >= J.goal) { out.fired = J.fired; e.job = J.next || null; e.streak = 0; }
@@ -105,7 +106,7 @@ export function trocar(s, k) { const e = s.exterior; if (!MURAL.includes(k) || !
 // mês do mundo lá fora: albergue e comida (cobra o que tiver)
 export function monthly(s, fx) {
   if (!abroad(s)) return [];
-  const C = COUNTRIES[s.exterior.pais], v = Math.min(Math.max(0, s.money), Math.round(LIFE_USD * C.life * (fx.USD || 5)));
+  const C = COUNTRIES[s.exterior.pais], v = Math.min(Math.max(0, s.money), Math.round(LIFE_USD * C.life * (fx.USD || 5) * mult(s, 'vida')));
   s.money -= v;
   return [{ txt: `${C.city}: albergue e comida do mês${v ? '' : ' (sem dinheiro: dormiu na rua)'}`, val: -v }];
 }

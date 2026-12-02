@@ -4,6 +4,7 @@
 // propaganda e marketing. Valores em dólar (como a tabela dos empregos em emigra.js), pagos na moeda do país × renda do país.
 // O mês do mundo dura 5 minutos: 12 meses (1 ano de carreira) = 1 hora de jogo.
 import { COUNTRIES } from './emigra.js';
+import { mult } from './perks.js';   // vantagens do país e dos diplomas: salário, preço dos cursos e clientes novos
 
 // ---------- cursos: preço, duração em meses do mundo e banco de questões da prova (5 sorteadas, passa com 3) ----------
 // q: [pergunta, [alternativas], índice da certa]
@@ -108,7 +109,8 @@ export const porte = n => PORTE.filter(([m]) => n >= m).pop()[1];
 export const ensure = s => (s.exterior.car ??= { exp: 0, dipl: {}, curso: null, emp: null });
 export const cargo = c => (c.cargo == null ? null : CARGOS[c.cargo]);
 const pais = s => COUNTRIES[s.exterior?.pais] || { pay: 1 };
-export const salario = (s, i) => Math.round(CARGOS[i].usd * pais(s).pay);
+export const salario = (s, i) => Math.round(CARGOS[i].usd * pais(s).pay * mult(s, 'salario'));
+export const precoCurso = (s, k) => Math.round(CURSOS[k].usd * mult(s, 'estudo'));
 export const anos = m => (m < 12 ? `${m} ${m === 1 ? 'mês' : 'meses'}` : `${Math.floor(m / 12)} ${m < 24 ? 'ano' : 'anos'}${m % 12 ? ` e ${m % 12} ${m % 12 === 1 ? 'mês' : 'meses'}` : ''}`);
 // o que falta para o próximo cargo (lista vazia = pode pedir a promoção)
 export function falta(c) {
@@ -127,7 +129,7 @@ export function promover(s) { const c = ensure(s), f = falta(c); if (!f) return 
 export function matricular(s, k, fx) {
   const c = ensure(s), C = CURSOS[k]; if (!C) return 'curso inválido.';
   if (c.dipl[k]) return 'você já tem esse diploma.'; if (c.curso) return 'termine o curso atual antes de começar outro.';
-  const v = reais(C.usd, fx); if (s.money < v) return 'dinheiro insuficiente para a matrícula.';
+  const v = reais(precoCurso(s, k), fx); if (s.money < v) return 'dinheiro insuficiente para a matrícula.';
   s.money -= v; c.curso = { k, fim: (s.month || 0) + C.meses, prova: 0 }; return null;
 }
 export const provaLiberada = (s, c = ensure(s)) => !!c.curso && (s.month || 0) >= c.curso.fim && (s.month || 0) >= (c.curso.prova || 0);
@@ -157,11 +159,11 @@ export const valor = (s, fx) => { const e = ensure(s).emp; if (!e) return 0; con
 export function vender(s, fx) { const c = ensure(s); if (!c.emp) return { err: 'você não tem empresa.' }; const v = valor(s, fx); s.money += v; c.emp = null; return { value: v }; }
 
 // mês da empresa: anúncio traz clientes (marca forte = anúncio mais barato), indicação vem da reputação, cancelamento cai com a reputação
-export function mesEmpresa(e, rng = Math.random) {
+export function mesEmpresa(e, rng = Math.random, mc = 1) {
   const N = NICHOS[e.k], V = e.verba;
   e.marca = Math.min(1, e.marca * 0.95 + V.propaganda / (N.cac * 25));
   e.rep = Math.max(0.3, Math.min(1, e.rep - 0.01 + V.marketing / (N.cac * 30)));
-  const novos = Math.floor((V.anuncio / N.cac) * (1 + e.marca) * (0.7 + rng() * 0.6)) + Math.floor(e.cli * 0.03 * e.rep * (0.5 + rng())) + (e.marca > 0.15 && rng() < e.marca ? 1 : 0);
+  const novos = Math.floor((V.anuncio / N.cac) * (1 + e.marca) * mc * (0.7 + rng() * 0.6)) + Math.floor(e.cli * 0.03 * e.rep * (0.5 + rng())) + (e.marca > 0.15 && rng() < e.marca ? 1 : 0);
   const saem = Math.min(e.cli, Math.round(e.cli * N.churn * (1.5 - e.rep) * (0.7 + rng() * 0.6)));
   const antes = e.cli; e.cli = Math.max(0, e.cli + novos - saem);
   const fat = e.cli * N.ticket, equipe = Math.ceil(e.cli / N.por), custo = N.fixo + equipe * N.sal + V.anuncio + V.propaganda + V.marketing;
@@ -179,7 +181,7 @@ export function monthly(s, fx, rng = Math.random) {
   }
   if (c.curso && (s.month || 0) + 1 === c.curso.fim) out.push({ txt: `curso de ${CURSOS[c.curso.k].name}: a prova final está liberada (aba estudar)`, val: 0 });
   if (c.emp) {
-    const e = c.emp, r = mesEmpresa(e, rng), val = reais(r.lucro, fx);
+    const e = c.emp, r = mesEmpresa(e, rng, mult(s, 'cliente')), val = reais(r.lucro, fx);
     if (val < 0 && s.money + val < 0) { e.verba = { anuncio: 0, propaganda: 0, marketing: 0 }; out.push({ txt: `${e.nome}: sem caixa para a verba de marketing, campanhas paradas`, val: 0 }); }
     s.money += Math.max(val, -Math.max(0, s.money));
     out.push({ txt: `${e.nome}: ${e.cli} ${NICHOS[e.k].cli} (+${r.novos} / −${r.saem}), faturamento menos custos e marketing`, val });

@@ -288,12 +288,12 @@ function renderChar() {
   if (charTab === 'vantagens') {
     // todos os efeitos que têm teto: barra até o teto, de onde vem o que você tem e, aberto, todas as fontes do jogo (✔ = já é seu)
     const bd = PK.breakdown(s), cars = new Set((s.cars || []).map(c => c.model)), done = new Set(CD.completed(s)), trophies = new Set(s.trophies || []);
-    const keys = Object.keys(PK.EFFECTS).filter(k => PK.CAPS[k] != null || bd[k]).sort((x, y) => (bd[y] ? 1 : 0) - (bd[x] ? 1 : 0));
-    const has = p => p.src === 'car' ? cars.has(p.id) : p.src === 'acc' ? s.owned.includes(`acc:${p.id}`) : p.src === 'coll' ? done.has(p.id) : p.src === 'prest' ? trophies.has(p.id) : null;
+    const fora = !!s.exterior?.pais, keys = (fora ? PK.FORA_KEYS : Object.keys(PK.EFFECTS).filter(k => !PK.FORA_KEYS.includes(k) || ['biz', 'xp', 'daily'].includes(k))).filter(k => PK.CAPS[k] != null || bd[k]).sort((x, y) => (bd[y] ? 1 : 0) - (bd[x] ? 1 : 0));
+    const has = p => p.src === 'car' ? cars.has(p.id) : p.src === 'acc' ? s.owned.includes(`acc:${p.id}`) : p.src === 'coll' ? done.has(p.id) : p.src === 'prest' ? trophies.has(p.id) : p.src === 'dipl' ? !!s.exterior?.car?.dipl?.[p.id] : null;
     const pathTxt = p => p.src === 'car' ? `${L.CARS[p.id]?.name || p.id} (concessionária) ${pctTxt(p.v)}` : p.src === 'acc' ? `${p.id} (acessório) ${pctTxt(p.v)}`
       : p.src === 'land' ? `terras: ${p.txt}` : p.src === 'scale' ? `escala: ${p.txt}` : `${p.txt} ${pctTxt(p.v)}`;
     let full = 0;
-    const row = k => { const r = bd[k] || { total: 0, raw: 0, cap: PK.CAPS[k] ?? null, parts: {} }, neg = k === 'loan' || k === 'plant' || k === 'animais' || k === 'perda', cap = r.cap;
+    const row = k => { const r = bd[k] || { total: 0, raw: 0, cap: PK.CAPS[k] ?? null, parts: {} }, neg = ['loan', 'plant', 'animais', 'perda', 'cansaco', 'estudo', 'vida'].includes(k), cap = r.cap;
       const fill = cap ? Math.min(1, Math.abs(r.total) / Math.abs(cap)) : 0, top = cap && fill >= 1 - 1e-9; if (top) full++;
       const ps = PK.paths(k).map(p => { const h = has(p); return `<li class="${h ? 'is-have' : ''}">${h ? '✔' : h === false ? '○' : '•'} ${esc(pathTxt(p))}</li>`; }).join('');
       return `<li class="perk-row${r.total ? '' : ' is-zero'}${top ? ' is-top' : ''}"><div class="perk-row__top"><span>${esc(PK.EFFECTS[k])}</span><b class="${r.total ? (neg ? r.total < 0 : r.total > 0) ? 'good' : 'bad' : 'muted'}">${pctTxt(r.total)}${cap ? `<small> / ${pctTxt(cap)}</small>` : ''}</b></div>
@@ -302,7 +302,7 @@ function renderChar() {
         ${ps ? `<details class="perk-how"><summary>${top ? 'no teto ✔ · ver fontes' : 'como chegar ao teto'}</summary><ul>${ps}</ul></details>` : ''}</li>`; };
     const list = keys.map(row).join(''), on = keys.filter(k => bd[k]?.total).length;
     $('#char-perks').innerHTML = `<div class="perk-sum"><div><b>${on}</b><small>vantagens ativas</small></div><div><b>${full}</b><small>no teto</small></div><div><b>${keys.length}</b><small>no jogo</small></div></div>
-      <p class="small muted">Cada vantagem soma carros, terras, escala da produção, acessórios, coleções e troféus, até o teto. Abra "como chegar ao teto" para ver todas as fontes: ✔ você já tem, ○ falta.</p>
+      <p class="small muted">${fora ? `Lá fora as vantagens do Brasil (gado, lavoura, cana) não valem: contam o país onde você mora (${esc(EM.COUNTRIES[s.exterior.pais]?.name || '')}), os seus diplomas e os troféus. Abra "como chegar ao teto" para ver as fontes: ✔ você já tem, ○ falta.` : 'Cada vantagem soma carros, terras, escala da produção, acessórios, coleções e troféus, até o teto. Abra "como chegar ao teto" para ver todas as fontes: ✔ você já tem, ○ falta.'}</p>
       <ul class="perk-list">${list}</ul>`;
   }
 }
@@ -927,7 +927,7 @@ function profileExtra(p, me) {
   // perfil privado é do VIP: só vale (e só mostra o aviso) para quem tem VIP ativo; cartão privado antigo de quem não é VIP espera ele abrir o jogo de novo
   if (p.private && !me) return { colecoes: trophies + (VIP.isVip(p.name) ? '<p class="pf__private glass">🔒 Perfil privado (VIP). Só os troféus aparecem.</p>' : '<p class="pf__private glass">Os detalhes deste jogador aparecem assim que ele abrir o jogo de novo.</p>') };
   if (p.noCard) return { colecoes: trophies + '<p class="pf__private glass">Este jogador ainda está numa versão antiga do jogo. Os detalhes aparecem assim que ele abrir ou recarregar o jogo.</p>' };
-  const biz = (p.biz || []).map(b => { const c = BIZ_LISTS[b.cat]?.[b.brand]; return c ? `<span class="pf__biz" style="--img:url(assets/biz/${b.brand}.webp)"><small>${esc(c.name)}</small></span>` : ''; }).join('');
+  const biz = (p.biz || []).map(b => { const n = NG.nameOf(b.cat, b.brand), im = NG.imgOf(b.cat, b.brand); return n ? `<span class="pf__biz" style="--img:${im ? `url(assets/biz/${im}.webp)` : 'none'}"><small>${esc(n)}</small></span>` : ''; }).join('');
   const tiles = [['empresas', (p.biz || []).length], ['contador', p.npc ? `${brl(CT.npcFee(p.worth))}/mês` : p.acct ? `contratado (${CT.PLANS[p.acct]?.label || p.acct})` : 'não tem'], ['mina de ouro', p.mina ? 'sim' : 'não'], ['galpões', p.wh || 0], ['granja', `${p.granja || 0} galpões`], ['suínos', `${p.suinos || 0} barracões`], ['cartas', p.cardsN || 0], ['clube', p.club || 'nenhum']]
     .map(([k, v]) => `<div class="tile glass"><span class="muted small">${k}</span><strong>${esc(String(v))}</strong></div>`).join('');
   const lands = (p.landList || []).length ? `<ul class="pf__lands">${p.landList.map(l => `<li>${int(l.ha)} ha · ${esc(l.region)}${l.orchard ? ' · pomar' : ''}${l.cane ? ' · canavial' : ''}</li>`).join('')}</ul>` : '';
@@ -1906,7 +1906,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 419;
+const APP_VERSION = 420;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
