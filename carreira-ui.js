@@ -2,6 +2,7 @@
 // Regras em carreira.js: cursos com prova, carreira de motoboy a diretor e a empresa própria que começa com 0 clientes.
 import * as CR from './carreira.js';
 import * as EM from './emigra.js';
+import * as X from './expediente.js';
 import { G, $, esc, brl, int, say, save, note, confetti, FX } from './store.js';
 
 const usd = v => brl(v * (FX.USD || 5));   // valor da tabela em dólar mostrado na moeda do país
@@ -24,7 +25,7 @@ function carreiraHTML(c) {
     : !f ? '<p class="good"><b>Você chegou ao topo: diretor.</b> Agora é crescer a sua empresa.</p>'
     : f.out.length ? `<p>Próximo cargo: <b>${f.nx.icon} ${esc(f.nx.name)}</b> (${usd(CR.salario(G.S, c.cargo + 1))}/mês). Falta: ${f.out.map(esc).join(' · ')}.</p>`
     : `<p class="good">Você tem a experiência e os diplomas para <b>${esc(f.nx.name)}</b>.</p><button class="btn btn--gold" data-cr="promover">📈 pedir a promoção para ${esc(f.nx.name)}</button>`;
-  return `<section class="glass cr-box"><h3>💼 carreira</h3><ol class="cr-ladder">${steps}</ol>${acao}
+  return `<section class="glass cr-box"><h3>💼 carreira</h3><ol class="cr-ladder">${steps}</ol>${acao}${expHTML(c)}
     <p class="small muted">1 ano de carreira = 12 meses do mundo (1 hora de jogo). O salário entra no fechamento do mês; o trabalho da aba trabalho continua valendo como bico.</p></section>`;
 }
 function cursosHTML(c) {
@@ -90,6 +91,7 @@ document.addEventListener('click', e => {
   const s = G.S, a = b.dataset.cr; let err = null;
   if (a === 'fechar') return $('#dlg-prova')?.close();
   if (a === 'prova') return dlgProva();
+  if (a === 'exp') return abrirExp();
   if (a === 'nicho') { abrindo = b.dataset.k; return render(); }
   if (a === 'comecar') { err = CR.comecar(s); if (!err) { note(`${C().city}: contratado como motoboy de entregas (carteira assinada)`, 0); say('🛵 Contratado! O salário de motoboy entra no fechamento de cada mês do mundo.'); } }
   if (a === 'promover') { err = CR.promover(s); if (!err) { const cg = CR.cargo(CR.ensure(s)); note(`${C().city}: promovido a ${cg.name}`, 0); confetti(150); say(`📈 Promovido a ${cg.name}! Salário novo: ${usd(CR.salario(s, CR.ensure(s).cargo))} por mês.`); } }
@@ -98,4 +100,106 @@ document.addEventListener('click', e => {
   if (a === 'vender') { if (!confirm(`Vender a empresa por ${brl(CR.valor(s, FX))}?`)) return; const nome = CR.ensure(s).emp?.nome, r = CR.vender(s, FX); err = r.err; if (!err) { note(`venda da empresa ${nome}`, r.value); say(`Empresa vendida por ${brl(r.value)}.`); } }
   if (err) return say(err[0].toUpperCase() + err.slice(1), true);
   save(); G.render?.();
+});
+
+// ---------- expediente: o trabalho de verdade de cada cargo (expediente.js) ----------
+// motoboy faz entregas no mapa; os cargos de escritório resolvem tarefas da função com cronômetro. Cada tarefa certa paga na hora.
+const DICA = { motoboy: 'entregas pela cidade: pegue o pedido no restaurante e leve até a casa 🏠 antes do tempo acabar. Obra 🚧 fecha a rua e semáforo 🚦 segura você',
+  aprendiz: 'arquivar documentos, levar café, conferir validade', assistente: 'conferir notas fiscais, agenda e pedidos de compra', analista: 'planilhas, margens e variação das vendas',
+  supervisor: 'distribuir o trabalho da equipe e resolver conflitos', gerente: 'decisões de gerente: clientes, equipe, verba e fornecedores', diretor: 'grandes decisões: expansão, investimento, crises' };
+const pagaR = s => Math.round(X.pagaTarefa(CR.salario(s, CR.ensure(s).cargo)) * (FX.USD || 5));
+function expHTML(c) {
+  const cg = CR.cargo(c); if (!cg) return '';
+  const e = X.mes(c, G.S.month || 0), resta = X.TAREFAS - e.n;
+  return `<div class="cr-exp"><span class="cr-exp__i">${cg.icon}</span><div><b>expediente de ${esc(cg.name)}</b><small>${esc(DICA[cg.k] || '')}.</small>
+    <small>Este mês: <b>${e.n}/${X.TAREFAS}</b> tarefas, ${e.ok} certas · cada uma certa paga <b>${brl(pagaR(G.S))}</b>${cg.k === 'motoboy' ? ' + gorjeta por rapidez' : ''} · ${X.BONUS} certas no mês = <b>funcionário do mês</b> (meio salário de bônus no fechamento)${e.pago ? ' ✅' : ''}</small></div>
+    <button class="btn btn--gold" data-cr="exp" ${resta ? '' : 'disabled'}>${resta ? (cg.k === 'motoboy' ? '🛵 fazer entregas' : '▶ começar o expediente') : 'expediente do mês feito'}</button></div>`;
+}
+let ex = null;   // expediente aberto: { k, ganho, feitas, ok, cur (tarefa ou mapa), t0, lim, pen, iv, pos, fim }
+const dlgExp = () => { let d = $('#dlg-exp'); if (!d) { d = document.createElement('dialog'); d.id = 'dlg-exp'; d.className = 'dlg glass ex-dlg'; document.body.append(d); d.addEventListener('close', fimExp); } return d; };
+function abrirExp() {
+  const s = G.S, c = CR.ensure(s), cg = CR.cargo(c); if (!cg) return;
+  if (X.mes(c, s.month || 0).n >= X.TAREFAS) return say('Você já fez o expediente deste mês. Volte no próximo mês do mundo.', true);
+  ex = { k: cg.k, ganho: 0, feitas: 0, ok: 0, pos: ex?.pos };
+  dlgExp().showModal(); proxima();
+}
+const sobra = () => Math.max(0, ex.lim - (performance.now() - ex.t0) / 1000 - ex.pen);
+function proxima() {
+  const s = G.S, e = X.mes(CR.ensure(s), s.month || 0);
+  if (e.n >= X.TAREFAS) return resumo();
+  if (ex.k === 'motoboy') { ex.cur = X.mapa(Math.random, ex.pos); ex.lim = ex.cur.tempo; } else { ex.cur = X.tarefa(ex.k); ex.lim = X.SEG; }
+  ex.t0 = performance.now(); ex.pen = 0; ex.msg = ''; ex.fim = false;
+  pintar(); clearInterval(ex.iv); ex.iv = setInterval(relogio, 100);
+}
+function relogio() {
+  if (!ex || ex.fim) return;
+  const b = $('#ex-bar'), t = sobra(); if (b) { b.style.transform = `scaleX(${(t / ex.lim).toFixed(3)})`; b.classList.toggle('is-low', t < 4); }
+  const n = $('#ex-seg'); if (n) n.textContent = `${Math.ceil(t)} s`;
+  if (t <= 0) resolver(false, ex.k === 'motoboy' ? '⏰ Demorou demais: o cliente cancelou o pedido.' : '⏰ O tempo acabou.');
+}
+function pintar() {
+  const d = $('#dlg-exp'); if (!d || !ex) return;
+  const e = X.mes(CR.ensure(G.S), G.S.month || 0), cg = CR.cargo(CR.ensure(G.S)), num = Math.min(X.TAREFAS, e.n + (ex.fim ? 0 : 1));
+  const head = `<div class="ex-head"><b>${cg.icon} ${ex.k === 'motoboy' ? 'entrega' : 'tarefa'} ${num} de ${X.TAREFAS}</b><span class="muted small">ganho hoje <b class="good">${brl(ex.ganho)}</b></span><span id="ex-seg" class="ex-seg">${Math.ceil(sobra())} s</span></div>
+    <span class="ex-time"><i id="ex-bar"></i></span>`;
+  let body;
+  if (ex.k === 'motoboy') {
+    const m = ex.cur, cells = [];
+    for (let y = 0; y < X.MAPA.H; y++) for (let x = 0; x < X.MAPA.W; x++) { const v = X.celula(m, x, y);
+      cells.push(`<button type="button" class="ex-c${X.rua(x, y) ? ' is-rua' : ' is-pred'}${v === '🛵' ? ' is-eu' : ''}${(v === '🏠' && m.tem) || (v === m.food && !m.tem) ? ' is-alvo' : ''}" data-ex-c="${x},${y}" tabindex="-1">${v}</button>`); }
+    body = `<p class="ex-ped">${m.tem ? '📦 Pedido na bag: leve até a <b>casa 🏠</b>' : `📲 Novo pedido: busque o ${m.food} no restaurante`}</p>
+      <div class="ex-map" style="--w:${X.MAPA.W}">${cells.join('')}</div>
+      <div class="ex-pad"><button type="button" class="btn btn--glass" data-ex-mv="0,-1" aria-label="cima">▲</button><button type="button" class="btn btn--glass" data-ex-mv="-1,0" aria-label="esquerda">◀</button><button type="button" class="btn btn--glass" data-ex-mv="0,1" aria-label="baixo">▼</button><button type="button" class="btn btn--glass" data-ex-mv="1,0" aria-label="direita">▶</button></div>
+      <p class="muted small">Setas do teclado, WASD, os botões ou toque na rua ao lado da moto.</p>`;
+  } else {
+    const t = ex.cur;
+    body = `<p class="ex-q">${esc(t.t)}</p><div class="ex-ops">${t.ops.map((o, i) => `<button type="button" class="btn btn--glass${ex.fim && i === t.ok ? ' is-certa' : ''}" data-ex-op="${i}" ${ex.fim ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+  }
+  d.innerHTML = head + body + `<p class="ex-msg" aria-live="polite">${ex.msg || ''}</p><div class="row"><button type="button" class="btn btn--glass btn--sm" data-ex="sair">encerrar o expediente</button></div>`;
+  relogio();
+}
+function resolver(ok, msg) {
+  if (!ex || ex.fim) return; ex.fim = true; clearInterval(ex.iv);
+  const s = G.S, e = X.mes(CR.ensure(s), s.month || 0); e.n++; ex.feitas++;
+  if (ok) { const base = pagaR(s), g = ex.k === 'motoboy' ? X.gorjeta(base, sobra() / ex.lim) : 0; e.ok++; ex.ok++; s.money += base + g; ex.ganho += base + g;
+    ex.msg = `${msg} <b class="good">+${brl(base)}</b>${g ? ` e <b class="good">${brl(g)}</b> de gorjeta` : ''}`; }
+  else ex.msg = `<span class="bad">${msg}</span>`;
+  if (ex.k === 'motoboy') ex.pos = ex.cur.pos;
+  save(); pintar(); setTimeout(() => { if (ex?.k && $('#dlg-exp')?.open) proxima(); }, ok ? 1300 : 1800);
+}
+function resumo() {
+  const e = X.mes(CR.ensure(G.S), G.S.month || 0); clearInterval(ex.iv); ex.fim = true;
+  $('#dlg-exp').innerHTML = `<h2>expediente encerrado</h2><p>${ex.ok} de ${ex.feitas} ${ex.k === 'motoboy' ? 'entregas' : 'tarefas'} certas hoje: <b class="good">${brl(ex.ganho)}</b>.</p>
+    <p>${e.ok >= X.BONUS ? '🏆 <b>Funcionário do mês!</b> O bônus de meio salário entra no fechamento do mês.' : `Este mês: ${e.ok} certas de ${e.n}. Com ${X.BONUS} certas você vira funcionário do mês.`}</p>
+    <div class="row"><button type="button" class="btn btn--gold" data-ex="sair">fechar</button></div>`;
+  if (e.ok >= X.BONUS && ex.ok) confetti(120);
+}
+function fimExp() {
+  if (!ex?.k) return; clearInterval(ex.iv);
+  if (!ex.fim) { X.mes(CR.ensure(G.S), G.S.month || 0).n++; ex.feitas++; }   // saiu no meio: a tarefa conta como perdida (não dá para fugir da difícil)
+  if (ex.feitas) note(`${C().city || 'lá fora'}: expediente de ${CR.cargo(CR.ensure(G.S))?.name}, ${ex.ok} de ${ex.feitas} certas`, ex.ganho);
+  ex = { pos: ex.pos }; save(); G.render?.();
+}
+function mover(dx, dy) {
+  if (!ex?.k || ex.fim || ex.k !== 'motoboy') return;
+  const r = X.anda(ex.cur, dx, dy);
+  if (r === 'bloq') { const m = $('.ex-map'); m?.classList.remove('is-bate'); void m?.offsetWidth; m?.classList.add('is-bate'); return; }
+  if (r === 'entregou') return resolver(true, '✅ Entregue!');
+  ex.msg = r === 'pegou' ? '📦 Pegou o pedido! Agora para a casa 🏠.' : r === 'sinal' ? `🚦 Sinal fechado: −${String(X.MAPA.SINAL).replace('.', ',')} s` : '';
+  if (r === 'sinal') ex.pen += X.MAPA.SINAL;
+  pintar();
+}
+document.addEventListener('keydown', e => {
+  if (!ex?.k || ex.fim || ex.k !== 'motoboy' || !$('#dlg-exp')?.open) return;
+  const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (d) { e.preventDefault(); mover(...d); }
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#dlg-exp')) return;
+  const b = e.target.closest('[data-ex-mv],[data-ex-c],[data-ex-op],[data-ex]'); if (!b) return;
+  if (b.dataset.ex === 'sair') return $('#dlg-exp').close();
+  if (b.dataset.exMv) return mover(...b.dataset.exMv.split(',').map(Number));
+  if (b.dataset.exC && ex?.cur?.pos) { const [x, y] = b.dataset.exC.split(',').map(Number), [px, py] = ex.cur.pos; if (Math.abs(x - px) + Math.abs(y - py) === 1) mover(x - px, y - py); return; }
+  if (b.dataset.exOp != null && ex?.k && !ex.fim) { const ok = Number(b.dataset.exOp) === ex.cur.ok;
+    resolver(ok, ok ? '✅ Certo!' : `❌ Errado. O certo era: ${esc(ex.cur.ops[ex.cur.ok])}.`); }
 });

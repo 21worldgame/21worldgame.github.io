@@ -4852,3 +4852,34 @@ body.is-abroad::before { content: ""; position: fixed; inset: 0 0 auto 0; height
 .em-cidade p { margin: 2px 0 0; font-size: .86rem; }
 .em-cidade.is-meu { border-style: solid; border-color: #4ade80; background: rgba(74,222,128,.08); }
 @media (prefers-reduced-motion: reduce) { .em-pop, .em-combo, .em-ev.is-new, .em-track.is-erro, .em-track.is-perfeito .em-zone { animation: none; } }
+
+/* expediente da carreira lá fora (carreira-ui.js): entregas do motoboy no mapa e tarefas de escritório com cronômetro */
+.cr-exp { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--em-a, var(--hud-accent)); background: color-mix(in oklab, var(--em-a, var(--hud-accent)) 10%, transparent); }
+.cr-exp__i { font-size: 2rem; }
+.cr-exp > div { display: grid; gap: 3px; }
+.cr-exp small { font-size: .78rem; color: var(--color-muted); }
+@media (max-width: 640px) { .cr-exp { grid-template-columns: auto 1fr; } .cr-exp .btn { grid-column: 1 / -1; } }
+.ex-dlg { width: min(34rem, calc(100% - 20px)); }
+.ex-head { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.ex-seg { font-variant-numeric: tabular-nums; font-weight: 700; }
+.ex-time { display: block; height: 8px; margin: 8px 0 12px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.ex-time i { display: block; height: 100%; background: #4ade80; transform-origin: left; transition: transform .1s linear; }
+.ex-time i.is-low { background: #f87171; }
+.ex-ped { margin: 0 0 8px; }
+.ex-map { display: grid; grid-template-columns: repeat(var(--w), 1fr); gap: 3px; padding: 6px; border-radius: 14px; background: #1f2937; touch-action: manipulation; }
+.ex-map.is-bate { animation: ex-bate .25s; }
+@keyframes ex-bate { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.ex-c { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; font-size: clamp(1rem, 4.5vw, 1.5rem); line-height: 1; color: inherit; cursor: pointer; }
+.ex-c.is-rua { background: #374151; }
+.ex-c.is-pred { background: #4b5563; cursor: default; filter: saturate(.8); }
+.ex-c.is-eu { background: var(--em-a, #fbbf24); box-shadow: 0 0 14px var(--em-a, #fbbf24); }
+.ex-c.is-alvo { animation: ex-alvo 1s infinite alternate; }
+@keyframes ex-alvo { to { background: #15803d; box-shadow: 0 0 12px #4ade80; } }
+.ex-pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-areas: ". u ." "l d r"; gap: 6px; justify-content: center; margin: 10px 0 4px; }
+.ex-pad [data-ex-mv="0,-1"] { grid-area: u; } .ex-pad [data-ex-mv="-1,0"] { grid-area: l; } .ex-pad [data-ex-mv="0,1"] { grid-area: d; } .ex-pad [data-ex-mv="1,0"] { grid-area: r; }
+.ex-q { font-size: 1.1rem; margin: 6px 0 12px; }
+.ex-ops { display: grid; gap: 8px; }
+.ex-ops .btn { justify-content: flex-start; text-align: left; white-space: normal; }
+.ex-ops .btn.is-certa { border-color: #4ade80; background: rgba(74,222,128,.15); opacity: 1; }
+.ex-msg { min-height: 1.4em; margin: 10px 0 6px; }
+@media (prefers-reduced-motion: reduce) { .ex-map.is-bate, .ex-c.is-alvo { animation: none; } .ex-c.is-alvo { background: #15803d; } }

@@ -5,6 +5,7 @@
 // O mês do mundo dura 5 minutos: 12 meses (1 ano de carreira) = 1 hora de jogo.
 import { COUNTRIES } from './emigra.js';
 import { mult } from './perks.js';   // vantagens do país e dos diplomas: salário, preço dos cursos e clientes novos
+import { BONUS, bonusMes } from './expediente.js';
 
 // ---------- cursos: preço, duração em meses do mundo e banco de questões da prova (5 sorteadas, passa com 3) ----------
 // q: [pergunta, [alternativas], índice da certa]
@@ -177,6 +178,7 @@ export function monthly(s, fx, rng = Math.random) {
   if (c.cargo != null) {
     c.exp++; const v = reais(salario(s, c.cargo), fx); s.money += v;
     out.push({ txt: `${city}: salário de ${CARGOS[c.cargo].name} (${anos(c.exp)} de carreira)`, val: v });
+    const ex = c.exped; if (ex && !ex.pago && ex.ok >= BONUS) { ex.pago = 1; const b = reais(bonusMes(salario(s, c.cargo)), fx); s.money += b; out.push({ txt: `${city}: funcionário do mês! ${ex.ok} tarefas certas no expediente, bônus de meio salário`, val: b, marco: 'func' }); }
     const f = falta(c); if (f && !f.out.length && !c.avisou?.[f.nx.k]) { (c.avisou ??= {})[f.nx.k] = 1; out.push({ txt: `${city}: você já pode pedir a promoção para ${f.nx.name} (aba estudar)`, val: 0, promo: f.nx.name }); }
   }
   if (c.curso && (s.month || 0) + 1 === c.curso.fim) out.push({ txt: `curso de ${CURSOS[c.curso.k].name}: a prova final está liberada (aba estudar)`, val: 0 });
