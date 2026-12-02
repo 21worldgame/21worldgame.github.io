@@ -404,7 +404,8 @@ export const rank = worth => (TITLES.filter(([min]) => worth >= min).pop() || TI
 // Passa um mês. Devolve as linhas do livro-caixa.
 export function tick(s, rng = Math.random) {
   const log = [];
-  const add = (txt, val = 0) => { s.money += val; log.push({ m: s.month, txt, val: Math.round(val) }); };
+  // cobra em reais inteiros, igual ao que o livro mostra (antes cobrava os centavos e a conta do jogador não fechava por R$ 1)
+  const add = (txt, val = 0) => { val = Math.round(val); s.money += val; log.push({ m: s.month, txt, val }); };
 
   s.prev = { ...s.prices };
   for (const k of Object.keys(s.prices)) { const b = ANCHOR[k] && ANCHOR[k] * (ECON[k] || 1) * cycleGood(k) * season(k, s.month + 1); const sz = season(k, s.month + 1) / season(k, s.month), p0 = s.prices[k] * sz;   // a virada da estação vale no mês, não 10% por mês

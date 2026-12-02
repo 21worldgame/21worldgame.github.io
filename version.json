@@ -1,1 +1,1 @@
-{"v":429,"msg":"🔧 Correção: veículo que virou sucata não paga mais seguro, e conta de menos de R$ 1 (carro que já não vale quase nada) não é mais cobrada nem aparece no livro-caixa."}
+{"v":430,"msg":"🧮 As contas do mês (manutenção e ITR das terras, arrendamento, salários, parcelas) agora são cobradas em reais inteiros, exatamente o valor que aparece no livro-caixa: a carteira fecha certinho, sem diferença de R$ 1 por causa dos centavos."}
