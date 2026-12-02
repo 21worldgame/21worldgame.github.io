@@ -8,70 +8,87 @@ import { mult } from './perks.js';   // vantagens do país e dos diplomas: salá
 import { BONUS, bonusMes } from './expediente.js';
 
 // ---------- cursos: preço, duração em meses do mundo e banco de questões da prova (5 sorteadas, passa com 3) ----------
-// q: [pergunta, [alternativas], índice da certa]
+// As perguntas são sobre o próprio 21 World (regras e números do jogo, conferidos no código). q: [pergunta, [alternativas], índice da certa]
 export const CURSOS = {
-  idioma: { name: 'Idioma e cultura local', icon: '🗣️', usd: 600, meses: 2, q: [
-    ['Numa entrevista de emprego lá fora, o mais seguro é:', ['chegar no horário, cumprimentar e falar com calma', 'chegar atrasado para parecer ocupado', 'falar só em português', 'pedir o salário logo de cara'], 0],
-    ['"Good morning" quer dizer:', ['boa noite', 'bom dia', 'até logo', 'obrigado'], 1],
-    ['Para entender um contrato de trabalho na língua do país, o certo é:', ['assinar e ver depois', 'ler com calma e perguntar o que não entendeu', 'pedir para um amigo assinar', 'ignorar as letras pequenas'], 1],
-    ['"How much is it?" serve para perguntar:', ['onde fica', 'quanto custa', 'que horas são', 'qual o seu nome'], 1],
-    ['No trabalho, um costume local que você não conhece deve ser:', ['respeitado e aprendido', 'criticado', 'ignorado', 'trocado pelo do Brasil'], 0],
-    ['"I would like to apply for the job" significa:', ['eu quero sair do emprego', 'eu gostaria de me candidatar à vaga', 'eu já trabalho aqui', 'eu não gosto do trabalho'], 1],
-    ['Em muitos países, chegar 15 minutos atrasado numa reunião é visto como:', ['normal', 'falta de respeito', 'sinal de importância', 'elogio'], 1],
-    ['O melhor jeito de aprender a língua rápido é:', ['falar todo dia com os colegas', 'evitar conversar', 'só ver filmes dublados em português', 'esperar aprender sozinho'], 0],
+  idioma: { name: 'Idioma e vida de imigrante', icon: '🗣️', usd: 600, meses: 2, q: [
+    ['No 21 World, quem mora fora do Brasil pode usar o Pix?', ['sim, normalmente', 'não manda nem recebe Pix, nem de quem está no Brasil', 'só recebe', 'só manda para o Brasil'], 1],
+    ['O dinheiro que ficou no Brasil quando você emigrou:', ['vem junto na carteira', 'fica bloqueado no Banco Central do Brasil e não entra na carteira', 'é perdido', 'vira dólar automaticamente'], 1],
+    ['Qual é o primeiro trabalho de todo imigrante no 21 World?', ['motorista de aplicativo', 'cozinheiro', 'lavar pratos', 'garçom'], 2],
+    ['Sua barra de cansaço chegou a 100%. Você volta a trabalhar quando ela baixar para:', ['30%', '0%', '50%', '90%'], 0],
+    ['O mural de empregos (garçom, entregador, vagas do que o país tem de famoso) abre quando você:', ['chega no país', 'junta US$ 10 mil ganhos trabalhando', 'compra uma empresa', 'passa na prova de idioma'], 1],
+    ['As empresas locais do país (aba negócios) ficam liberadas para quem mora fora quando:', ['junta US$ 50 mil trabalhando', 'chega a diretor', 'paga o visto', 'tem 100 clientes'], 0],
+    ['Morando fora, você ainda joga cassino, pôquer e artilharia com quem está no Brasil?', ['não, as mesas são separadas', 'sim, e a bandeira do país onde você mora aparece no perfil e nas mesas', 'só no fim de semana', 'só pagando taxa'], 1],
+    ['Lá fora, as coleções de cartas:', ['continuam iguais', 'não existem: no lugar fica a aba estudar e carreira', 'valem o dobro', 'viram dinheiro'], 1],
+    ['Albergue e comida lá fora:', ['são de graça', 'saem todo mês; sem dinheiro, você dorme na rua', 'só são pagos uma vez', 'o Brasil paga'], 1],
+    ['"Acontece na cidade" é:', ['um acontecimento por mês do mundo que paga mais em certos trabalhos', 'o jornal do Brasil', 'uma multa', 'o chat do país'], 0],
   ] },
   vendas: { name: 'Vendas e atendimento', icon: '🤝', usd: 900, meses: 2, q: [
-    ['O primeiro passo de uma boa venda é:', ['entender o que o cliente precisa', 'empurrar o produto mais caro', 'falar sem parar', 'dar desconto logo'], 0],
-    ['Cliente reclamando no balcão: o certo é', ['discutir', 'ouvir, pedir desculpas e resolver', 'chamar a polícia', 'fingir que não ouviu'], 1],
-    ['Ticket médio é:', ['o preço do estacionamento', 'quanto cada cliente gasta, em média', 'o número de clientes', 'o salário do vendedor'], 1],
-    ['Vender de novo para quem já é cliente costuma ser:', ['mais barato que conquistar um cliente novo', 'impossível', 'mais caro que um cliente novo', 'proibido'], 0],
-    ['Uma objeção do tipo "está caro" deve ser respondida mostrando:', ['o valor e o que o cliente ganha', 'que o concorrente é ruim', 'que você não liga', 'um desconto de 90%'], 0],
-    ['Pós-venda serve para:', ['cobrar mais', 'manter o cliente satisfeito e voltando', 'trocar de cliente', 'nada'], 1],
-    ['Taxa de conversão é:', ['quantos visitantes viram clientes', 'o câmbio do dia', 'o imposto da venda', 'o desconto máximo'], 0],
+    ['Qual é a taxa do mercado do 21 World quando você vende a sua produção?', ['10%', '1%', '5%', 'não tem taxa'], 1],
+    ['Por quanto a concessionária recompra o seu carro?', ['92% do valor de hoje', '50%', '100% do que você pagou', '70%'], 0],
+    ['Cada acessório do personagem (chapéu, relógio, óculos...) tem quantas unidades para o jogo inteiro?', ['ilimitadas', '100', '35', '10'], 2],
+    ['O frigorífico de terceiros paga quanto pela arroba e cobra quanto por cabeça?', ['arroba +4% e R$ 45 por cabeça', 'arroba −10% e nada', 'arroba +20% e R$ 200', 'só o couro'], 0],
+    ['Quem tem caminhão vende gado:', ['com taxa dobrada', 'sem a taxa do mercado', 'só para o frigorífico', 'só no leilão'], 1],
+    ['No 21 do cassino, o blackjack (21 com as duas primeiras cartas) paga:', ['1 para 1', '2 para 1', '3 para 2', '10 para 1'], 2],
+    ['No trabalho lá fora, o imprevisto "cliente VIP" faz:', ['o próximo acerto perfeito valer 5 vezes', 'o turno acabar', 'o salário cair', 'nada'], 0],
+    ['Combo no turno lá fora: a cada 10 acertos seguidos o turno paga:', ['10% a mais, até 30%', 'o dobro, sem limite', 'menos', '1% a mais'], 0],
+    ['A "chuva de gorjeta" no turno faz cada acerto valer:', ['metade', 'o dobro', 'o triplo', 'nada'], 1],
   ] },
   admin: { name: 'Administração de empresas', icon: '🏢', usd: 1500, meses: 4, q: [
-    ['Lucro é:', ['tudo o que entra no caixa', 'o faturamento menos os custos', 'o salário do dono', 'o dinheiro emprestado'], 1],
-    ['Custo fixo é aquele que:', ['muda com cada venda', 'existe mesmo sem vender (aluguel, salários)', 'só aparece no fim do ano', 'o cliente paga'], 1],
-    ['Fluxo de caixa mostra:', ['o dinheiro que entra e sai ao longo do tempo', 'a cor da marca', 'quantos funcionários há', 'o tamanho da loja'], 0],
-    ['Planejar o negócio antes de abrir serve para:', ['perder tempo', 'saber custos, clientes e quando vai dar lucro', 'pagar mais impostos', 'nada'], 1],
-    ['Separar o dinheiro da empresa do dinheiro pessoal é:', ['desnecessário', 'essencial para saber se a empresa dá lucro', 'proibido', 'só para empresas grandes'], 1],
-    ['Delegar tarefas significa:', ['fazer tudo sozinho', 'passar tarefas para a equipe com responsabilidade', 'demitir', 'terceirizar o dono'], 1],
-    ['Uma meta bem feita é:', ['vaga e sem prazo', 'clara, mensurável e com prazo', 'impossível de atingir', 'secreta'], 1],
+    ['Quanto dura, por padrão, um mês do mundo no 21 World?', ['24 horas', 'uns 5 minutos reais', '1 hora', '1 semana'], 1],
+    ['Quando rodam as contas da empresa (ração, energia, salários, parcelas)?', ['quando o dono quiser', 'na virada de cada mês do mundo', 'uma vez por ano', 'nunca'], 1],
+    ['No 21 World, cada marca da aba negócios (banco, provedor, supermercado, hotel...):', ['pode ter vários donos', 'é única: só um dono no mundo', 'é do governo', 'só existe no Brasil'], 1],
+    ['Um galpão da granja perde quanto do valor por mês, e quanto vale na revenda?', ['0,5% por mês; revenda a 90%', '10% por mês; revenda a 10%', 'não desvaloriza', '5% por mês; revenda a 50%'], 0],
+    ['Carros e máquinas no 21 World:', ['valorizam todo mês', 'perdem 1% ao mês e pagam 0,6% ao mês de IPVA e seguro', 'não têm custo', 'perdem 50% ao ano'], 1],
+    ['O imposto de renda do 21 World é cobrado sobre:', ['o patrimônio inteiro', 'o lucro do mês; mês no prejuízo não paga', 'cada compra', 'o número de empresas'], 1],
+    ['Quanto custa o contador no plano mensal?', ['R$ 2.500 por mês, subindo 2% a cada mês de contrato', 'é de graça', '10% do patrimônio', 'R$ 1 milhão por ano'], 0],
+    ['O que o contador do jogo faz?', ['escolhe onde você vai investir', 'separa os gastos por produção e mostra o lucro real de cada atividade', 'compra empresas por você', 'paga as suas dívidas'], 1],
+    ['Na sua empresa lá fora, o custo fixo inclui:', ['aluguel, sistema e contador, mais o salário de cada funcionário', 'só o anúncio', 'nada, só tem receita', 'o seu salário de diretor'], 0],
   ] },
   financas: { name: 'Finanças e contabilidade', icon: '📊', usd: 2000, meses: 4, q: [
-    ['Margem de lucro é:', ['o lucro dividido pelo faturamento', 'o preço do produto', 'o total de clientes', 'a dívida da empresa'], 0],
-    ['Juros compostos são:', ['juros sobre juros', 'juros só sobre o valor inicial', 'um imposto', 'um desconto'], 0],
-    ['Capital de giro é o dinheiro para:', ['comprar um iate', 'manter a operação do dia a dia', 'pagar a festa', 'investir na bolsa'], 1],
-    ['Ponto de equilíbrio é quando:', ['o faturamento empata com os custos', 'a empresa fecha', 'o lucro é máximo', 'o dono se aposenta'], 0],
-    ['Endividar-se para pagar despesas do dia a dia todo mês indica:', ['empresa saudável', 'problema de caixa', 'lucro alto', 'crescimento garantido'], 1],
-    ['Reserva de emergência serve para:', ['gastar nas férias', 'aguentar meses ruins sem quebrar', 'pagar mais imposto', 'comprar ações'], 1],
-    ['Balanço patrimonial mostra:', ['o que a empresa tem e o que deve', 'só as vendas do dia', 'o salário do chefe', 'a previsão do tempo'], 0],
+    ['Quanto o banco do 21 World cobra de juros?', ['1,8% ao mês', '10% ao mês', '0%', '1,8% ao ano'], 0],
+    ['O limite de empréstimo no banco é:', ['ilimitado', 'metade do valor das suas terras próprias + 20% do rebanho, menos o que você já deve', 'o dobro do dinheiro na carteira', 'R$ 1 milhão fixo'], 1],
+    ['De onde sai a parcela do empréstimo?', ['do caixa das empresas', 'da carteira, na virada do mês', 'das fichas do cassino', 'da previdência'], 1],
+    ['O que acontece com duas parcelas atrasadas seguidas?', ['nada', 'o banco toma a sua terra mais cara', 'a conta é banida', 'os juros zeram'], 1],
+    ['Quanto vale 1 ficha do cassino?', ['R$ 10', 'R$ 2', 'R$ 1', 'R$ 100'], 1],
+    ['Na Mesa Profissional, qual é o máximo por operação?', ['R$ 1 milhão', 'R$ 100 mil', 'R$ 10 mil', 'não tem limite'], 1],
+    ['Na Mesa Profissional, quem acerta uma operação de 1 minuto recebe:', ['1,55× o valor', '2×', '10×', '1,1×'], 0],
+    ['Qual é o lucro máximo por dia na Mesa Profissional?', ['R$ 300 mil', 'R$ 1 milhão', 'R$ 30 mil', 'não tem limite'], 0],
+    ['Com uma operação "sobe" aberta na Mesa, abrir uma "desce" (proteção):', ['é permitido em outra moeda', 'não é permitido em nenhuma moeda até ela fechar', 'dobra o pagamento', 'cancela as duas'], 1],
+    ['O patrimônio do ranking soma dinheiro, fichas, terras, gado, empresas e o resto e:', ['soma também as dívidas', 'desconta o que você deve ao banco', 'ignora as terras', 'só conta o dinheiro'], 1],
   ] },
   lideranca: { name: 'Gestão de pessoas e liderança', icon: '🧭', usd: 2500, meses: 5, q: [
-    ['Um bom líder:', ['dá exemplo e ouve a equipe', 'grita para ser respeitado', 'esconde informações', 'não confia em ninguém'], 0],
-    ['Feedback serve para:', ['humilhar', 'ajudar a pessoa a melhorar', 'demitir rápido', 'nada'], 1],
-    ['Rotatividade alta de funcionários costuma:', ['economizar dinheiro', 'aumentar custos e perder experiência', 'não fazer diferença', 'melhorar o clima'], 1],
-    ['Conflito entre dois colegas deve ser:', ['ignorado', 'mediado conversando com os dois', 'resolvido demitindo os dois', 'resolvido pela sorte'], 1],
-    ['Reconhecer o bom trabalho da equipe:', ['estraga as pessoas', 'motiva e segura talentos', 'é perda de tempo', 'é proibido'], 1],
-    ['Contratar a pessoa certa começa por:', ['saber bem o que a vaga exige', 'contratar o primeiro que aparecer', 'escolher pelo sobrenome', 'não entrevistar'], 0],
+    ['Na Central de Profissionais, o selo "★ top avaliado" vai para quem tem:', ['nota 4,7 ou mais com pelo menos 5 avaliações', 'qualquer nota', 'mais dinheiro', '1 avaliação 5 estrelas'], 0],
+    ['O selo "🎖 veterano" exige:', ['20 contratos concluídos ou mais', '1 contrato', 'ser VIP', '1 ano de conta'], 0],
+    ['O selo "⏱ pontual" é de quem:', ['entregou 95% ou mais dos períodos no prazo', 'nunca trabalhou', 'chegou ontem', 'cobra mais caro'], 0],
+    ['Profissional que não cumpre contratos na Central:', ['ganha bônus', 'fica suspenso e não pode ser contratado por alguns dias', 'nada acontece', 'vira administrador'], 1],
+    ['Com um contrato em disputa, o dinheiro em custódia:', ['vai todo para o profissional', 'fica parado até o administrador decidir', 'some', 'volta sempre para quem contratou'], 1],
+    ['O selo "em observação" aparece para quem:', ['tem penalidades nos últimos 60 dias', 'é novo', 'tem nota 5', 'é verificado'], 0],
+    ['No expediente da carreira lá fora, quem acerta 8 tarefas no mês vira:', ['diretor na hora', 'funcionário do mês, com meio salário de bônus', 'demitido', 'sócio'], 1],
+    ['No expediente, fechar a janela no meio de uma tarefa:', ['conta a tarefa como perdida', 'paga a tarefa inteira', 'sorteia outra de graça', 'não muda nada'], 0],
+    ['No turno lá fora, com "o chefe está olhando":', ['acerto vale 30% a mais e erro desconta em dobro', 'o turno é de graça', 'o chefe paga tudo', 'você não pode errar nem acertar'], 0],
   ] },
   marketing: { name: 'Marketing digital', icon: '📣', usd: 1800, meses: 3, q: [
-    ['CAC é:', ['o custo para conquistar um cliente', 'o caixa da empresa', 'o código do produto', 'o imposto sobre anúncios'], 0],
-    ['Público-alvo é:', ['todo mundo', 'o grupo de pessoas que mais combina com o seu produto', 'só os amigos', 'os concorrentes'], 1],
-    ['Anúncio pago traz clientes:', ['rápido, enquanto você paga', 'só depois de 10 anos', 'nunca', 'de graça'], 0],
-    ['Construir a marca (propaganda e conteúdo) faz:', ['o cliente lembrar de você e o anúncio render mais', 'a empresa fechar', 'o preço cair a zero', 'nada'], 0],
-    ['Cliente satisfeito que indica amigos é:', ['marketing boca a boca', 'golpe', 'concorrência', 'custo fixo'], 0],
-    ['Medir o resultado de cada campanha serve para:', ['investir mais no que funciona', 'gastar igual em tudo', 'enganar o chefe', 'nada'], 0],
-    ['Churn é:', ['a taxa de clientes que cancelam', 'o lucro do mês', 'um tipo de anúncio', 'o nome do logo'], 0],
+    ['Na sua empresa lá fora, o anúncio pago:', ['traz cliente na hora, enquanto você paga', 'só funciona depois de 10 anos', 'não traz cliente', 'é de graça'], 0],
+    ['A propaganda (rádio, outdoor, TV) na sua empresa:', ['fortalece a marca: o anúncio rende mais e aparece cliente sozinho', 'diminui a reputação', 'não faz nada', 'cancela clientes'], 0],
+    ['O marketing de conteúdo e redes sobe a reputação, que traz:', ['mais cancelamento', 'menos cancelamento e mais indicação', 'mais impostos', 'menos clientes'], 1],
+    ['Se no fechamento do mês não há caixa para a verba de marketing:', ['o banco empresta sozinho', 'as campanhas param', 'a empresa fecha na hora', 'a verba dobra'], 1],
+    ['Qual nicho da empresa própria tem o cliente mais caro de conquistar (maior custo de anúncio por cliente)?', ['app de delivery', 'consultoria', 'loja online', 'salão de beleza'], 1],
+    ['Qual nicho tem o menor cancelamento de clientes por mês?', ['restaurante', 'loja online', 'empresa de software', 'app de delivery'], 2],
+    ['No "Acontece na cidade", a Black Friday paga mais para:', ['entregador e técnico de chips', 'queijeiro', 'instrutor de esqui', 'ninguém'], 0],
+    ['Na Resenha (o chat do jogo), dá para destacar uma mensagem:', ['de graça', 'pagando uma taxa', 'só sendo administrador', 'não dá'], 1],
+    ['O primeiro cliente de uma empresa nova chega por meio de:', ['anúncio, propaganda e marketing', 'sorte, sem investir nada', 'Pix', 'empréstimo'], 0],
   ] },
   empreender: { name: 'Empreendedorismo', icon: '🚀', usd: 3000, meses: 6, q: [
-    ['Antes de abrir uma empresa, vale:', ['testar se há clientes para a ideia', 'gastar tudo de uma vez', 'copiar o vizinho sem pensar', 'não planejar nada'], 0],
-    ['Nos primeiros meses, uma empresa nova normalmente:', ['dá lucro alto na hora', 'gasta mais do que fatura até ganhar clientes', 'não tem custos', 'já é grande'], 1],
-    ['Escolher um nicho significa:', ['atender um tipo de cliente e problema específico', 'vender tudo para todos', 'fechar a empresa', 'mudar de país'], 0],
-    ['O primeiro cliente é importante porque:', ['prova que alguém paga pela sua solução', 'paga todas as contas', 'é sempre o maior', 'não é importante'], 0],
-    ['Reinvestir o lucro no começo ajuda a:', ['crescer mais rápido', 'quebrar', 'pagar menos clientes', 'nada'], 0],
-    ['Um empreendedor que nunca mede custos e receitas:', ['corre o risco de quebrar sem perceber', 'sempre enriquece', 'paga menos imposto', 'tem mais clientes'], 0],
-    ['Escalar um negócio é:', ['crescer as vendas sem os custos crescerem na mesma proporção', 'subir escada', 'fechar filiais', 'trocar de nicho todo mês'], 0],
+    ['Para abrir a sua própria empresa lá fora você precisa:', ['chegar a diretor e ter os diplomas de administração e empreendedorismo', 'só ter dinheiro', 'ser motoboy', 'morar no Brasil'], 0],
+    ['Quantos anos de carreira leva para chegar a diretor?', ['1 ano', '12 anos', '3 anos', '50 anos'], 1],
+    ['No 21 World, 1 ano de carreira equivale a:', ['12 meses do mundo, mais ou menos 1 hora de jogo', '1 ano real', '1 dia real', '5 minutos'], 0],
+    ['Com quantos clientes toda empresa própria começa?', ['100', '10', '0', '1.000'], 2],
+    ['Com 10 clientes, a sua empresa passa de MEI para:', ['multinacional', 'pequena empresa', 'grande empresa', 'média empresa'], 1],
+    ['A partir de quantos clientes a empresa vira multinacional?', ['100', '1.000', '10.000', '50'], 2],
+    ['Quanto vale a sua empresa na venda?', ['24 vezes o lucro do último mês (no mínimo metade do custo de abertura)', 'sempre zero', 'o dobro do que você pagou', '1 mês de faturamento'], 0],
+    ['Qual nicho é o mais caro para abrir?', ['loja online', 'academia', 'app de delivery', 'agência de marketing'], 1],
+    ['Qual nicho é o mais barato para abrir?', ['loja online', 'restaurante', 'academia', 'empresa de software'], 0],
+    ['Quando os clientes da empresa crescem, a equipe:', ['cresce junto (cada funcionário atende um número de clientes)', 'diminui', 'fica igual para sempre', 'trabalha de graça'], 0],
   ] },
 };
 export const PROVA = { n: 5, passa: 3, espera: 1 };   // 5 questões, passa com 3, reprovou: nova prova depois de 1 mês do mundo
@@ -137,14 +154,17 @@ export const provaLiberada = (s, c = ensure(s)) => !!c.curso && (s.month || 0) >
 // sorteia a prova: guarda os índices das questões no save (a mesma prova até responder)
 export function prova(s, rng = Math.random) {
   const c = ensure(s); if (!provaLiberada(s, c)) return null;
-  if (!c.curso.qs) { const n = CURSOS[c.curso.k].q.length, idx = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } c.curso.qs = idx.slice(0, PROVA.n); }
-  return c.curso.qs.map(i => CURSOS[c.curso.k].q[i]);
+  const mix = n => { const idx = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; };
+  const B = CURSOS[c.curso.k].q;
+  if (!c.curso.qs) { c.curso.qs = mix(B.length).slice(0, PROVA.n); c.curso.ord = null; }
+  c.curso.ord ??= c.curso.qs.map(i => mix(B[i][1].length));   // alternativas embaralhadas em cada prova (a certa não fica sempre no mesmo lugar)
+  return c.curso.qs.map((i, n) => { const [t, ops, ok] = B[i], o = c.curso.ord[n]; return [t, o.map(j => ops[j]), o.indexOf(ok)]; });
 }
 // corrige: resp = índices escolhidos; passou → diploma; reprovou → nova prova depois de 1 mês
 export function corrigir(s, resp) {
   const c = ensure(s), qs = prova(s); if (!qs) return null;
   const nota = qs.reduce((t, q, i) => t + (Number(resp[i]) === q[2] ? 1 : 0), 0), k = c.curso.k, ok = nota >= PROVA.passa;
-  if (ok) { c.dipl[k] = { nota, mes: s.month || 0 }; c.curso = null; } else c.curso = { ...c.curso, prova: (s.month || 0) + PROVA.espera, qs: null, rep: (c.curso.rep || 0) + 1 };
+  if (ok) { c.dipl[k] = { nota, mes: s.month || 0 }; c.curso = null; } else c.curso = { ...c.curso, prova: (s.month || 0) + PROVA.espera, qs: null, ord: null, rep: (c.curso.rep || 0) + 1 };
   return { ok, nota, k };
 }
 export function abrir(s, k, nome, fx) {
