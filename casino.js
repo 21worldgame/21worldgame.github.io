@@ -3,7 +3,7 @@ import * as L from './logic.js';
 import { Table } from './table.js';
 import { openLobby, openTableRoom, net } from './net.js';
 import { NPC_LOOKS, avatarSVG } from './avatar.js';
-import { G, $, esc, int, ms, sleep, say, save, award, profileOf, confetti, every, flagImg } from './store.js';
+import { G, $, esc, int, ms, sleep, say, save, award, profileOf, confetti, every, flagImg, foraTag } from './store.js';
 import * as sfx from './sfx.js';
 import * as Auth from './auth.js';
 import * as Live from './live.js';
@@ -421,7 +421,7 @@ function applyView(v) {
     const sig = `${s.kind}|${s.pid}|${s.name}|${s.absent ? 'livre' : ''}|${JSON.stringify(s.look || '')}`;
     if (seat.dataset.sig !== sig) {
       seat.dataset.sig = sig;
-      seat.querySelector('.plate').innerHTML = s.absent ? '<small>lugar livre</small>' : `${esc(s.name)}${i === me && s.name !== 'você' ? ' <small>você</small>' : ''}`;
+      seat.querySelector('.plate').innerHTML = s.absent ? '<small>lugar livre</small>' : `${foraTag(s.look)}${esc(s.name)}${i === me && s.name !== 'você' ? ' <small>você</small>' : ''}`;
       seat.querySelector('.seat__av').innerHTML = s.absent ? '' : avatarSVG((i === me ? profileOf().look : lookOf(s)) || {}, { label: s.name });
       seat.classList.toggle('seat--free', !!s.absent);
       seat.querySelector('.seat__who').dataset.profile = s.kind === 'human' ? (i === me ? 'me' : s.pid) : '';

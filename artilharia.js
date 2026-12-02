@@ -5,7 +5,7 @@
 // Duelo online (1x1 entre jogadores): mesma semente nos dois aparelhos (terreno, vento, quem começa) e cada um manda só
 // o que faz na sua vez (posição, ângulo, tiro); a física roda igual nos dois. Vitória online paga um prêmio fixo da casa.
 import * as sfx from './sfx.js';
-import { G, $, esc, brl, int, say, save, note, today } from './store.js';
+import { G, $, esc, brl, int, say, save, note, today, foraTag } from './store.js';
 import { avatarSVG, NPC_LOOKS } from './avatar.js';
 
 // ---------- regras ----------
@@ -1877,7 +1877,7 @@ function slotHTML(x, tm, i, host) {
     <span class="ar-slot__badge">${x.owner || (x.pid === room.host && !room.botHost) ? '👑 dono' : 'jogador'}</span>
     ${host && !mine ? `<button class="ar-slot__x" data-ar="room-kick" data-id="${tm}:${i}" aria-label="tirar ${esc(x.name)} da vaga">✕</button>` : ''}
     <span class="ar-slot__pic"><img src="${vehPic(VEH[x.veh] ? x.veh : 'trator', x.look)}" alt=""></span>
-    <b>${esc(x.name)}${mine ? ' <small>(você)</small>' : ''}</b><small>nível ${int(x.lv || 1)} · ${esc(VEH[x.veh]?.label || '')}</small>
+    <b>${esc(x.name)}${mine ? ' <small>(você)</small>' : ''}</b>${foraTag(x.look)}<small>nível ${int(x.lv || 1)} · ${esc(VEH[x.veh]?.label || '')}</small>
     <span class="ar-slot__st">${x.ready ? '✔ PRONTO' : 'escolhendo…'}</span></div>`;
 }
 function roomHTML() {
@@ -1938,7 +1938,7 @@ function onlineHTML() {
   const inc = [...invites].map(([id, d]) => `<div class="ar-inv">${ava(d.name)}<span><b>${esc(d.name)}</b> te desafiou${(A => A.entry ? ` <span class="ar-badge ar-badge--rk">${esc(A.label)}</span>` : A.free ? ' <span class="ar-badge">amistoso</span>' : '')(ARENAS[arK(d.ar)])}<small>${esc(VEH[d.veh]?.label || '')} · ${left(d)} s para responder</small></span><i class="ar-inv__bar" style="--p:${left(d) / 30}"></i><button class="btn btn--gold btn--sm" data-ar="acc" data-id="${esc(id)}">aceitar</button><button class="btn btn--glass btn--sm" data-ar="rej" data-id="${esc(id)}">recusar</button></div>`).join('');
   const list = [...peers].sort(([, x], [, y]) => (x.busy - y.busy) || (y.q - x.q) || x.name.localeCompare(y.name));
   return inc + (list.length ? `<div class="ar-players">${list.map(([id, p]) => { const st = p.busy ? ['jogando', 'busy'] : p.inRoom ? ['numa sala', 'busy'] : p.q ? ['procurando', 'q'] : ['disponível', 'ok'], sent = sentInv.get(id);
-    return `<div class="ar-pl"><span class="ar-pl__pic"><img src="${vehPic(VEH[p.veh] ? p.veh : 'trator', p.look)}" alt=""></span><div class="ar-pl__info"><b>${esc(p.name)}</b><small>nível ${int(p.lv || 1)} · ${int(p.w || 0)}V ${int(p.l || 0)}D online</small><small><span class="ar-st ar-st--${st[1]}">${st[0]}</span></small></div>
+    return `<div class="ar-pl"><span class="ar-pl__pic"><img src="${vehPic(VEH[p.veh] ? p.veh : 'trator', p.look)}" alt=""></span><div class="ar-pl__info"><b>${esc(p.name)}</b>${foraTag(p.look)}<small>nível ${int(p.lv || 1)} · ${int(p.w || 0)}V ${int(p.l || 0)}D online</small><small><span class="ar-st ar-st--${st[1]}">${st[0]}</span></small></div>
       ${sent ? `<span class="ar-wait">${left(sent)} s…</span>` : `<button class="btn btn--glass btn--sm" data-ar="inv" data-id="${esc(id)}" ${p.busy || p.inRoom ? 'disabled' : ''} title="desafiar">⚔️</button>`}</div>`; }).join('')}</div>`
     : '<p class="ar-empty">Só você por aqui agora. Crie uma sala ou entre na partida rápida: quem abrir a artilharia aparece aqui na hora.</p>');
 }

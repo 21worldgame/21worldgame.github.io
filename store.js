@@ -1,5 +1,6 @@
 // Estado salvo, utilidades de tela e comemorações compartilhadas pelos módulos de interface.
 import * as L from './logic.js';
+import { PAISES } from './paises.js';
 import * as FT from './futebol.js';
 import * as P from './progress.js';
 import { DEFAULT } from './avatar.js';
@@ -23,6 +24,9 @@ const BRL_F = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL
 export const brl = v => { const c = CUR.code; if (!c || !FX[c]) return BRL_F.format(v); const x = v / FX[c]; return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: c, minimumFractionDigits: 0, maximumFractionDigits: Math.abs(x) < 100 && FX[c] >= 0.1 ? 2 : 0 }).format(x); };
 export const reais = v => BRL_F.format(v);
 // bandeirinha do país onde o jogador mora (look.pais; sem país = Brasil): ranking, perfil e salão
+// jogos online, perfil e mesas: quem mora fora aparece com a bandeira e o país (emigra.js); quem está no Brasil, sem selo
+export const foraOf = look => (PAISES[look?.pais] ? { cc: look.pais, name: PAISES[look.pais][0], city: PAISES[look.pais][1] } : null);
+export const foraTag = look => { const f = foraOf(look); return f ? `<span class="fora-tag" title="mora em ${f.city}, ${f.name}"><img src="assets/flags/${f.cc}.png" alt="" width="16" height="11" loading="lazy">${f.name}</span>` : ''; };
 export const flagImg = look => `<img class="rk-flag" src="assets/flags/${/^[a-z]{2}$/.test(look?.pais || '') ? look.pais : 'br'}.png" alt="" width="16" height="11" loading="lazy">`;   // sempre em reais (dinheiro bloqueado no Brasil, custos da saída)
 export const int = v => new Intl.NumberFormat('pt-BR').format(Math.round(v));
 export const esc = t => String(t ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));

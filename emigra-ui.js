@@ -13,9 +13,65 @@ const C = () => EM.COUNTRIES[G.S.exterior?.pais];
 const usd = v => brl(v * FX.USD);   // valor em dólar da tabela mostrado na moeda do país
 
 // ---------- moeda: quem mora fora vê tudo na moeda do país (câmbio ao vivo de 10 em 10 min) ----------
+// ---------- cara do país: lá fora o dourado do Brasil vira as cores da bandeira (lidas da própria imagem, vale para os 193 países) ----------
+const TEMA_K = '21world.emTema', temas = (() => { try { return JSON.parse(localStorage.getItem(TEMA_K) || '{}'); } catch { return {}; } })();
+let temaOn = null;
+const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1)), h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; };
+// as duas cores mais fortes da bandeira (a 2ª pelo menos 60° de matiz longe da 1ª; bandeira de uma cor só: a mesma, mais clara)
+export function coresDe(d) {
+  const bins = Array.from({ length: 12 }, () => ({ n: 0, h: 0 }));
+  for (let i = 0; i < d.length; i += 4) { const [h, s, l] = hsl(d[i], d[i + 1], d[i + 2]); if (s < 0.3 || l < 0.15 || l > 0.9) continue; const b = bins[Math.floor(h / 30) % 12]; b.n++; b.h += h; }
+  const top = bins.map((b, k) => ({ n: b.n, h: b.n ? b.h / b.n : k * 30 })).filter(b => b.n > 8).sort((a, b) => b.n - a.n);
+  if (!top.length) return null;
+  const a = top[0].h, far = top.find(b => { const dh = Math.abs(b.h - a) % 360; return Math.min(dh, 360 - dh) >= 60; });
+  return { a: Math.round(a), b: Math.round(far ? far.h : a), one: !far };
+}
+function lerBandeira(cc) {
+  return new Promise(ok => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => { try {
+    const cv = document.createElement('canvas'); cv.width = 40; cv.height = 28; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, 40, 28);
+    ok(coresDe(x.getImageData(0, 0, 40, 28).data));
+  } catch { ok(null); } }; im.src = `assets/flags/${cc}.png`; });
+}
+function theme(cc) {
+  if (cc === temaOn) return; temaOn = cc;
+  const st = document.documentElement.style, put = t => {
+    if (temaOn !== cc) return;
+    for (const k of ['--hud-accent', '--hud-accent-2', '--hud-accent-ink', '--violet', '--em-a', '--em-b']) st.removeProperty(k);
+    if (!cc || !t) return;
+    st.setProperty('--hud-accent', `hsl(${t.a} 78% 62%)`); st.setProperty('--hud-accent-2', `hsl(${t.a} 85% 74%)`); st.setProperty('--hud-accent-ink', `hsl(${t.a} 60% 12%)`);
+    st.setProperty('--violet', `hsl(${t.b} 70% ${t.one ? 72 : 58}%)`); st.setProperty('--em-a', `hsl(${t.a} 78% 58%)`); st.setProperty('--em-b', `hsl(${t.b} 72% ${t.one ? 76 : 56}%)`);
+  };
+  if (!cc) return put(null);
+  if (temas[cc]) return put(temas[cc]);
+  lerBandeira(cc).then(t => { if (t) { temas[cc] = t; try { localStorage.setItem(TEMA_K, JSON.stringify(temas)); } catch {} } put(t); });
+}
+// horizonte da cidade: prédios com alturas fixas por país (o mesmo desenho sempre), nas cores da bandeira
+function skyline(cc) {
+  let h = [...cc].reduce((t, ch) => t * 31 + ch.charCodeAt(0), 7); const rnd = () => ((h = (h * 1103515245 + 12345) % 2147483648) / 2147483648);
+  let x = 0, out = '';
+  while (x < 400) { const w = 10 + rnd() * 22, ht = (18 + rnd() * 62) * (rnd() < 0.18 ? 1.4 : 1), y = Math.max(4, 100 - ht);
+    out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(100 - y).toFixed(1)}" rx="1.5"/>`;
+    if (rnd() < 0.3) out += `<rect x="${(x + w / 2 - 1).toFixed(1)}" y="${Math.max(0, y - 10).toFixed(1)}" width="2" height="10"/>`;
+    x += w + 1 + rnd() * 4; }
+  return `<svg class="em-sky" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+}
+// hora local aproximada pela longitude do país (fuso de 15 em 15 graus)
+const horaLocal = P => new Date(Date.now() + Math.round((P.ll?.[1] || 0) / 15) * 36e5).toISOString().slice(11, 16);
+// barra de cansaço: em 100% o turno acaba; a linha marca o ponto em que dá para voltar a trabalhar (EM.REST)
+function fatPaint() {
+  const e = G.S?.exterior, b = $('#em-fatb'); if (!e || !b) return;
+  const f = EM.fatNow(e), t = EM.tired(e), box = b.closest('.em-fat');
+  b.style.width = `${f.toFixed(1)}%`; $('#em-fat').textContent = `${Math.round(f)}%`;
+  box.classList.toggle('is-tired', t); box.classList.toggle('is-high', !t && f >= 70);
+  $('#em-fatmsg').textContent = t ? `Exausto: volta a trabalhar quando baixar para ${EM.REST}% (faltam uns ${Math.ceil((f - EM.REST) / EM.FAT_REC)} min).` : f >= 70 ? 'Quase no limite: em 100% o turno acaba e você precisa descansar.' : f > 0 ? `Descansando: baixa ${EM.FAT_REC}% por minuto.` : 'Descansado: pode trabalhar à vontade.';
+  const hit = document.querySelector('[data-em="hit"]'); if (hit) hit.disabled = t;
+}
+setInterval(() => { if (EM.abroad(G.S) && !document.getElementById('p-exterior')?.hidden) { fatPaint(); const c = $('#em-clock'); if (c) c.textContent = horaLocal(C()); } }, 1000);
 export function syncCur() {
   const on = EM.abroad(G.S); CUR.code = on ? C().cur : null;
   document.body.classList.toggle('is-abroad', on);
+  theme(on ? G.S.exterior.pais : null);
   const h = document.getElementById('em-hud'); if (h) { h.hidden = !on; if (on) h.innerHTML = `${flag(G.S.exterior.pais)} ${esc(C().city)}`; }
 }
 async function refreshFx() {
@@ -165,9 +221,28 @@ function brHTML() {
 const gm = { z: 0.4, w: 0.2, t0: 0, sp: 1.1, raf: 0, msg: '', cls: '' };
 function newRound() { const e = G.S.exterior; gm.w = EM.zoneW(e.streak || 0); gm.z = Math.random() * (1 - gm.w); gm.sp = EM.speedOf(G.S, e.streak || 0) * (0.85 + Math.random() * 0.3); gm.t0 = performance.now() - Math.random() * 1000; }
 const pos = now => { const f = (((now - gm.t0) / 1000) * gm.sp) % 2; return f < 1 ? f : 2 - f; };
+// regras de quem mora fora: o que mudou depois da migração (aberto nos primeiros 3 dias, depois fica fechado à mão)
+function regrasHTML(s, P) {
+  const e = s.exterior, dias = (Date.now() - (e.since || Date.now())) / 864e5, open = (e.total || 0) >= 50000;
+  const R = [
+    ['💱', 'Dinheiro', `Tudo aparece em ${esc(P.cur)}, a moeda de ${esc(P.name)}, pelo câmbio do dia. O que ficou no Brasil (${reais(s.brFrozen?.val || 0)}) está bloqueado no Banco Central do Brasil e não entra na sua carteira.`],
+    ['🚫', 'Pix', 'O Pix é do Brasil: você não manda nem recebe Pix de ninguém enquanto morar fora, nem de quem está no Brasil.'],
+    ['🧺', 'Trabalho e cansaço', `Você começa lavando pratos. Cada tentativa cansa; em 100% o turno acaba e só volta abaixo de ${EM.REST}% (baixa ${EM.FAT_REC}% por minuto). Com US$ 10 mil ganhos abre o mural de empregos.`],
+    ['🛏️', 'Custo de vida', `Albergue e comida saem todo mês: ${usd(EM.LIFE_USD * P.life)}. Sem dinheiro, você dorme na rua.`],
+    ['🏢', 'Empresas locais', open ? `Liberadas: os bancos, mercados, lojas, hotéis e as outras marcas de ${esc(P.city)} estão à venda na aba negócios, com as mesmas regras do Brasil.` : `Imigrante sem histórico não compra empresa: as marcas de ${esc(P.city)} abrem quando você juntar US$ 50 mil trabalhando (já tem ${usd(e.total || 0)}).`],
+    ['🌾', 'O que ficou para trás', 'Fazenda, gado, granja, haras, mina, frigorífico, armazém, banco, mesa de operações, loja e equipe são do Brasil: essas abas não abrem lá fora.'],
+    ['🎮', 'Jogos online', 'Você continua jogando com quem está no Brasil (cassino, pôquer, artilharia). No seu perfil e nas mesas aparece a bandeira do país onde você mora.'],
+    ['🏆', 'Ranking e perfil', 'O seu patrimônio lá fora continua no ranking do 21 World, com a sua bandeira.'],
+  ];
+  return `<details class="glass em-regras"${dias < 3 ? ' open' : ''}><summary>📜 <b>regras de quem mora fora</b> <small class="muted">o que mudou depois da migração</small></summary>
+    <ul>${R.map(([i, t, x]) => `<li><span>${i}</span><p><b>${t}.</b> ${x}</p></li>`).join('')}</ul></details>`;
+}
 function lifeHTML() {
   const s = G.S, e = s.exterior, P = C(), J = EM.JOBS[e.job], f = EM.fatNow(e), fr = s.brFrozen;
-  const head = `<div class="em-hero glass">${flag(e.pais, 'em-flag em-flag--big')}<div><h2>${esc(P.city)} <small class="muted">${esc(P.name)}</small></h2>
+  const dias = Math.floor((Date.now() - (e.since || Date.now())) / 864e5);
+  const head = `<div class="em-hero em-hero--fora glass" style="--fl:url(assets/flags/${e.pais}.png)"><i class="em-hero__fl" aria-hidden="true"></i>${skyline(e.pais)}<div class="em-hero__in">
+    <div class="em-hero__top"><span class="em-pass">${flag(e.pais)} ✈️ ${esc(P.air || '')} · visto de imigrante</span><span class="em-clock"><small>hora local</small><b id="em-clock">${horaLocal(P)}</b></span></div>
+    <h2 class="em-city">${esc(P.city)}</h2><p class="em-sub">${esc(P.name)} · ${dias < 1 ? 'primeiro dia aqui' : dias === 1 ? '1 dia aqui' : `${dias} dias aqui`} · ${esc(P.look || '')}</p>
     <p class="small muted">Você chegou com uma mala e nenhum ${esc(P.cur)}. Aqui ninguém sabe quem você era no Brasil.</p>
     <div class="biz-kpis"><span><small>carteira</small><b>${brl(s.money)}</b></span><span><small>já ganhou aqui</small><b>${usd(e.total || 0)}</b></span>
       <span><small>albergue e comida</small><b class="bad">${usd(EM.LIFE_USD * P.life)}/mês</b></span><span><small>bloqueado no Brasil</small><b>${reais(fr?.val || 0)}</b></span>
@@ -178,15 +253,15 @@ function lifeHTML() {
     <div class="em-track" id="em-track"><i class="em-zone" id="em-zone"></i><b class="em-mark" id="em-mark"></b></div>
     <p class="em-msg" id="em-msg" aria-live="polite">${esc(gm.msg)}</p>
     <button class="btn btn--gold em-hit" type="button" data-em="hit" ${EM.tired(e) ? 'disabled' : ''}>${J.icon} ${esc(J.verb)} <small>(espaço)</small></button>
-    <div class="biz-kpis"><span><small>turno de hoje</small><b id="em-shift">${usd(e.shift || 0)}</b></span><span><small>sequência</small><b id="em-streak">${e.streak || 0}</b></span><span><small>melhor sequência</small><b>${e.best || 0}</b></span>
-      <span><small>cansaço</small><b id="em-fat" class="${f >= 80 ? 'bad' : ''}">${Math.round(f)}%</b></span></div>
+    <div class="biz-kpis"><span><small>turno de hoje</small><b id="em-shift">${usd(e.shift || 0)}</b></span><span><small>sequência</small><b id="em-streak">${e.streak || 0}</b></span><span><small>melhor sequência</small><b>${e.best || 0}</b></span></div>
+    <div class="em-fat${EM.tired(e) ? ' is-tired' : f >= 70 ? ' is-high' : ''}"><div class="em-fat__h"><span>😮‍💨 cansaço</span><b id="em-fat">${Math.round(f)}%</b></div><span class="em-fat__t"><i id="em-fatb" style="width:${f.toFixed(1)}%"></i><em style="left:${EM.REST}%" title="volta a trabalhar abaixo de ${EM.REST}%"></em></span><small id="em-fatmsg" class="muted"></small></div>
     <p class="small muted">${EM.tired(e) ? `😮‍💨 Exausto: descanse até o cansaço baixar para ${EM.REST}%. Ele baixa sozinho com o tempo (${EM.FAT_REC}% por minuto).` : 'Cada tentativa cansa um pouco; com 100% o turno acaba e você precisa descansar.'}</p>
     <button class="btn btn--glass btn--sm" data-em="pagar" ${(e.shift || 0) === 0 ? 'disabled' : ''}>encerrar o turno e receber</button></section>` : '';
   const mural = (e.total || 0) >= 10000 ? `<section class="glass"><h3>📌 mural de empregos</h3><div class="em-mural">${EM.MURAL.map(k => { const M = EM.JOBS[k], open = EM.jobOpen(e, k);
     return `<article class="em-vaga${e.job === k ? ' is-on' : ''}"><h4>${M.icon} ${esc(M.name)}</h4><p class="small muted">${esc(M.place)} · ${usd(M.usd * P.pay)} por ${esc(M.item)}</p>${e.job === k ? '<span class="tag tag--green">seu emprego</span>' : open ? `<button class="btn btn--glass btn--sm" data-em="job" data-job="${k}">aceitar a vaga</button>` : `<p class="small muted">exige ${usd(M.need)} ganhos aqui</p>`}</article>`; }).join('')}</div></section>` : '';
   const open = (e.total || 0) >= 50000 || Auth.HIDDEN.on;
   const prox = `<section class="glass em-lock"><h3>🏦 bancos e 🏢 empresas locais</h3><p class="small muted">${open ? `Você já tem histórico aqui: os bancos, supermercados, lojas, hotéis e as outras marcas de ${esc(P.city)} estão à venda na aba negócios.` : `Quem é imigrante sem histórico não abre conta nem compra empresa. Os bancos e as marcas locais abrem quando você juntar ${usd(50000)} trabalhando. Já dá para conhecer as empresas da praça na aba negócios.`}</p><button class="btn ${open ? 'btn--gold' : 'btn--glass'} btn--sm" data-em="empresas">🏢 ver as empresas locais</button></section>`;
-  return head + job + mural + prox;
+  return head + regrasHTML(s, P) + job + mural + prox;
 }
 function loop(now) {
   gm.raf = 0;
@@ -205,7 +280,7 @@ function hit() {
   const msg = $('#em-msg'); if (msg) { msg.textContent = gm.msg; msg.className = `em-msg is-${q}`; }
   if ($('#em-shift')) $('#em-shift').textContent = usd(e.shift);
   if ($('#em-streak')) $('#em-streak').textContent = e.streak;
-  if ($('#em-fat')) $('#em-fat').textContent = `${Math.round(EM.fatNow(e))}%`;
+  fatPaint();
   if (J.goal && $('#em-prog')) { const got = Math.min(J.goal, (e.earned[e.job] || 0) + Math.max(0, e.shift)); $('#em-prog').textContent = usd(got); $('#em-progb').style.transform = `scaleX(${(got / J.goal).toFixed(3)})`; }
   newRound(); startLoop();
   if (r.fired) return pagar('acerto final');
@@ -224,7 +299,7 @@ function pagar(why) {
 export function render() {
   const el = $('#p-exterior'); if (!el) return;
   syncCur();
-  if (EM.abroad(G.S)) { el.innerHTML = lifeHTML(); if (!gm.t0) newRound(); startLoop(); return; }
+  if (EM.abroad(G.S)) { el.innerHTML = lifeHTML(); fatPaint(); if (!gm.t0) newRound(); startLoop(); return; }
   el.innerHTML = brHTML();
   if (Auth.account() && Date.now() - rowAt > 60000) loadRow().then(() => { if (!el.hidden) el.innerHTML = brHTML(); });
 }
@@ -285,7 +360,7 @@ export function arrival() {
   const P = C(), d = document.createElement('div'); d.className = 'em-arrive';
   d.innerHTML = `<div class="glass em-arrive__b">${flag(G.S.exterior.pais, 'em-flag em-flag--big')}<p class="em-stamp">ADMITIDO · ${esc(P.air)} · ${new Date().toLocaleDateString('pt-BR')}</p>
     <h2>Bem-vindo a ${esc(P.city)}</h2><p>O agente da imigração carimba o seu passaporte e aponta a saída. Você tem uma mala, ${esc(P.cur)} 0 no bolso e o endereço de um albergue.</p>
-    <p class="small muted">O restaurante da esquina procura lavador de pratos. É por aí que começa.</p><button class="btn btn--gold" type="button">ir trabalhar</button></div>`;
+    <p class="small muted">O restaurante da esquina procura lavador de pratos. É por aí que começa. As regras de quem mora fora (Pix, dinheiro, empresas, jogos) estão no topo da tela.</p><button class="btn btn--gold" type="button">ir trabalhar</button></div>`;
   d.querySelector('button').onclick = () => { d.remove(); G.goto('exterior'); };
   document.body.append(d); return true;
 }

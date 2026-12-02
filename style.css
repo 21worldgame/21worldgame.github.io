@@ -4724,3 +4724,43 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 /* equipe: advogada e contador abrem cada um na sua janela (v410) */
 .dlg--eq { width: min(52rem, calc(100% - 24px)); }
 .dlg--eq .eq-sec { margin: 0; }
+
+/* ---------- morar fora: o jogo nas cores da bandeira (emigra-ui.js theme) ---------- */
+body.is-abroad::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 50; background: linear-gradient(90deg, var(--em-a, var(--hud-accent)), var(--em-b, var(--violet)), var(--em-a, var(--hud-accent))); pointer-events: none; }
+.em-hero--fora { position: relative; overflow: hidden; display: block; padding: 0; isolation: isolate; border-color: color-mix(in oklab, var(--em-a, var(--hud-accent)) 45%, transparent); }
+.em-hero__fl { position: absolute; inset: -30%; z-index: -2; background: var(--fl) center / cover; filter: blur(38px) saturate(1.4); opacity: .32; transform: rotate(-6deg); }
+.em-hero--fora::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 30%, color-mix(in oklab, var(--color-paper) 82%, transparent)); }
+.em-sky { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46%; z-index: -1; fill: color-mix(in oklab, var(--em-b, var(--violet)) 30%, var(--color-paper)); opacity: .75; }
+.em-hero__in { position: relative; padding: 18px 20px 20px; }
+.em-hero__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.em-pass { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font: 700 .76rem/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase;
+  background: color-mix(in oklab, var(--em-a, var(--hud-accent)) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--em-a, var(--hud-accent)) 55%, transparent); }
+.em-clock { display: grid; text-align: right; line-height: 1.05; }
+.em-clock small { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+.em-clock b { font: 700 1.6rem/1 var(--font-display); color: var(--em-a, var(--hud-accent-2)); font-variant-numeric: tabular-nums; }
+.em-city { font-size: clamp(2rem, 6vw, 3.4rem); line-height: .95; margin: 2px 0 6px; background: linear-gradient(90deg, var(--em-a, var(--hud-accent)), var(--em-b, var(--violet))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.em-sub { margin: 0 0 6px; font-weight: 600; }
+/* barra de cansaço */
+.em-fat { margin: 12px 0 6px; }
+.em-fat__h { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; margin-bottom: 6px; }
+.em-fat__t { position: relative; display: block; height: 14px; border-radius: 999px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); overflow: visible; }
+.em-fat__t i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #4ade80, #facc15 60%, #f97316 85%, #ef4444); background-size: 700px 100%; transition: width .6s ease; box-shadow: 0 0 14px rgba(250,204,21,.25); }
+.em-fat__t em { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #fff; opacity: .6; border-radius: 2px; }
+.em-fat small { display: block; margin-top: 6px; }
+.em-fat.is-high .em-fat__h b { color: #f97316; }
+.em-fat.is-tired .em-fat__h b { color: var(--color-error); }
+.em-fat.is-tired .em-fat__t i { animation: em-fat-pulse 1.4s ease-in-out infinite; }
+@keyframes em-fat-pulse { 50% { filter: brightness(1.35); } }
+@media (prefers-reduced-motion: reduce) { .em-fat.is-tired .em-fat__t i { animation: none; } .em-fat__t i { transition: none; } }
+/* regras de quem mora fora */
+.em-regras { padding: 14px 16px; margin-bottom: 14px; border-color: color-mix(in oklab, var(--em-a, var(--hud-accent)) 35%, transparent); }
+.em-regras summary { cursor: pointer; }
+.em-regras ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.em-regras li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+.em-regras li span { font-size: 1.4rem; line-height: 1; }
+.em-regras li p { margin: 0; font-size: .88rem; }
+/* selo de quem mora fora (jogos online, mesas e perfil) */
+.fora-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font: 600 .7rem/1.5 var(--font-body, inherit); vertical-align: middle; white-space: nowrap;
+  background: rgba(56,189,248,.14); color: #bae6fd; box-shadow: inset 0 0 0 1px rgba(56,189,248,.35); }
+.fora-tag img, .tag--fora img { width: 16px; height: 11px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.tag--fora { background: rgba(56,189,248,.14); color: #bae6fd; box-shadow: inset 0 0 0 1px rgba(56,189,248,.35); }

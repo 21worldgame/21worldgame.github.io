@@ -64,6 +64,7 @@ async function send() {
   if (!to) return say('Escolha para quem vai mandar.', true);
   if (v < 1) return say('Digite o valor.', true);
   if (kind === 'pagamento' && !memo) return say('Diga o que está pagando (ex.: 30 bois gordos).', true);
+  if (G.S.exterior?.pais) return say('O Pix é do Brasil: quem mora fora não manda nem recebe Pix.', true);
   if (Auth.HIDDEN.on) return say('Conta de teste: o Pix e os pagamentos para outros jogadores ficam desligados.', true);
   if (v > G.S.money) return say(`Você só tem ${brl(G.S.money)} em dinheiro.`, true);
   if (!confirm(`${kind === 'pagamento' ? 'Pagar' : 'Mandar Pix de'} ${brl(v)} para ${to.name}?${memo ? `\n"${memo}"` : ''}\n\nO dinheiro sai agora e não volta.`)) return;
@@ -75,7 +76,7 @@ async function send() {
     const { data, error } = await Auth.sbClient().rpc('send_pix', { p_to: to.id, p_amount: v, p_name: profileOf().name, p_memo: memo, p_kind: kind });
     const sid = Number(String(data || '').match(/^ok:(\d+)$/)?.[1]) || 0;
     if (error && /explicacao/.test(error.message || '')) return say('O Banco Central não encontrou esse dinheiro na sua conta. Espere o jogo salvar e tente de novo.', true);
-    if (error || !sid) return say({ nouser: 'Esse jogador não existe mais.', self: 'Não dá para mandar para você mesmo.', worth: 'O valor passa do seu patrimônio.', new: 'O Pix libera quando a conta tem 3 dias e chega ao nível 5.', limit: 'Muitos envios em pouco tempo: espere um pouco.', invalid: 'Valor inválido.', login: 'Entre na sua conta para usar o Pix.' }[data] || 'Não foi possível enviar agora. Tente de novo.', true);
+    if (error || !sid) return say({ nouser: 'Esse jogador não existe mais.', self: 'Não dá para mandar para você mesmo.', worth: 'O valor passa do seu patrimônio.', new: 'O Pix libera quando a conta tem 3 dias e chega ao nível 5.', limit: 'Muitos envios em pouco tempo: espere um pouco.', invalid: 'Valor inválido.', login: 'Entre na sua conta para usar o Pix.', fora: `${to.name} mora fora do Brasil: o Pix é só entre quem está no Brasil.` }[data] || 'Não foi possível enviar agora. Tente de novo.', true);
     G.S.money -= v; (G.S.pixOut ||= []).push(sid); G.S.pixOut = G.S.pixOut.slice(-300);   // o id vai no save: se o desconto se perder na sincronização, reconcile() desconta de novo
     note(`${kind === 'pagamento' ? 'pagamento' : 'Pix'} para ${to.name}${memo ? `: ${memo}` : ''}`, -v); save();
     say(`${kind === 'pagamento' ? 'Pagamento' : 'Pix'} de ${brl(v)} enviado para ${to.name}.`);

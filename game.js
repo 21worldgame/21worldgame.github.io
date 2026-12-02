@@ -1,7 +1,7 @@
 import * as L from './logic.js';
 import * as P from './progress.js';
 import { CATALOG, SLOT, avatarSVG, accsOf, toggleAcc } from './avatar.js';
-import { G, $, esc, brl, int, dots, RM, say, save, note, pay, award, checkAch, confetti, today, yesterday, reset, profileOf, levelUp, ntOff, ntSet, badge, blockKey, isBlocked, setBlocked, every, privOn } from './store.js';
+import { G, $, esc, brl, int, dots, RM, say, save, note, pay, award, checkAch, confetti, today, yesterday, reset, profileOf, levelUp, ntOff, ntSet, badge, blockKey, isBlocked, setBlocked, every, privOn, foraOf } from './store.js';
 import * as C from './casino.js';
 import * as RC from './racing.js';
 import * as sfx from './sfx.js';
@@ -972,11 +972,11 @@ function openProfile(pid, fetched) {
   const top1 = (() => { try { const r = G.rankRows?.(1)?.[0]; return !!r && (r.pid === pid || (me && r.pid === 'me')); } catch { return false; } })();
   $('#dlg-profile').classList.toggle('is-top1', top1);
   // CEO: uma faixa por empresa que a pessoa tem agora (sai do que ela possui: comprou aparece, vendeu some; vale para empresa nova também)
-  const ceo = [...new Map((p.biz || []).map(b => [b.brand, NG.LISTS[b.cat]?.[b.brand]?.name || b.brand])).values()];
+  const ceo = [...new Map((p.biz || []).map(b => [b.brand, NG.nameOf(b.cat, b.brand) || b.brand])).values()];
   $('#pf').innerHTML = `${top1 ? '<div class="pf__crown" aria-label="número 1 do ranking"><span>👑</span><b>nº 1 do 21 World</b><small>a maior fortuna do mundo</small></div>' : ''}
     <div class="pf__head">
       <span class="pf__avatar is-full"${prTop ? ` data-prest="${prTop.id}"` : ''}>${avatarSVG(p.look, { label: p.name, full: true })}</span>
-      <div><h2 id="pf-name">${esc(p.name)}${prTop ? ` <span class="prest-badge prest-badge--${prTop.id}" title="${esc(prTop.trophy)}">${prTop.icon}</span>` : ''}</h2><p><span class="tag tag--gold">nível ${p.level}</span>${VIP.chip(me ? Auth.account()?.id : p.name)} <span class="tag ${prTop ? 'tag--prest' : 'tag--dark'}">${esc(prTop ? prTop.title : p.rank)}</span>${p.pioneer ? ' <span class="tag tag--gold" title="jogou no começo do 21 World: só quem estava lá tem">🌱 pioneiro</span>' : ''}</p>
+      <div><h2 id="pf-name">${esc(p.name)}${prTop ? ` <span class="prest-badge prest-badge--${prTop.id}" title="${esc(prTop.trophy)}">${prTop.icon}</span>` : ''}</h2><p><span class="tag tag--gold">nível ${p.level}</span>${VIP.chip(me ? Auth.account()?.id : p.name)}${foraOf(p.look) ? ` <span class="tag tag--fora"><img src="assets/flags/${foraOf(p.look).cc}.png" alt="" width="16" height="11"> mora em ${esc(foraOf(p.look).city)}, ${esc(foraOf(p.look).name)}</span>` : ''} <span class="tag ${prTop ? 'tag--prest' : 'tag--dark'}">${esc(prTop ? prTop.title : p.rank)}</span>${p.pioneer ? ' <span class="tag tag--gold" title="jogou no começo do 21 World: só quem estava lá tem">🌱 pioneiro</span>' : ''}</p>
       ${ceo.length ? `<p class="pf__ceo">${ceo.slice(0, 6).map(n => `<span class="tag tag--ceo" title="dono da empresa">💼 CEO · ${esc(n)}</span>`).join(' ')}${ceo.length > 6 ? ` <span class="tag tag--dark">+${ceo.length - 6} empresas</span>` : ''}</p>` : ''}
       <p class="big">${brl(p.worth)}</p><p class="muted small">patrimônio</p>${xp}${p.bio ? `<p class="pf__bio">“${esc(p.bio)}”</p>` : ''}</div>
     </div>
@@ -1893,7 +1893,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 416;
+const APP_VERSION = 417;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

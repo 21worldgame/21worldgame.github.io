@@ -238,6 +238,8 @@ export function useCountry(cc) {
   if (!cc || used.has(cc)) return; used.add(cc);
   for (const [cat, L] of Object.entries(brandsOf(cc))) Object.assign(LISTS[cat], L);
 }
+// nome de qualquer marca, também das de fora que não estão carregadas neste aparelho
+export const nameOf = (cat, id) => LISTS[cat]?.[id]?.name || brandsOf(String(id).slice(0, 2))[cat]?.[id]?.name || null;
 export const here = s => s?.exterior?.pais || 'br';
 export const LOCK_USD = 50000;   // lá fora: imigrante sem histórico só compra empresa depois de juntar isso trabalhando (emigra-ui.js)
 export const lockedAbroad = s => !!s?.exterior && (s.exterior.total || 0) < LOCK_USD;
