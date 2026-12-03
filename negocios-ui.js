@@ -220,7 +220,8 @@ function laborHTML(cat, b) {
   const p = NG.laborPending(b, cat)[0];
   if (p) { const t = laborText(cat, b, p); return `<div class="biz-labor"><p><b>📣 ${esc(t.ask)}</b> ${esc(t.refuse)} <small class="muted">${esc(t.until)}</small></p>${laborBtns(cat, b, p)}</div>`; }
   const L = NG.laborCut(b, cat); if (L.keep >= 1) return '';
-  return `<p class="small muted biz-labor__done">${L.gave ? '🤝 equipe com aumento' : ''}${L.gave && L.lost ? ' · ' : ''}${L.lost ? '🚪 equipe desfalcada' : ''}: fatura ${pctx(1 - L.keep)} menos.</p>`;
+  const cost = L.lost ? NG.laborRehireCost(G.S, cat, b) : 0;
+  return `<p class="small muted biz-labor__done">${L.gave ? '🤝 equipe com aumento' : ''}${L.gave && L.lost ? ' · ' : ''}${L.lost ? '🚪 equipe desfalcada' : ''}: fatura ${pctx(1 - L.keep)} menos.</p>${cost > 0 ? `<div class="row"><button class="btn btn--gold btn--sm" data-biz="rehire" data-cat="${cat}" data-id="${b.id}">recontratar a equipe (${brl(cost)})</button></div>` : ''}`;
 }
 // janela quando a reivindicação chega (uma por vez; "depois" deixa no cartão da empresa até o prazo)
 const laborSeen = new Set();
@@ -380,6 +381,11 @@ ${riskTxt(b.dataset.cat)}` : ''}`)) return;
 ${t.refuse}`)) return;
     (x.labor ??= {})[e.id] = v; note(v === 'sim' ? `${t.name}: aumento dado aos funcionários (${pctx(e.share)} ${(WHO[b.dataset.cat] || [, 'do faturamento'])[1]})` : `${t.name}: aumento recusado, ${pctx(e.quit)} da equipe pediu as contas`, 0);
     save(); render(); return say(v === 'sim' ? 'Aumento dado. A equipe segue completa e motivada.' : 'Aumento recusado: parte da equipe pediu as contas.', v !== 'sim'); }
+  if (a === 'rehire') { const x = NG.find(s, b.dataset.cat, id); if (!x) return render();
+    const cost = NG.laborRehireCost(s, b.dataset.cat, x), nm = NG.LISTS[b.dataset.cat]?.[x.brand]?.name || 'a empresa';
+    if (!confirm(`Recontratar a equipe da ${nm}?\n\nCusto: ${brl(cost)}\nO faturamento volta ao normal.`)) return;
+    const r = NG.laborRehire(s, b.dataset.cat, id); if (typeof r === 'string') return say(r, true);
+    note(`${nm}: equipe recontratada`, -r.cost); save(); render(); return say('Equipe recontratada: o faturamento volta ao normal.'); }
   if (a === 'cyber') { const c = b.dataset.cat, x = NG.find(s, c, id); if (!x) return render(); const fee = NG.cyberFee(c, x), sal = NG.cyberSal(c, { ...x, cyber: 1 });
     if (!confirm(`Contratar a equipe de cibersegurança da ${NG.LISTS[c][x.brand].name}?
 

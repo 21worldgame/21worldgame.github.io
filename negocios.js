@@ -321,6 +321,21 @@ export function laborCut(b, cat, now = Date.now()) {
   }
   return { keep, gave, lost };
 }
+// recontratar a equipe desfalcada: paga REHIRE (15%) do valor da empresa x o quanto da equipe saiu; a decisão 'nao' vira 'rec' (sem corte).
+const REHIRE = 0.15;
+export function laborRehireCost(s, cat, b) {
+  laborCut(b, cat);   // fecha os prazos vencidos como 'nao'
+  const v = saleValue(s, cat, b); let c = 0;
+  for (const e of LABOR) if (e.cat === cat && b.labor?.[e.id] === 'nao') c += v * e.quit * REHIRE;
+  return Math.round(c * 100) / 100;
+}
+export function laborRehire(s, cat, id) {
+  const b = find(s, cat, id); if (!b) return 'negócio não encontrado.';
+  const c = laborRehireCost(s, cat, b); if (!(c > 0)) return 'não há equipe para recontratar.';
+  if (c > s.money) return 'dinheiro insuficiente para recontratar a equipe.';
+  s.money -= c; for (const e of LABOR) if (e.cat === cat && b.labor?.[e.id] === 'nao') b.labor[e.id] = 'rec';
+  return { cost: c };
+}
 // ---------- concorrência, participação nos lucros e imposto dos bancos (tune.js ECON; valem a partir de ECON.from, avisado no jornal) ----------
 export const COMP = 0.1, PLR_TARGET = 0.012, PLR_SHARE = 0.3, BANK_TAX = 0.15;
 // ---------- equipe de cibersegurança (ciber.js: ataques hackers de 4 em 4 dias) ----------
