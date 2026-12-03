@@ -42,11 +42,11 @@ const real = (slot, h, a, e) => (slot >= FAIR_FROM ? field2(h, a, e) : slot >= H
 // O servidor marca from_slot sempre numa rodada cujas apostas ainda não abriram: o dono não muda o time depois de ver as odds.
 // Clube com mais de um dono: joga o elenco mais forte.
 export const OWN_TTL = 720;
-let OWN = new Map(), ownReady = false;
-export const ownersReady = () => ownReady;
+let OWN = new Map(), ownReady = false, ownVer = 0;
+export const ownersReady = () => ownReady, ownersVer = () => ownVer;   // ownVer: quem guarda resultado calculado com os donos (futmundo) refaz quando muda
 export function setOwners(rows) {
   OWN = new Map(); for (const r of rows) { if (!OWN.has(r.club)) OWN.set(r.club, []); OWN.get(r.club).push(r); }
-  ownReady = true; cache.clear(); gCache.clear(); finCache.clear(); fixCache.clear();
+  ownReady = true; ownVer++; cache.clear(); gCache.clear(); finCache.clear(); fixCache.clear();
   const fs0 = seasonOf(FAIR_FROM); for (const k of [...tabMap.keys()]) if (k >= fs0) tabMap.delete(k); for (const k of [...divMap.keys()]) if (k > fs0) divMap.delete(k);
 }
 export function eff(c, slot, home) {

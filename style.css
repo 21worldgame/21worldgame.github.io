@@ -4921,3 +4921,14 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 
 /* artilharia: com mais gente online a lista rola dentro da caixa, sem empurrar a página */
 .ar-players { max-height: min(560px, 70vh); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+/* Mundial de Clubes (futmundo.js) */
+.mw h4 { margin: 4px 0 6px; } .mw h5 { margin: 14px 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.mw-champ { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(90deg, rgba(250, 204, 21, .18), transparent); border: 1px solid rgba(250, 204, 21, .35); }
+.mw-br { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: center; }
+.mw-col { display: grid; gap: 10px; } .mw-col h5 { margin: 0; }
+.mw-g { border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px; overflow: hidden; }
+.mw-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; font-size: .84rem; opacity: .6; }
+.mw-row + .mw-row { border-top: 1px solid rgba(255, 255, 255, .06); } .mw-row.is-win { opacity: 1; background: rgba(34, 197, 94, .08); }
+.mw-t { display: inline-flex; align-items: center; gap: 5px; min-width: 0; } .mw-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mw-t.is-br { cursor: pointer; } .mw-t.is-mine b { color: #facc15; }
+.mw-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 6px 14px; font-size: .84rem; }
+@media (max-width: 48rem) { .mw-br { grid-template-columns: minmax(0, 1fr); } }
