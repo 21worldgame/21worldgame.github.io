@@ -384,7 +384,7 @@ export const monthly = s => [...EM.monthly(s, FX), ...CR.monthly(s, FX)];
 async function partir() {
   const s = G.S, r = await loadRow(true), P = EM.COUNTRIES[r?.pais];
   if (!EM.ready(s, r) || !P) return say('Ainda falta algum requisito para embarcar.', true);
-  if (s.money < EM.TAXA) return say(`A taxa de saída definitiva é de ${reais(EM.TAXA)} em dinheiro na carteira.`, true);
+  if (!r.isento && s.money < EM.TAXA) return say(`A taxa de saída definitiva é de ${reais(EM.TAXA)} em dinheiro na carteira.`, true);
   if (!confirm(`Última confirmação: entregar TODOS os seus bens no Brasil e embarcar para ${P.name}? Fica bloqueado no Brasil só ${reais(EM.leilao(L.netWorth(s)))}. Não tem volta.`)) return;
   const sb = Auth.sbClient();
   const { data } = await sb.rpc('emigra_embarcou', { p_pais: r.pais });
