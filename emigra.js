@@ -89,6 +89,11 @@ export function eventoCidade(cc, month, ramos = []) {
 export const REST = 30;   // exausto: só volta a trabalhar quando o cansaço baixar para 30%
 export const FAT_HIT = 0.4, FAT_REC = 1.5, LIFE_USD = 12, MIN_GAP = 180;   // cansaço: % por tentativa, % recuperado por minuto · albergue e comida por mês do mundo · ms mínimos entre toques (robô não ganha)
 
+// quanto custa sair do Brasil (aviso antes de começar): o que se gasta em dinheiro e o patrimônio que o consulado pede
+// jato: a empresa de aviação mais barata (Céu de Brigadeiro, R$ 8 mi) + hangar (R$ 6,5 mi) + jato executivo (R$ 46 mi), negocios.js
+export const JATO_MIN = 8e6 + 6.5e6 + 46e6;
+export const custo = P => { const it = [['passaporte (Polícia Federal)', PASS.price], ['empresa de aviação, hangar e jato executivo (o mais barato)', JATO_MIN], ['navio no estaleiro', NAVIO], ['carta do prefeito', CARTA], ['taxa consular do visto', P.visa], ['taxa de saída definitiva (Receita)', TAXA]];
+  return { it, gasto: it.reduce((t, x) => t + x[1], 0), min: P.min }; };
 export const abroad = s => !!s?.exterior?.pais && !!COUNTRIES[s.exterior.pais];
 export const jato = s => (s.biz?.air || []).some(b => (b.units || []).some(u => u.t === 'jato'));
 export const passReady = (row, now = Date.now()) => !!row?.pass_at && now - Date.parse(row.pass_at) >= PASS.days * 864e5;

@@ -145,6 +145,14 @@ function found() {
   if (q) list.sort((a, b) => (fold(b[1].name).startsWith(q) - fold(a[1].name).startsWith(q)) || by(a, b)); else list.sort(by);   // quem começa com o que foi digitado vem primeiro
   return list;
 }
+// a conta completa para morar no país: cada gasto, o total e o patrimônio mínimo que precisa ter na hora do visto
+function custoHTML(P) {
+  const c = EM.custo(P);
+  return `<table class="em-dre em-custo"><caption class="small"><b>💰 quanto custa ir para ${esc(P.name)}</b></caption>${c.it.map(([t, v]) => `<tr><td>${t}</td><td>${reais(v)}</td></tr>`).join('')}
+    <tr class="is-tot"><td><b>total gasto para sair</b></td><td><b>${reais(c.gasto)}</b></td></tr>
+    <tr><td>patrimônio mínimo na hora do visto</td><td>${reais(c.min)}</td></tr></table>
+    <p class="small muted">Na saída o resto dos bens é leiloado: 30% fica bloqueado no Brasil e lá fora você começa do zero.</p>`;
+}
 function ficha(k) {
   const P = EM.COUNTRIES[k]; if (!P) return '<div class="em-ficha is-empty"><p class="muted">Escolha um país na lista para ver a ficha.</p></div>';
   const worth = L.netWorth(G.S), okW = worth >= P.min, cartaOk = row?.carta === 'assinada', busy = row?.visto === 'pedido' || row?.visto === 'assinada', can = cartaOk && okW && !busy;
@@ -158,6 +166,7 @@ function ficha(k) {
       <dt>albergue e comida</dt><dd>${moneyIn(life, P.cur)} por mês</dd>
       <dt>taxa consular</dt><dd>${reais(P.visa)}</dd>
       <dt>patrimônio mínimo</dt><dd class="${okW ? 'good' : 'bad'}">${reais(P.min)}</dd></dl>
+    ${custoHTML(P)}
     ${can ? `<button class="btn btn--gold" data-em="visto" data-pais="${k}">pedir visto para ${esc(P.name)}</button>` : `<p class="small ${row?.pais === k && busy ? 'good' : 'muted'}">${why}</p>`}</div>`;
 }
 function results() {
@@ -216,7 +225,7 @@ function declHTML(st) {
 }
 function brHTML() {
   const st = EM.steps(G.S, row), fl = EM.flagged(G.S);
-  return `<div class="em-hero glass"><div><h2>✈️ morar fora</h2><p class="muted">Recomeçar a vida em outro país. Precisa de passaporte, jato e navio próprios, carta do prefeito e visto do consulado. O preço é alto: na saída você <b>entrega todos os bens</b> e começa do zero lá fora.</p></div>${flag('br', 'em-flag em-flag--big')}</div>
+  return `<div class="em-hero glass"><div><h2>✈️ morar fora</h2><p class="muted">Recomeçar a vida em outro país. Precisa de passaporte, jato e navio próprios, carta do prefeito e visto do consulado. O preço é alto: na saída você <b>entrega todos os bens</b> e começa do zero lá fora.</p><p class="small">💰 <b>Quanto custa:</b> passaporte ${reais(EM.PASS.price)} + empresa aérea com jato ${reais(EM.JATO_MIN)} + navio ${reais(EM.NAVIO)} + carta ${reais(EM.CARTA)} + taxa do visto (depende do país) + taxa de saída ${reais(EM.TAXA)}. No mais barato dá <b>${reais(Math.min(...Object.values(EM.COUNTRIES).map(P => EM.custo(P).gasto)))}</b> gastos, e o consulado ainda pede um patrimônio mínimo (a partir de ${reais(Math.min(...Object.values(EM.COUNTRIES).map(P => P.min)))}). Escolha o país abaixo para ver a conta completa.</p></div>${flag('br', 'em-flag em-flag--big')}</div>
     <div class="biz-risk small">🧾 <b>Quarentena fiscal:</b> o consulado lê o seu livro-caixa. Pix, presente, troca ou empréstimo para outra pessoa nos últimos ${EM.QUARENTENA} dias <b>nega o visto na hora</b> (suspeita de esconder patrimônio), e a taxa consular não é devolvida.
       ${fl.length ? `<p class="bad">O seu livro-caixa tem ${fl.length} lançamento(s) desse tipo: ${fl.slice(0, 3).map(e => esc(e.txt)).join(' · ')}</p>` : '<p class="good">Nada desse tipo no seu livro-caixa nos últimos 30 dias.</p>'}</div>
     <ol class="em-steps">${st.map(stepHTML).join('')}</ol>${countriesHTML()}${declHTML(st)}${mudancaHTML()}`;

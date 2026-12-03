@@ -4943,3 +4943,4 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 .em-mud__to { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; }
 .em-mud__bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; } .em-mud__bar i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15); }
 @media (max-width: 40rem) { .em-mud__l li { grid-template-columns: minmax(0, 1fr) auto; } .em-mud__l li > span:last-child, .em-mud__l li > small, .em-mud__bar { grid-column: 1 / -1; } }
+.em-custo caption { text-align: left; padding: 4px 0; }
