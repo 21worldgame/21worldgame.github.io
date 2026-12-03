@@ -8,6 +8,8 @@ import { ramosDe } from './empresas-pais.js';
 import { G, $, esc, brl, reais, int, say, save, note, adopt, blankState, profileOf, FX, CUR, confetti, every } from './store.js';
 import { FX0 } from './paises.js';
 import { avatarSVG } from './avatar.js';
+import * as NPC from './npcs.js';
+import * as FO from './npc-fora.js';   // os jogadores do mundo que estão de mudança
 for (const [k, v] of Object.entries(FX0)) if (!FX[k]) FX[k] = v;   // todas as moedas (reserva); o câmbio ao vivo atualiza abaixo
 
 const flag = (p, cls = 'em-flag') => `<img class="${cls}" src="assets/flags/${p}.png" alt="" width="20" height="14" loading="lazy">`;
@@ -217,8 +219,27 @@ function brHTML() {
   return `<div class="em-hero glass"><div><h2>✈️ morar fora</h2><p class="muted">Recomeçar a vida em outro país. Precisa de passaporte, jato e navio próprios, carta do prefeito e visto do consulado. O preço é alto: na saída você <b>entrega todos os bens</b> e começa do zero lá fora.</p></div>${flag('br', 'em-flag em-flag--big')}</div>
     <div class="biz-risk small">🧾 <b>Quarentena fiscal:</b> o consulado lê o seu livro-caixa. Pix, presente, troca ou empréstimo para outra pessoa nos últimos ${EM.QUARENTENA} dias <b>nega o visto na hora</b> (suspeita de esconder patrimônio), e a taxa consular não é devolvida.
       ${fl.length ? `<p class="bad">O seu livro-caixa tem ${fl.length} lançamento(s) desse tipo: ${fl.slice(0, 3).map(e => esc(e.txt)).join(' · ')}</p>` : '<p class="good">Nada desse tipo no seu livro-caixa nos últimos 30 dias.</p>'}</div>
-    <ol class="em-steps">${st.map(stepHTML).join('')}</ol>${countriesHTML()}${declHTML(st)}`;
+    <ol class="em-steps">${st.map(stepHTML).join('')}</ol>${countriesHTML()}${declHTML(st)}${mudancaHTML()}`;
 }
+// quem do mundo está de mudança: juntando (com o próximo passo) e quem já embarcou
+const dataBR = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+function mudancaHTML(now = Date.now()) {
+  const list = [...FO.FORA.values()].map(f => ({ f, n: NPC.byId(f.id), s: FO.status(f, now) })).filter(x => x.n && x.s).sort((a, b) => b.s.gone - a.s.gone || b.s.prog - a.s.prog);
+  if (!list.length) return '';
+  return `<section class="glass em-mud"><h3>🧳 de mudança</h3><p class="small muted">Jogadores do mundo que estão juntando para morar fora. Cada um cumpre os mesmos requisitos que você: passaporte, jato, navio, carta, visto e o patrimônio mínimo do país.</p>
+    <ul class="em-mud__l">${list.map(({ f, n, s }) => `<li class="${s.gone ? 'is-gone' : ''}"><button type="button" class="em-mud__p" data-profile="npc:${n.id}"><span class="em-mud__av">${avatarSVG(n.look, { label: n.nick })}</span><b>${esc(n.nick)}</b></button>
+      <span class="em-mud__to">${flag(f.pais)} ${esc(f.P.name)}</span>
+      ${s.gone ? `<span class="good small">embarcou em ${dataBR(s.go)} · mora em ${esc(f.P.city)}</span>` : `<span class="em-mud__bar" title="${Math.round(s.prog * 100)}%"><i style="width:${Math.round(s.prog * 100)}%"></i></span><small class="muted">${esc(s.done.at(-1).txt)}${s.next ? ` · próximo: ${esc(s.next.txt)}` : ''}</small>`}</li>`).join('')}</ul></section>`;
+}
+// aviso para quem está jogando: passos grandes de quem está de mudança (visto aprovado e embarque)
+const foraSeen = new Set();
+setInterval(() => {
+  if (!G.S) return;
+  for (const e of FO.recent(Date.now(), 90000, id => NPC.byId(id)?.nick || 'alguém')) {
+    const k = `${e.nick}|${e.k}`; if (foraSeen.has(k) || !['go', 'vistoOk', 'junta'].includes(e.k)) continue; foraSeen.add(k);
+    say(e.k === 'go' ? `✈️ ${e.nick} entregou todos os bens e embarcou para ${e.P.city}, ${e.P.name}.` : e.k === 'vistoOk' ? `🛂 ${e.nick}: ${e.txt}, embarca nos próximos dias.` : `🧳 ${e.nick} ${e.txt}.`);
+  }
+}, 30000);
 
 // ---------- lá fora: o trabalho ----------
 const gm = { z: 0.4, w: 0.2, t0: 0, sp: 1.1, raf: 0, msg: '', cls: '', ev: null };

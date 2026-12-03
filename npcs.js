@@ -4,6 +4,7 @@ import { T } from './tune.js';
 import { rank, CARS, REGIONS, ANCHOR as A } from './logic.js';
 import { LISTS } from './negocios.js';
 import { current, DEFAULT as WORLD0 } from './world.js';
+import { worthFora, isFora, status as foraStatus } from './npc-fora.js';   // os 12 que vão morar fora
 
 // [nick, patrimônio inicial, crescimento por mês, pele, cabelo, cor do cabelo, barba, roupa, cor da roupa, acessório, frase]
 const RAW = [
@@ -207,6 +208,10 @@ export const NPC_RAMP_START = 440;   // força final e dias da rampa: painel adm
 export const PERF = { fn: null };
 // fortuna no mês do mundo (pode ser fracionário: anda devagar entre um mês e outro)
 export function worthAt(n, month, t = Date.now(), raw = false) {
+  if (!raw && SHOWN.has(n.id) && Math.abs(t - Date.now()) < 120000) return SHOWN.get(n.id);
+  return isFora(n.id) ? worthFora(n, t, worthBase(n, month, t, raw)) : worthBase(n, month, t, raw);
+}
+function worthBase(n, month, t, raw) {
   if (n.arriveAt) { const d = Math.max(0, (t - n.arriveAt) / 864e5); return Math.round((10000 + (n.base - 10000) * (1 - Math.exp(-d / n.ramp)) * Math.min(1, Math.max(0, (month - 1) / EARLY))) * (1 + 0.05 * Math.sin(month * 0.7 + n.i)) * form(n, t)); }   // novo: R$ 10 mil e sobe devagar
   if (!raw && SHOWN.has(n.id) && Math.abs(t - Date.now()) < 120000) return SHOWN.get(n.id);   // agora: o mesmo número do ranking
   const fell = FALLEN.has(n.id) && t >= FALL;
@@ -280,17 +285,18 @@ function fundo(n, worth, now = Date.now()) {
 const int = v => v.toLocaleString('pt-BR');
 // perfil completo (para a janela de perfil)
 export function profile(n, month) {
-  const worth = worthAt(n, month), r = k => hash(n.i * 31 + k), lv = levelFor(worth);
+  const worth = worthAt(n, month), r = k => hash(n.i * 31 + k), lv = levelFor(worth), fs = foraStatus(n);
   const fr = n.arriveAt ? Math.min(1, Math.max(0, (Date.now() - n.arriveAt) / (3 * 864e5))) : null;   // novo (FRESHB): perfil de quem acabou de chegar
   const age = fr ?? Math.min(1, Math.max(0, (month - 1) / EARLY));   // 0 no mês 1: sem partidas, conquistas, bichos nem negócios; chega ao normal na largada (2 dias)
   const cm = Math.min(month, Math.max(1, current(CLOCK.world, CASINO_STOP))), cw = worthAt(n, cm, CASINO_STOP - 1), cage = FALLEN.has(n.id) || fr != null ? 0 : Math.min(1, Math.max(0, (cm - 1) / EARLY));   // cassino parado no dia em que largou
   const hands = Math.round((80 + levelFor(cw) * 45 + r(1) * 400) * cage), cars = Object.keys(CARS).filter(c => CARS[c].type !== 'maquina' && CARS[c].price < worth * 0.6).slice(-1 - Math.floor(r(2) * 2));
   return {
-    npc: true, id: n.id, name: n.nick, look: n.look, level: lv, rank: rank(worth), worth, bio: FALLEN.has(n.id) ? ['recomeçando do zero, só no gado e na terra', 'boi no pasto e terra no nome'][n.i] : n.bio, open: FALLEN.has(n.id),
+    npc: true, id: n.id, name: n.nick, look: n.look, level: lv, rank: rank(worth), worth, bio: fs ? (fs.gone ? `morando em ${fs.P.city}, ${fs.P.name}: recomeçando do zero` : `${fs.done[0].txt.replace('começou a juntar', 'juntando')} ✈️`) : FALLEN.has(n.id) ? ['recomeçando do zero, só no gado e na terra', 'boi no pasto e terra no nome'][n.i] : n.bio, open: FALLEN.has(n.id),
+    passou: fs?.passou || undefined, fora: fs ? { pais: fs.pais, gone: fs.gone, prog: fs.prog } : undefined,
     stats: { hands, wins: Math.round(hands * (0.38 + r(3) * 0.08)), best: Math.round((150 + r(4) * Math.min(cw / 3000, 2500)) * cage), races: Math.round(r(5) * 60 * cage), raceWins: Math.round(r(6) * 14 * cage) },
     lands: Math.floor(worth / 250000), ha: Math.floor(worth / 250000) * (30 + Math.floor(r(7) * 70)), ...assets(n, worth, Math.floor(worth / 250000), Math.floor(worth / 250000) * (30 + Math.floor(r(7) * 70)), age), pioneer: !n.arriveAt && hash(n.i * 89 + 5) < 0.35, heads: Math.floor(worth / 60000) * 10,
     cars, animals: Array.from({ length: Math.floor(r(8) * 3 * age) }, (_, k) => ({ kind: k % 2 ? 'horse' : 'dog', name: '', rating: 50 + Math.floor(r(9 + k) * 30), wins: Math.floor(r(12 + k) * 8) })),
-    achCount: Math.floor(Math.min(20, 2 + Math.floor(lv / 2)) * age), deals: [...fundo(n, worth), ...deals(n, worth).filter(d => Date.now() - d.at < (month - 1) * 3e5 && d.at >= (n.arriveAt || 0))].sort((a, b) => b.at - a.at).slice(0, 6),   // negócio só desde que o mundo começou (ponytail: assume 5 min por mês)
+    achCount: Math.floor(Math.min(20, 2 + Math.floor(lv / 2)) * age), deals: [...(fs?.done || []).filter(e => e.val).map(e => ({ txt: e.txt, val: e.val, at: e.at })), ...(fs?.gone ? [] : fundo(n, worth)), ...deals(n, worth).filter(d => Date.now() - d.at < (month - 1) * 3e5 && d.at >= (n.arriveAt || 0) && !(fs?.gone && d.at >= fs.go))].sort((a, b) => b.at - a.at).slice(0, 6),   // negócio só desde que o mundo começou (ponytail: assume 5 min por mês)
   };
 }
 

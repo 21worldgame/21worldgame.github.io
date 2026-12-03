@@ -4932,3 +4932,14 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 .mw-t { display: inline-flex; align-items: center; gap: 5px; min-width: 0; } .mw-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mw-t.is-br { cursor: pointer; } .mw-t.is-mine b { color: #facc15; }
 .mw-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 6px 14px; font-size: .84rem; }
 @media (max-width: 48rem) { .mw-br { grid-template-columns: minmax(0, 1fr); } }
+/* morar fora: jogadores do mundo de mudança (npc-fora.js) */
+.em-mud { padding: 16px 18px; margin-top: 14px; } .em-mud h3 { margin: 0 0 4px; }
+.em-mud__l { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.em-mud__l li { display: grid; grid-template-columns: minmax(9rem, 1.2fr) minmax(8rem, 1fr) minmax(0, 2fr); align-items: center; gap: 4px 12px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.03); }
+.em-mud__l li.is-gone { background: rgba(34,197,94,.06); }
+.em-mud__l li > small { grid-column: 3; }
+.em-mud__p { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: left; }
+.em-mud__av { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: none; background: rgba(255,255,255,.06); } .em-mud__av svg { width: 100%; height: 100%; }
+.em-mud__to { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; }
+.em-mud__bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; } .em-mud__bar i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15); }
+@media (max-width: 40rem) { .em-mud__l li { grid-template-columns: minmax(0, 1fr) auto; } .em-mud__l li > span:last-child, .em-mud__l li > small, .em-mud__bar { grid-column: 1 / -1; } }
