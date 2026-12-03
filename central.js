@@ -2037,7 +2037,7 @@ async function loadEmigra() {
   const dtf = t => (t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
   const tag = (v, ok) => (v === 'assinada' ? `<span class="tag tag--green">${ok}</span>` : v === 'pedido' ? '<span class="tag tag--gold">pedido</span>' : v === 'negada' ? '<span class="tag tag--red">negada</span>' : '<span class="muted">—</span>');
   const pass = x => (!x.pass_at ? '<span class="muted">—</span>' : Date.now() - Date.parse(x.pass_at) >= 3 * 864e5 ? '<span class="tag tag--green">pronto</span>' : `em emissão desde ${dtf(x.pass_at)} <button class="btn btn--glass btn--xs" data-em-a="pass" data-u="${x.user_id}">entregar agora</button>`);
-  $('#ad-em').innerHTML = emRows.map(x => { const p = pix[x.user_id] || [], fl = Array.isArray(x.flags) ? x.flags : [];
+  $('#ad-em').innerHTML = emRows.map(x => { const p = (pix[x.user_id] || []).filter(q => !x.libera_at || Date.parse(q.at) > Date.parse(x.libera_at)), fl = Array.isArray(x.flags) ? x.flags : [];
     const ficha = [...p.slice(0, 4).map(q => `💸 Pix ${brl(q.amount)} para ${esc(q.to_name || '?')} em ${dtf(q.at)}`), ...fl.slice(0, 4).map(f => `📒 ${esc(f.txt)}`)];
     return `<tr${p.length || fl.length ? ' class="ad-alert"' : ''}><td><a href="#" data-ds="${esc(x.user_id)}"><b>${esc(x.name || '?')}</b></a><br><small class="muted">${x.status === 'embarcou' ? `✈️ embarcou ${dtf(x.embarcou_at)}` : 'em processo'}</small></td>
       <td class="num">${brl(x.worth)}</td><td>${pass(x)}</td>
