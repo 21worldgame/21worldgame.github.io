@@ -2043,7 +2043,7 @@ async function loadEmigra() {
       <td class="num">${brl(x.worth)}</td><td>${pass(x)}</td>
       <td>${tag(x.carta, 'assinada')}${x.carta === 'pedido' ? `<br><button class="btn btn--gold btn--xs" data-em-a="carta" data-ok="1" data-u="${x.user_id}">assinar carta</button> <button class="btn btn--glass btn--xs" data-em-a="carta" data-ok="0" data-u="${x.user_id}">negar</button>` : ''}</td>
       <td>${x.pais ? `${esc(EM_PAIS[x.pais] || x.pais)}<br>` : ''}${tag(x.visto, 'assinado')}${x.visto === 'pedido' ? `<br><button class="btn btn--gold btn--xs" data-em-a="visto" data-ok="1" data-u="${x.user_id}">assinar visto</button> <button class="btn btn--glass btn--xs" data-em-a="visto" data-ok="0" data-u="${x.user_id}">negar</button>` : ''}</td>
-      <td class="ad-xl__why">${ficha.join('<br>') || '<span class="good">livro-caixa limpo nos últimos 30 dias</span>'}</td><td>${esc(x.motivo || '')}</td><td>${dtf(x.updated_at)}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Ninguém pediu documentos para morar fora ainda.</td></tr>';
+      <td class="ad-xl__why">${ficha.join('<br>') || '<span class="good">livro-caixa limpo nos últimos 30 dias</span>'}${x.libera_at ? `<br><small class="good">quarentena liberada em ${dtf(x.libera_at)}</small>` : ''}${(p.length || fl.length || x.visto === 'negada') && x.status !== 'embarcou' ? `<br><button class="btn btn--glass btn--xs" data-em-a="libera" data-u="${x.user_id}">liberar quarentena</button>` : ''}</td><td>${esc(x.motivo || '')}</td><td>${dtf(x.updated_at)}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Ninguém pediu documentos para morar fora ainda.</td></tr>';
   $('#ad-hid').innerHTML = (h.data || []).map(x => `<li><b>${esc(x.name || x.user_id)}</b> <small class="muted">invisível desde ${dtf(x.at)}</small> <button class="btn btn--glass btn--xs" data-hid-off="${x.user_id}">tornar visível</button></li>`).join('') || '<li class="muted">Nenhuma conta invisível.</li>';
 }
 document.addEventListener('click', async e => {
@@ -2059,11 +2059,12 @@ document.addEventListener('click', async e => {
   }
   const kind = b.dataset.emA, ok = b.dataset.ok !== '0', row = emRows.find(x => x.user_id === b.dataset.u);
   let motivo = null;
+  if (kind === 'libera' && !confirm(`Liberar a quarentena de ${row?.name || 'jogador'}? Pix e lançamentos de até agora deixam de contar e ele pode pedir o visto de novo.`)) return;
   if (!ok) { motivo = prompt(`Motivo para negar ${kind === 'carta' ? 'a carta do prefeito' : 'o visto'} de ${row?.name || 'jogador'} (o jogador vê):`, kind === 'carta' ? 'O gabinete do prefeito não pôde atestar a sua boa conduta.' : 'O consulado não aprovou o seu pedido de residência.'); if (motivo == null) return; }
   b.disabled = true;
   const { data, error } = await sb.rpc('admin_emigra', { p_user: b.dataset.u, p_kind: kind, p_ok: ok, p_motivo: motivo });
   if (error || data !== 'ok') { b.disabled = false; return alert('Não deu para gravar agora.'); }
-  await log(`consulado: ${kind} ${kind === 'pass' ? 'entregue' : ok ? 'assinado' : 'negado'}`, b.dataset.u, row?.name || null); loadEmigra();
+  await log(kind === 'libera' ? 'consulado: quarentena liberada' : `consulado: ${kind} ${kind === 'pass' ? 'entregue' : ok ? 'assinado' : 'negado'}`, b.dataset.u, row?.name || null); loadEmigra();
 });
 
 // ---------- 🎟️ bolão (bolao.js / supabase/bolao.sql): abrir, ver quem entrou, girar ao vivo para todos e cancelar devolvendo ----------
