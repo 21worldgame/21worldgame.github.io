@@ -3381,12 +3381,17 @@ button, .btn, [role="button"], .tab, .subtab { -webkit-touch-callout: none; -web
 /* garantia: diálogo fechado nunca aparece na página */
 dialog:not([open]) { display: none !important; }
 /* futebol: cor por posição (bolinha do campo e etiqueta) · goleiro mostarda, defesa azul, meio verde, ataque vermelho */
-.ply--GOL { --pc: #d4a017; } .ply--ZAG, .ply--LAT { --pc: #2563eb; } .ply--VOL, .ply--MEI { --pc: #16a34a; } .ply--ATA { --pc: #dc2626; }
+.ply--GOL { --pc: #d4a017; } .ply--ZAG { --pc: #2563eb; } .ply--LAT { --pc: #0891b2; } .ply--VOL { --pc: #15803d; } .ply--MEI { --pc: #65a30d; } .ply--ATA { --pc: #dc2626; }
+/* posição escrita em cima de cada jogador (zagueiro e lateral, volante e meia têm tons diferentes) */
+.ply i { font: 800 9px/1 var(--font-body); font-style: normal; letter-spacing: .04em; padding: 2px 4px; border-radius: 3px; background: var(--pc, #333); color: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+.ply--GOL i { color: #1a1200; }
+.pitch--dense .ply b { width: 28px; height: 28px; font-size: 12px; } .pitch--dense .ply small { font-size: 10px; } .pitch--dense .ply { gap: 1px; }
+.ft-tac { display: grid; gap: 8px; margin: 6px 0; } .ft-tac .subtab small { opacity: .7; font-size: 10px; margin-left: 4px; }
 .ply[class*="ply--"] b { background: var(--pc); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); box-shadow: 0 0 0 2px var(--c1, #fff), 0 3px 0 var(--shade); }
 .ply--GOL b { color: #1a1200; text-shadow: none; }
 .ply.is-empty b { opacity: .45; }
-.posb--GOL { background: #d4a017 !important; color: #1a1200 !important; } .posb--ZAG, .posb--LAT { background: #2563eb !important; color: #fff !important; }
-.posb--VOL, .posb--MEI { background: #16a34a !important; color: #fff !important; } .posb--ATA { background: #dc2626 !important; color: #fff !important; }
+.posb--GOL { background: #d4a017 !important; color: #1a1200 !important; } .posb--ZAG { background: #2563eb !important; color: #fff !important; } .posb--LAT { background: #0891b2 !important; color: #fff !important; }
+.posb--VOL { background: #15803d !important; color: #fff !important; } .posb--MEI { background: #65a30d !important; color: #fff !important; } .posb--ATA { background: #dc2626 !important; color: #fff !important; }
 /* linha de botões cabe com "trocar fichas": em tela média, "menu na lateral" vira só ícone */
 @media (min-width: 40.01rem) and (max-width: 90rem) { .hdr-side { font-size: 0 !important; padding-inline: 11px !important; } .hdr-side::before { content: "☰"; font-size: 1rem; } }
 /* botãozinho ⇄ ao lado das fichas no topo: abre a troca */

@@ -13,8 +13,23 @@ export const WIN_PRIZE = [150000, 40000, 15000];     // prêmio por vitória
 export const SPONSOR = [15e6, 3.2e6, 1.1e6];         // patrocínio + cota de TV pagos no início da temporada
 export const SEASON_PRIZE = [[30e6, 18e6, 12e6, 8e6], [3.5e6, 2.2e6, 1.5e6, 1e6], [900000, 550000, 350000, 250000]];   // premiação por posição (G4)
 export const POS = { GOL: 'goleiro', ZAG: 'zagueiro', LAT: 'lateral', VOL: 'volante', MEI: 'meia', ATA: 'atacante' };
-export const FORMATIONS = { '4-4-2': [4, 4, 2], '4-3-3': [4, 3, 3], '3-5-2': [3, 5, 2], '5-3-2': [5, 3, 2], '4-5-1': [4, 5, 1] };
-export const STYLES = { defensivo: [-0.06, 0.07], equilibrado: [0, 0], ofensivo: [0.07, -0.06], contra: [0.03, 0.03] };
+// formação = linhas da defesa ao ataque (o goleiro não entra na conta): soma 10, de 3 a 5 linhas. Dá para montar a sua (4-1-2-1-2...).
+export const FORMATIONS = { '4-4-2': [4, 4, 2], '4-3-3': [4, 3, 3], '4-2-3-1': [4, 2, 3, 1], '4-1-4-1': [4, 1, 4, 1], '4-4-1-1': [4, 4, 1, 1], '4-3-1-2': [4, 3, 1, 2], '4-5-1': [4, 5, 1],
+  '3-5-2': [3, 5, 2], '3-4-3': [3, 4, 3], '3-4-2-1': [3, 4, 2, 1], '5-3-2': [5, 3, 2], '5-4-1': [5, 4, 1] };
+export function parseForm(txt) {
+  const l = String(txt || '').trim().split(/\s*[-–. ]\s*/).map(Number);
+  if (l.length < 3 || l.length > 5 || l.some(n => !Number.isInteger(n) || n < 1 || n > 6)) return null;
+  if (l.reduce((t, n) => t + n, 0) !== 10 || l[0] < 2 || l.at(-1) > 4) return null;
+  return l;
+}
+export const formErr = 'a formação vai da defesa ao ataque e soma 10 (o goleiro já está): 3 a 5 linhas, de 2 a 6 na defesa e até 4 no ataque. Ex.: 4-2-3-1, 3-4-1-2, 4-1-2-1-2.';
+export const lines = f => FORMATIONS[f] || parseForm(f) || FORMATIONS['4-4-2'];
+export const sizes = f => { const l = lines(f); return [l[0], l.slice(1, -1).reduce((t, n) => t + n, 0), l.at(-1)]; };   // [defesa, meio, ataque]
+// estilo: [ataque, defesa]. Contra-ataque rende fora de casa (o mandante sai para o jogo) e perde força em casa.
+export const STYLES = { defensivo: [-0.06, 0.07], equilibrado: [0, 0], ofensivo: [0.07, -0.06], contra: [0.02, 0.01] };
+const styleMod = (st, home) => (st === 'contra' && home ? [-0.04, 0.02] : STYLES[st] || [0, 0]);
+// tática de cada lado: em casa usa formation/style/xi; fora de casa usa f.away (se não tiver, a mesma de casa)
+export const tac = (f, home = true) => (home || !f.away ? { formation: f.formation, style: f.style, xi: f.xi } : { formation: f.away.formation || f.formation, style: f.away.style || f.style, xi: f.away.xi });
 export const STADIUM_MAX = 5;
 export const CAPACITY = [0, 18000, 30000, 44000, 60000, 78000];   // lugares por nível do estádio
 export const stadName = f => f.stadName || `Arena ${f.club}`;
@@ -75,13 +90,13 @@ const SECTOR = { gk: p => p === 'GOL', def: p => DEF.includes(p), mid: p => MID.
 export const SECTOR_LABEL = { gk: 'goleiro', def: 'defesa', mid: 'meio-campo', att: 'ataque' };
 // as vagas da formação: gk0, def0..def3, mid0.., att0..
 export function slots(formation = '4-4-2') {
-  const [d, m, a] = FORMATIONS[formation] || FORMATIONS['4-4-2'];
+  const [d, m, a] = sizes(formation);
   return [['gk', 1], ['def', d], ['mid', m], ['att', a]].flatMap(([k, n]) => Array.from({ length: n }, (_, i) => `${k}${i}`));
 }
 // xi = { gk0: idDoJogador, def1: ... } escolhido pelo técnico; vaga vazia ou jogador fora (lesão/suspensão) completa sozinha.
 // Jogador fora da posição dele rende 85% (fora do setor).
 export function lineup(squad, formation = '4-4-2', xi = null) {
-  const [d, m, a] = FORMATIONS[formation] || FORMATIONS['4-4-2'];
+  const [d, m, a] = sizes(formation);
   const res = { gk: Array(1), def: Array(d), mid: Array(m), att: Array(a) }, used = new Set();
   if (xi) for (const slot of slots(formation)) {
     const sec = slot.replace(/\d+$/, ''), i = +slot.slice(sec.length), p = xi[slot] && squad.find(x => x.id === xi[slot] && !out(x));
@@ -102,16 +117,20 @@ export function lineup(squad, formation = '4-4-2', xi = null) {
   return res;
 }
 const avg = arr => { const v = arr.filter(Boolean); return v.length ? v.reduce((t, p) => t + p.ovr, 0) / arr.length : 30; };
-export function strength(squad, formation = '4-4-2', style = 'equilibrado', morale = 0, xi = null) {
-  const l = lineup(squad, formation, xi), [sa, sd] = STYLES[style] || [0, 0], m = 1 + morale * 0.03;
-  const att = (avg(l.att) * 0.6 + avg(l.mid) * 0.4) * (1 + sa) * m;
-  const def = (avg(l.def) * 0.6 + avg(l.gk) * 0.25 + avg(l.mid) * 0.15) * (1 + sd) * m;
+// formação pesa: cada atacante além de 2 dá +3% no ataque, cada zagueiro/lateral além de 4 dá +3% na defesa, cada meia além de 4 dá +1,5% nos dois
+// (a soma dos dois lados é sempre zero: não existe formação melhor em tudo, só a que serve para o jogo)
+export function strength(squad, formation = '4-4-2', style = 'equilibrado', morale = 0, xi = null, home = true) {
+  const l = lineup(squad, formation, xi), [sa, sd] = styleMod(style, home), m = 1 + morale * 0.03, [nd, nm, na] = sizes(formation);
+  const att = (avg(l.att) * 0.6 + avg(l.mid) * 0.4) * (1 + sa + 0.03 * (na - 2) + 0.015 * (nm - 4)) * m;
+  const def = (avg(l.def) * 0.6 + avg(l.gk) * 0.25 + avg(l.mid) * 0.15) * (1 + sd + 0.03 * (nd - 4) + 0.015 * (nm - 4)) * m;
   return { att, def, ovr: (att + def) / 2 };
 }
 
 function poisson(lambda, rng) { let L = Math.exp(-lambda), k = 0, p = 1; do { k++; p *= rng(); } while (p > L); return k - 1; }
+// mesmo modelo do Brasileirão ao vivo (aposta.js, FAIR): força conta, mas cada time tem o dia dele
+const dayF = rng => Math.exp((rng() - 0.5) * 2 * 0.5);
 export function simulate(h, a, rng = Math.random) {
-  const lh = clamp(1.3 * (h.att / a.def) ** 2.2 * 1.12, 0.15, 5), la = clamp(1.3 * (a.att / h.def) ** 2.2 * 0.9, 0.15, 5);
+  const lh = clamp(1.4 * Math.exp(0.3 * (h.att - a.def) / 12) * dayF(rng), 0.15, 5), la = clamp(1.1 * Math.exp(0.3 * (a.att - h.def) / 12) * dayF(rng), 0.15, 5);
   const hg = poisson(lh, rng), ag = poisson(la, rng);
   const ev = [];
   for (let i = 0; i < hg; i++) ev.push({ min: 1 + Math.floor(rng() * 90), side: 'h', kind: 'gol' });
@@ -143,7 +162,10 @@ export function newLeague(div, userClub, rng = Math.random) {
 export const zone = lg => (lg.teams.length >= 20 ? 4 : 2);       // quantos sobem e quantos caem
 export const standings = lg => lg.teams.map(t => ({ ...t, ...lg.table[t.id] }))
   .sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.name.localeCompare(b.name));
-const teamStr = (f, id) => (id === 'user' ? strength(f.squad, f.formation, f.style, f.morale || 0, f.xi) : { att: f.league.teams.find(t => t.id === id).rating, def: f.league.teams.find(t => t.id === id).rating });
+const teamStr = (f, id, home) => { if (id === 'user') { const t = tac(f, home); return strength(f.squad, t.formation, t.style, f.morale || 0, t.xi, home); } const r = f.league.teams.find(t => t.id === id).rating; return { att: r, def: r, ovr: r }; };
+// técnico do bot: mais fraco que o adversário fecha a casinha, mais forte sai para cima
+const botTac = (b, o) => (o.ovr - b.ovr > 3 ? { att: b.att * 0.96, def: b.def * 1.05 } : b.ovr - o.ovr > 3 ? { att: b.att * 1.05, def: b.def * 0.97 } : b);
+function matchStr(f, h, a) { let H = teamStr(f, h, true), A = teamStr(f, a, false); if (h !== 'user') H = botTac(H, A); if (a !== 'user') A = botTac(A, H); return [H, A]; }
 
 // contrato: quem assume um clube fica com ele (e com o elenco que veio junto) por 12 meses do mundo antes de vender
 export const CONTRACT = 12;
@@ -265,7 +287,7 @@ export function playRound(s, rng = Math.random, prizeMult = 1) {
   const games = lg.fixtures[lg.round], results = [];
   let mine = null, cash = 0;
   for (const [h, a] of games) {
-    const r = simulate(teamStr(f, h), teamStr(f, a), rng);
+    const r = simulate(...matchStr(f, h, a), rng);
     const th = lg.table[h], ta = lg.table[a];
     th.p++; ta.p++; th.gf += r.hg; th.ga += r.ag; ta.gf += r.ag; ta.ga += r.hg;
     if (r.hg > r.ag) { th.w++; ta.l++; th.pts += 3; } else if (r.hg < r.ag) { ta.w++; th.l++; ta.pts += 3; } else { th.d++; ta.d++; th.pts++; ta.pts++; }
@@ -277,7 +299,7 @@ export function playRound(s, rng = Math.random, prizeMult = 1) {
   const lines = [];
   if (mine) {
     const home = mine.h === 'user', side = home ? 'h' : 'a', my = home ? mine.hg : mine.ag, their = home ? mine.ag : mine.hg;
-    const l = lineup(f.squad, f.formation, f.xi);
+    const t = tac(f, home), l = lineup(f.squad, t.formation, t.xi);
     for (const e of mine.events) if (e.side === side) {
       if (e.kind === 'gol') e.who = scorer(l, rng)?.name;
       if (e.kind === 'vermelho') { const all = [...l.def, ...l.mid, ...l.att].filter(Boolean), p = all[Math.floor(rng() * all.length)], real = p && f.squad.find(x => x.id === p.id); if (real) { real.sus = 2; e.who = real.name; } }
@@ -325,12 +347,67 @@ export function endSeason(s, rng = Math.random, prizeMult = 1) {
   return { pos, prize, move, sponsor };
 }
 
-export function setSlot(f, slot, id) {
-  if (!slots(f.formation).includes(slot)) return 'vaga inválida.';
-  f.xi ??= {};
-  if (!id) { delete f.xi[slot]; return null; }
+// home = qual tática está sendo editada (em casa ou fora)
+export function setSlot(f, slot, id, home = true) {
+  if (!slots(tac(f, home).formation).includes(slot)) return 'vaga inválida.';
+  const xi = home ? (f.xi ??= {}) : ((f.away ??= { formation: f.formation, style: f.style }).xi ??= {});
+  if (!id) { delete xi[slot]; return null; }
   if (!f.squad.some(p => p.id === id)) return 'jogador não está no elenco.';
-  for (const k of Object.keys(f.xi)) if (f.xi[k] === id) delete f.xi[k];      // sai da vaga anterior
-  f.xi[slot] = id;
+  for (const k of Object.keys(xi)) if (xi[k] === id) delete xi[k];      // sai da vaga anterior
+  xi[slot] = id;
+  return null;
+}
+// muda formação/estilo de um lado; formação nova zera a escalação manual daquele lado (as vagas mudam)
+export function setTactic(f, home, formation, style) {
+  if (formation != null && !FORMATIONS[formation] && !parseForm(formation)) return formErr;
+  if (formation != null) formation = FORMATIONS[formation] ? formation : parseForm(formation).join('-');
+  if (style != null && !STYLES[style]) return 'estilo inválido.';
+  const t = home ? f : (f.away ??= { formation: f.formation, style: f.style, xi: f.xi ? { ...f.xi } : undefined });
+  if (formation != null && formation !== t.formation) { t.formation = formation; t.xi = {}; }
+  if (style != null) t.style = style;
+  return null;
+}
+
+// força que o dono leva para o Brasileirão ao vivo (sem a moral, que oscila a cada jogo da liga do clube)
+export function liveSide(f, home) { const t = tac(f, home), s = strength(f.squad, t.formation, t.style, 0, t.xi, home); return { att: Math.round(s.att * 10) / 10, def: Math.round(s.def * 10) / 10, form: t.formation, style: t.style }; }
+
+// ---------- treino (como no haras): 1 por jogador por mês do mundo, caro, e só sobe até o potencial ----------
+// custo de 12% do valor e chance menor que 100%: treinar para revender nunca paga (+1 de nota vale ~15% a mais, vendido a no máximo 94%)
+export const trainCost = p => Math.max(5000, Math.round(value(p) * 0.12 / 1000) * 1000);
+export const trainChance = p => (p.ovr >= p.pot ? 0 : p.age <= 21 ? 0.75 : p.age <= 25 ? 0.6 : p.age <= 29 ? 0.45 : 0.25);
+export function train(s, id, rng = Math.random) {
+  const f = s.fut, p = f?.squad.find(x => x.id === id), m = s.month || 1;
+  if (!p) return { err: 'jogador não está no elenco.' };
+  if (p.inj) return { err: `${p.name} está lesionado: treina quando voltar.` };
+  if (p.ovr >= p.pot) return { err: `${p.name} já chegou no potencial dele (${p.pot}).` };
+  if (p.tr === m) return { err: `${p.name} já treinou neste mês do mundo.` };
+  const cost = trainCost(p); if (s.money < cost) return { err: 'dinheiro insuficiente para o treino.' };
+  s.money -= cost; p.tr = m;
+  const up = rng() < trainChance(p);
+  if (up) { p.ovr++; p.sal = salary(p.ovr); } else if (rng() < 0.05) p.inj = 1;   // treino puxado às vezes machuca
+  return { ok: true, up, cost, hurt: !!p.inj };
+}
+
+// ---------- comprar de qualquer clube: o elenco de cada clube do mundo (o mesmo para todo mundo na temporada) ----------
+const srng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const hashS = str => [...str].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0, 2166136261);
+export function clubSquad(name, season, f = null) {
+  const c = club(name); if (!c) return [];
+  const sq = genSquad(c.r - 3, srng(hashS(name) + season * 7919)).map((p, i) => ({ ...p, id: `x${season}-${hashS(name).toString(36)}-${i}` }));
+  const top = new Set([...sq].sort((a, b) => b.ovr - a.ovr).slice(0, 11).map(p => p.id));
+  // o clube não quer vender: titular sai por 40% acima do valor, reserva por 15%
+  return sq.filter(p => !(f?.poached || []).includes(p.id)).map(p => ({ ...p, club: c.n, starter: top.has(p.id), price: Math.round(value(p) * (top.has(p.id) ? 1.4 : 1.15) / 1000) * 1000 }));
+}
+export const poachDeal = (p, rng = Math.random) => (d => (d.limit = Math.max(d.limit, Math.round(d.ask * BUY_FLOOR)), d))(newDeal(p.price, rng, 'sell'));
+export function poach(s, name, season, id, price) {
+  const f = s.fut, p = f && clubSquad(name, season, f).find(x => x.id === id);
+  if (!p) return 'esse jogador não está mais no clube.';
+  if (name === f.club) return 'ele já é do seu clube.';
+  if (f.squad.length >= 28) return 'elenco cheio (28). Venda alguém antes.';
+  const cost = Math.round(price ?? p.price);
+  if (cost < Math.round(p.price * BUY_FLOOR)) return 'o clube não aceita esse valor.';
+  if (cost > s.money) return 'dinheiro insuficiente.';
+  s.money -= cost; (f.poached ??= []).push(id); if (f.poached.length > 300) f.poached.splice(0, f.poached.length - 300);
+  const { price: _, club: __, starter: ___, ...player } = p; f.squad.push({ ...player, id: `j${Date.now().toString(36)}${pid++}` });
   return null;
 }

@@ -2,8 +2,9 @@
 import * as AP from './aposta.js';
 import * as NPC from './npcs.js';
 import * as Live from './live.js';
-import { G, $, esc, int, brl, say, save, note, confetti, award } from './store.js';
+import { G, $, esc, int, brl, say, save, note, confetti, award, every } from './store.js';
 import * as sfx from './sfx.js';
+import * as Auth from './auth.js';
 
 let active = false, sel = null, pick = null, sig = '', div = null;
 const root = () => $('#fsub-live');
@@ -15,14 +16,28 @@ export function setActive(on) { active = on; if (on) { sig = ''; tick(); } }
 setInterval(() => { settle(); if (active) tick(); }, 500);
 
 function settle() {
-  if (!G.S) return;
+  if (!G.S || !AP.ownersReady()) return;   // sem as escalações dos donos o placar sairia diferente do que todo mundo vê
   const res = AP.settle(G.S, Live.now());
   if (!res.length) return;
   for (const r of res) { note(r.txt); if (r.won) { say(`Aposta certa! +${int(r.pay)} fichas.`); confetti(50); sfx.play('stack', 0.6); award('fbWin'); } }
   save(); G.render(); sig = '';
 }
-setInterval(() => { if (!G.S) return; const tv = AP.tvIncome(G.S, Live.now()); if (!tv.length) return; for (const l of tv) note(l.txt, l.val); say(`Seu clube jogou no Brasileirão ao vivo: ${brl(tv.reduce((t, l) => t + l.val, 0))} de cota de TV.`); save(); G.render(); }, 5000);
+setInterval(() => { if (!G.S || !AP.ownersReady()) return; const tv = AP.tvIncome(G.S, Live.now()); if (!tv.length) return; for (const l of tv) note(l.txt, l.val); say(`Seu clube jogou no Brasileirão ao vivo: ${brl(tv.reduce((t, l) => t + l.val, 0))} de cota de TV.`); save(); G.render(); }, 5000);
 
+// donos de clube no Brasileirão ao vivo: busca as escalações novas (só as que ainda não tem) e refaz as rodadas
+let ownRows = [], ownLast = 0, ownFail = 0;
+async function pullOwners() {
+  const sb = await Auth.sbReady();
+  if (!sb) { if (!AP.ownersReady()) AP.setOwners([]); return; }   // sem servidor (jogo offline): segue sem os donos
+  try {
+    const { data, error } = await sb.from('fut_escala').select('id, user_id, club, from_slot, h_att, h_def, a_att, a_def, h_form, h_style, a_form, a_style').gt('id', ownLast).order('id').limit(5000);
+    if (error) { if (++ownFail >= 3 && !AP.ownersReady()) AP.setOwners(ownRows); return; }
+    if (data?.length) { const ids = new Set(data.map(r => r.id)); ownRows = ownRows.filter(r => !ids.has(r.id)).concat(data); ownLast = Math.max(ownLast, ...data.map(r => r.id)); }
+    if (data?.length || !AP.ownersReady()) { AP.setOwners(ownRows); sig = ''; if (active) tick(); }
+  } catch {}
+}
+every(30000, pullOwners); pullOwners();
+const ownTag = t => (t.own ? ` <span class="tag tag--gold" title="elenco e tática do dono: ${esc(t.form || '')} ${esc(t.style === 'contra' ? 'contra-ataque' : t.style || '')}">dono</span>` : '');
 const clockOf = (slot, now) => { const ph = AP.phase(slot, now); return ph === 'pre' ? `começa em ${mmss(AP.kickoffIn(slot, now))}` : ph === 'live' ? `${AP.minuteAt(slot, now)}' ao vivo` : 'fim de jogo'; };
 function tick() {
   const el = root(); if (!el || el.hidden) return;
@@ -40,13 +55,13 @@ function tick() {
     <div class="subtabs" role="group" aria-label="série">${AP.DIVS.map((d, i) => `<button class="subtab${div === i ? ' is-on' : ''}" data-fb-div="${i}">${d}</button>`).join('')}</div>`;
   const mine = myClub && [slot, next].map(sl => ({ sl, k: AP.matches(sl).findIndex(m => m.home.n === myClub || m.away.n === myClub) })).find(x => x.k >= 0);
   $('#fb-myclub').innerHTML = mine ? (() => { const m = AP.matches(mine.sl)[mine.k], p = AP.phase(mine.sl, now), mi = AP.minuteAt(mine.sl, now);
-    return `<button class="fb-mine-club" data-fb-sel="${mine.sl}:${mine.k}"><span class="tag tag--gold">seu clube</span><b>${esc(m.home.n)} ${p === 'pre' ? 'x' : `${AP.count(m, 'gol', 'h', mi)} x ${AP.count(m, 'gol', 'a', mi)}`} ${esc(m.away.n)}</b><small data-clock="${mine.sl}">${clockOf(mine.sl, now)}</small><em>cota de TV de ${brl(AP.TV[m.div])} por jogo + ${brl(AP.TV_WIN[m.div])} se vencer</em></button>`; })()
+    return `<button class="fb-mine-club" data-fb-sel="${mine.sl}:${mine.k}"><span class="tag tag--gold">seu clube</span><b>${esc(m.home.n)} ${p === 'pre' ? 'x' : `${AP.count(m, 'gol', 'h', mi)} x ${AP.count(m, 'gol', 'a', mi)}`} ${esc(m.away.n)}</b><small data-clock="${mine.sl}">${clockOf(mine.sl, now)}</small>${(m.home.n === myClub ? m.home : m.away).own ? `<small>seu elenco joga: ${esc((m.home.n === myClub ? m.home : m.away).form)} ${esc(((m.home.n === myClub ? m.home : m.away).style || '').replace('contra', 'contra-ataque'))}</small>` : ''}<em>cota de TV de ${brl(AP.TV[m.div])} por jogo + ${brl(AP.TV_WIN[m.div])} se vencer</em></button>`; })()
     : '<p class="muted small fb-mine-club fb-mine-club--none">Seja dono de um clube (aba "meu clube") e ganhe cota de TV a cada jogo dele no Brasileirão ao vivo.</p>';
   const list = sl => AP.matches(sl).map((m, i) => ({ m, i })).filter(x => x.m.div === div).map(({ m, i }) => {
     const p = AP.phase(sl, now), mi = AP.minuteAt(sl, now), on = sl === sel.slot && i === sel.i, mineM = myClub && (m.home.n === myClub || m.away.n === myClub);
     return `<button class="fb-game${on ? ' is-on' : ''}${mineM ? ' is-mine' : ''}" data-fb-sel="${sl}:${i}">
-      <span class="fb-game__t">${badge(m.home)}<b>${esc(m.home.n)}</b><strong>${p === 'pre' ? '' : AP.count(m, 'gol', 'h', mi)}</strong></span>
-      <span class="fb-game__t">${badge(m.away)}<b>${esc(m.away.n)}</b><strong>${p === 'pre' ? '' : AP.count(m, 'gol', 'a', mi)}</strong></span>
+      <span class="fb-game__t">${badge(m.home)}<b>${esc(m.home.n)}${ownTag(m.home)}</b><strong>${p === 'pre' ? '' : AP.count(m, 'gol', 'h', mi)}</strong></span>
+      <span class="fb-game__t">${badge(m.away)}<b>${esc(m.away.n)}${ownTag(m.away)}</b><strong>${p === 'pre' ? '' : AP.count(m, 'gol', 'a', mi)}</strong></span>
       <small class="${p === 'live' ? 'is-live' : ''}" data-clock="${sl}">${clockOf(sl, now)}</small></button>`; }).join('');
   $('#fb-games').innerHTML = (cph !== 'pre' ? `<div class="fb-round"><h4>${cph === 'live' ? 'ao vivo agora' : 'rodada encerrada'} · rodada ${rd + 1}</h4><div class="fb-games__row">${list(slot)}</div></div>` : '')
     + `<div class="fb-round"><h4>próxima rodada · apostas abertas · rodada ${AP.roundOf(next) + 1}</h4><div class="fb-games__row">${list(next)}</div></div>`;

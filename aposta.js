@@ -25,6 +25,42 @@ function field(h, a, e) {   // médias reais do jogo: diferença de força quase
   return { gh: 1.45 * Math.exp(0.3 * d) * gh, ga: 1.12 * Math.exp(-0.3 * d) * ga, ch: Math.max(2.5, 5.3 + 0.5 * d) * c * day(e, 0.3), ca: Math.max(2.5, 4.4 - 0.5 * d) * c * day(e, 0.3),
     yh: 1.9 * y * day(e, 0.3), ya: 2.3 * y * day(e, 0.3), sh: 12 + 2 * d, sa: 10 - 2 * d };
 }
+// jogo justo (a partir de FAIR_FROM; as rodadas anteriores ficam como estavam): a força volta a contar (12 pontos de diferença = ~35% mais gols)
+// e o "dia" de cada time é bem menor. No modelo extremo 6,7% dos jogos tinham um time com 6 gols ou mais (7 x 1 toda semana); agora ~1%, como na vida real.
+// Cada time tem ataque e defesa: o dono de clube leva o elenco e a tática dele (fut_escala no servidor, iguais em todo aparelho).
+export const FAIR_FROM = 11818, FK = 12, FB = 0.3;
+export function rates2(h, a) {
+  const dh = ((h.att ?? h.r) - (a.def ?? a.r)) / FK, da = ((a.att ?? a.r) - (h.def ?? h.r)) / FK, d = (dh - da) / 2;
+  return { gh: 1.4 * Math.exp(FB * dh), ga: 1.1 * Math.exp(FB * da), ch: Math.max(2.5, 5.3 + 0.5 * d), ca: Math.max(2.5, 4.4 - 0.5 * d), yh: 1.9, ya: 2.3, sh: Math.max(4, 12 + 2 * d), sa: Math.max(3, 10 - 2 * d) };
+}
+function field2(h, a, e) {
+  const r = rates2(h, a), gh = day(e, 0.5), ga = day(e, 0.5), c = day(e, 0.5), y = day(e, 0.6);
+  return { ...r, gh: r.gh * gh, ga: r.ga * ga, ch: r.ch * c * day(e, 0.3), ca: r.ca * c * day(e, 0.3), yh: r.yh * y * day(e, 0.3), ya: r.ya * y * day(e, 0.3) };
+}
+const real = (slot, h, a, e) => (slot >= FAIR_FROM ? field2(h, a, e) : slot >= HARD_FROM ? field(h, a, e) : rates(h, a));
+// ---------- donos de clube: cada linha vale da rodada from_slot em diante (por até OWN_TTL rodadas, ~2 dias, se o dono sumir) ----------
+// O servidor marca from_slot sempre numa rodada cujas apostas ainda não abriram: o dono não muda o time depois de ver as odds.
+// Clube com mais de um dono: joga o elenco mais forte.
+export const OWN_TTL = 720;
+let OWN = new Map(), ownReady = false;
+export const ownersReady = () => ownReady;
+export function setOwners(rows) {
+  OWN = new Map(); for (const r of rows) { if (!OWN.has(r.club)) OWN.set(r.club, []); OWN.get(r.club).push(r); }
+  ownReady = true; cache.clear(); gCache.clear(); finCache.clear(); fixCache.clear();
+  const fs0 = seasonOf(FAIR_FROM); for (const k of [...tabMap.keys()]) if (k >= fs0) tabMap.delete(k); for (const k of [...divMap.keys()]) if (k > fs0) divMap.delete(k);
+}
+export function eff(c, slot, home) {
+  const rows = slot >= FAIR_FROM && OWN.get(c.n); if (!rows) return c;
+  const last = new Map();   // a linha mais nova de cada dono que já vale nessa rodada
+  for (const r of rows) if (r.from_slot <= slot && slot < r.from_slot + OWN_TTL) { const b = last.get(r.user_id); if (!b || r.from_slot > b.from_slot || (r.from_slot === b.from_slot && r.id > b.id)) last.set(r.user_id, r); }
+  let top = null;
+  for (const r of last.values()) {
+    if (r.h_att == null) continue;   // dono vendeu o clube
+    const x = home ? { att: +r.h_att, def: +r.h_def, form: r.h_form, style: r.h_style } : { att: +r.a_att, def: +r.a_def, form: r.a_form, style: r.a_style };
+    if (!top || x.att + x.def > top.att + top.def) top = x;
+  }
+  return top ? { ...c, ...top, r: Math.round((top.att + top.def) / 2), own: true } : c;
+}
 export const slotStart = slot => EPOCH + slot * SLOT;
 export function phase(slot, now) { const t = now - slotStart(slot); return t < PRE ? 'pre' : t < PRE + LIVE ? 'live' : 'post'; }
 export const minuteAt = (slot, now) => Math.max(0, Math.min(90, Math.floor((now - slotStart(slot) - PRE) / (LIVE / 90))));
@@ -45,7 +81,7 @@ export function divsOf(season) {
   for (let x = k + 1; x <= season; x++) {   // da última conhecida até a pedida, uma temporada por vez
     const [A, B, C] = seasonTables(x - 1).map(t => t.map(r => r.n)), Z = UPDOWN, n = A.length;
     const next = [[...A.slice(0, n - Z), ...B.slice(0, Z)], [...A.slice(n - Z), ...B.slice(Z, n - Z), ...C.slice(0, Z)], [...B.slice(n - Z), ...C.slice(Z)]];
-    divMap.set(x, next.map(l => l.map(nm => BYN.get(nm)))); lsSet(`div${x}`, next);
+    divMap.set(x, next.map(l => l.map(nm => BYN.get(nm)))); if (ownReady || x - 1 < seasonOf(FAIR_FROM)) lsSet(`div${x}`, next);
   }
   return divMap.get(season);
 }
@@ -55,7 +91,7 @@ export function seasonTables(season) {
   const j = season >= DYN ? lsGet(`tab${season}`) : null;
   if (j) { const t = j.map(d => d.map(([n, pts, v, e, dd, gp, gc]) => ({ n, c: BYN.get(n)?.c, r: BYN.get(n)?.r, pts, v, e, d: dd, gp, gc, j: v + e + dd }))); tabMap.set(season, t); return t; }
   const t = [0, 1, 2].map(d => table(season, d, ROUNDS));
-  tabMap.set(season, t); if (season >= DYN) lsSet(`tab${season}`, t.map(d => d.map(r => [r.n, r.pts, r.v, r.e, r.d, r.gp, r.gc])));
+  tabMap.set(season, t); if (season >= DYN && (ownReady || season < seasonOf(FAIR_FROM))) lsSet(`tab${season}`, t.map(d => d.map(r => [r.n, r.pts, r.v, r.e, r.d, r.gp, r.gc])));
   return t;
 }
 // tabela de jogos da temporada (método do círculo; ordem dos clubes sorteada por temporada)
@@ -85,10 +121,10 @@ const pois = (l, e) => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= e();
 const gCache = new Map();
 function goalsOf(slot) {   // [div, casa, fora, gols casa, gols fora] na ordem de matches(slot); mesmos sorteios (gol é o primeiro tipo sorteado)
   if (gCache.has(slot)) return gCache.get(slot);
-  const season = seasonOf(slot), rd = roundOf(slot), DV = divsOf(season), pairs = [0, 1, 2].flatMap(d => fixtures(season, d)[rd].map(([h, a]) => [d, DV[d][h], DV[d][a]]));
+  const season = seasonOf(slot), rd = roundOf(slot), DV = divsOf(season), pairs = [0, 1, 2].flatMap(d => fixtures(season, d)[rd].map(([h, a]) => [d, eff(DV[d][h], slot, true), eff(DV[d][a], slot, false)]));
   const out = pairs.map(([div, home, away], i) => {
-    const e = rng(slot * 131 + i * 17 + 1); e(); const real = slot >= HARD_FROM ? field(home, away, e) : rates(home, away);
-    const gh = pois(real.gh, e); for (let q = 0; q < gh; q++) e(); const ga = pois(real.ga, e);
+    const e = rng(slot * 131 + i * 17 + 1); e(); const rl = real(slot, home, away, e);
+    const gh = pois(rl.gh, e); for (let q = 0; q < gh; q++) e(); const ga = pois(rl.ga, e);
     return [div, home.n, away.n, gh, ga];
   });
   gCache.set(slot, out); if (gCache.size > 400) gCache.delete(gCache.keys().next().value);
@@ -97,14 +133,14 @@ function goalsOf(slot) {   // [div, casa, fora, gols casa, gols fora] na ordem d
 const cache = new Map();
 export function matches(slot) {
   if (cache.has(slot)) return cache.get(slot);
-  const season = seasonOf(slot), rd = roundOf(slot), DV = divsOf(season), pairs = [0, 1, 2].flatMap(d => fixtures(season, d)[rd].map(([h, a]) => [d, DV[d][h], DV[d][a]]));
+  const season = seasonOf(slot), rd = roundOf(slot), DV = divsOf(season), pairs = [0, 1, 2].flatMap(d => fixtures(season, d)[rd].map(([h, a]) => [d, eff(DV[d][h], slot, true), eff(DV[d][a], slot, false)]));
   const list = pairs.map(([div, home, away], i) => {
-    const rt = rates(home, away), e = rng(slot * 131 + i * 17 + 1), events = [];
-    const kick = e() < 0.5 ? 'h' : 'a', real = slot >= HARD_FROM ? field(home, away, e) : rt;
-    if (season >= DYN) { for (const [type, kh, ka] of EV) for (const [k, side] of [[kh, 'h'], [ka, 'a']]) { const n = pois(real[k], e); for (let q = 0; q < n; q++) events.push({ m: 1 + Math.floor(e() * 90), type, side }); } events.sort((x, y) => x.m - y.m); }
+    const rt = slot >= FAIR_FROM ? rates2(home, away) : rates(home, away), e = rng(slot * 131 + i * 17 + 1), events = [];
+    const kick = e() < 0.5 ? 'h' : 'a', rl = real(slot, home, away, e);
+    if (season >= DYN) { for (const [type, kh, ka] of EV) for (const [k, side] of [[kh, 'h'], [ka, 'a']]) { const n = pois(rl[k], e); for (let q = 0; q < n; q++) events.push({ m: 1 + Math.floor(e() * 90), type, side }); } events.sort((x, y) => x.m - y.m); }
     else for (let m = 1; m <= 90; m++) for (const [type, kh, ka] of EV) {
-      if (e() < real[kh] / 90) events.push({ m, type, side: 'h' });
-      if (e() < real[ka] / 90) events.push({ m, type, side: 'a' });
+      if (e() < rl[kh] / 90) events.push({ m, type, side: 'h' });
+      if (e() < rl[ka] / 90) events.push({ m, type, side: 'a' });
     }
     return { id: `${slot}-${i}`, slot, i, div, round: rd, season, home, away, rt, kick, events, poss: Math.round(50 + (home.r - away.r) * 0.6 + (e() - 0.5) * 8) };
   });
