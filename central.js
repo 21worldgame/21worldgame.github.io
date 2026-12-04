@@ -9,6 +9,7 @@ import { GROUPS, groupOf } from './contador.js';
 import { lostLands } from './land-check.js';
 import * as AE from './admin-econ.js';
 import { PAISES } from './paises.js';
+import { COUNTRIES as EM_C } from './emigra.js';   // taxa do visto de cada país: o consulado devolve quando nega
 import * as BOL from './bolao.js';
 
 const LIB = ['https://cdn.jsdelivr.net/npm/@', 'supa', 'base/', 'supa', 'base-js@2.118.0/+esm'].join('');
@@ -2064,6 +2065,10 @@ document.addEventListener('click', async e => {
   b.disabled = true;
   const { data, error } = await sb.rpc('admin_emigra', { p_user: b.dataset.u, p_kind: kind, p_ok: ok, p_motivo: motivo });
   if (error || data !== 'ok') { b.disabled = false; return alert('Não deu para gravar agora.'); }
+  // visto negado pelo consulado: a taxa paga no pedido volta para a carteira do jogador
+  const fee = kind === 'visto' && !ok ? EM_C[row?.pais]?.visa : 0;
+  if (fee) { const g = await sb.from('admin_grants').insert({ user_id: b.dataset.u, kind: 'money', amount: fee, note: `Consulado: visto para ${EM_C[row.pais].name} negado, taxa consular de ${brl(fee)} devolvida.` });
+    if (g.error) alert(`O visto foi negado, mas a devolução da taxa (${brl(fee)}) não foi gravada. Mande pelo presente.`); }
   await log(kind === 'libera' ? 'consulado: quarentena liberada' : `consulado: ${kind} ${kind === 'pass' ? 'entregue' : ok ? 'assinado' : 'negado'}`, b.dataset.u, row?.name || null); loadEmigra();
 });
 

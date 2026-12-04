@@ -226,7 +226,7 @@ function declHTML(st) {
 function brHTML() {
   const st = EM.steps(G.S, row), fl = EM.flagged(G.S);
   return `<div class="em-hero glass"><div><h2>✈️ morar fora</h2><p class="muted">Recomeçar a vida em outro país. Precisa de passaporte, jato e navio próprios, carta do prefeito e visto do consulado. O preço é alto: na saída você <b>entrega todos os bens</b> e começa do zero lá fora.</p><p class="small">💰 <b>Quanto custa:</b> passaporte ${reais(EM.PASS.price)} + empresa aérea com jato ${reais(EM.JATO_MIN)} + navio ${reais(EM.NAVIO)} + carta ${reais(EM.CARTA)} + taxa do visto (depende do país) + taxa de saída ${reais(EM.TAXA)}. No mais barato dá <b>${reais(Math.min(...Object.values(EM.COUNTRIES).map(P => EM.custo(P).gasto)))}</b> gastos, e o consulado ainda pede um patrimônio mínimo (a partir de ${reais(Math.min(...Object.values(EM.COUNTRIES).map(P => P.min)))}). Escolha o país abaixo para ver a conta completa.</p></div>${flag('br', 'em-flag em-flag--big')}</div>
-    <div class="biz-risk small">🧾 <b>Quarentena fiscal:</b> o consulado lê o seu livro-caixa. Pix, presente, troca ou empréstimo para outra pessoa nos últimos ${EM.QUARENTENA} dias <b>nega o visto na hora</b> (suspeita de esconder patrimônio), e a taxa consular não é devolvida.
+    <div class="biz-risk small">🧾 <b>Quarentena fiscal:</b> o consulado lê o seu livro-caixa. Pix, presente, troca ou empréstimo para outra pessoa nos últimos ${EM.QUARENTENA} dias <b>nega o visto na hora</b> (suspeita de esconder patrimônio). Visto negado não cobra: a taxa consular volta para a carteira.
       ${fl.length ? `<p class="bad">O seu livro-caixa tem ${fl.length} lançamento(s) desse tipo: ${fl.slice(0, 3).map(e => esc(e.txt)).join(' · ')}</p>` : '<p class="good">Nada desse tipo no seu livro-caixa nos últimos 30 dias.</p>'}</div>
     <ol class="em-steps">${st.map(stepHTML).join('')}</ol>${countriesHTML()}${declHTML(st)}${mudancaHTML()}`;
 }
@@ -402,11 +402,12 @@ async function pedir(kind, pais) {
   const s = G.S, P = EM.COUNTRIES[pais], fee = kind === 'pass' ? EM.PASS.price : kind === 'carta' ? EM.CARTA : P?.visa;
   if (!Auth.account()) return say('Entre com uma conta para pedir documentos.', true);
   if (!fee || s.money < fee) return say(`Você precisa de ${reais(fee || 0)} na carteira.`, true);
-  if (kind === 'visto' && !confirm(`Pedir visto de residência para ${P.name}? Taxa consular de ${reais(fee)}, não devolvida se o visto for negado. O consulado vai ler o seu livro-caixa.`)) return;
+  if (kind === 'visto' && !confirm(`Pedir visto de residência para ${P.name}? Taxa consular de ${reais(fee)} (devolvida se o visto for negado). O consulado vai ler o seu livro-caixa.`)) return;
   const res = await ask(kind, pais || null);
-  if (res === 'ok' || res === 'negada') {
+  if (res === 'negada') say('🪪 Visto negado na hora: o consulado encontrou Pix ou bens passados a outra pessoa nos últimos 30 dias. A taxa consular não foi cobrada.', true);
+  else if (res === 'ok') {
     s.money -= fee; note(kind === 'pass' ? 'Polícia Federal: emissão do passaporte' : kind === 'carta' ? 'cartório: taxas da carta do prefeito' : `consulado: taxa do visto para ${P.name}`, -fee); save();
-    say(res === 'negada' ? '🪪 Visto negado na hora: o consulado encontrou Pix ou bens passados a outra pessoa nos últimos 30 dias.' : kind === 'pass' ? `🛂 Passaporte em emissão: pronto em ${EM.PASS.days} dias.` : kind === 'carta' ? '📜 Pedido enviado ao gabinete do prefeito.' : '🪪 Pedido de visto enviado ao consulado.', res === 'negada');
+    say(kind === 'pass' ? `🛂 Passaporte em emissão: pronto em ${EM.PASS.days} dias.` : kind === 'carta' ? '📜 Pedido enviado ao gabinete do prefeito.' : '🪪 Pedido de visto enviado ao consulado.');
   } else say(res === 'ja' ? 'Esse pedido já foi feito.' : res === 'carta' ? 'O consulado só recebe o pedido com a carta do prefeito assinada.' : res === 'embarcou' ? 'Você já embarcou.' : 'Não deu para enviar o pedido agora. Tente de novo.', true);
   await loadRow(true); G.render();
 }
