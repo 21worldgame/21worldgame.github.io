@@ -4367,12 +4367,12 @@ body.is-abroad [data-tab="terras"], body.is-abroad [data-mnav="terras"], body.is
 .ar-lob__side { padding: 14px; border-radius: 18px; border: 1px solid var(--ar-line); background: var(--ar-card); position: sticky; top: 12px; }
 .ar-lob__side .ar-h { margin-top: 0; } .ar-lob__side .ar-players { grid-template-columns: 1fr; }
 .ar-rhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .ar-rhead .ar-h { margin-bottom: 10px; }
-.ar-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 10px; }
+.ar-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 10px; }
 .ar-room { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; border: 1px solid var(--ar-line); background: var(--ar-card); animation: ar-in .3s ease-out; }
 .ar-room.is-full { opacity: .6; }
 .ar-room__map { display: flex; align-items: flex-end; height: 56px; padding: 4px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .ar-room__map small { font-size: .6rem; line-height: 1.1; padding: 2px 4px; border-radius: 5px; background: rgba(0, 0, 0, .55); }
-.ar-room__info { display: grid; gap: 2px; min-width: 0; } .ar-room__info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ar-room__info small { opacity: .75; font-size: .76rem; }
+.ar-room__info { display: grid; gap: 2px; min-width: 0; } .ar-room__info b { overflow-wrap: anywhere; line-height: 1.2; } .ar-room__info small { opacity: .75; font-size: .76rem; }
 .ar-room__slots { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; opacity: .9; }
 .ar-room__slots i { width: 10px; height: 10px; border-radius: 3px; background: rgba(255, 255, 255, .12); } .ar-room__slots i.on { background: #22c55e; }
 /* dentro da sala */
