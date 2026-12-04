@@ -4944,3 +4944,7 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 .em-mud__bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; } .em-mud__bar i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15); }
 @media (max-width: 40rem) { .em-mud__l li { grid-template-columns: minmax(0, 1fr) auto; } .em-mud__l li > span:last-child, .em-mud__l li > small, .em-mud__bar { grid-column: 1 / -1; } }
 .em-custo caption { text-align: left; padding: 4px 0; }
+/* bolão colado no mês: o botão pega a ordem do relógio (bolao-ui.js) e quem empurra para a direita passa a ser ele */
+.hud__in.has-bolao > .bolao-chip { margin-left: auto; flex: 1 1 0; min-width: 6.5rem; max-width: max-content; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }   /* base 0: não joga o mês para a linha de baixo, encolhe */
+.hud__in.has-bolao > .bolao-chip ~ .worldclock { margin-left: 0 !important; }
+@media (max-width: 40rem) { .hud__in.has-bolao > .bolao-chip { grid-column: 1 / -1; justify-self: center; } }

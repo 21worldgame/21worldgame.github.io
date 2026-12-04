@@ -28,10 +28,16 @@ export async function poll() {
 every(60000, poll); setTimeout(poll, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 
+// o botão fica colado no mês (o relógio do mundo): o topo muda a ordem dos itens conforme a largura da tela, então copia a do relógio
+function place() {
+  const c = document.getElementById('bolao-chip'), w = document.getElementById('worldclock'); if (!c || !w) return;
+  c.parentElement.classList.toggle('has-bolao', !c.hidden); c.style.setProperty('order', c.hidden ? '' : getComputedStyle(w).order, 'important');   // important: há regras do topo com order !important
+}
+addEventListener('resize', place);
 function chip() {
   const c = document.getElementById('bolao-chip'); if (!c) return;
-  c.hidden = !cur;
-  if (cur) c.innerHTML = cur.status === 'aberto' ? (mine() ? `✅ no bolão <b>${brl(cur.pote)}</b>` : `🎟️ participar do bolão <b>${+cur.pote > 0 ? `pote ${brl(cur.pote)}` : `cota ${brl(cur.cota)}`}</b>`) : `🏆 ${esc(cur.winner_name || '')} levou o bolão`;
+  c.hidden = !cur; place();
+  if (cur) c.innerHTML = cur.status === 'aberto' ? (mine() ? `✅ no bolão <b>${brl(cur.pote)}</b>` : `🎟️ participar do bolão <b>${brl(+cur.pote > 0 ? cur.pote : cur.cota)}</b>`) : `🏆 ${esc(cur.winner_name || '')} levou o bolão`;
 }
 const mine = () => cotas.some(c => c.user_id === me());
 function body() {
