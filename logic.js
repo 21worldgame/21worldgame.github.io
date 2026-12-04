@@ -320,8 +320,8 @@ export function refreshOffers(s, rng = Math.random) {
 // lotação por hectare vem da água (vale também para as terras antigas, que guardavam 0,9 na lavoura e 0,6 no café)
 const capHa = l => { const w = WATER.find(x => x[0] === l.water); return w ? +(CAP_HA * w[1]).toFixed(2) : (l.cap ?? 1); };
 export const landCap = l => Math.ceil(l.ha * capHa(l) - 1e-9);   // sempre para cima: passou de 5,1 já conta 6 (vantagem do jogador; o -1e-9 evita 6,0000000001 virar 7)
-// soma as frações de todas as terras e só depois arredonda (arredondar terra por terra perdia até 1 lugar em cada uma)
-export const capacity = s => Math.ceil(s.lands.filter(l => !l.leasedOut && !l.crop && !l.orchard && !l.cane).reduce((a, l) => a + l.ha * capHa(l), 0) - 1e-9);
+// o total é a soma dos números que cada cartão de terra mostra (antes arredondava a soma e o painel não fechava com os cartões)
+export const capacity = s => s.lands.filter(l => !l.leasedOut && !l.crop && !l.orchard && !l.cane).reduce((a, l) => a + landCap(l), 0);
 // terra é pasto OU lavoura: plantar (ou arrendar) a terra onde o gado está pastando é proibido. Antes o jogo deixava e o gado ia
 // calado para o hotel de gado; parecia que dava para tirar o lucro do boi e o da safra da mesma terra.
 export function pastureBusy(s, land) {
