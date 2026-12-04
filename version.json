@@ -1,1 +1,1 @@
-{"v":442,"msg":"✈️ Morar fora: corrigido o embarque que voltava a conta para o Brasil com a mensagem de conta voltada pelo administrador. Quem tentou embarcar pode tentar de novo."}
+{"v":443,"msg":"🐂 Pasto: a lotação agora soma as frações de todas as terras antes de arredondar (antes cada terra perdia até 1 lugar, e quem tem várias terras ficava com até 3 lugares a menos)."}
