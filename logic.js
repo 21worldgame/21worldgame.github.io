@@ -317,9 +317,9 @@ export function refreshOffers(s, rng = Math.random) {
 }
 
 // lotação do pasto: cabeças por hectare conforme aptidão e água; terra plantada não é pasto
-export const landCap = l => Math.floor(l.ha * (l.cap ?? 1));
+export const landCap = l => Math.round(l.ha * (l.cap ?? 1));   // arredonda para o mais perto (jogador reclamou que sempre caía para baixo)
 // soma as frações de todas as terras e só depois arredonda (arredondar terra por terra perdia até 1 lugar em cada uma)
-export const capacity = s => Math.floor(s.lands.filter(l => !l.leasedOut && !l.crop && !l.orchard && !l.cane).reduce((a, l) => a + l.ha * (l.cap ?? 1), 0) + 1e-9);
+export const capacity = s => Math.round(s.lands.filter(l => !l.leasedOut && !l.crop && !l.orchard && !l.cane).reduce((a, l) => a + l.ha * (l.cap ?? 1), 0));
 // terra é pasto OU lavoura: plantar (ou arrendar) a terra onde o gado está pastando é proibido. Antes o jogo deixava e o gado ia
 // calado para o hotel de gado; parecia que dava para tirar o lucro do boi e o da safra da mesma terra.
 export function pastureBusy(s, land) {

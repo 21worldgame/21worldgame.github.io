@@ -1,1 +1,1 @@
-{"v":443,"msg":"🐂 Pasto: a lotação agora soma as frações de todas as terras antes de arredondar (antes cada terra perdia até 1 lugar, e quem tem várias terras ficava com até 3 lugares a menos)."}
+{"v":444,"msg":"🐂 Pasto: a lotação das terras agora arredonda para o número mais perto (antes sempre caía para baixo e a terra perdia um lugar)."}
