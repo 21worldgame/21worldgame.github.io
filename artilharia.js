@@ -2062,11 +2062,11 @@ async function match(id, seed, me, seats, peer, map = null, arena = 'online', bo
     if (M.phase === 'aim' && M.t[M.turn].dead) { M.phase = 'settle'; M.settle = 0.4; }
   };
   g.onMessage = (d, meta) => {
-    if (!M || M.room !== rm || M.over) return;
+    if (!M || M.room !== rm || M.over && d?.k !== 'say') return;   // o 'gg' do bot chega depois do fim
     if (d?.k === 'bye') return out(meta?.peerId, 'saiu');
     const st = Number.isInteger(d?.s) && M.t[d.s] && d.s !== M.me ? d.s : 1 - M.me;
-    if (d?.k === 'emo') return emote(st, d.e);
-    if (d?.k === 'say') return cleanTxt(String(d.t || '').slice(0, 60)).then(t => talk(st, t));
+    if (d?.k === 'emo') { emote(st, d.e); if (!M.t[st].npc) botTalk('reply', 0.3); return; }
+    if (d?.k === 'say') return cleanTxt(String(d.t || '').slice(0, 60)).then(t => { talk(st, t); if (!M.t[st].npc) botTalk('reply', 0.7); });   // humano falou: o bot responde (só no aparelho que joga por ele)
     M.t[st].inbox.push(d);
   };
   r.room.onPeerJoin = pid => { joined.add(pid); if ([...need].every(x => joined.has(x)) || joined.size >= need.size) go(); };
@@ -2131,12 +2131,13 @@ const BOT_SAY = {
 const human = t => { let x = t; if (Math.random() < 0.35) x = x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (Math.random() < 0.1) x = x.toUpperCase(); return x; };
 let talkAt = 0, replyAt = 0;
 function botTalk(kind, p = 0.6) {
-  if (!M || !M.t.some(t => t.npc) || M.over && kind !== 'win' && kind !== 'lose' || Math.random() > p) return;
+  if (!M || M.room && !M.room.boss) return;   // sala online: só o aparelho que joga pelos bots fala por eles e manda para todos
+  if (!M.t.some(t => t.npc) || M.over && kind !== 'win' && kind !== 'lose' || Math.random() > p) return;
   if (kind === 'reply' ? Date.now() - replyAt < 7000 : Date.now() - talkAt < 28000) return;   // não fala toda hora
   const me = M.t[M.me], b = M.t.find(t => t.npc && !t.dead && t.team !== me.team) || M.t.find(t => t.npc); if (!b) return;
   const l = BOT_SAY[kind], txt = human(l[Math.floor(Math.random() * l.length)]), m0 = M;
   if (kind === 'reply') replyAt = Date.now(); else talkAt = Date.now();
-  setTimeout(() => { if (M === m0) talk(seatOfT(b), txt); }, (kind === 'reply' ? 5000 : 2000) + txt.length * 320 + Math.random() * (kind === 'reply' ? 9000 : 4000));   // tempo de digitar
+  setTimeout(() => { if (M !== m0) return; const sb = seatOfT(b); talk(sb, txt); if (M.room) send({ k: 'say', s: sb, t: txt }); }, (kind === 'reply' ? 5000 : 2000) + txt.length * 320 + Math.random() * (kind === 'reply' ? 9000 : 4000));   // tempo de digitar
 }
 // ---------- chat da luta: balão sobre o veículo e as últimas mensagens no canto do campo ----------
 let CH = null;
