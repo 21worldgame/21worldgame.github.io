@@ -44,7 +44,7 @@ function body() {
   if (!cur) return '<p class="muted">Nenhum bolão aberto agora. Fique de olho nas notícias da TV 21.</p>';
   const L = list(), wi = cur.winner ? L.findIndex(c => c.user_id === cur.winner) : -1, t0 = cur.spin_at ? Date.parse(cur.spin_at) : 0;
   const st = cur.status === 'aberto' ? (mine() ? '<p class="good"><b>✅ Você está no bolão.</b> Agora é torcer: o administrador gira a roleta ao vivo.</p>'
-      : `<button class="btn btn--gold bo-join" type="button" data-bo="entrar" ${busy ? 'disabled' : ''}>entrar no bolão por ${brl(cur.cota)}</button><p class="small muted">A cota sai da sua carteira na hora. Quem ganhar leva o pote inteiro.</p>`)
+      : `<button class="btn btn--gold bo-join" type="button" data-bol="entrar" ${busy ? 'disabled' : ''}>entrar no bolão por ${brl(cur.cota)}</button><p class="small muted">A cota sai da sua carteira na hora. Quem ganhar leva o pote inteiro.</p>`)
     : now() < t0 ? `<p class="bo-count">A roleta gira em <b id="bo-cd">${Math.ceil((t0 - now()) / 1000)}</b> s…</p>`
     : !BO.done(now(), t0) ? '<p class="bo-count">🎡 girando…</p>'
     : `<p class="bo-win">🏆 <b>${esc(cur.winner_name || '?')}</b> ganhou <b>${brl(cur.pote)}</b>!</p>${cur.winner === me() ? '<p class="good">O prêmio cai na sua carteira em instantes.</p>' : ''}`;
@@ -81,14 +81,14 @@ function paintEnd() {
 }
 export function open() {
   let ov = $('#bo-ov');
-  if (!ov) { ov = document.createElement('div'); ov.id = 'bo-ov'; ov.className = 'bo-ov'; ov.innerHTML = '<div class="glass bo-box"><button class="bo-x" type="button" data-bo="fechar" aria-label="fechar">×</button><div class="bo-box__in"></div></div>'; document.body.append(ov); }
+  if (!ov) { ov = document.createElement('div'); ov.id = 'bo-ov'; ov.className = 'bo-ov'; ov.innerHTML = '<div class="glass bo-box"><button class="bo-x" type="button" data-bol="fechar" aria-label="fechar">×</button><div class="bo-box__in"></div></div>'; document.body.append(ov); }
   paint();
 }
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-bo], #bolao-chip'); if (!b) return;
+  const b = e.target.closest("[data-bol], #bolao-chip"); if (!b) return;
   if (b.id === 'bolao-chip') return open();
-  if (b.dataset.bo === 'fechar' || (e.target.id === 'bo-ov')) { cancelAnimationFrame(anim); $('#bo-ov')?.remove(); return; }
-  if (b.dataset.bo === 'entrar') {
+  if (b.dataset.bol === 'fechar' || (e.target.id === 'bo-ov')) { cancelAnimationFrame(anim); $('#bo-ov')?.remove(); return; }
+  if (b.dataset.bol === 'entrar') {
     const s = G.S, B = cur; if (!B || B.status !== 'aberto' || busy) return;
     if (Auth.HIDDEN.on) return say('Conta de teste: o bolão é com dinheiro de jogadores de verdade e fica de fora.', true);
     if (s.money < B.cota) return say(`Você precisa de ${brl(B.cota)} na carteira para entrar no bolão.`, true);
