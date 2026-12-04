@@ -1,1 +1,1 @@
-{"v":444,"msg":"🐂 Pasto: a lotação das terras agora arredonda para o número mais perto (antes sempre caía para baixo e a terra perdia um lugar)."}
+{"v":445,"msg":"🐂 Pasto: a lotação das terras agora arredonda sempre para cima (passou de 5,1 já conta 6 lugares)."}
