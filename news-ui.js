@@ -136,7 +136,7 @@ function stormTick() {
 setTimeout(stormTick, 3000); setInterval(stormTick, 20000);
 for (const e of N.editorial()) add(e, false);   // edição especial da redação
 // aviso 'jornal' do painel (Copom, sindicatos): entra como notícia da redação
-export const jornalNews = () => Live.jornal().map(a => ({ id: `ann-${a.id}`, kind: 'alerta', img: /Copom|Selic|banc/i.test(a.text) ? 'assets/biz/itai.webp' : 'assets/photo-vegas.webp', title: a.text, lead: '', at: Date.parse(a.created_at) || Date.now(), ed: true, real: false }));
+export const jornalNews = () => Live.jornal().map(a => ({ id: `ann-${a.id}`, kind: 'alerta', img: /Copom|Selic|banc/i.test(a.text) ? 'assets/biz/itai.webp' : /pasto|boiada|gado/i.test(a.text) ? 'assets/farm-pasto.webp' : 'assets/photo-vegas.webp', title: a.text, lead: '', at: Date.parse(a.created_at) || Date.now(), ed: true, real: false }));
 
 // abas da Resenha: conversa | TV 21
 export function tab(which) {

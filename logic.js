@@ -122,7 +122,7 @@ export const REGIONS = [
 ];
 export const placeLot = (reg, rng) => ({ lat: +(reg.lat + (rng() - 0.5) * 0.45).toFixed(5), lon: +(reg.lon + (rng() - 0.5) * 0.45).toFixed(5) });
 export const region = name => REGIONS.find(r => r.name === name) || REGIONS[0];
-const CAP_HA = 1.2;           // cabeças por hectare: o espaço físico é o mesmo em qualquer terra (pasto, lavoura ou café); só a água muda
+const capWater = water => (water === 'sem água' ? 0.5 : 1);   // 1 boi por hectare em qualquer terra (pasto, lavoura ou café); sem água, metade
 const WATER = [['rio', 1], ['açude', 1], ['poço artesiano', 0.9], ['sem água', 0.5]];
 const IMPROV = [['casa sede', 0.06], ['curral', 0.03], ['galpão', 0.04], ['cerca nova', 0.02]];
 
@@ -305,7 +305,7 @@ export function refreshOffers(s, rng = Math.random) {
     if (water === 'sem água' && improv.some(([n]) => n === 'casa sede' || n === 'curral')) [water, wf] = WATER[2];   // casa sede e curral têm água: no mínimo um poço artesiano
     const bonus = improv.reduce((a, [, b]) => a + b, 0) + (wf < 1 ? -0.12 : 0);
     return { id: id(s), region: reg.name, uf: reg.uf, use: reg.use, ha, water, improv: improv.map(([n]) => n), ...placeLot(reg, rng),
-      cap: +(CAP_HA * wf).toFixed(2), value: Math.round(walk(reg.perHa, rng, 0.15) * T.landPremium * ha * (1 + bonus) * (REGION_K[reg.name] || 1)) };
+      cap: capWater(water), value: Math.round(walk(reg.perHa, rng, 0.15) * T.landPremium * ha * (1 + bonus) * (REGION_K[reg.name] || 1)) };
   });
   const names = ['seu Antônio', 'dona Lurdes', 'Jair do posto', 'Marta da feira', 'Zé Carreteiro', 'Cida Leiteira'];
   const start = Math.floor(rng() * names.length);
@@ -317,9 +317,8 @@ export function refreshOffers(s, rng = Math.random) {
 }
 
 // lotação do pasto: cabeças por hectare conforme aptidão e água; terra plantada não é pasto
-// lotação por hectare vem da água (vale também para as terras antigas, que guardavam 0,9 na lavoura e 0,6 no café)
-const capHa = l => { const w = WATER.find(x => x[0] === l.water); return w ? +(CAP_HA * w[1]).toFixed(2) : (l.cap ?? 1); };
-export const landCap = l => Math.ceil(l.ha * capHa(l) - 1e-9);   // sempre para cima: passou de 5,1 já conta 6 (vantagem do jogador; o -1e-9 evita 6,0000000001 virar 7)
+// 1 boi por hectare (metade sem água), arredondado para o inteiro mais perto em cada terra; vale também para as terras antigas, que guardavam 1,2/0,9/0,6
+export const landCap = l => Math.round(l.ha * (l.water ? capWater(l.water) : (l.cap ?? 1)));
 // o total é a soma dos números que cada cartão de terra mostra (antes arredondava a soma e o painel não fechava com os cartões)
 export const capacity = s => s.lands.filter(l => !l.leasedOut && !l.crop && !l.orchard && !l.cane).reduce((a, l) => a + landCap(l), 0);
 // terra é pasto OU lavoura: plantar (ou arrendar) a terra onde o gado está pastando é proibido. Antes o jogo deixava e o gado ia
