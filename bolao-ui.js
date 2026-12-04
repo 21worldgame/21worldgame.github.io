@@ -31,7 +31,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) poll
 function chip() {
   const c = document.getElementById('bolao-chip'); if (!c) return;
   c.hidden = !cur;
-  if (cur) c.innerHTML = cur.status === 'aberto' ? `🎟️ bolão <b>${brl(cur.pote)}</b>` : `🏆 ${esc(cur.winner_name || '')} levou o bolão`;
+  if (cur) c.innerHTML = cur.status === 'aberto' ? (mine() ? `✅ no bolão <b>${brl(cur.pote)}</b>` : `🎟️ participar do bolão <b>${+cur.pote > 0 ? `pote ${brl(cur.pote)}` : `cota ${brl(cur.cota)}`}</b>`) : `🏆 ${esc(cur.winner_name || '')} levou o bolão`;
 }
 const mine = () => cotas.some(c => c.user_id === me());
 function body() {
