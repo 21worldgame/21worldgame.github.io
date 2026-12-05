@@ -1973,7 +1973,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 463;
+const APP_VERSION = 464;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
@@ -2031,6 +2031,9 @@ async function checkUpdateNow() {
     // o GitHub publica o version.json antes do resto: só segue quando o game.js novo já está no ar
     const g = await fetch(`game.js?v=${v}`, { cache: 'no-store' }).then(x => (x.ok ? x.text() : '')).catch(() => '');
     if ((Number(g.match(/APP_VERSION = (\d+)/)?.[1]) || 0) < v) return;
+    // já recarregou para esta versão e continua na velha: o guarda-arquivos do aparelho está preso. Limpa tudo e abre do zero (uma vez por versão)
+    try { if ((sessionStorage.getItem('21world.updTried') || '').startsWith(`${v}@`) && sessionStorage.getItem('21world.hardFix') !== String(v) && window.__fix21) {
+      sessionStorage.setItem('21world.hardFix', String(v)); save(); await Promise.race([Auth.push?.(), new Promise(r => setTimeout(r, 3000))]).catch(() => {}); window.__fix21(); return; } } catch {}
     if (!(await swReady())) return;
     pendingV = v; updateMsg = String(j.msg || '').slice(0, 140); drawVBar(); offer();
   } catch {}

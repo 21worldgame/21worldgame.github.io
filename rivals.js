@@ -3,7 +3,7 @@
 import { T } from './tune.js';
 import { rank } from './logic.js';
 
-import { isFora } from './npc-fora.js';
+import { isFora, status as foraStatus, RUSH } from './npc-fora.js';
 import { NPCS, isAway, EARLY, startMonth, worthAt as npcWorth, levelFor as npcLevel, FALL, FALLEN, SHOWN, crashHunt, HEAVY, heavyOf } from './npcs.js';
 // volta dos dois caídos: da posição 13/14 até passar o 1º em CLIMB_DAYS reais (posição fracionária entre os vizinhos, sem salto)
 export const CLIMB_DAYS = 7, CLIMB_FROM = { n0: 12, n1: 13 };
@@ -57,6 +57,11 @@ export function rivals(month, leader = 0, me = 0, t = Date.now(), reals = []) {
     const lad = rows.filter(r => !r.away && !r.fresh).sort((a, b) => b.worth - a.worth).slice(0, 7);
     lad.forEach((r, k) => set(r, hi * (lo / hi) ** (k / 6) * (1 + 0.004 * Math.sin(t / 36e5 * 1.3 + k * 2))));
     rows.filter(r => !lad.includes(r) && !isFora(r.id)).sort((a, b) => b.worth - a.worth).forEach((r, k) => { const cap = lo * 0.97 * 0.995 ** k; if (r.worth > cap) set(r, cap); });   // o resto fica abaixo da escada
+  }
+  if (t >= RUSH && leader > 0) {   // 5/12/2026: os 3 mais adiantados da fila de mudança tomam o pódio na reta final (embarcam até 6/12 e o pódio volta)
+    const u = ss((t - RUSH) / (6 * 36e5));
+    rows.filter(r => { const s = isFora(r.id) && foraStatus({ id: r.id }, t); return s && !s.gone && s.prog > 0.5; }).sort((a, b) => b.worth - a.worth).slice(0, 3)
+      .forEach((r, k) => { const to = leader * [1.06, 1.035, 1.015][k] * (1 + 0.004 * Math.sin(t / 36e5 * 1.1 + k)); if (to > r.worth) { r.worth = Math.round(r.worth + (to - r.worth) * u); hunted.set(r.id, r.worth); } });
   }
   return rows.map(({ id, away, fresh, ...r }) => ({ ...r, level: npcLevel(r.worth), rank: rank(r.worth) }));
 }

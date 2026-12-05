@@ -6,7 +6,8 @@ import { COUNTRIES, PASS, CARTA, NAVIO } from './emigra.js';
 import { CARGOS, NICHOS } from './carreira.js';
 import { FX0 } from './paises.js';
 
-export const FORA_START = Date.UTC(2026, 11, 3, 21, 0);   // 3/12/2026 18h de Brasília: o primeiro começa a juntar
+export const FORA_START = Date.UTC(2026, 11, 3, 21, 0);
+export const RUSH = Date.UTC(2026, 11, 5, 19, 30), RUSH_BLEND = 6 * 36e5;   // a fortuna passa da agenda velha para a nova em 6 h (sem salto)   // 3/12/2026 18h de Brasília: o primeiro começa a juntar
 const DAY = 864e5, JATO = 46e6, AIRCO = 14e6;               // jato executivo + a empresa de táxi aéreo que ele precisa ter
 const h = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 // preposição de cada país ("morar no Canadá", "consulado dos Emirados")
@@ -24,16 +25,19 @@ export const FORA = new Map([...PLAN, ...ANTES].map(([id, pais], k) => {
   const j = k - PLAN.length, P = COUNTRIES[pais], climb = (5 + h(k + 40) * 3) * DAY;
   const t0 = j < 0 ? FORA_START + k * 2 * DAY + (k ? h(k) * 0.6 * DAY : 0) : ANTES_T0 + j * 0.8 * DAY + h(k) * 0.5 * DAY;
   const need = P.min + P.visa + PASS.price + CARTA + JATO + AIRCO + NAVIO, target = Math.round(need * (1.04 + h(k + 80) * 0.18) / 1e5) * 1e5;
-  return [id, { id, k, pais, P, t0, climb, target, B: 7e5 + h(k + 120) * 5e5 }];   // B: fortuna de referência da subida (fixa: a agenda é a mesma em todo aparelho)
+  const f = { id, k, pais, P, t0, climb, target, B: 7e5 + h(k + 120) * 5e5 };
+  // 5/12/2026 19h30 UTC: os 12 da fila apressam a mudança (passaporte já pedido há 3 dias) e embarcam até 6/12 à noite, um atrás do outro
+  if (j < 0) Object.assign(f, { o: { t0, climb }, rush: true, t0: RUSH - (2.6 + 0.02 * k) * DAY, climb: RUSH + (0.3 + 0.6 * k / 11) * DAY - (RUSH - (2.6 + 0.02 * k) * DAY) });
+  return [id, f];   // B: fortuna de referência da subida (fixa: a agenda é a mesma em todo aparelho)
 }));
 export const isFora = id => FORA.has(id);
 // tempo em que a subida passa por um valor (a subida é em escala de log: dobra a cada tanto, como juros compostos)
 function tOf(f, base, w) { if (w <= base) return f.t0; const x = Math.log(w / base) / Math.log(f.target / base); let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (up(m) < x) lo = m; else hi = m; } return f.t0 + hi * f.climb; }
 // os passos, com a hora de cada um (dependem da fortuna de partida)
 export function steps(f) {
-  const at = w => tOf(f, f.B, w), pass = Math.max(f.t0 + 0.2 * DAY, at(PASS.price * 1.2)), jato = at((JATO + AIRCO) * 2.2), navio = Math.max(jato + 0.3 * DAY, at(NAVIO * 1.15));
-  const carta = navio + (0.2 + h(f.k + 7) * 0.3) * DAY, cartaOk = carta + (0.3 + h(f.k + 9) * 0.4) * DAY, visto = Math.max(cartaOk + 0.1 * DAY, at(f.P.min + f.P.visa)), vistoOk = visto + (0.4 + h(f.k + 11) * 0.5) * DAY;
-  const passOk = pass + PASS.days * DAY, go = Math.max(f.t0 + f.climb + 0.3 * DAY, vistoOk + 0.2 * DAY, passOk + 0.2 * DAY);
+  const q = f.rush ? 0.3 : 1, at = w => tOf(f, f.B, w), pass = f.rush ? f.t0 + 0.2 * DAY : Math.max(f.t0 + 0.2 * DAY, at(PASS.price * 1.2)), jato = at((JATO + AIRCO) * 2.2), navio = Math.max(jato + 0.3 * DAY, at(NAVIO * 1.15));
+  const carta = navio + (0.2 + h(f.k + 7) * 0.3) * q * DAY, cartaOk = carta + (0.3 + h(f.k + 9) * 0.4) * q * DAY, visto = Math.max(cartaOk + 0.1 * q * DAY, at(f.P.min + f.P.visa)), vistoOk = visto + (0.4 + h(f.k + 11) * 0.5) * q * DAY;
+  const passOk = pass + PASS.days * DAY, go = Math.max(f.t0 + f.climb + 0.3 * q * DAY, vistoOk + 0.2 * q * DAY, passOk + 0.2 * q * DAY);
   return [
     { k: 'junta', at: f.t0, txt: `começou a juntar para morar ${em(f)}` },
     { k: 'pass', at: pass, txt: 'pediu o passaporte na Polícia Federal', val: -PASS.price },
@@ -51,9 +55,12 @@ const goCache = new Map(), goOf = f => goCache.get(f.id) ?? goCache.set(f.id, st
 // fortuna de agora: base = a que ele teria sem a jornada. Juntando: sobe até o alvo. Embarcou: recomeça do zero lá fora
 // e junta devagar lavando pratos e subindo de emprego (fica bem longe do topo, como quem embarca de verdade).
 export function worthFora(n, t, base) {
-  const f = FORA.get(n.id); if (!f || t < f.t0) return base;
+  const f = FORA.get(n.id); if (!f || t < Math.min(f.t0, f.o?.t0 ?? f.t0)) return base;
+  if (f.rush && t < RUSH && t < f.o.t0) return base;
   const go = goOf(f);
-  if (t < go) { const u = up((t - f.t0) / f.climb); const b = Math.max(1e5, base); return Math.round(b * (f.target / b) ** u * (1 + 0.015 * Math.sin(t / 36e5 * 0.9 + f.k) * (1 - u))); }   // em escala de log da fortuna de hoje até o alvo
+  const jv = (t0, climb) => { if (t < t0) return Math.max(1, base); const u = up((t - t0) / climb), b = Math.max(1e5, base); return b * (f.target / b) ** u * (1 + 0.015 * Math.sin(t / 36e5 * 0.9 + f.k) * (1 - u)); };   // em escala de log da fortuna de hoje até o alvo
+  if (f.rush && t < RUSH) return Math.round(jv(f.o.t0, f.o.climb));   // antes da pressa: a agenda antiga
+  if (t < go) { const v = f.rush ? ss((t - RUSH) / RUSH_BLEND) : 1; return Math.round(v >= 1 ? jv(f.t0, f.climb) : Math.exp(Math.log(jv(f.o.t0, f.o.climb)) * (1 - v) + Math.log(jv(f.t0, f.climb)) * v)); }
   return Math.round(usdAt(f, (t - go) / DAY) * USD);
 }
 // ---------- a vida lá fora: igual à de quem emigra de verdade (emigra.js e carreira.js) ----------
