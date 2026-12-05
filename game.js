@@ -1953,7 +1953,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 455;
+const APP_VERSION = 456;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
@@ -1981,7 +1981,7 @@ function vchipGo() {
   else { say(`Você está na v${APP_VERSION}, a versão mais nova: ${VB_OK[APP_VERSION % VB_OK.length]}.`); checkUpdate(); } }
 drawVBar();
 // v370: versão nova não derruba mais a partida. O service worker baixa SÓ o que mudou em segundo plano; a troca acontece
-// quando o jogador volta para o jogo (aba/app em segundo plano) ou fica parado 2 min, nunca no meio da jogada.
+// v456: a versão nova entra sozinha em 10 s (esperando a jogada e o texto digitado) e o F5 já abre a nova (index.html).
 // Obrigatória (com contagem) só quando o servidor não aceita mais gravar com a versão velha (auth.js isOutdated).
 // reload.js trava o loop: 3 recargas em 3 min e ele para e mostra um botão.
 let pendingV = 0, hiddenAt = 0, lastInput = Date.now();
@@ -2039,23 +2039,25 @@ function offer() {
   if (!node) {
     const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
     host.insertAdjacentHTML('beforeend', `<div class="upd upd--truck" role="status"><span class="upd__truck" aria-hidden="true">🚚</span>
-      <span><strong>Carga nova pronta!</strong> <small>v${APP_VERSION} → <b>v${pendingV}</b>${updateMsg ? ` · ${esc(updateMsg)}` : ''}</small> · <span id="upd-txt">${must ? '15 s' : 'entra quando você der uma pausa'}</span></span>
+      <span><strong>Carga nova pronta!</strong> <small>v${APP_VERSION} → <b>v${pendingV}</b>${updateMsg ? ` · ${esc(updateMsg)}` : ''}</small> · <span id="upd-txt">atualiza em ${must ? 15 : 10} s</span></span>
       <button class="upd__go" type="button" id="upd-go">atualizar</button></div>`);
     $('#upd-go').addEventListener('click', doReload);
     node = document.querySelector('.upd--truck');
   }
-  if (!must || node.dataset.count) return;
+  if (node.dataset.count) return;
   node.dataset.count = '1';
-  let left = 15, waited = 0;
+  // v456: troca sozinha em 10 s (antes só depois de 2 min parado, e o jogador ficava no Ctrl+F5). Espera a jogada e o texto digitado
+  let left = must ? 15 : 10, waited = 0;
   const t = setInterval(() => {
     if (!node.isConnected) document.body.append(node);
     const top = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (node.parentElement !== top) top.append(node);
-    if (busyNow() && ++waited < 180) { $('#upd-txt').textContent = 'após a jogada'; return; }
+    if ((busyNow() || typing()) && ++waited < 180) { $('#upd-txt').textContent = typing() ? 'quando você terminar de escrever' : 'após a jogada'; return; }
     if (--left <= 0) { clearInterval(t); doReload(); return; }
-    $('#upd-txt').textContent = `${left} s`;
+    $('#upd-txt').textContent = `atualiza em ${left} s`;
   }, 1000);
 }
 // hora certa para trocar: voltou para o jogo depois de 15 s fora, ou ficou 2 min sem mexer (nunca no meio da jogada)
+const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|button|range)$/.test(a.type) && !!a.value; };
 const safeSwap = () => pendingV && !applying && !busyNow() && !triedRecently();
 for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true });
 setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - lastInput > 120000 && safeSwap()) doReload(); }, 10000);

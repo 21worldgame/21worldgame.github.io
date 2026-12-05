@@ -60,6 +60,13 @@
   <script type="module" src="pix.js"></script>
   <script type="module" src="pro-ui.js"></script>
   <script type="module" src="mesa.js"></script>
+<script>
+// F5 com a versão nova já baixada no aparelho: troca na hora (antes o F5 abria a velha guardada e só o Ctrl+F5 pegava a nova)
+(function () { var sw = navigator.serviceWorker; if (!sw || !sw.controller) return;
+  sw.getRegistration().then(function (r) { if (!r || !r.waiting) return;
+    try { if (Date.now() - (+sessionStorage.getItem('21w.bootSwap') || 0) < 20000) return; sessionStorage.setItem('21w.bootSwap', Date.now()); } catch (e) {}
+    sw.addEventListener('controllerchange', function () { location.reload(); }, { once: true }); r.waiting.postMessage('skip'); }).catch(function () {}); })();
+</script>
 </head>
 <body>
   <div class="splash" id="splash" aria-hidden="true"><img src="assets/brand/logo-anim.svg" width="120" height="120" alt=""><span>carregando a mesa</span></div>
