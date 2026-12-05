@@ -81,7 +81,7 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   const neck = `<path d="M86 110 L86 148 Q100 156 114 148 L114 110 Z" fill="${skin}"/>${vol('M86 110 L86 148 Q100 156 114 148 L114 110 Z')}${shade('M86 114 Q100 134 114 114 L114 130 Q100 142 86 130 Z', 0.3)}${line('M86 112 L86 146 M114 112 L114 146', 1.6)}`;
 
   // tronco e roupa
-  const torsoD = full ? 'M40 200 C38 180 40 164 50 156 C60 149 72 146 84 144 Q100 153 116 144 C128 146 140 149 150 156 C160 164 162 180 160 200 Z' : 'M18 200 C20 166 46 150 80 145 Q100 154 120 145 C154 150 180 166 182 200 Z';
+  const torsoD = full ? 'M40 200 C38 180 40 164 50 156 C60 149 72 146 84 144 Q100 153 116 144 C128 146 140 149 150 156 C160 164 162 180 160 200 L158 232 L156 262 L44 262 L42 232 L40 200 Z' : 'M18 200 C20 166 46 150 80 145 Q100 154 120 145 C154 150 180 166 182 200 Z';
   const torsoShade = shade('M140 152 C164 160 178 176 182 200 L150 200 C150 182 146 166 140 152 Z', 0.22) + glow('M44 162 C56 154 68 150 78 148 C66 158 56 168 50 182 Z', 0.12);
   const outfits = {
     camiseta: `<path d="${torsoD}" fill="${cloth}"/>${torsoShade}${line('M84 147 Q100 160 116 147', 2)}${line('M60 176 Q66 186 64 200 M140 178 Q134 188 136 200', 1.2, 'opacity=".45"')}`,
@@ -243,7 +243,10 @@ export function avatarSVG(raw, { label = '', full = false } = {}) {
   const B = BODY[a.body] || BODY.normal, sx = v => (v === 1 ? '' : ` transform="translate(100 0) scale(${v} 1) translate(-100 0)"`);
   // músculo: peitoral e ombro marcados (fisiculturista também o abdômen); gordinho: barriga por cima da roupa
   const mus = B.m ? `${line('M64 170 Q82 182 98 172 M102 172 Q118 182 136 170', 1.4, `opacity="${0.2 + B.m * 0.12}"`)}${B.m > 1 ? line('M40 172 Q50 160 66 156 M160 172 Q150 160 134 156', 1.2, 'opacity=".35"') : ''}${B.m > 2 && full ? line('M100 186 L100 240 M86 204 Q100 208 114 204 M86 222 Q100 226 114 222', 1.1, 'opacity=".35"') : ''}` : '';
-  const belly = B.b ? (full ? `<path d="M34 214 C34 268 70 280 100 280 C130 280 166 268 166 214 Z" fill="${a.outfit === 'terno' || a.outfit === 'colete' ? 'var(--suit)' : a.outfit === 'regata' ? cloth : cloth}"/>${vol('M34 214 C34 268 70 280 100 280 C130 280 166 268 166 214 Z')}${line('M34 214 C34 268 70 280 100 280 C130 280 166 268 166 214', 1.8)}` : line('M56 190 Q100 206 144 190', 1.2, 'opacity=".35"')) : '';
+  const fit = full ? (outfits[a.outfit] || outfits.camiseta).replace(/(\d) 200\b/g, '$1 262') : outfits[a.outfit] || outfits.camiseta;   // corpo inteiro: a roupa desce até a calça
+  // gordinho de corpo inteiro: a própria roupa (estampa, botões, jaleco aberto) alargada dentro da barriga; antes era uma forma lisa por cima
+  const BD = 'M34 214 C34 268 70 280 100 280 C130 280 166 268 166 214 Z';
+  const belly = B.b ? (full ? `<clipPath id="${id}-bl"><path d="${BD}"/></clipPath><g clip-path="url(#${id}-bl)"><g transform="translate(100 0) scale(1.22 1) translate(-100 0)">${fit.replace(/<pattern[\s\S]*?<\/pattern>/g, '')}</g></g>${vol(BD)}${line('M34 214 C34 268 70 280 100 280 C130 280 166 268 166 214', 1.8)}` : line('M56 190 Q100 206 144 190', 1.2, 'opacity=".35"')) : '';
   const vb = `0 0 200 ${full ? 404 : 200}`;
-  return `<svg viewBox="${vb}" role="img" overflow="visible" aria-label="${label || 'personagem'}"${full ? ' class="is-full"' : ''}>${defs}<g${sx(B.x)}>${limbs}${body}</g>${backHair}<g${sx(B.n)}>${neck}</g><g${sx(B.x)}>${full ? `<clipPath id="${id}-tor"><path d="${torsoD} M78 126 L122 126 L122 160 L78 160 Z"/></clipPath>` : ''}<g${full ? ` clip-path="url(#${id}-tor)"` : ''}>${outfits[a.outfit] || outfits.camiseta}</g>${vol(full ? torsoD.replace('Z', 'L158 232 L156 262 L44 262 L42 232 Z') : torsoD)}${mus}${belly}${tie}</g>${ears}${head}${beard}${eye(86, false)}${eye(114, true)}${brows}${nose}${mouth}${top}${hairVol}${acc}</svg>`;
+  return `<svg viewBox="${vb}" role="img" overflow="visible" aria-label="${label || 'personagem'}"${full ? ' class="is-full"' : ''}>${defs}<g${sx(B.x)}>${limbs}${body}</g>${backHair}<g${sx(B.n)}>${neck}</g><g${sx(B.x)}>${full ? `<clipPath id="${id}-tor"><path d="${torsoD} M78 126 L122 126 L122 160 L78 160 Z"/></clipPath>` : ''}<g${full ? ` clip-path="url(#${id}-tor)"` : ''}>${fit}</g>${vol(torsoD)}${mus}${belly}${tie}</g>${ears}${head}${beard}${eye(86, false)}${eye(114, true)}${brows}${nose}${mouth}${top}${hairVol}${acc}</svg>`;
 }
