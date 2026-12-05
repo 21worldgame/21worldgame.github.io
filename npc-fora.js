@@ -60,15 +60,15 @@ export function worthFora(n, t, base) {
 // lava pratos, vai para o mural de empregos, estuda (diplomas), sobe de motoboy a diretor, abre a própria empresa e depois
 // compra marcas do país. Cada um tem o seu ritmo (sp) e o seu teto (cap, em dólar): uns sobem rápido, outros devagar.
 const USD = FX0.USD;
-const sp = f => 0.7 + h(f.k + 200) * 0.8, capOf = f => 2.5e6 * (1 + 24 * h(f.k + 210) ** 1.6);
+const sp = f => 0.7 + h(f.k + 200) * 0.6, capOf = f => 8e5 * (1 + 12 * h(f.k + 210) ** 1.8);   // teto de US$ 0,8 a 10 mi, em meses
 const JOB = ['garcom', 'entregador', 'cozinheiro', 'motorista'], JOBN = { garcom: 'garçom', entregador: 'entregador de bicicleta', cozinheiro: 'cozinheiro de linha', motorista: 'motorista de aplicativo' };
 // dias (já no ritmo do bot) em que chega a cada cargo de CARGOS: motoboy ... diretor
-const CARGO_D = [1.1, 1.5, 1.9, 2.5, 3.1, 3.8, 5.6], EMP_D = 6.2;
+const CARGO_D = [2, 3, 4.5, 6.5, 9, 12, 18], EMP_D = 20;
 function usdAt(f, d) {
-  const x = d * sp(f), cap = capOf(f), D = 18 + 30 * (1 - h(f.k + 220));   // dias para chegar perto do teto depois da empresa
-  const K = [[0, 150], [0.5, 4000], [1.1, 14000], [2.5, 60000], [EMP_D, 400000], [EMP_D + D, cap]];
+  const x = d * sp(f), cap = capOf(f), D = 50 + 70 * (1 - h(f.k + 220));   // dias para chegar perto do teto depois da empresa
+  const K = [[0, 150], [1, 3000], [2, 9000], [6.5, 30000], [EMP_D, 120000], [EMP_D + D, cap]];
   let v;
-  if (x >= K.at(-1)[0]) v = cap * (1 + 0.006 * (x - K.at(-1)[0]));   // depois do teto: segue crescendo devagar
+  if (x >= K.at(-1)[0]) v = cap * (1 + 0.003 * (x - K.at(-1)[0]));   // depois do teto: segue crescendo devagar
   else { const i = K.findIndex(([a], i) => x >= a && x < K[i + 1][0]), [a, va] = K[i], [b, vb] = K[i + 1], u = (x - a) / (b - a); v = va * (vb / va) ** (i === K.length - 2 ? 1 - (1 - u) ** 2 : ss(u)); }
   const wob = 1 + 0.025 * Math.sin(d * 2.3 + f.k) + 0.012 * Math.sin(d * 9.1 + f.k * 3);   // altos e baixos do dia
   return Math.max(50, v * wob);
@@ -82,7 +82,7 @@ export function career(f, t = Date.now()) {
   if (c < 0) return null;
   const nx = CARGO_D[c + 1], exp = Math.round(CARGOS[c].exp + (nx ? (CARGOS[c + 1].exp - CARGOS[c].exp) * Math.min(1, (x - CARGO_D[c]) / (nx - CARGO_D[c])) : Math.min(60, (x - CARGO_D[c]) * 20)));
   const dipl = [0, 1, 2, 4, 5, 6, 7][c], ks = Object.keys(NICHOS), nk = ks[Math.floor(h(f.k + 230) * ks.length)];
-  const emp = x >= EMP_D ? { nome: NOMES[nk][Math.floor(h(f.k + 240) * 3)], k: nk, cli: Math.round(12 * Math.exp(Math.min(6.5, (x - EMP_D) * 0.55)) * (NICHOS[nk].por < 20 ? 0.08 : 1)) } : null;
+  const emp = x >= EMP_D ? { nome: NOMES[nk][Math.floor(h(f.k + 240) * 3)], k: nk, cli: 1 + Math.round((NICHOS[nk].por < 20 ? 2 + h(f.k + 260) * 6 : 20 + h(f.k + 260) * 110) * (1 - Math.exp(-(x - EMP_D) / 25))) } : null;   // clientes chegam devagar: dezenas (consultoria e agência: poucos contratos)
   return { cargo: c, exp, dipl, emp };
 }
 // acontecimentos da vida lá fora (aviso e perfil)
