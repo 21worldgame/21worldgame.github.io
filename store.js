@@ -197,7 +197,14 @@ export function award(ev, n = 1, xp = true) {
   save();
   return out;
 }
-export function checkAch() { P.checkAch(G.S).forEach(a => badge('Conquista desbloqueada', a.txt)); }
+const MEDAL = ['', '🥉', '🥈', '🥇', '💎'];
+export function checkAch() {
+  const got = P.checkAch(G.S); if (!got.length) return;
+  const chips = got.reduce((a, x) => a + P.TIERS[x.tier].chips, 0);
+  if (got.length > 3) badge(`${got.length} conquistas desbloqueadas`, `${got.slice(0, 3).map(a => `${MEDAL[a.tier]} ${a.txt.split(':')[0]}`).join(' · ')}... +${int(chips)} fichas`);   // várias de uma vez (conquistas novas): um aviso só
+  else got.forEach(a => badge(`${MEDAL[a.tier]} Conquista ${P.TIERS[a.tier].name}`, `${a.txt} · +${int(P.TIERS[a.tier].chips)} fichas`));
+  save();
+}
 
 // resumo público do jogador (vai para o salão e para a mesa)
 // perfil privado é do VIP: vale enquanto a assinatura estiver ativa (s.vipUntil, gravado pelo vip.js); venceu, volta a público

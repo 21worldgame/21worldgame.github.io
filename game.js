@@ -87,7 +87,7 @@ setInterval(creditSqueeze, 10000); setTimeout(creditSqueeze, 4000);
 // ponytail: duas abas abertas contam em dobro; trava por aparelho se o bônus de horas valer dinheiro
 let lastAct = Date.now();
 for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true });
-setInterval(() => { const s = G.S; if (s && document.visibilityState === 'visible' && Date.now() - lastAct < 3e5) s.playMs = (s.playMs || 0) + 3e4; }, 3e4);
+setInterval(() => { const s = G.S; if (s && document.visibilityState === 'visible' && Date.now() - lastAct < 3e5) s.playMs = (s.playMs || 0) + 3e4; if (s) checkAch(); }, 3e4);   // conquistas de horas, patrimônio e terras valem na hora
 import * as ST from './stable.js';
 import * as SUI from './stable-ui.js';
 import * as FUI from './futebol-ui.js';
@@ -984,6 +984,21 @@ function boSettle(o, total) {
 }
 // propostas automáticas de outros jogadores ("tenho 20 bezerros...") desligadas a pedido: não aparecem mais em lugar nenhum
 
+// conquistas no perfil: placar de medalhas, % completo, cada categoria com a sua barra e, no seu perfil, quanto falta em cada uma
+const MEDAL = ['', '🥉', '🥈', '🥇', '💎'];
+function achsHTML(p, me) {
+  const has = new Set(p.ach || []), A = P.ACHIEVEMENTS, got = A.filter(a => has.has(a.id)), s = me ? S() : null;
+  const cnt = [1, 2, 3, 4].map(t => got.filter(a => a.tier === t).length), pct = Math.round((got.length / A.length) * 100);
+  const num = (a, v) => (a.m === 'worth' ? brl(v) : a.m === 'hrs' ? hTxt(v) : int(v));
+  const prog = a => { if (!s || has.has(a.id)) return null; const pr = P.achProg(s, a); return pr ? { u: Math.max(0, Math.min(1, pr[0] / pr[1])), txt: `${num(a, Math.min(pr[0], pr[1]))} de ${num(a, pr[1])}` } : null; };
+  const card = a => { const ok = has.has(a.id), pr = prog(a), [t, ...rest] = a.txt.split(': ');
+    return `<li class="ach ach--${P.TIERS[a.tier].k}${ok ? ' is-got' : ''}"><span class="ach__medal" aria-hidden="true">${ok ? MEDAL[a.tier] : '🔒'}</span><span class="ach__txt"><b>${esc(t)}</b>${rest.length ? `<small>${esc(rest.join(': '))}</small>` : ''}${pr ? `<span class="ach__bar" title="${esc(pr.txt)}"><i style="transform:scaleX(${pr.u.toFixed(3)})"></i></span><small class="muted">${esc(pr.txt)}</small>` : ''}</span><em class="ach__tier">${P.TIERS[a.tier].name}${ok ? '' : ` · ${int(P.TIERS[a.tier].chips)} fichas`}</em></li>`; };
+  const near = s ? A.filter(a => !has.has(a.id)).map(a => ({ a, pr: prog(a) })).filter(x => x.pr && x.pr.u > 0).sort((x, y) => y.pr.u - x.pr.u).slice(0, 3) : [];
+  const cats = Object.entries(P.ACH_CATS).map(([k, label]) => { const L0 = A.filter(a => a.cat === k), g = L0.filter(a => has.has(a.id)).length;
+    return `<section class="achcat"><h4>${label}<small class="muted">${g} de ${L0.length}</small></h4><span class="ach__bar ach__bar--cat"><i style="transform:scaleX(${(g / L0.length).toFixed(3)})"></i></span><ul class="achs2">${L0.sort((x, y) => has.has(y.id) - has.has(x.id) || x.tier - y.tier).map(card).join('')}</ul></section>`; }).join('');
+  return `<div class="achsum glass"><div class="achsum__ring" style="--p:${pct}"><b>${pct}%</b></div><div><strong>${got.length} de ${A.length} conquistas</strong><p class="achsum__m">${cnt.map((c, i) => `<span>${MEDAL[i + 1]} ${c}</span>`).join('')}</p></div></div>
+    ${near.length ? `<h4 class="achnear">🎯 quase lá</h4><ul class="achs2">${near.map(x => card(x.a)).join('')}</ul>` : ''}${cats}`;
+}
 function pfTabs(p, me, X, st, rate) {
   const stats = `<div class="pf__stats">
       ${[['mãos de 21', int(st.hands || 0)], ['vitórias', `${int(st.wins || 0)} (${rate}%)`], ['maior prêmio', `${int(st.best || 0)} fichas`], ['corridas', `${int(st.races || 0)}, ${int(st.raceWins || 0)} acertos`],
@@ -991,7 +1006,7 @@ function pfTabs(p, me, X, st, rate) {
     </div>`;
   const deals = `${p.deals?.length ? `<h3>últimos negócios</h3><ul class="pf__deals">${p.deals.map(d => `<li><span>${esc(d.txt)}<small class="muted">${agoTxt(d.at)}</small></span><b class="${d.val >= 0 ? 'good' : 'bad'}">${d.val >= 0 ? '+' : '−'}${brl(Math.abs(d.val))}</b></li>`).join('')}</ul>` : ''}`;
   const cars = `<div class="pf__cars">${(p.cars || []).length ? p.cars.map(m => L.CARS[m] ? `<span class="pf__car"><img src="assets/${L.CARS[m].img}.webp" alt=""><small>${esc(L.CARS[m].name)}</small></span>` : '').join('') : '<p class="muted small">Sem carros ainda.</p>'}</div>`;
-  const achs = `<ul class="achs">${P.ACHIEVEMENTS.map(a => `<li class="${p.ach?.includes(a.id) ? 'is-got' : ''}"><span class="badge__medal" aria-hidden="true"></span>${esc(a.txt)}</li>`).join('')}</ul>`;
+  const achs = achsHTML(p, me);
   const secs = [['resumo', '📋 resumo', stats + (p.deals?.length ? deals : '')], ['patrimonio', '💰 patrimônio', X.patrimonio], ['colecoes', '🃏 cartas e troféus', X.colecoes], ['garagem', '🚗 garagem', cars], ['conquistas', '🏆 conquistas', achs]].filter(x => x[2]);
   return `<nav class="pf__nav" aria-label="categorias do perfil">${secs.map(([id, t], i) => `<button type="button" class="${i ? '' : 'is-on'}" data-pftab="${id}" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</nav>
     ${secs.map(([id, , html], i) => `<section class="pf__sec" data-pf="${id}"${i ? ' hidden' : ''}>${html}</section>`).join('')}`;
@@ -1014,7 +1029,7 @@ function openProfile(pid, fetched) {
   if (p.npc && !p.trophies) p = { ...p, trophies: L.TROPHIES.filter(t => p.worth >= t) };
   // v288: jogadores do mundo não têm perfil privado (perfil privado agora é só do VIP)
   const me = pid === 'me', st = p.stats || {}, prTop = PK.prestigeTop(p.trophies);
-  if (p.npc && !p.ach) p.ach = P.ACHIEVEMENTS.slice(0, p.achCount).map(a => a.id);
+  if (p.npc && !p.ach) p.ach = P.achOf(p);   // conquistas coerentes com o que o perfil dele mostra
   const rate = st.hands ? Math.round((st.wins / st.hands) * 100) : 0;
   const xp = me ? `<div class="pf__xp"><span class="small">nível ${p.level}, ${S().xp} de ${P.xpNeed(S().level)} XP</span><span class="bar"><i style="transform:scaleX(${S().xp / P.xpNeed(S().level)})"></i></span></div>` : '';
   const X = profileExtra(p, me);
@@ -1958,7 +1973,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 459;
+const APP_VERSION = 460;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

@@ -1,6 +1,6 @@
 import * as PK from './perks.js';
 // Progressão: XP/nível, bônus diário, missões do dia e conquistas. Sem DOM.
-import { netWorth, heads } from './logic.js';
+import { netWorth, heads, CARS } from './logic.js';
 
 export const XP = { contract: 40, export: 80, insured: 10, hand: 10, win: 25, '21': 40, calves: 15, sellherd: 30, plant: 30, harvest: 40, land: 50, car: 60,
   month: 5, race: 8, raceWin: 30, lend: 20, onlineHand: 20,
@@ -40,38 +40,121 @@ export const MISSIONS = [
   { id: 'insure1', txt: 'Plante uma lavoura com seguro', ev: 'insured', goal: 1, reward: 300 },
 ];
 
+// Conquistas: 8 categorias, medalha de bronze (1), prata (2), ouro (3) e diamante (4). Cada medalha paga fichas ao desbloquear.
+// m: métrica medida no save (s) e no perfil público (p), para os jogadores do mundo terem conquistas coerentes com o que mostram.
+export const TIERS = [null, { k: 'bronze', name: 'bronze', chips: 150 }, { k: 'prata', name: 'prata', chips: 400 }, { k: 'ouro', name: 'ouro', chips: 1200 }, { k: 'diamante', name: 'diamante', chips: 4000 }];
+export const ACH_CATS = { fortuna: '💰 fortuna', fazenda: '🌾 terras e gado', garagem: '🚗 garagem', cassino: '🎰 cassino e jogos', esporte: '🏇 esporte e corridas', social: '🤝 social', tempo: '⏱️ dedicação', mundo: '🌍 lá fora' };
+const own = s => (s.lands || []).filter(l => l.own);
+const car = s => s.exterior?.car;
+export const METRIC = {
+  worth: [s => netWorth(s), p => (p.fora?.gone ? Math.max(p.worth || 0, 5e8) : p.worth || 0)],   // quem já embarcou teve meio bilhão para sair
+  lands: [s => own(s).length, p => (p.fora?.gone ? 6 : p.lands || 0)],
+  ha: [s => own(s).reduce((a, l) => a + l.ha, 0), p => (p.fora?.gone ? 1800 : p.ha || 0)],
+  heads: [s => heads(s), p => (p.fora?.gone ? 400 : p.heads || 0)],
+  cars: [s => (s.cars || []).length, p => (p.cars || []).length],
+  hands: [s => s.stats?.hands || 0, p => p.stats?.hands || 0],
+  hrs: [s => (s.playMs || 0) / 36e5, p => p.hrs || 0],
+  level: [s => s.level || 1, p => p.level || 1],
+  streak: [s => s.daily?.streak || 0, null],
+  fora: [s => (s.exterior?.pais ? 1 : 0), p => (p.fora?.gone || (p.passou || []).length > 1 ? 1 : 0)],
+  cargo: [s => car(s)?.cargo ?? -1, p => p.carreira?.cargo ?? -1],
+  dipl: [s => Object.keys(car(s)?.dipl || {}).length, p => p.carreira?.dipl || 0],
+  emp: [s => (car(s)?.emp ? 1 : 0), p => (p.carreira?.emp ? 1 : 0)],
+};
+const M = (id, cat, tier, txt, m, goal) => ({ id, cat, tier, txt, m, goal });
+const E = (id, cat, tier, txt, ev, goal) => ({ id, cat, tier, txt, ev, goal });
 export const ACHIEVEMENTS = [
-  { id: 'truqueiro', txt: 'Truqueiro: 10 partidas de truco vencidas', ev: 'truco', goal: 10 },
-  { id: 'exportador', txt: 'Exportador: primeiro contrato entregue a uma trading', ev: 'export', goal: 1 },
-  { id: 'exportador10', txt: 'Gigante da exportação: 10 contratos entregues', ev: 'export', goal: 10 },
-  { id: 'sinuca10', txt: 'Mestre da sinuca: 10 vitórias', ev: 'sinuca', goal: 10 },
-  { id: 'pe-quente-fut', txt: 'Pé quente no futebol: 5 apostas certas', ev: 'fbWin', goal: 5 },
-  { id: 'first-hand', txt: 'Primeira mão', ev: 'hand', goal: 1 },
-  { id: 'hands100', txt: '100 mãos jogadas', ev: 'hand', goal: 100 },
-  { id: 'bj', txt: 'Vinte e um', ev: '21', goal: 1 },
-  { id: 'bj10', txt: '10 vezes 21', ev: '21', goal: 10 },
-  { id: 'race-win', txt: 'Pé quente nas corridas', ev: 'raceWin', goal: 1 },
-  { id: 'friends', txt: 'Jogou com amigos', ev: 'onlineHand', goal: 1 },
-  { id: 'land', txt: 'Dono de terra', ev: 'land', goal: 1 },
-  { id: 'harvest', txt: 'Primeira colheita', ev: 'harvest', goal: 1 },
-  { id: 'car', txt: 'Primeiro carro', ev: 'car', goal: 1 },
-  { id: 'trader-p2p', txt: 'Negociante: fez uma troca com outro jogador', ev: 'trade', goal: 1 },
-  { id: 'president', txt: 'Presidente: fundou um clube', ev: 'ftFound', goal: 1 },
-  { id: 'champion-ft', txt: 'Campeão da liga', ev: 'ftTitle', goal: 1 },
-  { id: 'courier', txt: 'Entregador nota 10', ev: 'jobPerfect', goal: 1 },
-  { id: 'owner', txt: 'Dono de um animal de corrida', ev: 'buyAnimal', goal: 1 },
-  { id: 'champ', txt: 'Campeão: venceu uma prova', ev: 'stakeWin', goal: 1 },
-  { id: 'gpwin', txt: 'Venceu um grande prêmio', ev: 'stakeGP', goal: 1 },
-  { id: 'stable5', txt: 'Canil e haras com 5 animais', check: s => (s.stable?.animals.length || 0) >= 5 },
-  { id: 'pilot', txt: 'Aviador: sacou 10x ou mais', ev: 'cashout10', goal: 1 },
-  { id: 'straight', txt: 'Número cheio na roleta', ev: 'straight', goal: 1 },
-  { id: 'trader', txt: 'Lucro no trader', ev: 'tradeWin', goal: 1 },
-  { id: 'hyper', txt: 'Dono de hiperesportivo', ev: 'hypercar', goal: 1 },
-  { id: 'herd100', txt: '100 cabeças no pasto', check: s => heads(s) >= 100 },
-  { id: 'million', txt: 'Milionário', check: s => netWorth(s) >= 1e6 },
-  { id: 'magnata', txt: 'Magnata', check: s => netWorth(s) >= 2e6 },
-  { id: 'streak7', txt: '7 dias seguidos', check: s => (s.daily?.streak || 0) >= 7 },
+  // fortuna
+  M('million', 'fortuna', 1, 'Milionário: R$ 1 milhão de patrimônio', 'worth', 1e6),
+  M('magnata', 'fortuna', 1, 'Magnata: R$ 2 milhões', 'worth', 2e6),
+  M('w10m', 'fortuna', 2, 'Dez milhões no bolso', 'worth', 1e7),
+  M('w100m', 'fortuna', 3, 'Cem milhões: elite do 21 World', 'worth', 1e8),
+  M('w1b', 'fortuna', 4, 'Bilionário', 'worth', 1e9),
+  // terras e gado
+  E('land', 'fazenda', 1, 'Dono de terra', 'land', 1),
+  E('harvest', 'fazenda', 1, 'Primeira colheita', 'harvest', 1),
+  M('lands5', 'fazenda', 2, 'Latifundiário: 5 terras próprias', 'lands', 5),
+  M('lands15', 'fazenda', 3, 'Barão da terra: 15 terras próprias', 'lands', 15),
+  M('ha1000', 'fazenda', 2, 'Mil hectares', 'ha', 1000),
+  M('ha10000', 'fazenda', 3, 'Dez mil hectares', 'ha', 10000),
+  M('ha50000', 'fazenda', 4, 'Império rural: 50 mil hectares', 'ha', 50000),
+  M('herd100', 'fazenda', 1, '100 cabeças no pasto', 'heads', 100),
+  M('herd1000', 'fazenda', 2, 'Boiada: mil cabeças', 'heads', 1000),
+  M('herd10000', 'fazenda', 3, 'Rei do gado: 10 mil cabeças', 'heads', 10000),
+  M('herd50000', 'fazenda', 4, 'Maior rebanho do país: 50 mil cabeças', 'heads', 50000),
+  E('exportador', 'fazenda', 2, 'Exportador: primeiro contrato entregue a uma trading', 'export', 1),
+  E('exportador10', 'fazenda', 3, 'Gigante da exportação: 10 contratos entregues', 'export', 10),
+  // garagem
+  E('car', 'garagem', 1, 'Primeiro carro', 'car', 1),
+  M('cars3', 'garagem', 1, 'Garagem cheia: 3 veículos', 'cars', 3),
+  M('cars6', 'garagem', 2, 'Frota: 6 veículos', 'cars', 6),
+  M('cars12', 'garagem', 3, 'Colecionador de carros: 12 veículos', 'cars', 12),
+  E('hyper', 'garagem', 3, 'Dono de hiperesportivo', 'hypercar', 1),
+  M('cars20', 'garagem', 4, 'Museu sobre rodas: 20 veículos', 'cars', 20),
+  // cassino e jogos
+  E('first-hand', 'cassino', 1, 'Primeira mão', 'hand', 1),
+  E('hands100', 'cassino', 1, '100 mãos jogadas', 'hand', 100),
+  M('hands1000', 'cassino', 2, 'Mil mãos na mesa', 'hands', 1000),
+  M('hands5000', 'cassino', 3, 'Lenda do feltro: 5 mil mãos', 'hands', 5000),
+  E('bj', 'cassino', 1, 'Vinte e um', '21', 1),
+  E('bj10', 'cassino', 2, '10 vezes 21', '21', 10),
+  E('pilot', 'cassino', 2, 'Aviador: sacou 10x ou mais', 'cashout10', 1),
+  E('straight', 'cassino', 2, 'Número cheio na roleta', 'straight', 1),
+  E('trader', 'cassino', 1, 'Lucro no trader', 'tradeWin', 1),
+  E('truqueiro', 'cassino', 2, 'Truqueiro: 10 partidas de truco vencidas', 'truco', 10),
+  E('sinuca10', 'cassino', 2, 'Mestre da sinuca: 10 vitórias', 'sinuca', 10),
+  // esporte e corridas
+  E('race-win', 'esporte', 1, 'Pé quente nas corridas', 'raceWin', 1),
+  E('owner', 'esporte', 1, 'Dono de um animal de corrida', 'buyAnimal', 1),
+  { id: 'stable5', cat: 'esporte', tier: 2, txt: 'Canil e haras com 5 animais', check: s => (s.stable?.animals.length || 0) >= 5, pf: p => (p.animals || []).length >= 5 },
+  E('champ', 'esporte', 2, 'Campeão: venceu uma prova', 'stakeWin', 1),
+  E('gpwin', 'esporte', 3, 'Venceu um grande prêmio', 'stakeGP', 1),
+  E('pe-quente-fut', 'esporte', 1, 'Pé quente no futebol: 5 apostas certas', 'fbWin', 5),
+  { id: 'president', cat: 'esporte', tier: 2, txt: 'Presidente: fundou um clube', ev: 'ftFound', goal: 1, pf: p => !!p.club },
+  E('champion-ft', 'esporte', 4, 'Campeão da liga', 'ftTitle', 1),
+  // social
+  E('friends', 'social', 1, 'Jogou com amigos', 'onlineHand', 1),
+  E('trader-p2p', 'social', 1, 'Negociante: fez uma troca com outro jogador', 'trade', 1),
+  E('courier', 'social', 1, 'Entregador nota 10', 'jobPerfect', 1),
+  // dedicação
+  M('hrs1', 'tempo', 1, 'Primeira hora de jogo', 'hrs', 1),
+  M('hrs10', 'tempo', 1, '10 horas de jogo', 'hrs', 10),
+  M('hrs50', 'tempo', 2, '50 horas de jogo', 'hrs', 50),
+  M('hrs200', 'tempo', 3, 'Viciado: 200 horas de jogo', 'hrs', 200),
+  M('hrs1000', 'tempo', 4, 'Morador do 21 World: mil horas', 'hrs', 1000),
+  M('streak7', 'tempo', 2, '7 dias seguidos', 'streak', 7),
+  M('streak30', 'tempo', 3, '30 dias seguidos', 'streak', 30),
+  M('lvl10', 'tempo', 1, 'Nível 10', 'level', 10),
+  M('lvl25', 'tempo', 2, 'Nível 25', 'level', 25),
+  M('lvl50', 'tempo', 3, 'Nível 50', 'level', 50),
+  M('lvl100', 'tempo', 4, 'Nível 100', 'level', 100),
+  // lá fora
+  M('fora1', 'mundo', 2, 'Cidadão do mundo: foi morar fora', 'fora', 1),
+  M('dipl7', 'mundo', 3, 'Doutor: os 7 diplomas', 'dipl', 7),
+  M('diretor', 'mundo', 3, 'Diretor lá fora', 'cargo', 6),
+  M('empresa', 'mundo', 4, 'Empreendedor: abriu a própria empresa lá fora', 'emp', 1),
 ];
+// progresso de uma conquista no save: [atual, meta] (null quando não é medida, como "fundou um clube")
+export function achProg(s, a) {
+  if (a.m) return [METRIC[a.m][0](s), a.goal];
+  if (a.ev) return [s.counts?.[a.ev] || 0, a.goal];
+  return null;
+}
+// jogadores do mundo: conquistas calculadas a partir do que o perfil deles mostra (patrimônio, terras, gado, carros, horas,
+// mãos, animais, carreira lá fora). As de evento (truco, roleta...) saem de um sorteio fixo por pessoa, mais provável em quem joga mais.
+const hh = (id, k) => { let x = 0; for (const c of `${id}|${k}`) x = (x * 31 + c.charCodeAt(0)) >>> 0; x = Math.sin(x) * 43758.5453; return x - Math.floor(x); };
+const EV_PF = { land: p => METRIC.lands[1](p) >= 1, harvest: p => METRIC.lands[1](p) >= 1, car: p => (p.cars || []).length >= 1, hand: (p, g) => (p.stats?.hands || 0) >= g,
+  raceWin: p => (p.stats?.raceWins || 0) >= 1, buyAnimal: p => (p.animals || []).length >= 1, stakeWin: p => (p.animals || []).some(a => a.wins > 0), '21': (p, g) => (p.stats?.hands || 0) >= g * 22 };
+export function achOf(p) {
+  const act = Math.min(1, ((p.stats?.hands || 0) / 1500 + (p.hrs || 0) / 120 + (p.level || 1) / 80) / 2);   // quanto a pessoa joga
+  return ACHIEVEMENTS.filter(a => {
+    if (a.pf) return a.pf(p);
+    if (a.m) { const f = METRIC[a.m][1]; return f ? f(p) >= a.goal : hh(p.id || p.name, a.id) < (a.goal <= 7 ? 0.25 + act * 0.6 : act * 0.4); }
+    if (EV_PF[a.ev]) return EV_PF[a.ev](p, a.goal);
+    if (a.ev === 'hypercar') return (p.cars || []).some(m => CARS[m]?.price >= 1e7);
+    return hh(p.id || p.name, a.id) < (0.12 + act * 0.5) / a.tier;
+  }).map(a => a.id);
+}
 
 export function ensure(s, today) {
   s.xp ??= 0; s.level ??= 1; s.ach ??= []; s.counts ??= {};
@@ -121,7 +204,8 @@ export function checkAch(s) {
   const got = [];
   for (const a of ACHIEVEMENTS) {
     if (s.ach.includes(a.id)) continue;
-    if (a.check ? a.check(s) : (s.counts[a.ev] || 0) >= a.goal) { s.ach.push(a.id); got.push(a); }
+    const pr = a.check ? null : achProg(s, a);
+    if (a.check ? a.check(s) : pr[0] >= pr[1]) { s.ach.push(a.id); s.chips = (s.chips || 0) + TIERS[a.tier].chips; got.push(a); }
   }
   return got;
 }

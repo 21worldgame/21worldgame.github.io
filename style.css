@@ -4964,3 +4964,28 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 .rk-nations li.is-me { background: rgba(250,204,21,.15); }
 .rk-nations__n { display: grid; min-width: 0; }
 .rk-nations__n small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* conquistas no perfil: placar, % completo, categorias e medalhas por nível */
+.achsum { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md); border-radius: 14px; margin-bottom: var(--space-md); }
+.achsum strong { font: 700 var(--text-lg)/1.2 var(--font-body); }
+.achsum__ring { --p: 0; flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--hud-accent) calc(var(--p) * 1%), color-mix(in oklab, var(--color-ink) 12%, transparent) 0); }
+.achsum__ring b { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--color-bg, #111); font: 700 var(--text-sm)/1 var(--font-body); }
+.achsum__m { display: flex; gap: 12px; margin: 4px 0 0; font-weight: 600; }
+.achnear { margin: 0 0 6px; }
+.achcat { margin-bottom: var(--space-md); }
+.achcat h4 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px; }
+.ach__bar { display: block; height: 5px; border-radius: 99px; overflow: hidden; background: color-mix(in oklab, var(--color-ink) 12%, transparent); margin: 4px 0 2px; }
+.ach__bar i { display: block; height: 100%; background: var(--hud-accent); transform-origin: left; }
+.ach__bar--cat { margin-bottom: 8px; }
+.achs2 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 6px; }
+.ach { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 12px; background: var(--glass); color: var(--color-muted); }
+.ach__medal { font-size: 1.6rem; line-height: 1; filter: grayscale(1); opacity: 0.5; }
+.ach__txt { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: var(--text-sm); }
+.ach__txt small { font-size: 0.78em; }
+.ach__tier { position: absolute; top: 6px; right: 8px; font: italic 600 0.7rem/1 var(--font-body); opacity: 0.7; }
+.ach.is-got { color: var(--color-ink); }
+.ach.is-got .ach__medal { filter: none; opacity: 1; }
+.ach--bronze.is-got { box-shadow: inset 0 0 0 1px #c98a4b; }
+.ach--prata.is-got { box-shadow: inset 0 0 0 1px #c9d1d9; }
+.ach--ouro.is-got { box-shadow: inset 0 0 0 1px #f2c94c; background: color-mix(in oklab, #f2c94c 10%, var(--glass)); }
+.ach--diamante.is-got { box-shadow: inset 0 0 0 1px #7fd8ff, 0 0 14px -4px #7fd8ff; background: color-mix(in oklab, #7fd8ff 12%, var(--glass)); }
