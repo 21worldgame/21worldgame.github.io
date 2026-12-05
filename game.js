@@ -392,6 +392,27 @@ function useTxt(l) {
   if (l.use === 'pasto') return l.water === 'sem água' ? `pasto sem água: não leva gado até furar um poço (${brl(L.WELL_COST)})` : `pasto para ${L.landCap(l)} bois (não serve para lavoura)`;
   return l.use === 'café' ? 'café arábica (não leva gado nem grãos)' : 'lavoura de soja, milho, laranja e cana (não leva gado)';
 }
+// avisos antes de comprar ou arrendar: o que a terra NÃO aceita e se ela resolve o que o jogador precisa
+function landWarn(s, l) {
+  const over = Math.max(0, L.heads(s) - L.capacity(s)), out = [];
+  if (l.use === 'pasto') {
+    if (l.water === 'sem água') out.push(`⚠️ Pasto SEM ÁGUA: não leva nenhum boi até você furar um poço artesiano (${brl(L.WELL_COST)}).`);
+    out.push('⚠️ Pasto não aceita lavoura: aqui não se planta soja, milho, café, laranja nem cana.');
+  } else {
+    out.push(`⚠️ Terra de ${l.use}: NÃO leva gado${l.use === 'café' ? ' e só aceita café (nada de soja, milho, laranja ou cana)' : ' e não aceita café'}.`);
+    if (over) out.push(`⚠️ Você tem ${int(over)} bois sem pasto (no boitel). Esta terra não resolve isso: procure uma oferta de pasto com água.`);
+  }
+  return out;
+}
+// selo da oferta: bate com o que você precisa?
+function landMatch(s, l) {
+  const over = Math.max(0, L.heads(s) - L.capacity(s));
+  if (over && l.use === 'pasto' && l.water !== 'sem água') return `<p class="small good">✅ resolve ${int(Math.min(over, L.landCap(l)))} dos seus ${int(over)} bois no boitel</p>`;
+  if (over && l.use !== 'pasto') return `<p class="small bad">❌ não leva gado: seus ${int(over)} bois no boitel continuam lá</p>`;
+  return '';
+}
+const landAsk = (s, l, head) => [head, `Serve para: ${useTxt(l)}.`, ...landWarn(s, l)].join('\n\n');
+let offerUse = '';   // filtro das ofertas: '' (todas), pasto, lavoura ou café
 function landCard(l, kind) {
   const s = S();
   const badge = { offer: ['à venda', 'gold'], own: [l.leasedOut ? 'arrendada a terceiros' : 'sua', l.leasedOut ? 'violet' : 'green'], rent: ['arrendada de terceiros', 'violet'] }[kind];
@@ -433,7 +454,7 @@ function landCard(l, kind) {
       <span class="tag tag--${badge[1]}">${badge[0]}</span><span class="tag tag--dark">${l.ha} ha</span>
       <span class="sat__coord">${l.lat.toFixed(4)}, ${l.lon.toFixed(4)}</span></button>
     <div class="lcard__body">
-      <h4>${esc(l.region)}</h4><p class="muted small">perto de ${esc(reg.city)}</p>${reg.desc ? `<p class="small">${esc(reg.desc)}</p>` : ''}${kind !== 'own' ? `<p class="small"><b>serve para:</b> ${esc(useTxt(l))}</p>` : ''}
+      <h4>${esc(l.region)}</h4><p class="muted small">perto de ${esc(reg.city)}</p>${reg.desc ? `<p class="small">${esc(reg.desc)}</p>` : ''}${kind !== 'own' ? `<p class="small land-use land-use--${l.use === 'café' ? 'cafe' : l.use}${l.use === 'pasto' && l.water === 'sem água' ? ' is-dry' : ''}"><b>${USE_ICON[l.use] || ''} serve para:</b> ${esc(useTxt(l))}</p>${kind === 'offer' ? landMatch(s, l) : ''}` : ''}
       <p class="price">${money}</p>
       <p class="muted small">${sub}</p>
       ${benefit}
@@ -449,7 +470,9 @@ function renderTerras() {
   $('#lands').innerHTML = s.lands.length ? [...own.map(l => landCard(l, 'own')), ...rent.map(l => landCard(l, 'rent'))].join('')
     : '<p class="empty glass">Nenhuma terra ainda. Compre ou arrende uma das ofertas abaixo.</p>';
   $('#lands-sum').textContent = own.length ? `${own.reduce((a, l) => a + l.ha, 0)} ha próprios, valem ${brl(own.reduce((a, l) => a + l.value, 0))}` : '';
-  $('#offers').innerHTML = s.offers.length ? [...s.offers].sort((a, b) => a.value - b.value).map(o => landCard(o, 'offer')).join('') : '<p class="empty glass">Sem ofertas neste mês.</p>';
+  const offs = s.offers.filter(o => !offerUse || o.use === offerUse);
+  $('#offer-use').innerHTML = [['', 'todas'], ['pasto', '🐂 pasto (gado)'], ['lavoura', '🌱 lavoura'], ['café', '☕ café']].map(([k, n]) => `<button class="subtab${offerUse === k ? ' is-on' : ''}" data-act="of-use" data-id="${k}">${n} <small>${k ? s.offers.filter(o => o.use === k).length : s.offers.length}</small></button>`).join('');
+  $('#offers').innerHTML = offs.length ? [...offs].sort((a, b) => a.value - b.value).map(o => landCard(o, 'offer')).join('') : `<p class="empty glass">${s.offers.length ? 'Nenhuma oferta desse tipo neste mês. Veja as outras ou espere o próximo mês.' : 'Sem ofertas neste mês.'}</p>`;
   drawLots();
 }
 
@@ -1271,6 +1294,7 @@ const ACTS = {
   'ab-sellplant'() { if (!confirm('Vender o frigorífico?')) return; FN.close(); const v = AB.sellPlant(S()); note('venda do frigorífico', v); say(`Frigorífico vendido por ${brl(v)}.`); },
   'ab-buyfat'() { const n = qty('fat'); const r = AB.buyAndSlaughter(S(), n); if (r.err) return say(r.err[0].toUpperCase() + r.err.slice(1), true); note(`compra de ${n} bois gordos para abate`, -r.cost); note(`abate de ${n} bois no seu frigorífico`, r.amount); say(`${n} bois abatidos: lucro de ${brl(r.profit)}.`, r.profit < 0); },
   'rk-cat'(id) { RKUI.setCat(id); },
+  'of-use'(id) { offerUse = offerUse === id ? '' : id || ''; renderTerras(); },
   'rk-page'(id) { RKUI.setPage(id); },
   'rk-online'() { RKUI.toggleOnline(); },
   'shop-sell'(id) { SHUI.sellNow(id); },
@@ -1374,13 +1398,14 @@ const ACTS = {
     const al = o && EC.saturationAlert(o.region, REG_INFO, L.REGIONS);   // região saturada: avisa com os números e sugere outras
     if (al && !confirm(`${al.title}\n\n${al.text}${al.alt.length ? `\n\nTalvez seja hora de explorar outras regiões:\n${al.alt.map(a => `• ${a.name} (${a.use}): ${a.why}`).join('\n')}` : ''}\n\nComprar mesmo assim?`)) return;
     // a lista de ofertas troca na virada do mês: confirma o que está comprando (antes o clique caía na oferta nova do mesmo lugar)
-    if (o && !confirm(`Comprar ${int(o.ha)} ha em ${o.region} por ${brl(o.value)}?`)) return;
+    if (o && !confirm(landAsk(S(), o, `Comprar ${int(o.ha)} ha em ${o.region} por ${brl(o.value)}?`))) return;
     if (o && pay(o.value, `compra de ${o.ha} ha, ${o.region}`)) {
       S().offers.splice(S().offers.indexOf(o), 1); S().lands.push({ ...o, own: true, leasedOut: false, cost: o.value, bought: S().month }); say('Terra registrada no seu nome.'); award('land');
     }
   },
   'buy-land-cards'(idv) {
     const o = find(S().offers, idv); if (!o) return;
+    if (!confirm(landAsk(S(), o, `Comprar ${int(o.ha)} ha em ${o.region}?`))) return;
     if (!confirm(`Pagar ${brl(o.value)} com cartas? Cada carta vale ${Math.round(CD.LAND_RATE * 100)}% do valor dela e o troco volta em dinheiro.`)) return;
     const r = CD.payWith(S(), o.value);
     if (r.err) return say(r.err[0].toUpperCase() + r.err.slice(1), true);
@@ -1406,6 +1431,7 @@ A carta vale ${brl(CD.value(c))}, mas a loja paga só ${Math.round(CD.SELL * 100
     // caixa para 3 meses de TODOS os aluguéis (os que já paga + este): antes dava para arrendar terra sem fim e afundar no negativo
     const rentAll = (S().lands || []).filter(l => !l.own).reduce((t, l) => t + L.rentNow(l), 0) + o.value * L.RENT_PAY, needR = rentAll * 3;
     if (S().money < needR) return say(`Para arrendar precisa ter em caixa 3 meses de todos os seus aluguéis (${brl(needR)}; hoje paga ${brl(rentAll - o.value * L.RENT_PAY)} por mês).`, true);
+    if (!confirm(landAsk(S(), o, `Arrendar ${int(o.ha)} ha em ${o.region} por ${brl(o.value * L.RENT_PAY)} ao mês?`))) return;
     S().offers.splice(S().offers.indexOf(o), 1); S().lands.push({ ...o, own: false, leasedOut: false });
     say(`Arrendada por ${brl(o.value * L.RENT_PAY)} ao mês (reajuste de ${Math.round(L.RENT_RAISE * 100)}% ao ano). Serve para ${useTxt(o)}.${o.use !== 'pasto' ? ' Lavoura só com trator.' : ''} O aluguel pago abate a compra depois.`); award('land');
   },
@@ -1927,7 +1953,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 454;
+const APP_VERSION = 455;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

@@ -4948,3 +4948,19 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 .hud__in.has-bolao > .bolao-chip { margin-left: auto; flex: 1 1 0; min-width: 6.5rem; max-width: max-content; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }   /* base 0: não joga o mês para a linha de baixo, encolhe */
 .hud__in.has-bolao > .bolao-chip ~ .worldclock { margin-left: 0 !important; }
 @media (max-width: 40rem) { .hud__in.has-bolao > .bolao-chip { grid-column: 1 / -1; justify-self: center; } }
+
+/* terras: para que a terra serve (aviso antes de comprar) e filtro das ofertas */
+.land-use { margin: 6px 0; padding: 6px 10px; border-radius: 10px; border-left: 4px solid; background: rgba(255,255,255,.05); }
+.land-use--pasto { border-color: #84cc16; }
+.land-use--lavoura { border-color: #eab308; }
+.land-use--cafe { border-color: #a16207; }
+.land-use.is-dry { border-color: #ef4444; background: rgba(239,68,68,.1); }
+.offer-use { flex-wrap: wrap; }
+.offer-use small { opacity: .7; margin-left: 2px; }
+/* ranking lá fora: Copa das Nações */
+.rk-nations { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: linear-gradient(135deg, rgba(250,204,21,.12), rgba(34,197,94,.08)); border: 1px solid rgba(250,204,21,.3); grid-column: 1 / -1; }
+.rk-nations ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rk-nations li { display: grid; grid-template-columns: 28px 18px 1fr auto; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; }
+.rk-nations li.is-me { background: rgba(250,204,21,.15); }
+.rk-nations__n { display: grid; min-width: 0; }
+.rk-nations__n small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
