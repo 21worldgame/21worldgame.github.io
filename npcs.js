@@ -199,13 +199,20 @@ export const CLOCK = { world: WORLD0, real: 1 };
 // horas jogadas: a contagem começou para todo mundo em 5/12/2026 15h30 de Brasília (jogadores de verdade: s.playMs).
 // Cada bot joga no ritmo dele (de meia hora a ~16 h por dia: os viciados do topo sempre na frente), mais em certas horas do dia: a soma nunca anda para trás.
 export const HRS0 = Date.UTC(2026, 11, 5, 18, 30);
+// Horas = tempo em que ele aparece ONLINE (onlineSet), janela de 20 min por janela: quem olha a lista de online e o ranking
+// de horas vê a mesma coisa (sumiu da lista, as horas param). Conta sem os jogadores de verdade (igual em todo aparelho).
+// ponytail: refaz a soma desde 5/12 ao abrir o jogo (~70 janelas por dia); guardar no localStorage se ficar lento
+const HWIN = 1200000, hAcc = new Map(); let hDone = Math.floor(HRS0 / HWIN);
+const onAt = t => new Set(byPropensity(t).slice(0, onlineCount(t)).map(n => n.id));
 export function hoursOf(n, t = Date.now()) {
-  const s = Math.max(HRS0, n.arriveAt || 0); if (t <= s) return 0;
-  const d = (t - s) / 864e5, r = 0.5 + 15.5 * hash(n.i * 71 + 13) ** 2.2, ph = hash(n.i * 73 + 5) * 6.2832;
-  return r * (d - 0.25 * (Math.sin(6.2832 * d + ph) - Math.sin(ph)) / 6.2832);
+  if (t <= HRS0) return 0;
+  const w = Math.floor(t / HWIN);
+  for (; hDone < w; hDone++) for (const id of onAt(hDone * HWIN + HWIN / 2)) hAcc.set(id, (hAcc.get(id) || 0) + 1);
+  const on = (hAcc.get(n.id) || 0) * HWIN / 36e5 + (onAt(w * HWIN + HWIN / 2).has(n.id) ? (t - w * HWIN) / 36e5 : 0);
+  return on * (0.3 + 0.7 * hash(n.i * 71 + 13) ** 1.5);   // online não é jogando o tempo todo: cada um aproveita uma parte (quem deixa aberto e vai almoçar conta menos)
 }
 const arrived = (n, t) => current(CLOCK.world, t) >= startMonth(n);
-const byPropensity = t => [...NPCS].filter(n => !isAway(n, t) && arrived(n, t)).sort((a, b) => propensity(b, t) - propensity(a, t));
+const byPropensity = t => NPCS.filter(n => !isAway(n, t) && arrived(n, t)).map(n => [n, propensity(n, t)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);   // nota calculada uma vez por bot (antes: a cada comparação)
 
 // largada: nos primeiros 288 meses do mundo (2 dias reais) os bots crescem 6x mais devagar e não caçam ninguém (rivals.js)
 export const EARLY = 288;
