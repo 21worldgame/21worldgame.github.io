@@ -54,9 +54,11 @@ function rows() {
   });
 }
 
+const isNpc = r => String(r.pid).startsWith('npc:');
+
 export function render() {
   if ($('#p-ranking')?.hidden) return;
-  const C1 = CATS[cat], every = rows().filter(r => (!C1.min || r.worth >= C1.min) && (!C1.has || C1.has(r))).sort((a, b) => C1.val(b) - C1.val(a)), all = every;
+  const C1 = CATS[cat], every = rows().filter(r => (!C1.min || r.worth >= C1.min) && (!C1.has || C1.has(r))).sort((a, b) => (cat === 'horas' ? isNpc(a) - isNpc(b) : 0) || C1.val(b) - C1.val(a)), all = every;   // horas: jogadores de verdade na frente dos bots
   const shown = every.filter(r => (!onlyOn || r.online) && (!query || fold(r.name).includes(query))), pages = Math.max(1, Math.ceil(shown.length / PER));
   page = Math.min(page, pages - 1);
   const top = every.slice(0, 3), pageRows = shown.slice(page * PER, page * PER + PER);
