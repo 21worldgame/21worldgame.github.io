@@ -141,6 +141,11 @@ export const FALL = Date.UTC(2026, 10, 24, 16, 40), FALLEN = new Set(['n0', 'n1'
 export const SHOWN = new Map();
 // 26/11/2026: os especuladores saem do topo (rivals.js RETREAT) e a fortuna de base dos bots para de crescer: os jogadores ficam em cima
 export const GROW_STOP = Date.UTC(2026, 10, 26, 4, 0);
+// 5/12/2026 19h UTC: os jogadores do mundo voltam a crescer. Cada um no seu ritmo, sem salto: em ~10 dias chega a 2,5x a 6,5x
+// do que tinha e depois segue +1% ao dia (até 6x mais). A escada do topo (rivals.js) continua segurando todos abaixo dos 3 maiores.
+export const GROW2 = Date.UTC(2026, 11, 5, 19, 0);
+const ss01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const grow2 = (n, t) => { const d = (t - GROW2) / 864e5; if (d <= 0) return 1; const k = 2.5 + 4 * hash(n.i * 83 + 17); return (1 + (k - 1) * ss01(d / (8 + 5 * hash(n.i * 83 + 19)))) * Math.min(6, 1.01 ** Math.max(0, d - 12)); };
 // 26/11/2026 18:30 UTC: os antigos perdem mais 12%, devagar, em 2 dias (gente nova chegando divide o mercado)
 const oldDim = t => 1 - 0.12 * Math.min(1, Math.max(0, (t - NEW_CUT) / (2 * 864e5))) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (t - NEW_CUT) / (2 * 864e5))));
 // todos os jogadores do mundo perdem 25% em 3 h reais a partir daí (devagar, sem salto): mais disputa para quem tem conta
@@ -209,7 +214,7 @@ export function hoursOf(n, t = Date.now()) {
   const w = Math.floor(t / HWIN);
   for (; hDone < w; hDone++) for (const id of onAt(hDone * HWIN + HWIN / 2)) hAcc.set(id, (hAcc.get(id) || 0) + 1);
   const on = (hAcc.get(n.id) || 0) * HWIN / 36e5 + (onAt(w * HWIN + HWIN / 2).has(n.id) ? (t - w * HWIN) / 36e5 : 0);
-  return on * (0.3 + 0.7 * hash(n.i * 71 + 13) ** 1.5);   // online não é jogando o tempo todo: cada um aproveita uma parte (quem deixa aberto e vai almoçar conta menos)
+  return on * (0.45 + 0.55 * hash(n.i * 71 + 13) ** 1.5);   // online não é jogando o tempo todo: cada um aproveita uma parte (quem deixa aberto e vai almoçar conta menos)
 }
 const arrived = (n, t) => current(CLOCK.world, t) >= startMonth(n);
 const byPropensity = t => NPCS.filter(n => !isAway(n, t) && arrived(n, t)).map(n => [n, propensity(n, t)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);   // nota calculada uma vez por bot (antes: a cada comparação)
@@ -227,7 +232,7 @@ export function worthAt(n, month, t = Date.now(), raw = false) {
   return isFora(n.id) ? worthFora(n, t, worthBase(n, month, t, raw)) : worthBase(n, month, t, raw);
 }
 function worthBase(n, month, t, raw) {
-  if (n.arriveAt) { const d = Math.max(0, (t - n.arriveAt) / 864e5); return Math.round((10000 + (n.base - 10000) * (1 - Math.exp(-d / n.ramp)) * Math.min(1, Math.max(0, (month - 1) / EARLY))) * (1 + 0.05 * Math.sin(month * 0.7 + n.i)) * form(n, t)); }   // novo: R$ 10 mil e sobe devagar
+  if (n.arriveAt) { const d = Math.max(0, (t - n.arriveAt) / 864e5); return Math.round(grow2(n, t) * (10000 + (n.base - 10000) * (1 - Math.exp(-d / n.ramp)) * Math.min(1, Math.max(0, (month - 1) / EARLY))) * (1 + 0.05 * Math.sin(month * 0.7 + n.i)) * form(n, t)); }   // novo: R$ 10 mil e sobe devagar
   if (!raw && SHOWN.has(n.id) && Math.abs(t - Date.now()) < 120000) return SHOWN.get(n.id);   // agora: o mesmo número do ranking
   const fell = FALLEN.has(n.id) && t >= FALL;
   const wm = month; month = Math.min(month, current(CLOCK.world, GROW_STOP));   // GROW_STOP: a fortuna de base para de crescer (as ondas seguem)
@@ -237,7 +242,7 @@ function worthBase(n, month, t, raw) {
   const boost = 1 + (T.npcBoost - 1) * Math.min(1, m / 48);   // mundo novo continua alcançável
   const r = Math.min(1, Math.max(0, (month - NPC_RAMP_START) / NPC_RAMP));   // 0 em 19/11/2026, 1 daqui a um mês
   const start = 10000 * (Math.max(10000, n.base) / 10000) ** (m / 48);   // todo bot começa o mundo com R$ 10 mil e chega à fortuna dele no mês 49
-  return Math.round(start * (1 + n.g * 0.55) ** m * (1 + (boost * late - 1) * r) * wave * form(n, t) * (PERF.fn ? PERF.fn(n, wm) : 1) * dropOf(t) * heavyBase(n, t) * oldDim(t) * (fell ? 0.15 : 1));   // caído e o ranking ainda não calculou: uma fração do que tinha
+  return Math.round(grow2(n, t) * start * (1 + n.g * 0.55) ** m * (1 + (boost * late - 1) * r) * wave * form(n, t) * (PERF.fn ? PERF.fn(n, wm) : 1) * dropOf(t) * heavyBase(n, t) * oldDim(t) * (fell ? 0.15 : 1));   // caído e o ranking ainda não calculou: uma fração do que tinha
 }
 // chegada: cada bot entra no mundo num momento diferente das primeiras 24 h reais (144 meses): o ranking enche aos poucos, como gente de verdade chegando
 export const startMonth = n => (n.arriveAt ? current(CLOCK.world, n.arriveAt) : 1 + Math.floor(hash(n.i * 13 + 7) * 144));   // os novos (FRESHB): chegam na hora deles
@@ -323,9 +328,9 @@ const smooth = t => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f
 export function onlineCount(now = Date.now()) {
   const h = ((now / 3600000 - 3) % 24 + 24) % 24, i = Math.floor(h), f = h - i;
   const base = CURVE[i] * (1 - f) + CURVE[(i + 1) % 24] * f;   // curva do dia (30 a 102) vira 70 a 138 jogadores: pico à noite, vale de madrugada
-  return Math.max(ONLINE_MIN, Math.min(ONLINE_MAX, Math.round(80 + Math.max(0, (base - 30) / 72) ** 0.55 * 46 + (smooth(now / 420000) - 0.5) * 26 + (smooth(now / 90000) - 0.5) * 12 + (smooth(now / 25000) - 0.5) * 5)));   // ~80 de madrugada, ~126 no pico, com ondas de ±13 (7 min), ±6 (1,5 min) e ±2 (25 s): gente entrando e saindo o tempo todo
+  return Math.max(ONLINE_MIN, Math.min(ONLINE_MAX, Math.round(80 + 20 * ss01((now - GROW2) / 1728e5) + Math.max(0, (base - 30) / 72) ** 0.55 * (46 + 10 * ss01((now - GROW2) / 1728e5)) + (smooth(now / 420000) - 0.5) * 26 + (smooth(now / 90000) - 0.5) * 12 + (smooth(now / 25000) - 0.5) * 5)));   // ~80 de madrugada, ~126 no pico, com ondas de ±13 (7 min), ±6 (1,5 min) e ±2 (25 s): gente entrando e saindo o tempo todo
 }
-export const ONLINE_MIN = 70, ONLINE_MAX = 138;
+export const ONLINE_MIN = 70, ONLINE_MAX = 180;
 // total que todas as telas mostram: bots online + jogadores de verdade (ranking, chat, salão)
 export const onlineTotal = (now = Date.now()) => onlineSet(now).size + CLOCK.real;
 // quem está online agora (rodízio a cada 20 min; sempre os mesmos para todos os aparelhos)
