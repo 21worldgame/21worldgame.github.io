@@ -1,22 +1,28 @@
-// Os 12 jogadores do mundo que vão morar fora (regras puras, iguais em todo aparelho: tudo sai do horário).
+// Os jogadores do mundo que vão (ou já foram) morar fora (regras puras, iguais em todo aparelho: tudo sai do horário).
 // Cada um, na vez dele, começa a juntar: o patrimônio sobe aos poucos (alguns dias) até cobrir o que o jogador de verdade
 // também precisa (emigra.js): passaporte (3 dias para sair), jato, navio, carta do prefeito, taxa do visto e o patrimônio
 // mínimo do país. Cada passo acontece quando a fortuna dele alcança o valor. Embarcou: entrega os bens e recomeça do zero lá fora.
 import { COUNTRIES, PASS, CARTA, NAVIO } from './emigra.js';
+import { CARGOS, NICHOS } from './carreira.js';
+import { FX0 } from './paises.js';
 
 export const FORA_START = Date.UTC(2026, 11, 3, 21, 0);   // 3/12/2026 18h de Brasília: o primeiro começa a juntar
 const DAY = 864e5, JATO = 46e6, AIRCO = 14e6;               // jato executivo + a empresa de táxi aéreo que ele precisa ter
 const h = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 // preposição de cada país ("morar no Canadá", "consulado dos Emirados")
-const EM_ = { pt: 'em', py: 'no', us: 'nos', ar: 'na', ca: 'no', es: 'na', jp: 'no', au: 'na', it: 'na', ch: 'na', ae: 'nos' }, DE = { em: 'de', no: 'do', nos: 'dos', na: 'da' };
+const EM_ = { pt: 'em', py: 'no', us: 'nos', ar: 'na', ca: 'no', es: 'na', jp: 'no', au: 'na', it: 'na', ch: 'na', ae: 'nos', gb: 'no', de: 'na', fr: 'na', nl: 'na', ie: 'na', mx: 'no', cl: 'no', uy: 'no', nz: 'na' }, DE = { em: 'de', no: 'do', nos: 'dos', na: 'da' };
 const em = f => `${EM_[f.pais] || 'em'} ${f.P.name}`, de = f => `${DE[EM_[f.pais]] || 'de'} ${f.P.name}`;
 const ss = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const up = x => (x <= 0 ? 0 : x >= 1 ? 1 : 0.75 * x + 0.25 * ss(x));   // ritmo da subida: quase constante (dobra a cada ~20 h), com partida e chegada suaves
 // quem vai e para onde (os mais baratos primeiro; Dubai, o mais caro, por último). Nenhum deles está na escada do topo do ranking
 // (rivals.js TOP3) e ficam fora dela de vez: a fortuna deles é só a da jornada, sem salto no dia em que começam a juntar.
 const PLAN = [['n64', 'pt'], ['n75', 'py'], ['n87', 'us'], ['n170', 'pt'], ['n162', 'ar'], ['n67', 'ca'], ['n104', 'es'], ['n68', 'jp'], ['n107', 'au'], ['n4', 'it'], ['n61', 'ch'], ['n189', 'ae']];
-export const FORA = new Map(PLAN.map(([id, pais], k) => {
-  const P = COUNTRIES[pais], t0 = FORA_START + k * 2 * DAY + (k ? h(k) * 0.6 * DAY : 0), climb = (5 + h(k + 40) * 3) * DAY;
+// os que já tinham ido antes (embarcaram entre 23/11 e 2/12/2026): jogadores do meio da tabela, longe do topo e da escada
+const ANTES = [['n151', 'gb'], ['n69', 'pt'], ['n155', 'de'], ['n157', 'us'], ['n36', 'fr'], ['n84', 'mx'], ['n150', 'nl'], ['n78', 'uy'], ['n118', 'ie'], ['n10', 'nz'], ['n49', 'es'], ['n143', 'cl']];
+const ANTES_T0 = Date.UTC(2026, 10, 15, 14, 0);
+export const FORA = new Map([...PLAN, ...ANTES].map(([id, pais], k) => {
+  const j = k - PLAN.length, P = COUNTRIES[pais], climb = (5 + h(k + 40) * 3) * DAY;
+  const t0 = j < 0 ? FORA_START + k * 2 * DAY + (k ? h(k) * 0.6 * DAY : 0) : ANTES_T0 + j * 0.8 * DAY + h(k) * 0.5 * DAY;
   const need = P.min + P.visa + PASS.price + CARTA + JATO + AIRCO + NAVIO, target = Math.round(need * (1.04 + h(k + 80) * 0.18) / 1e5) * 1e5;
   return [id, { id, k, pais, P, t0, climb, target, B: 7e5 + h(k + 120) * 5e5 }];   // B: fortuna de referência da subida (fixa: a agenda é a mesma em todo aparelho)
 }));
@@ -48,19 +54,60 @@ export function worthFora(n, t, base) {
   const f = FORA.get(n.id); if (!f || t < f.t0) return base;
   const go = goOf(f);
   if (t < go) { const u = up((t - f.t0) / f.climb); const b = Math.max(1e5, base); return Math.round(b * (f.target / b) ** u * (1 + 0.015 * Math.sin(t / 36e5 * 0.9 + f.k) * (1 - u))); }   // em escala de log da fortuna de hoje até o alvo
-  const d = (t - go) / DAY;
-  return Math.round(1500 + (180000 + h(f.k + 3) * 900000) * (1 - Math.exp(-d / 12)) * (1 + 0.04 * Math.sin(d * 2 + f.k)));
+  return Math.round(usdAt(f, (t - go) / DAY) * USD);
+}
+// ---------- a vida lá fora: igual à de quem emigra de verdade (emigra.js e carreira.js) ----------
+// lava pratos, vai para o mural de empregos, estuda (diplomas), sobe de motoboy a diretor, abre a própria empresa e depois
+// compra marcas do país. Cada um tem o seu ritmo (sp) e o seu teto (cap, em dólar): uns sobem rápido, outros devagar.
+const USD = FX0.USD;
+const sp = f => 0.7 + h(f.k + 200) * 0.8, capOf = f => 2.5e6 * (1 + 24 * h(f.k + 210) ** 1.6);
+const JOB = ['garcom', 'entregador', 'cozinheiro', 'motorista'], JOBN = { garcom: 'garçom', entregador: 'entregador de bicicleta', cozinheiro: 'cozinheiro de linha', motorista: 'motorista de aplicativo' };
+// dias (já no ritmo do bot) em que chega a cada cargo de CARGOS: motoboy ... diretor
+const CARGO_D = [1.1, 1.5, 1.9, 2.5, 3.1, 3.8, 5.6], EMP_D = 6.2;
+function usdAt(f, d) {
+  const x = d * sp(f), cap = capOf(f), D = 18 + 30 * (1 - h(f.k + 220));   // dias para chegar perto do teto depois da empresa
+  const K = [[0, 150], [0.5, 4000], [1.1, 14000], [2.5, 60000], [EMP_D, 400000], [EMP_D + D, cap]];
+  let v;
+  if (x >= K.at(-1)[0]) v = cap * (1 + 0.006 * (x - K.at(-1)[0]));   // depois do teto: segue crescendo devagar
+  else { const i = K.findIndex(([a], i) => x >= a && x < K[i + 1][0]), [a, va] = K[i], [b, vb] = K[i + 1], u = (x - a) / (b - a); v = va * (vb / va) ** (i === K.length - 2 ? 1 - (1 - u) ** 2 : ss(u)); }
+  const wob = 1 + 0.025 * Math.sin(d * 2.3 + f.k) + 0.012 * Math.sin(d * 9.1 + f.k * 3);   // altos e baixos do dia
+  return Math.max(50, v * wob);
+}
+const NOMES = { delivery: ['Rapidinho', 'Leva Já', 'Entrega Brasil'], lojaonline: ['Casa Verde e Amarela', 'Achadinhos', 'Loja do Brasileiro'], salao: ['Studio Brasil', 'Bela Carioca', 'Salão da Gabi'], restaurante: ['Sabor de Casa', 'Feijão & Cia', 'Churrascaria Gaúcha'],
+  academia: ['Fit Brasil', 'Academia Raiz', 'Força Total'], agencia: ['Agência Samba', 'Pulse Digital', 'Ideia Viva'], software: ['Nuvem Verde', 'Codex Lab', 'Pixel Tech'], consultoria: ['Ponte Consultoria', 'Rumo Certo', 'Prumo Consult'] };
+// carreira para o perfil (mesmos campos de store.js profileOf: cargo, exp, diplomas e empresa)
+export function career(f, t = Date.now()) {
+  const go = goOf(f); if (t < go) return null;
+  const d = (t - go) / DAY, x = d * sp(f), c = CARGO_D.filter(a => x >= a).length - 1;
+  if (c < 0) return null;
+  const nx = CARGO_D[c + 1], exp = Math.round(CARGOS[c].exp + (nx ? (CARGOS[c + 1].exp - CARGOS[c].exp) * Math.min(1, (x - CARGO_D[c]) / (nx - CARGO_D[c])) : Math.min(60, (x - CARGO_D[c]) * 20)));
+  const dipl = [0, 1, 2, 4, 5, 6, 7][c], ks = Object.keys(NICHOS), nk = ks[Math.floor(h(f.k + 230) * ks.length)];
+  const emp = x >= EMP_D ? { nome: NOMES[nk][Math.floor(h(f.k + 240) * 3)], k: nk, cli: Math.round(12 * Math.exp(Math.min(6.5, (x - EMP_D) * 0.55)) * (NICHOS[nk].por < 20 ? 0.08 : 1)) } : null;
+  return { cargo: c, exp, dipl, emp };
+}
+// acontecimentos da vida lá fora (aviso e perfil)
+export function life(f) {
+  const go = goOf(f), at = x => go + x / sp(f) * DAY, job = JOB[Math.floor(h(f.k + 250) * 4)], ks = Object.keys(NICHOS), nk = ks[Math.floor(h(f.k + 230) * ks.length)];
+  return [
+    { k: 'pratos', at: at(0.05), txt: `arrumou o primeiro emprego em ${f.P.city}: lavador de pratos` },
+    { k: 'mural', at: at(0.55), txt: `saiu da cozinha e virou ${JOBN[job]}` },
+    { k: 'cargo1', at: at(CARGO_D[1]), txt: 'passou na prova de idioma e virou aprendiz de escritório' },
+    { k: 'cargo3', at: at(CARGO_D[3]), txt: 'pegou os diplomas de vendas e finanças e virou analista' },
+    { k: 'cargo5', at: at(CARGO_D[5]), txt: 'foi promovido a gerente' },
+    { k: 'diretor', at: at(CARGO_D[6]), txt: `chegou a diretor em ${f.P.city}` },
+    { k: 'emp', at: at(EMP_D), txt: `abriu a própria empresa: ${NOMES[nk][Math.floor(h(f.k + 240) * 3)]} (${NICHOS[nk].name})` },
+  ];
 }
 // situação para as telas: fase, progresso, passos já dados e por onde passou
 export function status(n, t = Date.now()) {
   const f = FORA.get(n.id); if (!f || t < f.t0) return null;
   const st = steps(f), go = st.at(-1).at, done = st.filter(s => s.at <= t);
   return { f, pais: f.pais, P: f.P, go, gone: t >= go, done, next: st.find(s => s.at > t) || null, prog: Math.min(1, (t - f.t0) / (go - f.t0)), target: f.target,
-    passou: t >= go ? [{ pais: 'br', ate: go }, { pais: f.pais, desde: go }] : null };
+    passou: t >= go ? [{ pais: 'br', ate: go }, { pais: f.pais, desde: go }] : null, carreira: career(f, t) };
 }
 // acontecimentos dos últimos ms (para o aviso na tela de quem está jogando)
 export function recent(t, ms, nickOf) {
   const out = [];
-  for (const f of FORA.values()) { if (t < f.t0) continue; const s = status(f, t); for (const e of s.done) if (t - e.at < ms) out.push({ ...e, nick: nickOf(f.id), P: f.P }); }
+  for (const f of FORA.values()) { if (t < f.t0) continue; const s = status(f, t); for (const e of [...s.done, ...(s.gone ? life(f).filter(e => e.at <= t) : [])]) if (t - e.at < ms) out.push({ ...e, nick: nickOf(f.id), P: f.P }); }
   return out.sort((a, b) => a.at - b.at);
 }

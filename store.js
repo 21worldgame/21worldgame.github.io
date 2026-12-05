@@ -28,6 +28,8 @@ export const reais = v => BRL_F.format(v);
 export const foraOf = look => (PAISES[look?.pais] ? { cc: look.pais, name: PAISES[look.pais][0], city: PAISES[look.pais][1] } : null);
 export const foraTag = look => { const f = foraOf(look); return f ? `<span class="fora-tag" title="mora em ${f.city}, ${f.name}"><img src="assets/flags/${f.cc}.png" alt="" width="16" height="11" loading="lazy">${f.name}</span>` : ''; };
 export const flagImg = look => `<img class="rk-flag" src="assets/flags/${/^[a-z]{2}$/.test(look?.pais || '') ? look.pais : 'br'}.png" alt="" width="16" height="11" loading="lazy">`;   // sempre em reais (dinheiro bloqueado no Brasil, custos da saída)
+// horas jogadas: 3 h 05 (ou 40 min)
+export const hTxt = v => { const m = Math.floor((Number(v) || 0) * 60); return m < 60 ? `${m} min` : `${int(Math.floor(m / 60))} h ${String(m % 60).padStart(2, '0')}`; };
 export const int = v => new Intl.NumberFormat('pt-BR').format(Math.round(v));
 export const esc = t => String(t ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 export const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -203,7 +205,7 @@ export const privOn = s => !!s?.privateProfile && Date.parse(s.vipUntil || 0) > 
 export function profileOf(s = G.S) {
   const own = s.lands.filter(l => l.own);
   return {
-    acct: s.acct ? s.acct.plan : null, pioneer: !!s.pioneer,
+    acct: s.acct ? s.acct.plan : null, pioneer: !!s.pioneer, hrs: (s.playMs || 0) / 36e5,
     name: s.avatar.name || 'jogador', look: s.avatar, level: s.level, rank: PK.prestigeTop(s.trophies)?.title || L.rank(L.netWorth(s)), prest: PK.prestigeTop(s.trophies)?.id || '', worth: L.netWorth(s),
     stats: s.stats, ach: s.ach, lands: own.length, ha: own.reduce((a, l) => a + l.ha, 0), heads: L.heads(s),
     cars: s.cars.map(c => c.model),

@@ -1,7 +1,7 @@
 import * as L from './logic.js';
 import * as P from './progress.js';
 import { CATALOG, SLOT, avatarSVG, accsOf, toggleAcc } from './avatar.js';
-import { G, $, esc, brl, int, dots, RM, say, save, note, pay, award, checkAch, confetti, today, yesterday, reset, profileOf, levelUp, ntOff, ntSet, badge, blockKey, isBlocked, setBlocked, every, privOn, foraOf } from './store.js';
+import { G, $, esc, brl, int, dots, RM, say, save, note, pay, award, checkAch, confetti, today, yesterday, reset, profileOf, levelUp, ntOff, ntSet, badge, blockKey, isBlocked, setBlocked, every, privOn, foraOf, hTxt } from './store.js';
 import * as C from './casino.js';
 import * as RC from './racing.js';
 import * as sfx from './sfx.js';
@@ -83,6 +83,11 @@ function creditSqueeze() {
   save(); G.render?.();
 }
 setInterval(creditSqueeze, 10000); setTimeout(creditSqueeze, 4000);
+// horas jogadas (s.playMs): conta 30 s a cada 30 s com a tela aberta e mexida nos últimos 5 min (parado não conta). Base de bônus futuros.
+// ponytail: duas abas abertas contam em dobro; trava por aparelho se o bônus de horas valer dinheiro
+let lastAct = Date.now();
+for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true });
+setInterval(() => { const s = G.S; if (s && document.visibilityState === 'visible' && Date.now() - lastAct < 3e5) s.playMs = (s.playMs || 0) + 3e4; }, 3e4);
 import * as ST from './stable.js';
 import * as SUI from './stable-ui.js';
 import * as FUI from './futebol-ui.js';
@@ -982,7 +987,7 @@ function boSettle(o, total) {
 function pfTabs(p, me, X, st, rate) {
   const stats = `<div class="pf__stats">
       ${[['mãos de 21', int(st.hands || 0)], ['vitórias', `${int(st.wins || 0)} (${rate}%)`], ['maior prêmio', `${int(st.best || 0)} fichas`], ['corridas', `${int(st.races || 0)}, ${int(st.raceWins || 0)} acertos`],
-        ['terras', p.lands == null ? '—' : `${p.lands} (${int(p.ha || 0)} ha)`], ['gado', p.heads == null ? '—' : `${int(p.heads)} cabeças`], ['canil e haras', p.animals ? `${p.animals.length} animais` : '—']].map(([k, v]) => `<div class="tile glass"><span class="muted small">${k}</span><strong>${v}</strong></div>`).join('')}
+        ['terras', p.lands == null ? '—' : `${p.lands} (${int(p.ha || 0)} ha)`], ['gado', p.heads == null ? '—' : `${int(p.heads)} cabeças`], ['canil e haras', p.animals ? `${p.animals.length} animais` : '—'], ['⏱️ horas jogadas', p.hrs ? hTxt(p.hrs) : '—']].map(([k, v]) => `<div class="tile glass"><span class="muted small">${k}</span><strong>${v}</strong></div>`).join('')}
     </div>`;
   const deals = `${p.deals?.length ? `<h3>últimos negócios</h3><ul class="pf__deals">${p.deals.map(d => `<li><span>${esc(d.txt)}<small class="muted">${agoTxt(d.at)}</small></span><b class="${d.val >= 0 ? 'good' : 'bad'}">${d.val >= 0 ? '+' : '−'}${brl(Math.abs(d.val))}</b></li>`).join('')}</ul>` : ''}`;
   const cars = `<div class="pf__cars">${(p.cars || []).length ? p.cars.map(m => L.CARS[m] ? `<span class="pf__car"><img src="assets/${L.CARS[m].img}.webp" alt=""><small>${esc(L.CARS[m].name)}</small></span>` : '').join('') : '<p class="muted small">Sem carros ainda.</p>'}</div>`;
@@ -1953,7 +1958,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 458;
+const APP_VERSION = 459;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

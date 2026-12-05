@@ -235,7 +235,7 @@ const dataBR = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', mo
 function mudancaHTML(now = Date.now()) {
   const list = [...FO.FORA.values()].map(f => ({ f, n: NPC.byId(f.id), s: FO.status(f, now) })).filter(x => x.n && x.s).sort((a, b) => b.s.gone - a.s.gone || b.s.prog - a.s.prog);
   if (!list.length) return '';
-  return `<section class="glass em-mud"><h3>🧳 de mudança</h3><p class="small muted">Jogadores do mundo que estão juntando para morar fora. Cada um cumpre os mesmos requisitos que você: passaporte, jato, navio, carta, visto e o patrimônio mínimo do país.</p>
+  return `<section class="glass em-mud"><h3>🧳 de mudança</h3><p class="small muted">Jogadores do mundo que estão juntando para morar fora e os que já embarcaram. Cada um cumpre os mesmos requisitos que você: passaporte, jato, navio, carta, visto e o patrimônio mínimo do país.</p>
     <ul class="em-mud__l">${list.map(({ f, n, s }) => `<li class="${s.gone ? 'is-gone' : ''}"><button type="button" class="em-mud__p" data-profile="npc:${n.id}"><span class="em-mud__av">${avatarSVG(n.look, { label: n.nick })}</span><b>${esc(n.nick)}</b></button>
       <span class="em-mud__to">${flag(f.pais)} ${esc(f.P.name)}</span>
       ${s.gone ? `<span class="good small">embarcou em ${dataBR(s.go)} · mora em ${esc(f.P.city)}</span>` : `<span class="em-mud__bar" title="${Math.round(s.prog * 100)}%"><i style="width:${Math.round(s.prog * 100)}%"></i></span><small class="muted">${esc(s.done.at(-1).txt)}${s.next ? ` · próximo: ${esc(s.next.txt)}` : ''}</small>`}</li>`).join('')}</ul></section>`;
@@ -245,8 +245,8 @@ const foraSeen = new Set();
 setInterval(() => {
   if (!G.S) return;
   for (const e of FO.recent(Date.now(), 90000, id => NPC.byId(id)?.nick || 'alguém')) {
-    const k = `${e.nick}|${e.k}`; if (foraSeen.has(k) || !['go', 'vistoOk', 'junta'].includes(e.k)) continue; foraSeen.add(k);
-    say(e.k === 'go' ? `✈️ ${e.nick} entregou todos os bens e embarcou para ${e.P.city}, ${e.P.name}.` : e.k === 'vistoOk' ? `🛂 ${e.nick}: ${e.txt}, embarca nos próximos dias.` : `🧳 ${e.nick} ${e.txt}.`);
+    const k = `${e.nick}|${e.k}`; if (foraSeen.has(k) || !['go', 'vistoOk', 'junta', 'diretor', 'emp'].includes(e.k)) continue; foraSeen.add(k);
+    say(e.k === 'emp' || e.k === 'diretor' ? `💼 ${e.nick} ${e.txt}.` : e.k === 'go' ? `✈️ ${e.nick} entregou todos os bens e embarcou para ${e.P.city}, ${e.P.name}.` : e.k === 'vistoOk' ? `🛂 ${e.nick}: ${e.txt}, embarca nos próximos dias.` : `🧳 ${e.nick} ${e.txt}.`);
   }
 }, 30000);
 

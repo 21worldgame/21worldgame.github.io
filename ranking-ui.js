@@ -3,7 +3,7 @@ import * as C from './casino.js';
 import * as NPC from './npcs.js';
 import * as Live from './live.js';
 import * as W from './world.js';
-import { G, $, esc, brl, int, profileOf, flagImg, foraOf, FX } from './store.js';
+import { G, $, esc, brl, int, profileOf, flagImg, foraOf, FX, hTxt } from './store.js';
 import { COUNTRIES } from './emigra.js';
 import { FX0 } from './paises.js';
 import * as FO from './npc-fora.js';
@@ -27,6 +27,7 @@ const CATS = {
   farm: { label: 'fazendeiros', has: r => r.ha > 0, val: r => r.ha || 0, fmt: v => `${int(v)} ha` },
   casino: { label: 'cassino', has: r => r.best > 0, val: r => r.best || 0, fmt: v => `${int(v)} fichas` },
   clube: { label: 'clube dos 100 milhões', val: r => r.worth, fmt: money, min: 100e6 },   // só quem passou de R$ 100 mi
+  horas: { label: '⏱️ horas jogadas', has: r => r.hrs > 0, val: r => r.hrs || 0, fmt: v => hTxt(v) },
   colls: { label: 'colecionadores', has: r => r.colls?.length > 0, val: r => (r.colls?.length || 0) * 1000 + (r.prestige || 0), fmt: v => `${Math.floor(v / 1000)} ${Math.floor(v / 1000) === 1 ? 'coleção' : 'coleções'} · ${v % 1000} prestígio` },
 };
 export const setCat = c => { if (CATS[c]) { cat = c; page = 0; render(); } };
@@ -47,9 +48,9 @@ function rows() {
   return base.map(r => {
     r = { ...r, online: r.pid === 'me' ? true : String(r.pid || '').startsWith('npc:') ? on.has(r.pid.slice(4)) : String(r.pid || '').startsWith('u:') ? Live.isOnline(r.pid.slice(2)) : !!r.pid };   // jogador de verdade: online se está com o jogo aberto agora (presença)
     if (String(r.pid).startsWith('npc:') && FO.isFora(r.pid.slice(4))) { const fs = FO.status({ id: r.pid.slice(4) }, t); if (fs?.gone) r.look = { ...r.look, pais: fs.pais }; }   // bot que embarcou mora lá fora
-    if (String(r.pid).startsWith('npc:')) { const p = NPC.profile(NPC.byId(r.pid.slice(4)), month), c = npcColls(r.pid, month); return { ...r, ha: p.ha, best: p.stats.best, wins: p.stats.wins, colls: c, prestige: c.length * 10 }; }
-    if (r.pid === 'me') return { ...r, ha: me.ha, best: me.stats?.best || 0, wins: me.stats?.wins || 0, colls: me.colls || [], prestige: me.prestige || 0 };
-    return r;
+    if (String(r.pid).startsWith('npc:')) { const p = NPC.profile(NPC.byId(r.pid.slice(4)), month), c = npcColls(r.pid, month); return { ...r, hrs: p.hrs, ha: p.ha, best: p.stats.best, wins: p.stats.wins, colls: c, prestige: c.length * 10 }; }
+    if (r.pid === 'me') return { ...r, hrs: me.hrs, ha: me.ha, best: me.stats?.best || 0, wins: me.stats?.wins || 0, colls: me.colls || [], prestige: me.prestige || 0 };
+    return { ...r, hrs: Number(r.look?.hrs) || 0 };
   });
 }
 
@@ -70,7 +71,7 @@ export function render() {
   const pct = next ? Math.max(0.03, Math.min(1, C1.val(me) / Math.max(1, C1.val(next)))) : 1;
   $('#rk-me').innerHTML = me ? `<span class="rk-me__pos">${myIdx + 1}º</span><span class="rk-me__av">${avatarSVG(me.look || {}, { label: me.name })}</span>
     <div class="rk-me__txt"><b>${esc(me.name)} <small>você</small></b><span>${C1.fmt(C1.val(me), me)}</span>
-      ${next ? `<span class="small">faltam <b class="good">${cat === 'fora' ? usd(gap) : cat === 'worth' || cat === 'clube' ? brl(gap) : cat === 'level' ? `${gap} níveis` : cat === 'farm' ? `${int(gap)} ha` : `${int(gap)} fichas`}</b> para passar ${esc(next.name)}</span><span class="bar"><i style="transform:scaleX(${pct.toFixed(3)})"></i></span>` : '<span class="small good">Você é o número 1!</span>'}</div>` : '';
+      ${next ? `<span class="small">faltam <b class="good">${cat === 'fora' ? usd(gap) : cat === 'worth' || cat === 'clube' ? brl(gap) : cat === 'level' ? `${gap} níveis` : cat === 'horas' ? hTxt(gap) : cat === 'farm' ? `${int(gap)} ha` : `${int(gap)} fichas`}</b> para passar ${esc(next.name)}</span><span class="bar"><i style="transform:scaleX(${pct.toFixed(3)})"></i></span>` : '<span class="small good">Você é o número 1!</span>'}</div>` : '';
   // lista
   const now = new Map(all.map((r, i) => [r.name, i]));
   $('#rk-list').innerHTML = pageRows.map(r => {

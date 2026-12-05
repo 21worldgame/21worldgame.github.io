@@ -196,6 +196,14 @@ export const propensity = (n, t) => hourFit(n, t) * 0.55 + drive(n, t) * 0.6 + h
 // relógio do mundo (live.js troca pela config do servidor) e quantos jogadores de verdade estão no salão (casino.js atualiza):
 // online = só quem já chegou ao mundo (está no ranking), e os bots completam o total junto com as pessoas de verdade
 export const CLOCK = { world: WORLD0, real: 1 };
+// horas jogadas: a contagem começou para todo mundo em 5/12/2026 15h30 de Brasília (jogadores de verdade: s.playMs).
+// Cada bot joga no ritmo dele (de meia hora a ~16 h por dia: os viciados do topo sempre na frente), mais em certas horas do dia: a soma nunca anda para trás.
+export const HRS0 = Date.UTC(2026, 11, 5, 18, 30);
+export function hoursOf(n, t = Date.now()) {
+  const s = Math.max(HRS0, n.arriveAt || 0); if (t <= s) return 0;
+  const d = (t - s) / 864e5, r = 0.5 + 15.5 * hash(n.i * 71 + 13) ** 2.2, ph = hash(n.i * 73 + 5) * 6.2832;
+  return r * (d - 0.25 * (Math.sin(6.2832 * d + ph) - Math.sin(ph)) / 6.2832);
+}
 const arrived = (n, t) => current(CLOCK.world, t) >= startMonth(n);
 const byPropensity = t => [...NPCS].filter(n => !isAway(n, t) && arrived(n, t)).sort((a, b) => propensity(b, t) - propensity(a, t));
 
@@ -291,10 +299,10 @@ export function profile(n, month) {
   const cm = Math.min(month, Math.max(1, current(CLOCK.world, CASINO_STOP))), cw = worthAt(n, cm, CASINO_STOP - 1), cage = FALLEN.has(n.id) || fr != null ? 0 : Math.min(1, Math.max(0, (cm - 1) / EARLY));   // cassino parado no dia em que largou
   const hands = Math.round((80 + levelFor(cw) * 45 + r(1) * 400) * cage), cars = Object.keys(CARS).filter(c => CARS[c].type !== 'maquina' && CARS[c].price < worth * 0.6).slice(-1 - Math.floor(r(2) * 2));
   return {
-    npc: true, id: n.id, name: n.nick, look: n.look, level: lv, rank: rank(worth), worth, bio: fs ? (fs.gone ? `morando em ${fs.P.city}, ${fs.P.name}: recomeçando do zero` : `${fs.done[0].txt.replace('começou a juntar', 'juntando')} ✈️`) : FALLEN.has(n.id) ? ['recomeçando do zero, só no gado e na terra', 'boi no pasto e terra no nome'][n.i] : n.bio, open: FALLEN.has(n.id),
+    npc: true, id: n.id, name: n.nick, hrs: hoursOf(n), look: fs?.gone ? { ...n.look, pais: fs.pais } : n.look, level: lv, rank: rank(worth), worth, bio: fs ? (fs.gone ? [`${fs.P.city} ✈️`, 'saudade do arroz com feijão', `${fs.P.city} 🇧🇷`, 'trampando muito', 'do zero de novo, bora', '', 'quem não arrisca não petisca', 'focado na empresa'][Math.floor(r(40) * 8)] : `${fs.done[0].txt.replace('começou a juntar', 'juntando')} ✈️`) : FALLEN.has(n.id) ? ['recomeçando do zero, só no gado e na terra', 'boi no pasto e terra no nome'][n.i] : n.bio, open: FALLEN.has(n.id),
     passou: fs?.passou || undefined, fora: fs ? { pais: fs.pais, gone: fs.gone, prog: fs.prog } : undefined,
     stats: { hands, wins: Math.round(hands * (0.38 + r(3) * 0.08)), best: Math.round((150 + r(4) * Math.min(cw / 3000, 2500)) * cage), races: Math.round(r(5) * 60 * cage), raceWins: Math.round(r(6) * 14 * cage) },
-    lands: Math.floor(worth / 250000), ha: Math.floor(worth / 250000) * (30 + Math.floor(r(7) * 70)), ...assets(n, worth, Math.floor(worth / 250000), Math.floor(worth / 250000) * (30 + Math.floor(r(7) * 70)), age), pioneer: !n.arriveAt && hash(n.i * 89 + 5) < 0.35, heads: Math.floor(worth / 60000) * 10,
+    ...(fs?.gone ? { lands: 0, ha: 0, carreira: fs.carreira || undefined } : { lands: Math.floor(worth / 250000), ha: Math.floor(worth / 250000) * (30 + Math.floor(r(7) * 70)), ...assets(n, worth, Math.floor(worth / 250000), Math.floor(worth / 250000) * (30 + Math.floor(r(7) * 70)), age) }),   // lá fora: entregou terras e bens à Receita pioneer: !n.arriveAt && hash(n.i * 89 + 5) < 0.35, heads: fs?.gone ? 0 : Math.floor(worth / 60000) * 10,
     cars, animals: Array.from({ length: Math.floor(r(8) * 3 * age) }, (_, k) => ({ kind: k % 2 ? 'horse' : 'dog', name: '', rating: 50 + Math.floor(r(9 + k) * 30), wins: Math.floor(r(12 + k) * 8) })),
     achCount: Math.floor(Math.min(20, 2 + Math.floor(lv / 2)) * age), deals: [...(fs?.done || []).filter(e => e.val).map(e => ({ txt: e.txt, val: e.val, at: e.at })), ...(fs?.gone ? [] : fundo(n, worth)), ...deals(n, worth).filter(d => Date.now() - d.at < (month - 1) * 3e5 && d.at >= (n.arriveAt || 0) && !(fs?.gone && d.at >= fs.go))].sort((a, b) => b.at - a.at).slice(0, 6),   // negócio só desde que o mundo começou (ponytail: assume 5 min por mês)
   };
