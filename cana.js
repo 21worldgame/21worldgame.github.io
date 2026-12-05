@@ -6,6 +6,7 @@
 import { ownsUsina } from './negocios.js';
 import { mult, bonus } from './perks.js';
 import { on as gearOn } from './gear.js';
+import { fits, fitErr } from './logic.js';
 export const CANE = {
   plant: 11000,       // R$ por hectare (mudas, preparo do solo, plantio)
   first: 9,           // meses até o primeiro corte (cana-planta)
@@ -37,11 +38,12 @@ export function sellHarvester(s) { if (!s.caneHarvester) return 0; const v = Mat
 export const PEST_YIELD = [1, 0.88, 0.7, 0.45, 0.2, 0.1, 0.05];
 export const PEST_LABEL = ['controlada', 'baixa', 'média', 'alta (broca na cana)', 'muito alta', 'muito alta', 'descontrolada'];
 export const ensure = s => { s.prices ??= {}; s.prices.cana ??= CANE.price; };
-export const canPlant = l => l.own && !l.leasedOut && !l.crop && !l.orchard && !l.cane;
+export const canPlant = l => l.own && !l.leasedOut && !l.crop && !l.orchard && !l.cane && fits(l, 'cana');   // pasto e terra de café não levam cana
 
 export function plant(s, land) {
   ensure(s);
   if (!land?.own) return 'canavial só em terra própria.';
+  const fit = fitErr(land, 'cana'); if (fit) return fit;
   if (!canPlant(land)) return 'esta terra já está ocupada.';
   const cost = Math.round(land.ha * CANE.plant);
   if (cost > s.money) return 'dinheiro insuficiente para plantar a cana.';

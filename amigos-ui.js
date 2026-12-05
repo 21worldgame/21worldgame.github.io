@@ -53,7 +53,7 @@ export function rentHTML(nick) {
   ]);
   if (!f) return `${intro}<div class="tr-empty glass"><b>Marque ${esc(nick)} como parceiro</b><p>A caixinha <b>parceiro</b> fica no cartão dele, lá em cima. Sem parceria não dá para alugar nada entre vocês.</p>${partnerBox(s, nick)}</div>`;
   const theirs = AM.offersFrom(s, nick).map(o => o.kind === 'land'
-    ? row(`terra de ${o.land.ha} ha · ${esc(o.land.region)}`, `pasto para ${L.landCap(o.land)} bois ou lavoura · <span class="good">${brl(o.land.value * o.rate)}/mês</span> · no mercado: ${brl(o.land.value * L.RENT_PAY)}/mês`, btn('take', o.id, 'arrendar', true))
+    ? row(`terra de ${o.land.ha} ha · ${esc(o.land.region)}`, `${o.land.use === 'pasto' ? `pasto para ${L.landCap(o.land)} bois` : o.land.use === 'café' ? 'terra de café' : 'lavoura'} · <span class="good">${brl(o.land.value * o.rate)}/mês</span> · no mercado: ${brl(o.land.value * L.RENT_PAY)}/mês`, btn('take', o.id, 'arrendar', true))
     : o.kind === 'wh' ? row(`espaço de galpão: ${int(NG.WAREHOUSES[o.type].cap)} t`, `guarda sua safra sem comprar galpão (${esc(WH(o.type))}) · <span class="good">${brl(o.rent)}/mês</span>`, btn('take', o.id, 'alugar', true))
     : row(`${o.type === 'trator' ? 'trator' : 'caminhão'} emprestado: ${esc(L.CARS[o.model].name)}`, `${esc(L.CARS[o.model].perk || '')} · <span class="good">${brl(o.fee)}/mês</span> · comprar custa ${brl(L.CARS[o.model].price)}`, btn('take', o.id, 'pegar', true)));
   const mine = [

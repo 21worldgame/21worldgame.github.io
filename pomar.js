@@ -2,7 +2,7 @@
 // enquanto cuidar. Sem defensivo ("veneno") todo mês a praga aumenta, a colheita cai e o greening pode matar árvores.
 import { bonus } from './perks.js';
 import { on as gearOn } from './gear.js';
-import { CROP_YIELD } from './logic.js';
+import { CROP_YIELD, fits, fitErr } from './logic.js';
 export const ORANGE = {
   plant: 30000,       // R$ por hectare (mudas, covas, adubação de plantio; implantação real ~R$ 30 mil)
   grow: 5,            // meses de formação até a primeira colheita
@@ -12,11 +12,12 @@ export const ORANGE = {
   price: 28,          // R$ por caixa na indústria (Cepea, safra 2026/27: R$ 26 a 30)
 };
 export const ensure = s => { s.prices ??= {}; s.prices.laranja ??= ORANGE.price; s.stock ??= {}; s.stock.laranja ??= 0; };
-export const canPlant = l => l.own && !l.leasedOut && !l.crop && !l.orchard && !l.cane;
+export const canPlant = l => l.own && !l.leasedOut && !l.crop && !l.orchard && !l.cane && fits(l, 'laranja');   // pasto e terra de café não levam laranja
 
 export function plant(s, land) {
   ensure(s);
   if (!land?.own) return 'pomar só em terra própria (é cultura de muitos anos).';
+  const fit = fitErr(land, 'laranja'); if (fit) return fit;
   if (!canPlant(land)) return 'esta terra já está ocupada.';
   const cost = Math.round(land.ha * ORANGE.plant);
   if (cost > s.money) return 'dinheiro insuficiente para plantar o pomar.';

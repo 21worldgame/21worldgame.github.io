@@ -81,48 +81,66 @@ export function settle(seats, fee = HOUSE_FEE) {
 // preço/ha de mercado por região (2026; Scot Consultoria: média nacional ~R$ 40 mil/ha). Lote à venda = este preço ± 15%
 // lat/lon: centro de uma zona agrícola real de cada região (o lote cai num raio de ~25 km)
 export const REGIONS = [
-  { name: 'várzea, tocantins', uf: 'to', perHa: 15000, use: 'pasto', lat: -10.79, lon: -49.62, city: 'Lagoa da Confusão' },
-  { name: 'cerrado, goiás', uf: 'go', perHa: 55000, use: 'lavoura', lat: -17.75, lon: -51.05, city: 'Rio Verde' },
-  { name: 'pastagem, mato grosso do sul', uf: 'ms', perHa: 25000, use: 'pasto', lat: -20.44, lon: -53.76, city: 'Ribas do Rio Pardo' },
-  { name: 'terra roxa, paraná', uf: 'pr', perHa: 75000, use: 'lavoura', lat: -24.95, lon: -53.45, city: 'Cascavel' },
-  { name: 'chapadão, mato grosso', uf: 'mt', perHa: 45000, use: 'lavoura', lat: -12.55, lon: -55.75, city: 'Sorriso' },
-  { name: 'sul de minas', uf: 'mg', perHa: 55000, use: 'café', lat: -21.37, lon: -45.51, city: 'Três Pontas' },
-  { name: 'oeste da bahia', uf: 'ba', perHa: 30000, use: 'lavoura', lat: -12.1, lon: -45.8, city: 'Luís Eduardo Magalhães' },
-  { name: 'sudeste do pará', uf: 'pa', perHa: 12000, use: 'pasto', lat: -7.1, lon: -49.95, city: 'Xinguara' },
-  { name: 'interior de são paulo', uf: 'sp', perHa: 90000, use: 'lavoura', lat: -21.18, lon: -47.81, city: 'Ribeirão Preto' },
-  { name: 'oeste paulista', uf: 'sp', perHa: 40000, use: 'pasto', lat: -22.12, lon: -51.39, city: 'Presidente Prudente' },
-  { name: 'serra gaúcha', uf: 'rs', perHa: 60000, use: 'lavoura', lat: -29.17, lon: -51.52, city: 'Bento Gonçalves' },
-  { name: 'planalto gaúcho', uf: 'rs', perHa: 75000, use: 'lavoura', lat: -28.26, lon: -52.41, city: 'Passo Fundo' },
-  { name: 'campanha gaúcha', uf: 'rs', perHa: 30000, use: 'pasto', lat: -31.33, lon: -54.1, city: 'Bagé' },
-  { name: 'oeste catarinense', uf: 'sc', perHa: 50000, use: 'lavoura', lat: -27.1, lon: -52.62, city: 'Chapecó' },
-  { name: 'campos gerais, paraná', uf: 'pr', perHa: 90000, use: 'lavoura', lat: -24.79, lon: -50.01, city: 'Castro' },
-  { name: 'triângulo mineiro', uf: 'mg', perHa: 55000, use: 'lavoura', lat: -19.75, lon: -47.93, city: 'Uberaba' },
-  { name: 'cerrado mineiro', uf: 'mg', perHa: 55000, use: 'café', lat: -18.94, lon: -46.99, city: 'Patrocínio' },
-  { name: 'montanhas capixabas', uf: 'es', perHa: 45000, use: 'café', lat: -20.34, lon: -41.13, city: 'Venda Nova do Imigrante' },
-  { name: 'serra fluminense', uf: 'rj', perHa: 25000, use: 'pasto', lat: -22.25, lon: -43.7, city: 'Valença' },
-  { name: 'entorno do df', uf: 'df', perHa: 55000, use: 'lavoura', lat: -15.95, lon: -47.55, city: 'Brasília (PAD-DF)' },
-  { name: 'matopiba, maranhão', uf: 'ma', perHa: 25000, use: 'lavoura', lat: -7.53, lon: -46.04, city: 'Balsas' },
-  { name: 'cerrado do piauí', uf: 'pi', perHa: 18000, use: 'lavoura', lat: -7.23, lon: -44.55, city: 'Uruçuí' },
-  { name: 'vale do são francisco', uf: 'pe', perHa: 45000, use: 'lavoura', lat: -9.39, lon: -40.6, city: 'Petrolina' },
-  { name: 'chapada do apodi', uf: 'rn', perHa: 20000, use: 'lavoura', lat: -5.66, lon: -37.8, city: 'Apodi' },
-  { name: 'cariri cearense', uf: 'ce', perHa: 12000, use: 'pasto', lat: -7.21, lon: -39.31, city: 'Juazeiro do Norte' },
-  { name: 'zona da mata alagoana', uf: 'al', perHa: 30000, use: 'lavoura', lat: -9.78, lon: -36.2, city: 'São Miguel dos Campos' },
-  { name: 'brejo paraibano', uf: 'pb', perHa: 12000, use: 'pasto', lat: -6.85, lon: -35.6, city: 'Guarabira' },
-  { name: 'sertão sergipano', uf: 'se', perHa: 12000, use: 'pasto', lat: -10.22, lon: -37.42, city: 'Nossa Senhora da Glória' },
-  { name: 'sul da bahia', uf: 'ba', perHa: 20000, use: 'lavoura', lat: -14.86, lon: -39.59, city: 'Ibicaraí' },
-  { name: 'cone sul de rondônia', uf: 'ro', perHa: 35000, use: 'lavoura', lat: -12.74, lon: -60.15, city: 'Vilhena' },
-  { name: 'vale do acre', uf: 'ac', perHa: 10000, use: 'pasto', lat: -9.97, lon: -67.6, city: 'Rio Branco' },
-  { name: 'várzea amazonense', uf: 'am', perHa: 10000, use: 'pasto', lat: -3.14, lon: -58.44, city: 'Itacoatiara' },
-  { name: 'lavrado de roraima', uf: 'rr', perHa: 15000, use: 'lavoura', lat: -2.82, lon: -60.67, city: 'Boa Vista' },
-  { name: 'cerrado do amapá', uf: 'ap', perHa: 10000, use: 'pasto', lat: 0.71, lon: -51.41, city: 'Porto Grande' },
-  { name: 'pantanal, mato grosso do sul', uf: 'ms', perHa: 12000, use: 'pasto', lat: -20.47, lon: -55.79, city: 'Aquidauana' },
-  { name: 'araguaia, mato grosso', uf: 'mt', perHa: 25000, use: 'pasto', lat: -14.05, lon: -52.16, city: 'Água Boa' },
-  { name: 'norte do tocantins', uf: 'to', perHa: 18000, use: 'pasto', lat: -7.19, lon: -48.2, city: 'Araguaína' },
-  { name: 'nordeste paraense', uf: 'pa', perHa: 25000, use: 'lavoura', lat: -2.99, lon: -47.35, city: 'Paragominas' },
+  { name: 'várzea, tocantins', uf: 'to', perHa: 15000, use: 'pasto', lat: -10.79, lon: -49.62, city: 'Lagoa da Confusão', desc: 'Várzea do rio Javaés que alaga na chuva: campo nativo e braquiária para cria de bezerro.' },
+  { name: 'cerrado, goiás', uf: 'go', perHa: 55000, use: 'lavoura', lat: -17.75, lon: -51.05, city: 'Rio Verde', desc: 'Chapada de solo vermelho corrigido e chuva certa de outubro a abril: soja no verão e milho safrinha.' },
+  { name: 'pastagem, mato grosso do sul', uf: 'ms', perHa: 25000, use: 'pasto', lat: -20.44, lon: -53.76, city: 'Ribas do Rio Pardo', desc: 'Areia e braquiária a perder de vista, com córrego em quase todo retiro: recria e engorda de nelore.' },
+  { name: 'terra roxa, paraná', uf: 'pr', perHa: 75000, use: 'lavoura', lat: -24.95, lon: -53.45, city: 'Cascavel', desc: 'Terra roxa profunda e fértil, chuva bem distribuída: soja, milho safrinha e trigo no inverno.' },
+  { name: 'chapadão, mato grosso', uf: 'mt', perHa: 45000, use: 'lavoura', lat: -12.55, lon: -55.75, city: 'Sorriso', desc: 'Chapadão plano do médio-norte, máquina de ponta a ponta: a capital da soja, com milho safrinha atrás.' },
+  { name: 'sul de minas', uf: 'mg', perHa: 55000, use: 'café', lat: -21.37, lon: -45.51, city: 'Três Pontas', desc: 'Morros a 900 m de altitude e clima ameno: café arábica de montanha, colhido de maio a setembro.' },
+  { name: 'oeste da bahia', uf: 'ba', perHa: 30000, use: 'lavoura', lat: -12.1, lon: -45.8, city: 'Luís Eduardo Magalhães', desc: 'Chapada do Urucuia, plana e aberta: soja, milho e algodão em áreas grandes e mecanizadas.' },
+  { name: 'sudeste do pará', uf: 'pa', perHa: 12000, use: 'pasto', lat: -7.1, lon: -49.95, city: 'Xinguara', desc: 'Mata aberta há décadas para braquiária: terra de cria e engorda de nelore, com chuva farta no inverno amazônico.' },
+  { name: 'interior de são paulo', uf: 'sp', perHa: 90000, use: 'lavoura', lat: -21.18, lon: -47.81, city: 'Ribeirão Preto', desc: 'Terra roxa com usina e indústria de suco por perto: soja, milho, cana e laranja.' },
+  { name: 'oeste paulista', uf: 'sp', perHa: 40000, use: 'pasto', lat: -22.12, lon: -51.39, city: 'Presidente Prudente', desc: 'Solo arenoso do Pontal com pasto antigo de engorda; o Paranapanema garante a água do gado.' },
+  { name: 'serra gaúcha', uf: 'rs', perHa: 60000, use: 'lavoura', lat: -29.17, lon: -51.52, city: 'Bento Gonçalves', desc: 'Encosta de basalto com frio e geada: lavoura pequena de milho entre os parreirais.' },
+  { name: 'planalto gaúcho', uf: 'rs', perHa: 75000, use: 'lavoura', lat: -28.26, lon: -52.41, city: 'Passo Fundo', desc: 'Coxilhas de plantio direto: soja no verão, trigo e cevada no inverno.' },
+  { name: 'campanha gaúcha', uf: 'rs', perHa: 30000, use: 'pasto', lat: -31.33, lon: -54.1, city: 'Bagé', desc: 'Campo nativo do pampa, sem mato: pecuária de corte de hereford e angus, com sanga e açude.' },
+  { name: 'oeste catarinense', uf: 'sc', perHa: 50000, use: 'lavoura', lat: -27.1, lon: -52.62, city: 'Chapecó', desc: 'Propriedade pequena em relevo ondulado: milho e soja para a ração das granjas de frango e porco.' },
+  { name: 'campos gerais, paraná', uf: 'pr', perHa: 90000, use: 'lavoura', lat: -24.79, lon: -50.01, city: 'Castro', desc: 'Planalto frio de plantio direto: soja, milho e feijão com produtividade de primeira.' },
+  { name: 'triângulo mineiro', uf: 'mg', perHa: 55000, use: 'lavoura', lat: -19.75, lon: -47.93, city: 'Uberaba', desc: 'Cerrado plano entre o Rio Grande e o Paranaíba: soja, milho e cana para as usinas.' },
+  { name: 'cerrado mineiro', uf: 'mg', perHa: 55000, use: 'café', lat: -18.94, lon: -46.99, city: 'Patrocínio', desc: 'Chapada a 1.000 m com inverno seco: café arábica mecanizado, com denominação de origem.' },
+  { name: 'montanhas capixabas', uf: 'es', perHa: 45000, use: 'café', lat: -20.34, lon: -41.13, city: 'Venda Nova do Imigrante', desc: 'Serra fria e úmida: café de montanha em lavoura pequena, colhido à mão.' },
+  { name: 'serra fluminense', uf: 'rj', perHa: 25000, use: 'pasto', lat: -22.25, lon: -43.7, city: 'Valença', desc: 'Mar de morros do antigo café do Vale do Paraíba, hoje pasto de gado de leite.' },
+  { name: 'entorno do df', uf: 'df', perHa: 55000, use: 'lavoura', lat: -15.95, lon: -47.55, city: 'Brasília (PAD-DF)', desc: 'Chapada a 1.000 m cheia de pivôs: soja, milho e feijão irrigado.' },
+  { name: 'matopiba, maranhão', uf: 'ma', perHa: 25000, use: 'lavoura', lat: -7.53, lon: -46.04, city: 'Balsas', desc: 'Fronteira nova do cerrado maranhense: chapada aberta para soja e milho.' },
+  { name: 'cerrado do piauí', uf: 'pi', perHa: 18000, use: 'lavoura', lat: -7.23, lon: -44.55, city: 'Uruçuí', desc: 'Serras planas do sul do Piauí, terra barata e chuva até abril: soja e milho.' },
+  { name: 'vale do são francisco', uf: 'pe', perHa: 45000, use: 'lavoura', lat: -9.39, lon: -40.6, city: 'Petrolina', desc: 'Sertão irrigado pelos canais do rio: fruta e lavoura o ano todo onde a água chega.' },
+  { name: 'chapada do apodi', uf: 'rn', perHa: 20000, use: 'lavoura', lat: -5.66, lon: -37.8, city: 'Apodi', desc: 'Calcário com água de poço profundo: melão, milho e feijão no sertão potiguar.' },
+  { name: 'cariri cearense', uf: 'ce', perHa: 12000, use: 'pasto', lat: -7.21, lon: -39.31, city: 'Juazeiro do Norte', desc: 'Pé da Chapada do Araripe, sertão de caatinga: gado rústico e cabra no pasto nativo.' },
+  { name: 'zona da mata alagoana', uf: 'al', perHa: 30000, use: 'lavoura', lat: -9.78, lon: -36.2, city: 'São Miguel dos Campos', desc: 'Tabuleiros costeiros chuvosos: cana de usina desde o tempo da colônia.' },
+  { name: 'brejo paraibano', uf: 'pb', perHa: 12000, use: 'pasto', lat: -6.85, lon: -35.6, city: 'Guarabira', desc: 'Serra úmida no meio do agreste: pasto de gado de leite e roça pequena.' },
+  { name: 'sertão sergipano', uf: 'se', perHa: 12000, use: 'pasto', lat: -10.22, lon: -37.42, city: 'Nossa Senhora da Glória', desc: 'Bacia leiteira do sertão: palma forrageira e pasto para gado de leite.' },
+  { name: 'sul da bahia', uf: 'ba', perHa: 20000, use: 'lavoura', lat: -14.86, lon: -39.59, city: 'Ibicaraí', desc: 'Mata atlântica que chove o ano todo: cacau, milho e roças de mandioca.' },
+  { name: 'cone sul de rondônia', uf: 'ro', perHa: 35000, use: 'lavoura', lat: -12.74, lon: -60.15, city: 'Vilhena', desc: 'Chapada dos Parecis com solo corrigido: soja e milho na porta da Amazônia.' },
+  { name: 'vale do acre', uf: 'ac', perHa: 10000, use: 'pasto', lat: -9.97, lon: -67.6, city: 'Rio Branco', desc: 'Floresta convertida em pasto ao longo da BR-364: engorda de nelore com chuva o ano todo.' },
+  { name: 'várzea amazonense', uf: 'am', perHa: 10000, use: 'pasto', lat: -3.14, lon: -58.44, city: 'Itacoatiara', desc: 'Várzea que enche e vaza com o Amazonas: gado e búfalo no capim da beira do rio.' },
+  { name: 'lavrado de roraima', uf: 'rr', perHa: 15000, use: 'lavoura', lat: -2.82, lon: -60.67, city: 'Boa Vista', desc: 'Savana do lavrado, plana e aberta: soja e arroz em área nova.' },
+  { name: 'cerrado do amapá', uf: 'ap', perHa: 10000, use: 'pasto', lat: 0.71, lon: -51.41, city: 'Porto Grande', desc: 'Cerrado pobre perto do rio Araguari: pasto extensivo de boi e búfalo.' },
+  { name: 'pantanal, mato grosso do sul', uf: 'ms', perHa: 12000, use: 'pasto', lat: -20.47, lon: -55.79, city: 'Aquidauana', desc: 'Planície que alaga de novembro a março: cria de bezerro no campo nativo, como há 200 anos.' },
+  { name: 'araguaia, mato grosso', uf: 'mt', perHa: 25000, use: 'pasto', lat: -14.05, lon: -52.16, city: 'Água Boa', desc: 'Vale do Araguaia, braquiária e rio perto: terra de recria e engorda.' },
+  { name: 'norte do tocantins', uf: 'to', perHa: 18000, use: 'pasto', lat: -7.19, lon: -48.2, city: 'Araguaína', desc: 'Capital do boi do Tocantins: capim mombaça e frigorífico perto.' },
+  { name: 'nordeste paraense', uf: 'pa', perHa: 25000, use: 'lavoura', lat: -2.99, lon: -47.35, city: 'Paragominas', desc: 'Pasto degradado virando lavoura: soja e milho no polo de Paragominas.' },
 ];
 export const placeLot = (reg, rng) => ({ lat: +(reg.lat + (rng() - 0.5) * 0.45).toFixed(5), lon: +(reg.lon + (rng() - 0.5) * 0.45).toFixed(5) });
 export const region = name => REGIONS.find(r => r.name === name) || REGIONS[0];
-const capWater = water => (water === 'sem água' ? 0.5 : 1);   // 1 boi por hectare em qualquer terra (pasto, lavoura ou café); sem água, metade
+const capWater = water => (water === 'sem água' ? 0 : 1);   // boi sem água não vive: terra sem água não leva gado até furar um poço
+// aptidão da terra, como na vida real: pasto cria gado (e só gado); lavoura planta grãos, laranja e cana; terra de café planta café
+export const FITS = { pasto: [], lavoura: ['soja', 'milho', 'laranja', 'cana'], 'café': ['cafe'] };
+export const fits = (l, c) => (FITS[l.use] || FITS.lavoura).includes(c);
+export function fitErr(l, c) {
+  if (fits(l, c)) return null;
+  if (l.use === 'pasto') return 'essa terra é pasto: serve para criar gado, não tem solo preparado para lavoura. Para plantar, compre ou arrende uma terra de lavoura.';
+  if (l.use === 'café') return 'essa terra é de café (serra e clima de altitude): só aceita café.';
+  return 'café só se planta em terra de café (sul de minas, cerrado mineiro e montanhas capixabas).';
+}
+// poço artesiano: resolve a falta de água (vida real: R$ 40 a 80 mil com bomba e caixa d'água)
+export const WELL_COST = 60000;
+export function drillWell(s, l) {
+  if (!l?.own) return 'só dá para furar poço na terra própria.';
+  if (l.water !== 'sem água') return 'essa terra já tem água.';
+  if (s.money < WELL_COST) return 'dinheiro insuficiente para furar o poço.';
+  s.money -= WELL_COST; l.water = 'poço artesiano'; l.cap = 1; l.cost = (l.cost || l.value) + WELL_COST;
+  return null;
+}
 const WATER = [['rio', 1], ['açude', 1], ['poço artesiano', 0.9], ['sem água', 0.5]];
 const IMPROV = [['casa sede', 0.06], ['curral', 0.03], ['galpão', 0.04], ['cerca nova', 0.02]];
 
@@ -182,7 +200,7 @@ export const INSURE = { premium: 0.04, cover: 0.8 }, CLIMATE = { chance: 0.08, m
 export const plantTotal = (s, crop, ha, rented = false, seg = false) => Math.round(plantCost(s, crop, ha, rented) * (seg ? 1 + INSURE.premium : 1));
 export function plant(s, land, crop, seg = false) {
   if (land.crop || land.leasedOut || land.orchard || land.cane) return 'esta terra já está ocupada.';
-  const busy = pastureBusy(s, land); if (busy) return busy;
+  const fit = fitErr(land, crop); if (fit) return fit;
   if (!land.own && !hasVehicle(s, 'trator')) return 'terra arrendada só aceita lavoura de quem tem trator (a máquina e os insumos ficam por sua conta).';
   if (!canSow(crop, s.month)) { const w = sowWait(crop, s.month); return `fora da época: ${CROPS[crop].label} se planta ${CROPS[crop].when}. Abre em ${w} ${w === 1 ? 'mês' : 'meses'}.`; }
   const full = plantTotal(s, crop, land.ha, !land.own, seg), f = plantSave(s, full), cost = full - f.save;   // Fórmula no estoque (lab.js) barateia os insumos
@@ -317,8 +335,8 @@ export function refreshOffers(s, rng = Math.random) {
 }
 
 // lotação do pasto: cabeças por hectare conforme aptidão e água; terra plantada não é pasto
-// 1 boi por hectare (metade sem água), arredondado para o inteiro mais perto em cada terra; vale também para as terras antigas, que guardavam 1,2/0,9/0,6
-export const landCap = l => Math.round(l.ha * (l.water ? capWater(l.water) : (l.cap ?? 1)));
+// 1 boi por hectare, só em terra de pasto e com água (rio, açude ou poço). Lavoura e café não levam gado; sem água, nenhum boi
+export const landCap = l => (l.use === 'pasto' ? Math.round(l.ha * capWater(l.water)) : 0);
 // o total é a soma dos números que cada cartão de terra mostra (antes arredondava a soma e o painel não fechava com os cartões)
 export const capacity = s => s.lands.filter(l => !l.leasedOut && !l.crop && !l.orchard && !l.cane).reduce((a, l) => a + landCap(l), 0);
 // terra é pasto OU lavoura: plantar (ou arrendar) a terra onde o gado está pastando é proibido. Antes o jogo deixava e o gado ia
@@ -326,7 +344,7 @@ export const capacity = s => s.lands.filter(l => !l.leasedOut && !l.crop && !l.o
 export function pastureBusy(s, land) {
   if (land.crop || land.leasedOut || land.orchard || land.cane) return null;
   const n = heads(s), rest = capacity(s) - landCap(land), out = Math.min(landCap(land), n - Math.max(0, rest));
-  return out > 0 ? `essa terra é o pasto de ${out} bois seus. Terra é pasto ou lavoura, não os dois: venda esses bois ou consiga outro pasto antes.` : null;
+  return out > 0 ? `essa terra é o pasto de ${out} bois seus: venda esses bois ou consiga outro pasto antes.` : null;
 }
 export const carsValue = s => (s.cars || []).reduce((a, c) => a + c.value, 0);
 export const heads = s => s.herd.reduce((a, h) => a + (h?.heads || 0), 0);

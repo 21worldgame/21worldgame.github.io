@@ -386,27 +386,37 @@ function paintRankPill() {
   rkLast = pos; try { localStorage.setItem('21world.rkPos', String(pos)); } catch {}
 }
 setTimeout(paintRankPill, 3000); setInterval(paintRankPill, 15000);
+// para que serve a terra (aptidão real): pasto com água leva gado; lavoura planta; café só café
+const USE_ICON = { pasto: '🐂', lavoura: '🌱', 'café': '☕' };
+function useTxt(l) {
+  if (l.use === 'pasto') return l.water === 'sem água' ? `pasto sem água: não leva gado até furar um poço (${brl(L.WELL_COST)})` : `pasto para ${L.landCap(l)} bois (não serve para lavoura)`;
+  return l.use === 'café' ? 'café arábica (não leva gado nem grãos)' : 'lavoura de soja, milho, laranja e cana (não leva gado)';
+}
 function landCard(l, kind) {
   const s = S();
   const badge = { offer: ['à venda', 'gold'], own: [l.leasedOut ? 'arrendada a terceiros' : 'sua', l.leasedOut ? 'violet' : 'green'], rent: ['arrendada de terceiros', 'violet'] }[kind];
   const benefit = kind === 'own' && !l.leasedOut ? `<p class="small good">dá: ${esc(PK.label(PK.landPerk(l)))}</p>` : kind === 'offer' ? `<p class="small good">ao comprar: ${esc(PK.label(PK.landPerk(l)))}</p>` : '';
   const ri = kind === 'offer' ? REG_INFO[l.region] : null;
-  const facts = [`${l.use}`, l.water, ...(l.improv || [])].map(t => `<span class="tag tag--dark">${esc(t)}</span>`).join('')
+  const facts = [`${USE_ICON[l.use] || ''} ${l.use}`.trim(), l.water, ...(l.improv || [])].map(t => `<span class="tag tag--dark">${esc(t)}</span>`).join('')
     + (ri?.tag ? `<span class="tag ${ri.tag === 'saturada' ? 'tag--red' : 'tag--green'}" title="${ri.tag === 'saturada' ? 'muitos produtores aqui: risco de desvalorização' : ri.tag === 'pouco explorada' ? 'poucos jogadores nesta região: terra mais barata' : 'produto da região com pouca oferta'}">${ri.tag === 'saturada' ? '⚠️ região saturada' : ri.tag === 'pouco explorada' ? '🧭 pouco explorada' : '📈 produto em falta'}</span>` : '');
   let crop = '';
   if (kind !== 'offer' && !l.leasedOut && l.cane) {
     crop = caneBox(l);
   } else if (kind !== 'offer' && !l.leasedOut && l.orchard) {
     crop = orchardBox(l);
+  } else if (kind !== 'offer' && !l.leasedOut && !l.crop && l.use === 'pasto') {
+    crop = l.water === 'sem água'
+      ? `<div class="crop"><span class="small bad">Pasto sem água: boi não fica aqui. ${kind === 'own' ? `Fure um poço artesiano para liberar ${int(Math.round(l.ha))} cabeças.` : 'O dono precisa furar um poço.'}</span>${kind === 'own' ? `<button class="btn btn--glass btn--sm" data-act="well" data-id="${l.id}">furar poço (${brl(L.WELL_COST)})</button>` : ''}</div>`
+      : `<div class="crop"><span class="small">🐂 Pasto: aqui se cria gado, não se planta.</span></div>`;
   } else if (kind !== 'offer' && !l.leasedOut) {
     if (l.crop) {
       const c = L.CROPS[l.crop.type], k = Math.min(1, (c.months - l.crop.left + monthFrac()) / c.months);
       crop = `<div class="crop"><span class="small">${l.crop.seg ? '🛡️ ' : ''}${c.label} plantada${l.crop.seg ? ' com seguro' : ''}, colhe em ${l.crop.left} ${l.crop.left === 1 ? 'mês' : 'meses'} · previsão <b>≈ ${int(CTR.expect(l))} sacas</b> <span class="muted">(${int(CTR.expect(l) * CTR.LO)} a ${int(CTR.expect(l) * CTR.HI)})</span></span><span class="bar"><i style="transform:scaleX(${k.toFixed(3)})"></i></span>${eta(l.crop.left)}</div>`;
     } else {
       crop = `<div class="crop row"><label class="visually-hidden" for="crop-${l.id}">lavoura</label>
-        ${kind === 'rent' && !L.hasVehicle(s, 'trator') ? '<span class="small muted">Terra arrendada: só pasto. Para plantar aqui você precisa de um trator (loja 21).</span>' : `<select class="input input--crop" id="crop-${l.id}">${Object.entries(L.CROPS).map(([k, c]) => { const w = L.sowWait(k, s.month); return `<option value="${k}"${w ? ' disabled' : ''}>${c.label}: ${w ? `fora da época, planta ${c.short} (abre em ${w} ${w === 1 ? 'mês' : 'meses'})` : `${brl(L.plantCost(s, k, l.ha, kind === 'rent'))} → ≈ ${int(Math.round(l.ha * c.yield * (kind === 'rent' ? 1 - L.RENT_SHARE : 1)))} sacas em ${c.months} meses`}</option>`; }).join('')}</select>
+        ${kind === 'rent' && !L.hasVehicle(s, 'trator') ? '<span class="small muted">Terra arrendada: para plantar aqui você precisa de um trator (loja 21).</span>' : `<select class="input input--crop" id="crop-${l.id}">${Object.entries(L.CROPS).filter(([k]) => L.fits(l, k)).map(([k, c]) => { const w = L.sowWait(k, s.month); return `<option value="${k}"${w ? ' disabled' : ''}>${c.label}: ${w ? `fora da época, planta ${c.short} (abre em ${w} ${w === 1 ? 'mês' : 'meses'})` : `${brl(L.plantCost(s, k, l.ha, kind === 'rent'))} → ≈ ${int(Math.round(l.ha * c.yield * (kind === 'rent' ? 1 - L.RENT_SHARE : 1)))} sacas em ${c.months} meses`}</option>`; }).join('')}</select>
         <label class="check small" title="Seguro agrícola: +${Math.round(L.INSURE.premium * 100)}% no custo; se o clima derrubar a safra, cobre até ${Math.round(L.INSURE.cover * 100)}% da produção esperada"><input type="checkbox" id="seg-${l.id}"> seguro (+${Math.round(L.INSURE.premium * 100)}%)</label>${LBU.plantHint(s)}
-        <button class="btn btn--glass btn--sm" data-act="plant" data-id="${l.id}">plantar</button>`}</div>${kind === 'own' ? `<button class="btn btn--glass btn--sm btn--orange" data-act="pm-plant" data-id="${l.id}">plantar pomar de laranja (${brl(l.ha * PM.ORANGE.plant)})</button><button class="btn btn--glass btn--sm btn--cane" data-act="cn-plant" data-id="${l.id}">plantar cana (${brl(l.ha * CN.CANE.plant)})</button>` : ''}`;
+        <button class="btn btn--glass btn--sm" data-act="plant" data-id="${l.id}">plantar</button>`}</div>${kind === 'own' && L.fits(l, 'laranja') ? `<button class="btn btn--glass btn--sm btn--orange" data-act="pm-plant" data-id="${l.id}">plantar pomar de laranja (${brl(l.ha * PM.ORANGE.plant)})</button><button class="btn btn--glass btn--sm btn--cane" data-act="cn-plant" data-id="${l.id}">plantar cana (${brl(l.ha * CN.CANE.plant)})</button>` : ''}`;
     }
   }
   const acts = kind === 'offer'
@@ -415,7 +425,7 @@ function landCard(l, kind) {
       ? `<button class="btn btn--glass" data-act="lease" data-id="${l.id}" ${l.crop || l.orchard || l.cane ? 'disabled' : ''}>${l.leasedOut ? 'retomar' : 'arrendar a terceiros'}</button><button class="btn btn--glass" data-act="sell-land" data-id="${l.id}">vender</button>`
       : `<button class="btn btn--gold" data-act="buy-rented" data-id="${l.id}">comprar por ${brl(L.buyRentedPrice(l))}</button><button class="btn btn--glass" data-act="return-land" data-id="${l.id}" ${l.crop ? 'disabled' : ''}>devolver</button>`;
   const money = kind === 'rent' ? `${brl(l.value * L.RENT_PAY)}<small>/mês</small>` : brl(l.value);
-  const sub = kind === 'own' && l.leasedOut ? `recebe ${brl(l.value * L.RENT_GET)}/mês` : kind === 'own' ? (l.cane ? 'canavial' : l.orchard ? 'pomar de laranja' : l.crop ? 'lavoura plantada' : `pasto para ${L.landCap(l)} cabeças`) : kind === 'offer' ? `arrendamento ${brl(l.value * L.RENT_PAY)}/mês, ${brl(l.value / l.ha)}/ha` : `aluguel ${brl(L.rentNow(l))}/mês (+${Math.round(L.RENT_RAISE * 100)}% a cada ano), já pagou ${brl(l.paid || 0)}, abate ${brl(L.rentCredit(l))} se comprar. Lavoura: só com trator, +20% de custo e ${Math.round(L.RENT_SHARE * 100)}% da safra vai para o dono.`;
+  const sub = kind === 'own' && l.leasedOut ? `recebe ${brl(l.value * L.RENT_GET)}/mês` : kind === 'own' ? (l.cane ? 'canavial' : l.orchard ? 'pomar de laranja' : l.crop ? 'lavoura plantada' : useTxt(l)) : kind === 'offer' ? `arrendamento ${brl(l.value * L.RENT_PAY)}/mês, ${brl(l.value / l.ha)}/ha` : `aluguel ${brl(L.rentNow(l))}/mês (+${Math.round(L.RENT_RAISE * 100)}% a cada ano), já pagou ${brl(l.paid || 0)}, abate ${brl(L.rentCredit(l))} se comprar. Lavoura: só com trator, +20% de custo e ${Math.round(L.RENT_SHARE * 100)}% da safra vai para o dono.`;
   const t = satThumb(l), reg = L.region(l.region);
   return `<article class="lcard" data-pin="${l.id}">
     <button class="scene sat" data-act="map-lot" data-id="${l.id}" aria-label="ver o lote no mapa" style="background-image:url('${t.url}')">
@@ -423,7 +433,7 @@ function landCard(l, kind) {
       <span class="tag tag--${badge[1]}">${badge[0]}</span><span class="tag tag--dark">${l.ha} ha</span>
       <span class="sat__coord">${l.lat.toFixed(4)}, ${l.lon.toFixed(4)}</span></button>
     <div class="lcard__body">
-      <h4>${esc(l.region)}</h4><p class="muted small">perto de ${esc(reg.city)}</p>
+      <h4>${esc(l.region)}</h4><p class="muted small">perto de ${esc(reg.city)}</p>${reg.desc ? `<p class="small">${esc(reg.desc)}</p>` : ''}${kind !== 'own' ? `<p class="small"><b>serve para:</b> ${esc(useTxt(l))}</p>` : ''}
       <p class="price">${money}</p>
       <p class="muted small">${sub}</p>
       ${benefit}
@@ -602,7 +612,7 @@ function renderCana() {
     : '<p class="empty glass">Nenhum canavial ainda. Plante numa das suas terras abaixo.</p>';
   $('#cn-free').innerHTML = free.length ? free.map(l => { const lg = CN.logistics(s, l); return `<article class="glass pm-freecard"><div><b>${esc(l.region)}</b><span class="small muted">${l.ha} ha · usina a ${lg.km} km · logística ${brl(lg.total)}/t</span></div>
       <button class="btn btn--glass btn--cane btn--sm" data-act="cn-plant" data-id="${l.id}">plantar cana (${brl(l.ha * CN.CANE.plant)})</button></article>`; }).join('')
-    : `<p class="empty glass">${own.length ? 'Todas as suas terras já estão ocupadas (lavoura, pomar, cana ou arrendadas).' : 'Você ainda não tem terra própria. Compre uma na aba terras: canavial só na terra própria.'} <button class="btn btn--glass btn--sm" data-tab-go="terras">ir para terras</button></p>`;
+    : `<p class="empty glass">${own.length ? 'Nenhuma terra de lavoura livre: pasto e terra de café não levam cana, e as de lavoura já estão ocupadas ou arrendadas.' : 'Você ainda não tem terra própria. Compre uma na aba terras: canavial só na terra própria.'} <button class="btn btn--glass btn--sm" data-tab-go="terras">ir para terras</button></p>`;
 }
 
 // ---------- pomar de laranja ----------
@@ -622,7 +632,7 @@ function renderPomar() {
     : '<p class="empty glass">Nenhum pomar ainda. Plante numa das suas terras abaixo.</p>';
   $('#pm-free').innerHTML = free.length ? free.map(l => `<article class="glass pm-freecard"><div><b>${esc(l.region)}</b><span class="small muted">${l.ha} ha · ${esc(l.use)}</span></div>
       <button class="btn btn--glass btn--orange btn--sm" data-act="pm-plant" data-id="${l.id}">plantar pomar (${brl(l.ha * PM.ORANGE.plant)})</button></article>`).join('')
-    : `<p class="empty glass">${own.length ? 'Todas as suas terras já estão ocupadas (lavoura, pomar ou arrendadas).' : 'Você ainda não tem terra própria. Compre uma na aba terras: pomar só na terra própria.'} <button class="btn btn--glass btn--sm" data-tab-go="terras">ir para terras</button></p>`;
+    : `<p class="empty glass">${own.length ? 'Nenhuma terra de lavoura livre: pasto e terra de café não levam laranja, e as de lavoura já estão ocupadas ou arrendadas.' : 'Você ainda não tem terra própria. Compre uma na aba terras: pomar só na terra própria.'} <button class="btn btn--glass btn--sm" data-tab-go="terras">ir para terras</button></p>`;
 }
 
 // ---------- granja ----------
@@ -1397,7 +1407,7 @@ A carta vale ${brl(CD.value(c))}, mas a loja paga só ${Math.round(CD.SELL * 100
     const rentAll = (S().lands || []).filter(l => !l.own).reduce((t, l) => t + L.rentNow(l), 0) + o.value * L.RENT_PAY, needR = rentAll * 3;
     if (S().money < needR) return say(`Para arrendar precisa ter em caixa 3 meses de todos os seus aluguéis (${brl(needR)}; hoje paga ${brl(rentAll - o.value * L.RENT_PAY)} por mês).`, true);
     S().offers.splice(S().offers.indexOf(o), 1); S().lands.push({ ...o, own: false, leasedOut: false });
-    say(`Arrendada por ${brl(o.value * L.RENT_PAY)} ao mês (reajuste de ${Math.round(L.RENT_RAISE * 100)}% ao ano). Pasto para ${L.landCap(o)} cabeças. Lavoura só com trator. O aluguel pago abate a compra depois.`); award('land');
+    say(`Arrendada por ${brl(o.value * L.RENT_PAY)} ao mês (reajuste de ${Math.round(L.RENT_RAISE * 100)}% ao ano). Serve para ${useTxt(o)}.${o.use !== 'pasto' ? ' Lavoura só com trator.' : ''} O aluguel pago abate a compra depois.`); award('land');
   },
   'buy-rented'(idv) {
     const l = find(S().lands, idv), price = L.buyRentedPrice(l);
@@ -1413,6 +1423,11 @@ A carta vale ${brl(CD.value(c))}, mas a loja paga só ${Math.round(CD.SELL * 100
     const v = L.landSale(S(), l) + Math.round((PM.orchardValue(S(), l) + CN.caneValue(S(), l)) * 0.9);
     if (!confirm(`Vender ${l.ha} ha em ${l.region} por ${brl(v)}?${l.crop ? ' A lavoura plantada vai junto.' : ''}${l.orchard ? ' O pomar vai junto (já está no preço).' : ''}`)) return;
     S().lands.splice(S().lands.indexOf(l), 1); S().money += v; note(`venda de ${l.ha} ha, ${l.region}`, v); say('Terra vendida.');
+  },
+  well(idv) {
+    const l = find(S().lands, idv); if (!confirm(`Furar um poço artesiano em ${l.region} por ${brl(L.WELL_COST)}? Com água o pasto passa a levar ${int(Math.round(l.ha))} bois.`)) return;
+    const err = L.drillWell(S(), l); if (err) return say(err[0].toUpperCase() + err.slice(1), true);
+    note(`poço artesiano, ${l.region}`, -L.WELL_COST); say('Poço furado: o pasto agora tem água para o gado.');
   },
   plant(idv) {
     const l = find(S().lands, idv), crop = $(`#crop-${idv}`)?.value, seg = !!$(`#seg-${idv}`)?.checked;
@@ -1912,7 +1927,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 453;
+const APP_VERSION = 454;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
