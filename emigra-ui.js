@@ -76,8 +76,11 @@ setInterval(() => { if (EM.abroad(G.S)) { fatPaint(); const c = $('#em-clock'); 
 export function syncCur() {
   const on = EM.abroad(G.S); CUR.code = on ? C().cur : null;
   document.body.classList.toggle('is-abroad', on);
-  theme(on ? G.S.exterior.pais : null);
-  const h = document.getElementById('em-hud'); if (h) { h.hidden = !on; if (on) h.innerHTML = `${flag(G.S.exterior.pais)} ${esc(C().city)}`; }
+  theme(null);   // as cores do site são as mesmas no Brasil e lá fora: só a bandeira no menu mostra onde o jogador está
+  const h = document.getElementById('em-hud'); if (h) h.hidden = true;
+  const cc = on ? G.S.exterior.pais : 'br', where = on ? `${C().city}, ${C().name}` : 'Brasil';
+  const fl = document.getElementById('hud-flag'); if (fl && fl.dataset.cc !== cc) { fl.dataset.cc = cc; fl.innerHTML = flag(cc, 'me__flagimg'); fl.title = on ? `Você mora em ${where}` : 'Você está no Brasil'; }
+  const lc = document.getElementById('hud-loc'); if (lc && lc.dataset.cc !== cc) { lc.dataset.cc = cc; lc.innerHTML = `${flag(cc, 'me__locimg')}<span>${esc(on ? where : 'Brasil')}</span>`; }
 }
 async function refreshFx() {
   if (!EM.abroad(G.S)) return;
