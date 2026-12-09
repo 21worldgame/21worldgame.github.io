@@ -104,6 +104,8 @@ export const CARGOS = [
   { k: 'diretor', name: 'diretor', icon: '🏛️', usd: 800, exp: 144, need: ['empreender'] },   // de gerente a diretor: 8 anos (8 horas de jogo)
 ];
 // empresa própria: só quem chegou a diretor (12 anos de carreira) e tem os diplomas de administração e empreendedorismo
+// carreira de verdade tem fim: a experiência para de contar aos 35 anos (a pessoa chega ao auge e fica nele; antes passava de 99 anos)
+export const TETO_EXP = 420;
 export const ABRIR = { cargo: 6, need: ['admin', 'empreender'] };
 
 // ---------- nichos da empresa própria (valores em dólar por mês) ----------
@@ -179,16 +181,30 @@ export function verba(s, canal, usd) { const e = ensure(s).emp; if (!e || !(cana
 export const valor = (s, fx) => { const e = ensure(s).emp; if (!e) return 0; const N = NICHOS[e.k]; return reais(Math.max(N.abre * 0.5, (e.last?.lucro || 0) * 24), fx); };
 export function vender(s, fx) { const c = ensure(s); if (!c.emp) return { err: 'você não tem empresa.' }; const v = valor(s, fx); s.money += v; c.emp = null; return { value: v }; }
 
+// quanto maior a empresa, mais complicado: o fisco aperta, a equipe pede mais, a burocracia come o caixa e anunciar rende menos.
+// k = 0 até US$ 200 mil de faturamento por mês; cada x10 acima disso soma 1 (US$ 2 mi = 1, US$ 200 mi = 3, trilionário = 6 ou mais)
+export const escala = fat => Math.max(0, Math.log10(Math.max(1, fat) / 2e5));
+export const imposto = (lucro, k) => (lucro > 0 ? lucro * Math.min(0.55, 0.12 + 0.07 * k) : 0);
+// o clima à sua volta: quanto mais rico, menos gente gosta de você (empresa grande ou fortuna de trilhões)
+export const CLIMA = [
+  null,
+  ['🧾', 'O fisco já sabe o seu nome', 'Empresa grande chama atenção: o imposto sobre o lucro subiu e o contador não dorme mais.'],
+  ['😠', 'A equipe quer a sua parte', 'Os funcionários sabem quanto você ganha e cobram aumento, bônus e benefícios. Tudo custa mais e o lucro não rende como antes.'],
+  ['🗞️', 'A imprensa e a vizinhança torcem o nariz', 'Ninguém mais te chama de empreendedor: agora é "o bilionário". Fornecedores aumentam o preço quando você liga, e anunciar custa bem mais.'],
+  ['🥶', 'As pessoas não gostam de você', 'Trilionário: ninguém te trata como antes. Os sócios desconfiam, o governo cobra o que pode, os funcionários pedem o mundo e todo contrato vira briga. O lucro já não é tão bom.'],
+];
+export const climaDe = (k, money = 0) => Math.max(k >= 6 ? 4 : k >= 4 ? 3 : k >= 3 ? 2 : k >= 1 ? 1 : 0, money >= 1e12 ? 4 : 0);
 // mês da empresa: anúncio traz clientes (marca forte = anúncio mais barato), indicação vem da reputação, cancelamento cai com a reputação
 export function mesEmpresa(e, rng = Math.random, mc = 1) {
   const N = NICHOS[e.k], V = e.verba;
   e.marca = Math.min(1, e.marca * 0.95 + V.propaganda / (N.cac * 25));
   e.rep = Math.max(0.3, Math.min(1, e.rep - 0.01 + V.marketing / (N.cac * 30)));
-  const novos = Math.floor((V.anuncio / N.cac) * (1 + e.marca) * mc * (0.7 + rng() * 0.6)) + Math.floor(e.cli * 0.03 * e.rep * (0.5 + rng())) + (e.marca > 0.15 && rng() < e.marca ? 1 : 0);
+  const k0 = escala(e.cli * N.ticket), novos = Math.floor((V.anuncio / (N.cac * (1 + 0.25 * k0))) * (1 + e.marca) * mc * (0.7 + rng() * 0.6)) + Math.floor(e.cli * 0.03 * e.rep * (0.5 + rng())) + (e.marca > 0.15 && rng() < e.marca ? 1 : 0);
   const saem = Math.min(e.cli, Math.round(e.cli * N.churn * (1.5 - e.rep) * (0.7 + rng() * 0.6)));
   const antes = e.cli; e.cli = Math.max(0, e.cli + novos - saem);
-  const fat = e.cli * N.ticket, equipe = Math.ceil(e.cli / N.por), custo = N.fixo + equipe * N.sal + V.anuncio + V.propaganda + V.marketing;
-  e.last = { novos, saem, fat, custo, lucro: fat - custo, equipe }; e.total += fat; e.best = Math.max(e.best, e.cli);
+  const fat = e.cli * N.ticket, k = escala(fat), equipe = Math.ceil(e.cli / N.por), enc = 1 + 0.35 * k;   // equipe e custo fixo sobem com o porte
+  let custo = (N.fixo + equipe * N.sal) * enc + V.anuncio + V.propaganda + V.marketing; const imp = imposto(fat - custo, k); custo += imp;
+  e.last = { novos, saem, fat, custo, lucro: fat - custo, equipe, imposto: imp, k }; e.total += fat; e.best = Math.max(e.best, e.cli);
   return { antes, primeiro: antes === 0 && e.cli > 0 && !e.teve, ...e.last };
 }
 // fechamento do mês: salário do cargo, experiência e a conta da empresa (o que não dá para pagar corta a verba de propaganda)
@@ -196,8 +212,8 @@ export function monthly(s, fx, rng = Math.random) {
   if (!s.exterior?.pais) return [];
   const c = ensure(s), out = [], city = COUNTRIES[s.exterior.pais]?.city || 'lá fora';
   if (c.cargo != null) {
-    c.exp++; const v = reais(salario(s, c.cargo), fx); s.money += v;
-    out.push({ txt: `${city}: salário de ${CARGOS[c.cargo].name} (${anos(c.exp)} de carreira)`, val: v });
+    c.exp = Math.min(TETO_EXP, c.exp + 1); const v = reais(salario(s, c.cargo), fx); s.money += v;
+    out.push({ txt: `${city}: salário de ${CARGOS[c.cargo].name} (${c.exp >= TETO_EXP ? 'carreira completa, 35 anos de estrada' : `${anos(c.exp)} de carreira`})`, val: v });
     const ex = c.exped; if (ex && !ex.pago && ex.ok >= BONUS) { ex.pago = 1; const b = reais(bonusMes(salario(s, c.cargo)), fx); s.money += b; out.push({ txt: `${city}: funcionário do mês! ${ex.ok} tarefas certas no expediente, bônus de meio salário`, val: b, marco: 'func' }); }
     const f = falta(c); if (f && !f.out.length && !c.avisou?.[f.nx.k]) { (c.avisou ??= {})[f.nx.k] = 1; out.push({ txt: `${city}: você já pode pedir a promoção para ${f.nx.name} (aba estudar)`, val: 0, promo: f.nx.name }); }
   }
@@ -208,6 +224,8 @@ export function monthly(s, fx, rng = Math.random) {
     s.money += Math.max(val, -Math.max(0, s.money));
     out.push({ txt: `${e.nome}: ${e.cli} ${NICHOS[e.k].cli} (+${r.novos} / −${r.saem}), faturamento menos custos e marketing`, val });
     if (r.primeiro) { e.teve = 1; out.push({ txt: `${e.nome}: o PRIMEIRO CLIENTE chegou!`, val: 0, marco: 'primeiro' }); }
+    const cl = climaDe(r.k || 0, s.money), vistos = (e.clima ?? 0);
+    if (cl > vistos) { e.clima = cl; out.push({ txt: `${CLIMA[cl][0]} ${CLIMA[cl][1]}: ${CLIMA[cl][2]}`, val: 0, marco: 'clima' }); }
     const p = porte(e.cli); if (p !== e.porte) { if (e.porte) out.push({ txt: `${e.nome} agora é ${p}`, val: 0, marco: p }); e.porte = p; }
   }
   return out;
