@@ -173,11 +173,18 @@ function draw() {
   </section>` : ''}
 
 
-  ${meta.open ? '' : `<section class="vip-pre vip-pre--slim">
-    <div><b class="vip-pre__title">🎟️ Pré-venda: entre antes de abrir</b>
-      <p class="vip-pre__chips"><span>🎟️ selo Pioneiro</span><span>🎁 +1 mês grátis</span><span>🔒 preço congelado por 12 meses</span><span>👑 prioridade no Conselho</span></p>
-      <small>${int(preN.n || 0)} ${(preN.n || 0) === 1 ? 'pessoa já entrou' : 'pessoas já entraram'}${myPre ? ` · você é o nº ${int(preN.pos || 0)}` : ''} · não paga nada agora</small></div>
-    <button class="btn btn--gold vip-cta" type="button" data-vip="gopre">${myPre ? '✅ ver meu pedido' : 'entrar na pré-venda'}</button>
+  ${meta.open ? '' : `<section class="vip-pre vip-pre--hot">
+    <span class="vip-pre__ribbon" aria-hidden="true">PRÉ-VENDA</span>
+    <h3 class="vip-pre__title">🎟️ Entre <span>antes de abrir</span></h3>
+    <p class="vip-pre__lead">Quem entra agora garante vantagens que <b>não voltam depois da abertura</b>. E <b>não paga nada agora</b>: só reserva o lugar.</p>
+    <ul class="vip-pre__perks">
+      <li><span>🎟️</span><b>selo Pioneiro</b><small>Só para quem entrou na pré-venda. Fica no seu nome.</small></li>
+      <li><span>🎁</span><b>+1 mês grátis</b><small>Um mês a mais em cima do plano que você escolher.</small></li>
+      <li><span>🔒</span><b>preço congelado por 12 meses</b><small>Se o preço subir na abertura, o seu fica o mesmo por um ano.</small></li>
+      <li><span>👑</span><b>prioridade no Conselho</b><small>Os inscritos da pré-venda têm a vez nas cadeiras do Conselho da Cidade.</small></li>
+    </ul>
+    <div class="vip-pre__foot"><small>${myPre ? `✅ Você já está dentro: é o nº <b>${int(preN.pos || 0)}</b> da fila.` : `${int(preN.n || 0)} ${(preN.n || 0) === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} · ainda dá tempo de ser um dos primeiros`}</small>
+      <button class="btn btn--gold vip-cta vip-cta--pulse" type="button" data-vip="gopre">${myPre ? '✅ ver meu pedido' : '🎟️ garantir meu lugar (grátis)'}</button></div>
   </section>`}
   <section class="vip-plans-wrap">
     <div class="vip-plans-head"><h3>Escolha seu brilho</h3>

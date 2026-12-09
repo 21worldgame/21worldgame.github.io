@@ -229,3 +229,15 @@
 .vip-more > summary::before { content: '▸ '; } .vip-more[open] > summary::before { content: '▾ '; } .vip-more[open] > summary { margin-bottom: 12px; }
 @media (max-width: 40rem) { .vip-pre--slim { grid-template-columns: 1fr; } }
 .vip-plans-wrap > .vip-black { margin-top: 26px; }   /* Linha Black logo abaixo dos planos: respiro para as etiquetas dos cartões */
+
+/* pré-venda em destaque: as vantagens de entrar antes, explicadas */
+.vip-pre--hot { box-shadow: 0 0 0 1.5px #ffd36e88, 0 0 40px #ff9ad533; }
+.vip-pre__lead { margin: 0; max-width: 46rem; font-size: clamp(.95rem, 2.4vw, 1.08rem); line-height: 1.45; }
+.vip-pre__lead b { color: #ffd36e; }
+.vip-pre__perks li b { text-transform: none; }
+.vip-pre__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.vip-pre__foot small { opacity: .9; }
+.vip-cta--pulse { animation: vipPulse 2.2s ease-in-out infinite; }
+@keyframes vipPulse { 50% { box-shadow: 0 0 0 6px #ffd36e33, 0 0 24px #ffd36e88; transform: translateY(-1px); } }
+@media (max-width: 40rem) { .vip-pre__foot { flex-direction: column; align-items: stretch; } .vip-pre__foot .btn { width: 100%; } .vip-pre__ribbon { top: 14px; right: -54px; font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .vip-cta--pulse { animation: none; } }
