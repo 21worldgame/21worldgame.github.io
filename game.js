@@ -416,6 +416,19 @@ function landMatch(s, l) {
   if (over && l.use !== 'pasto') return `<p class="small bad">❌ não leva gado: seus ${int(over)} bois no boitel continuam lá</p>`;
   return '';
 }
+// terra recém-comprada sem água: oferece furar o poço na hora, explicando o porquê (mesmo ato 'well' da lista de terras)
+const offerWell = l => {
+  if (!l || l.water !== 'sem água') return;
+  if (!confirm(`💧 A terra é sua! Mas ela está SEM ÁGUA.
+
+Sem água o gado não vive: o pasto de ${int(Math.round(l.ha))} ha não leva nenhum boi até furar um poço artesiano (bomba e caixa d'água inclusas).
+
+Furar o poço agora por ${brl(L.WELL_COST)}? Com ele o pasto passa a levar ${int(Math.round(l.ha))} bois.
+
+(Se preferir, fure depois em Terras → furar poço, pelo mesmo preço.)`)) return;
+  const err = L.drillWell(S(), l); if (err) return say(err[0].toUpperCase() + err.slice(1), true);
+  note(`poço artesiano, ${l.region}`, -L.WELL_COST); confetti(40); say('💧 Poço furado: a terra agora tem água e o pasto leva gado.');
+};
 const landAsk = (s, l, head) => [head, `Serve para: ${useTxt(l)}.`, ...landWarn(s, l)].join('\n\n');
 let offerUse = '';   // filtro das ofertas: '' (todas), pasto, lavoura ou café
 function landCard(l, kind) {
@@ -1420,7 +1433,7 @@ const ACTS = {
     // a lista de ofertas troca na virada do mês: confirma o que está comprando (antes o clique caía na oferta nova do mesmo lugar)
     if (o && !confirm(landAsk(S(), o, `Comprar ${int(o.ha)} ha em ${o.region} por ${brl(o.value)}?`))) return;
     if (o && pay(o.value, `compra de ${o.ha} ha, ${o.region}`)) {
-      S().offers.splice(S().offers.indexOf(o), 1); S().lands.push({ ...o, own: true, leasedOut: false, cost: o.value, bought: S().month }); say('Terra registrada no seu nome.'); award('land');
+      S().offers.splice(S().offers.indexOf(o), 1); S().lands.push({ ...o, own: true, leasedOut: false, cost: o.value, bought: S().month }); say('Terra registrada no seu nome.'); award('land'); offerWell(S().lands[S().lands.length - 1]);
     }
   },
   'buy-land-cards'(idv) {
@@ -1432,6 +1445,7 @@ const ACTS = {
     S().offers.splice(S().offers.indexOf(o), 1); S().lands.push({ ...o, own: true, leasedOut: false, cost: o.value, bought: S().month });
     note(`compra de ${o.ha} ha com ${r.used.length} cartas`, r.change); award('land'); confetti(50);
     say(`Terra comprada com ${r.used.length} carta${r.used.length > 1 ? 's' : ''}.${r.change ? ` Troco: ${brl(r.change)}.` : ''}`);
+    offerWell(S().lands[S().lands.length - 1]);
   },
   'map-owner'(id) { lmap?.closePopup(); showOwner(id); },
   'card-pack'(id) {
@@ -1973,7 +1987,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 467;
+const APP_VERSION = 468;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
