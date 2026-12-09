@@ -1849,13 +1849,23 @@ export async function joinInvite(inv) {
   for (let k = 0; k < 24; k++) { const p = peers.get(inv.host); if (p?.room?.id === inv.rid) return roomJoin(inv.host, 'chat'); await wait(500); }
   say('Essa sala já fechou ou encheu. Veja as outras salas abertas.', true);
 }
+// convite dos jogadores do mundo no chat: cada um fala de um jeito (gíria, erro de digitação, sem pontuação), e o valor da aposta
+// entra no meio da frase quando tem (v = "50 mil"), em vez de um "(valendo X)" igual no fim de tudo
 const INV_TXT = [
-  (s, f, R) => (s === 1 ? 'x1 de artilharia? entra ai' : `bora artilharia ${s}x${s}? falta ${f}`),
-  (s, f) => `sala aberta ${s}x${s}, entra ai`,
-  (s, f) => (s === 1 ? 'alguem pra um x1?' : `alguem pra completar ${s}x${s}?`),
-  (s, f, R) => `${R.name} ta aberta, bora`,
-  (s, f) => `falta ${f} pra fechar o ${s}x${s}, chega mais`,
-  (s, f) => (s === 1 ? 'qm topa um x1? entra na sala' : `montando time ${s}x${s}, entra ai`),
+  (s, f, R, v) => (s === 1 ? `alguém aí pra um x1${v ? ` de ${v}` : ''}? to entediado` : `falta ${f} no ${s}x${s}, quem vem`),
+  (s, f, R, v) => (v ? `abri sala de ${v}, quem tiver coragem entra kkkk` : 'abri sala, só entrar'),
+  (s, f, R, v) => (s === 1 ? `bora um x1 rapidinho${v ? `, ${v} pra quem ganhar` : ''}` : `fechando um ${s}x${s}, falta ${f === 1 ? 'só um' : f}`),
+  (s, f, R, v) => `${R.name} aberta${v ? ` (${v})` : ''}, tô esperando lá`,
+  (s, f, R, v) => (s === 1 ? 'qm tá on pra artilharia? perdi a última e quero revanche' : `preciso de ${f === 1 ? 'mais 1' : `mais ${f}`} pro ${s}x${s} sair`),
+  (s, f, R, v) => (v ? `${v} na mesa, artilharia, alguém?` : 'artilharia amistoso alguém? só pra treinar a mira'),
+  (s, f, R, v) => (s === 1 ? 'x1 eu vs qualquer um, vem' : `time ${s}x${s} montando, entra q é rapidão`),
+  (s, f, R, v) => `to na sala ${R.name}${v ? `, apostando ${v}` : ''}. alguém aparece aí`,
+  (s, f, R, v) => (s === 1 ? `bora x1? prometo que não erro o primeiro tiro dessa vez 😂${v ? ` (${v})` : ''}` : `${s}x${s} quase cheio, falta ${f}`),
+  (s, f, R, v) => (v ? `quem quer perder ${v} pra mim hj` : 'vamo jogar uma artilharia aí galera'),
+  (s, f, R, v) => (s === 1 ? 'alguem joga artilharia? sala aberta' : `bora ${s}x${s}, o mapa tá bom hoje`),
+  (s, f, R, v) => `vento tá fraco, ótimo pra uma partida${v ? `. sala de ${v}` : ''}`,
+  (s, f, R, v) => (s === 1 ? `x1? ${v ? `${v}, ` : ''}sem chorar depois hein` : `entra aí no ${s}x${s} q a gente começa`),
+  (s, f, R, v) => (v ? `${v} e um tanque, quem vem` : 'artilharia de boa, sem aposta, quem quiser entra'),
 ];
 export async function botInvites(now = Date.now()) {
   NPCm ??= await import('./npcs.js').catch(() => null); if (!NPCm) return [];
@@ -1866,7 +1876,7 @@ export async function botInvites(now = Date.now()) {
     if (!rooms.length) continue;
     const [rid, p] = rooms[Math.floor(g() * rooms.length)], R = p.room, at = t + 15e3 + Math.floor(g() * 150e3);
     if (at > now) continue;
-    const f = R.cap - R.n, txt = INV_TXT[Math.floor(g() * INV_TXT.length)](R.size, f, R) + (ARENAS[arK(R.ar)].bet ? ` (${modo(R.ar)})` : '');
+    const f = R.cap - R.n, A = ARENAS[arK(R.ar)], txt = INV_TXT[Math.floor(g() * INV_TXT.length)](R.size, f, R, A.bet ? curto(A.entry) : '');
     out.push({ id: `ainv${sl}`, name: p.name, npc: p.npc, lv: p.lv, text: txt, at, inv: { g: 'art', host: '', rid, name: R.name, size: R.size, map: MAPS[R.map]?.label || 'mapa aleatório', ar: R.ar, n: R.n, cap: R.cap } });
   }
   return out;
