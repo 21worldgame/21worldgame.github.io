@@ -1079,6 +1079,14 @@ document.addEventListener('click', e => {
 // nome e foto de cada tipo de item (inventário, loja e trocas). Tipo novo sem entrada aqui ainda ganha nome e foto genéricos.
 export const ITEM_KIND = { car: 'veículo', animal: 'animal', land: 'terra', good: 'armazém', card: 'carta rara', player: 'jogador de futebol', squad: 'futebol', club: 'clube de futebol', aviario: 'granja', galpao: 'galpão', empresa: 'empresa', acc: 'acessório' };
 const GOOD_IMG = { soja: 'farm-soja', milho: 'farm-colheita', cafe: 'farm-cafe', laranja: 'farm-laranja' };
+// acessório no inventário e no Feirão: só a peça (antes mostrava o personagem inteiro). [emoji, tamanho, tom]
+// tom: ouro/prata/couro pintam a peça; o brilho do fundo segue o valor
+const ACC_ICO = { brinco: ['💎', 0.8], 'óculos escuros': ['🕶️', 1], 'fone gamer': ['🎧', 1], 'boné de marca': ['🧢', 1], 'chapéu de peão': ['🎩', 1, 'couro'], 'chapéu de granjeiro': ['👒', 1],
+  'pulseira de prata': ['📿', 0.9, 'prata'], 'corrente de ouro fina': ['⛓️', 0.75, 'ouro'], 'corrente de ouro': ['⛓️', 1, 'ouro'], 'corrente de ouro grossa': ['⛓️', 1.25, 'ouro'],
+  'relógio de aço': ['⌚', 1, 'prata'], 'relógio de luxo': ['⌚', 1, 'ouro'], 'relógio cravejado': ['⌚', 1.1, 'ouro', '✨'], 'grillz de ouro': ['🦷', 1, 'ouro'], 'anel de diamante': ['💍', 1.05],
+  'tênis de grife': ['👟', 1.1], 'bota de borracha': ['🥾', 1.1], 'luvas de colheita': ['🧤', 1], 'chapéu de palha': ['👒', 1, 'palha'], 'cinto de fivela': ['🪢', 1, 'couro'], 'gravata de seda': ['👔', 1], 'capacete de mineiro': ['🪖', 1.05, null, '🔦'] };
+const accIco = id => { const [e, z, tom, extra] = ACC_ICO[id] || ['🎁', 1], p = CATALOG.acc.opts.find(o => o.id === id)?.price || 0, lv = p >= 100000 ? 'lux' : p >= 25000 ? 'top' : 'base';
+  return `<div class="acc-ico acc-ico--${lv}${tom ? ` acc-ico--${tom}` : ''}" style="--z:${z}" role="img" aria-label="${esc(id || 'acessório')}"><span class="acc-ico__e">${e}</span>${extra ? `<span class="acc-ico__x" aria-hidden="true">${extra}</span>` : ''}</div>`; };
 export function itemMedia(i) {
   const d = i.data || {};
   if (i.kind === 'car' && L.CARS[d.model]) return `<img src="assets/${L.CARS[d.model].img}.webp" alt="" loading="lazy">`;
@@ -1088,7 +1096,7 @@ export function itemMedia(i) {
   if (i.kind === 'good') return `<img src="assets/${GOOD_IMG[i.good] || 'farm-colheita'}.webp" alt="" loading="lazy">`;
   if (i.kind === 'card') { try { return `<div class="icard__tcard">${CD.cardHTML(d, { small: true })}</div>`; } catch { return '<img src="assets/photo-chips.webp" alt="" loading="lazy">'; } }   // carta inteira, o mesmo desenho das coleções
   if (i.kind === 'player' || i.kind === 'squad' || i.kind === 'club') return '<img src="assets/photo-stadium.webp" alt="" loading="lazy">';
-  if (i.kind === 'acc') return `<div class="fcard__acc">${avatarSVG({ ...S().avatar, acc: i.acc }, { label: i.acc, full: true })}</div>`;
+  if (i.kind === 'acc') return accIco(i.acc);
   if (i.kind === 'galpao') return `<img src="assets/wh-${d.type}.webp" alt="" loading="lazy">`;
   if (i.kind === 'empresa') return `<img src="assets/biz/${d.brand}.webp" alt="" loading="lazy">`;
   if (i.kind === 'aviario') return `<img src="assets/${GR.HOUSES[d.type]?.img || 'granja-galpao'}.webp" alt="" loading="lazy">`;
@@ -1989,7 +1997,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 473;
+const APP_VERSION = 474;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
