@@ -107,7 +107,8 @@ export function ensure(s) {
 }
 export const boxKg = s => ensure(s).box.reduce((t, f) => t + f.kg, 0);
 export const freeKg = s => COOLERS[ensure(s).cooler].cap - boxKg(s);
-export const priceKg = (s, sp) => Math.round(SPECIES[sp].kg * (ensure(s).mkt[sp] || 1) * CY.mult('pesca') * 100) / 100;   // ciclo do mercado (ciclo.js)
+export const FISH_UP = 1.4;   // 9/12/2026: peixaria paga 40% a mais (tilápia ~R$ 17/kg, pintado ~R$ 34/kg): atrai gente para o pesqueiro sem sair do normal
+export const priceKg = (s, sp) => Math.round(SPECIES[sp].kg * FISH_UP * (ensure(s).mkt[sp] || 1) * CY.mult('pesca') * 100) / 100;   // ciclo do mercado (ciclo.js)
 export function fishValue(s, f) {
   const fresh = Math.max(0, 1 - SPOIL * (f.age || 0));
   return Math.round(f.kg * priceKg(s, f.sp) * fresh * (f.trophy ? 1 + TROPHY_BONUS : 1));
