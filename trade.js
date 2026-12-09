@@ -109,9 +109,10 @@ export function canReceive(s, give = [], receive = []) {
   }
   return null;
 }
-export function apply(s, give, receive) {
+export function apply(s, give, receive, duty = 0) {   // duty: imposto de importação (aduana.js), tirado de quem recebe
   const err = canGive(s, give) || canReceive(s, give, receive);
   if (err) return err;
+  if (duty > 0) { if (s.money - give.filter(i => i.kind === 'money').reduce((t, i) => t + i.amount, 0) < duty) return `dinheiro insuficiente para o imposto de importação (R$ ${duty.toLocaleString('pt-BR')}).`; s.money -= duty; }
   for (const i of give) {
     if (i.kind === 'chips') s.chips -= i.amount;
     if (i.kind === 'money') s.money -= i.amount;

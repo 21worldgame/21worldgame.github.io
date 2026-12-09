@@ -3,6 +3,7 @@
 import * as SH from './shop.js';
 import * as TD from './trade.js';
 import { G, $, esc, brl, say, save, note, award, confetti, profileOf } from './store.js';
+import * as AD from './aduana.js';
 import * as sfx from './sfx.js';
 import * as Auth from './auth.js';
 import * as NGU from './negocios-ui.js';
@@ -13,7 +14,7 @@ import * as CD from './cards.js';
 let lobby = null, media = () => '', kindName = {}, announce = () => {}, cat = 'all';
 export const setCat = c => { cat = c || 'all'; render(); };
 const inCat = c => cat === 'all' || c === cat;
-const pending = new Set();
+const pending = new Set(), duties = new Map();   // duties: imposto de importação combinado na hora do pedido
 export function init({ itemMedia, ITEM_KIND, announceFn }) {
   media = itemMedia; kindName = ITEM_KIND; announce = announceFn;
   setInterval(npc, 30000);
@@ -74,13 +75,13 @@ export function render() {
   const byKey = new Map(all.map(i => [i.key, i]));   // foto do item anunciado (antes o anúncio ficava sem foto)
   $('#shop-mine').innerHTML = myL.length ? myL.map(l => `<article class="scard scard--other is-listed"><div class="scard__media">${media(byKey.get(l.key) || { kind: l.kind })}<span class="scard__on">anunciado</span></div><div class="scard__body"><span class="scard__kind">${esc(kindName[l.kind] || l.kind)}</span><h4>${esc(l.label)}</h4><p class="small muted">anunciado há ${Math.max(1, Math.round((Date.now() - l.at) / 60000))} min · todos online estão vendo</p><p class="scard__price">${brl(l.price)}</p><button class="btn btn--glass btn--sm" data-act="shop-unlist" data-id="${esc(l.id)}">tirar anúncio</button></div></article>`).join('')
     : '<p class="empty glass">Você não tem anúncios. Anuncie pelo <button class="btn btn--gold btn--sm" data-tab-go="inventario">inventário</button></p>';
-  const others = (lobby ? [...lobby.peers.entries()].flatMap(([pid, p]) => (p.shop || []).map(l => ({ ...l, pid, seller: p.profile?.name || 'jogador' }))) : []).filter(l => inCat(SH.catOf({ kind: l.kind })));
+  const others = (lobby ? [...lobby.peers.entries()].flatMap(([pid, p]) => (p.shop || []).map(l => ({ ...l, pid, seller: p.profile?.name || 'jogador', cc: AD.ccPeer(p.profile) }))) : []).filter(l => inCat(SH.catOf({ kind: l.kind })));
   const npcHTML = npcs.filter(l => inCat(l.cat)).map(npcCard).join('');
   const offs = (s.offersIn || []).filter(o => Date.now() - o.at < SH.OFFER_TTL);
   if ($('#shop-offers')) $('#shop-offers').innerHTML = offs.length ? `<h3>propostas pelos seus anúncios</h3><div class="offers">${offs.map(o => `<div class="offer glass${o.low ? ' is-low' : ''}"><span><b>${esc(o.npc)}</b> oferece <b class="good">${brl(o.price)}</b> por ${esc(o.label)}<small class="muted">você pediu ${brl(o.ask)}${o.low ? ' · proposta baixa porque você está endividado' : ''}</small></span><button class="btn btn--gold btn--sm" data-act="shop-offer-yes" data-id="${o.id}">aceitar</button><button class="btn btn--glass btn--sm" data-act="shop-offer-no" data-id="${o.id}">recusar</button></div>`).join('')}</div>` : '';
   $('#shop-others').innerHTML = others.length || npcHTML ? others.map(l => `<article class="scard scard--other${fresh.has(`${l.pid}|${l.id}`) && Date.now() - fresh.get(`${l.pid}|${l.id}`) < 60000 ? ' is-new' : ''}">
       <div class="scard__media">${l.kind === 'card' && l.card ? `${media({ kind: 'card', data: cleanCard(l.card) })}${CD.ownBadge(G.S, cleanCard(l.card))}` : media({ kind: l.kind })}</div><div class="scard__body"><span class="scard__kind">${esc(kindName[l.kind] || l.kind)}</span><h4>${esc(String(l.label).slice(0, 60))}</h4>
-        <p class="small muted">vendido por ${esc(String(l.seller).slice(0, 18))}</p><p class="scard__price">${brl(Number(l.price) || 0)}</p>
+        <p class="small muted">vendido por ${esc(String(l.seller).slice(0, 18))}</p><p class="scard__price">${brl(Number(l.price) || 0)}</p>${l.cc !== AD.ccOf(s) ? `<p class="small bad" title="Alfândega: quem compra de outro país paga imposto de importação">🛃 vem de ${esc(AD.nameOf(l.cc))}: +${AD.IMPORT * 100}% de imposto (${brl(AD.duty(Number(l.price) || 0))})</p>` : ''}
         <button class="btn btn--gold btn--sm" data-act="shop-buy" data-id="${esc(l.pid)}|${esc(l.id)}|${Number(l.price) || 0}" ${pending.has(l.id) ? 'disabled' : ''}>${pending.has(l.id) ? 'aguardando...' : 'comprar'}</button></div></article>`).join('') + npcHTML
     : '<p class="empty glass">Ninguém tem o que vender ainda: o mundo acabou de recomeçar e os jogadores do mundo só anunciam o que cabe no bolso deles. Conforme eles enriquecem, o Feirão enche de carros, máquinas, animais e terras. Quem anunciar primeiro vende sem concorrência. Os seus anúncios aparecem aqui para os outros jogadores, e se ninguém comprar, um comprador da loja pode levar (pagando no máximo 5% acima do que a loja paga na hora).</p>';
 }
@@ -133,11 +134,13 @@ export function unlist(id) { SH.unlist(G.S, id); save(); announce(); render(); }
 export function buy(arg) {
   const [pid, lid, price] = String(arg).split('|'), p = Number(price);
   if (!lobby) return say('Sem conexão com o salão agora.', true);
-  if (!(p > 0) || p > G.S.money) return say('Dinheiro insuficiente para essa compra.', true);
-  const l = lobby.peers.get(pid)?.shop?.find(x => x.id === lid);
+  const peer = lobby.peers.get(pid), from = AD.ccPeer(peer?.profile), me = AD.ccOf(G.S), tax = from !== me ? AD.duty(p) : 0;
+  if (!(p > 0) || p + tax > G.S.money) return say(tax ? `Dinheiro insuficiente: ${brl(p)} + ${brl(tax)} de imposto de importação (🛃 alfândega ${AD.nameOf(from)} → ${AD.nameOf(me)}).` : 'Dinheiro insuficiente para essa compra.', true);
+  const l = peer?.shop?.find(x => x.id === lid);
   if (l?.kind === 'club' && G.S.fut?.club) return say('Você já comanda um clube: venda o seu antes de comprar outro.', true);
   if (l?.kind === 'empresa' && NG.full(G.S, l.cat)) return say(NG.limitMsg(String(l.label || '').replace(/ \(.*$/, ''), l.cat), true);   // antes de pagar: o vendedor nem recebe o pedido
-  pending.add(lid);
+  if (tax && !confirm(AD.ask(from, me, p, tax, brl))) return;
+  pending.add(lid); duties.set(lid, tax);
   lobby.sendTrade({ t: 'shopbuy', lid, price: p, name: profileOf().name }, pid);
   setTimeout(() => { if (pending.delete(lid)) { say('O vendedor não respondeu. Tente de novo.', true); render(); } }, 15000);
   render();
@@ -159,9 +162,11 @@ export async function onMsg(d, peer) {
     sfx.play('stack', 0.7); award('trade'); save(); announce(); G.render();
   }
   if (d.t === 'shopok' && pending.delete(d.lid)) {
-    const err = TD.apply(s, [{ kind: 'money', amount: Math.floor(Number(d.price) || 0) }], [d.item]);
+    const tax = duties.get(d.lid) || 0; duties.delete(d.lid);
+    const err = TD.apply(s, [{ kind: 'money', amount: Math.floor(Number(d.price) || 0) }], [d.item], tax);
     if (err) return say(`Compra não concluída: ${err}`, true);
     note(`loja: comprou ${TD.describe(TD.sanitize([d.item])[0] || {})}`, -d.price); say(`Compra feita: ${brl(d.price)}.`);
+    if (tax) { note('🛃 alfândega: imposto de importação', -tax); say(`🛃 A alfândega reteve ${brl(tax)} de imposto de importação (${AD.IMPORT * 100}%) na entrada da mercadoria.`, true); }
     if (d.item?.kind === 'empresa') NGU.refreshOwners();   // registra a marca no seu nome
     confetti(40); award('trade'); save(); G.render();
   }

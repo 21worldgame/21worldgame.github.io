@@ -4,6 +4,8 @@ import * as SH from './shop.js';
 import * as NPC from './npcs.js';
 import { CHIP } from './logic.js';
 import { G, $, esc, brl, int, say, save, note, award, confetti, profileOf } from './store.js';
+import * as AD from './aduana.js';
+import * as CD from './cards.js';
 import * as sfx from './sfx.js';
 import * as AMU from './amigos-ui.js';
 import * as AM from './amigos.js';
@@ -41,6 +43,10 @@ export function inviteBot(id) {
 }
 const botListings = () => SH.npcListings(G.S, Date.now());
 const botValue = it => it.kind === 'money' ? it.amount : it.kind === 'chips' ? Math.floor(it.amount * CHIP * 0.95) : SH.housePrice(G.S, it);
+// alfândega: troca com quem mora em outro país cobra imposto de importação de quem recebe (sobre o valor do que recebe)
+const worth = it => Math.round(it.kind === 'money' ? it.amount : it.kind === 'chips' ? it.amount * CHIP : it.kind === 'card' ? CD.value(it.data) : (SH.housePrice(G.S, it) || 0) / 0.9);
+const cc = () => (ss && !ss.bot ? AD.ccPeer(lobby?.peers.get(ss.peer)?.profile) : AD.ccOf(G.S));
+const dutyNow = () => (cc() !== AD.ccOf(G.S) ? AD.duty(ss.theirs.reduce((t, i) => t + worth(i), 0)) : 0);
 function botTotals() {
   const ls = botListings(), picked = ss.picks.map(id => ls.find(l => l.id === id)).filter(Boolean);
   return { ls, picked, asked: picked.reduce((t, l) => t + l.price, 0), offered: ss.mine.reduce((t, i) => t + botValue(i), 0) };
@@ -162,6 +168,7 @@ function render() {
   $('#tr-steps').innerHTML = (ss.bot
     ? ['Em <b>você recebe</b>, escolha o que quer comprar dele (ele vende pelo preço de mercado).', 'Em <b>você dá</b>, ponha dinheiro ou itens seus que cubram o preço. Ele paga seus itens pelo valor de venda na hora; o que sobrar volta em dinheiro.', 'Clique <b>estou pronto</b> e depois <b>confirmar troca</b>.']
     : ['Em <b>você dá</b>, monte o que vai entregar (itens, dinheiro ou fichas).', `${esc(ss.name)} monta o lado dele; aparece em <b>você recebe</b>. Combinem pelo chat.`, 'Os dois clicam <b>estou pronto</b> e depois <b>confirmar troca</b>. Se alguém mexer, os dois confirmam de novo.']).map(x => `<li>${x}</li>`).join('');
+  if (dutyNow() || (!ss.bot && cc() !== AD.ccOf(G.S))) $('#tr-steps').insertAdjacentHTML('beforeend', `<li class="bad">🛃 <b>Alfândega ${esc(AD.nameOf(cc()))} → ${esc(AD.nameOf(AD.ccOf(G.S)))}:</b> ${esc(ss.name)} mora em outro país. Quem recebe paga <b>${AD.IMPORT * 100}% de imposto de importação</b> sobre o valor do que recebe${dutyNow() ? ` (agora: ${brl(dutyNow())})` : ''}. O imposto some, não vai para ninguém.</li>`);
   const val = it => ss.bot ? ` <small class="muted">vale ${brl(botValue(it))}</small>` : '';
   const list = (items, mine) => items.length ? items.map((it, k) => `<li><span>${esc(TD.describe(it))}${mine ? val(it) : ''}</span>${mine ? `<button class="btn btn--glass btn--sm" data-act="trade-remove" data-id="${k}">tirar</button>` : ''}</li>`).join('') : `<li class="muted small">${mine ? 'nada ainda: escolha abaixo' : 'nada ainda'}</li>`;
   $('#tr-mine').innerHTML = list(ss.mine, true);
@@ -219,14 +226,22 @@ export function confirmTrade() {
   if (!ss || !(ss.lock.me && ss.lock.them)) return;
   const err = TD.canGive(G.S, ss.mine) || (ss.bot ? null : TD.canReceive(G.S, ss.mine, ss.theirs));   // confere antes dos dois lados aplicarem
   if (err) { send({ t: 'cancel', reason: err }); say(err, true); return close(); }
+  const tax = dutyNow();
+  if (tax) {
+    const out = ss.mine.filter(i => i.kind === 'money').reduce((t, i) => t + i.amount, 0), got = ss.theirs.reduce((t, i) => t + worth(i), 0);
+    if (G.S.money - out < tax) return say(`🛃 Sem dinheiro para o imposto de importação: ${brl(tax)} (alfândega ${AD.nameOf(cc())} → ${AD.nameOf(AD.ccOf(G.S))}).`, true);
+    if (!confirm(AD.ask(cc(), AD.ccOf(G.S), got, tax, brl))) return;
+  }
   ss.ok.me = true; send({ t: 'confirm' }); render(); maybeApply();
 }
 function maybeApply() {
   if (!ss || !ss.ok.me || !ss.ok.them || ss.done) return;
   ss.done = true;
-  const err = ss.bot ? botApply() : TD.apply(G.S, ss.mine, ss.theirs);
+  const tax = ss.bot ? 0 : dutyNow();
+  const err = ss.bot ? botApply() : TD.apply(G.S, ss.mine, ss.theirs, tax);
   if (err) { send({ t: 'cancel', reason: err }); say(`A troca não pôde ser concluída: ${err}`, true); return close(); }
   note(`troca com ${ss.name}: deu ${ss.mine.map(TD.describe).join(', ') || 'nada'}; recebeu ${(ss.bot ? ss.got : ss.theirs.map(TD.describe)).join(', ') || 'nada'}${ss.change > 0 ? `; troco de R$ ${Math.round(ss.change).toLocaleString('pt-BR')}` : ''}`);
+  if (tax) { note('🛃 alfândega: imposto de importação sobre a troca', -tax); say(`🛃 A alfândega reteve ${brl(tax)} (${AD.IMPORT * 100}%) do que você recebeu de ${ss.name}.`, true); }
   award('trade'); confetti(60); sfx.play('stack', 0.7);
   say(`Troca com ${ss.name} concluída.`);
   save(); G.render();
