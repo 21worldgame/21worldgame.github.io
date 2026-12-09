@@ -5027,11 +5027,7 @@ svg.is-full { transform-origin: 50% 100%; animation: av-respira 4.5s ease-in-out
 
 /* onde o jogador está (Brasil ou lá fora): bandeira no avatar do menu e a cidade embaixo do nome. Cores do site iguais em todo lugar */
 body.is-abroad::before { display: none; }
-.me__flag { position: absolute; left: -7px; top: -3px; z-index: 2; width: 22px; height: 15px; border-radius: 3px; overflow: hidden; line-height: 0; box-shadow: 0 0 0 2px rgba(10,13,24,.95), 0 2px 6px rgba(0,0,0,.5); }
-.me__flag:empty { display: none; }
-.me__flag img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .me__txt .me__loc { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; max-width: 14rem; color: #cbd5e1; font-size: .72rem; font-weight: 600; }
 .me__loc:empty { display: none; }
 .me__loc img { flex: none; width: 16px; height: 11px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.2); }
 .me__loc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; font-size: inherit; }
-@media (max-width: 760px) { .me__flag { width: 20px; height: 14px; left: -6px; top: -3px; } }
