@@ -5065,3 +5065,4 @@ body.is-abroad::before { display: none; }
 .fal__list li span { grid-row: span 2; font-size: 1.5rem; text-align: center; } .fal__list li b { text-transform: none; }
 .fal__acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 @media (max-width: 520px) { .fal__acts { flex-direction: column-reverse; } .fal__acts .btn { width: 100%; } }
+.fal__list li.is-loss { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.5); }
