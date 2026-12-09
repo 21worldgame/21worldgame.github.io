@@ -131,6 +131,19 @@ export const SECTORS = {
 };
 // ramos do que cada país tem de mais famoso (empresas-pais.js): mesmas regras, marcas só lá fora
 for (const [k, E] of Object.entries(ESPECIAIS)) { const { price, ...S } = E; SECTORS[k] = { ...S, brands: {} }; }
+// fábricas de carros no Brasil (paródias, como as outras marcas): fábrica, concessionária e a logística (pátio + cegonheiras, empresas-pais.js)
+Object.assign(SECTORS.montadora, { label: 'fábricas de carros', one: 'fábrica de carros',
+  desc: 'Montadora nacional: a linha de montagem fabrica os carros, as cegonheiras levam do pátio de logística para as concessionárias e a concessionária da marca vende. Faturamento gigante e custo pesado. A linha de montagem QUEBRA: robô de solda, prensa, esteira ou pintura param e a fábrica inteira fica sem produzir. Mecânicos industriais deixam a quebra rara e consertam sozinhos.' });
+Object.assign(SECTORS.montadora.brands, {
+  cerrado: { name: 'Cerrado Automotores', price: 150000000, color: '#ca8a04' },
+  tupi: { name: 'Tupi Motors do Brasil', price: 260000000, color: '#16a34a' },
+  onca: { name: 'Onça Veículos', price: 400000000, color: '#ea580c' },
+});
+// linha de montagem: quebra por mês (sem mecânico 14%, com mecânico 3%); com mecânico, ele mesmo conserta (70% por mês, sem pagar a peça)
+export const FAB = { sal: 220000, risk: 0.14, riskMec: 0.03, fix: 0.7, loss: 0.12 };
+export const FAB_PARTS = ['o robô de solda da linha de montagem', 'a prensa que estampa as latarias', 'a esteira da linha de montagem', 'a cabine de pintura robotizada', 'o banco de testes dos motores'];
+const fabLines = b => (b.units || []).filter(u => u.t === 'fabrica').length;
+export const fabSal = b => FAB.sal * Math.max(1, fabLines(b));
 export const LEVELS = { popular: { label: 'preço popular', mult: 0.85, pull: 1.18 }, normal: { label: 'preço normal', mult: 1, pull: 1 }, premium: { label: 'preço premium', mult: 1.22, pull: 0.8 } };
 export const SECTOR_FIXED = 0.0012;
 // piso de lucro: empresa com unidades funcionando fatura pelo menos os custos + 4%, mesmo com o setor em baixa ou em excesso
@@ -204,6 +217,7 @@ export function sectorCalc(s, cat, b, m, level, rep, jit) {
   let rev = 0, cost = (S.brands[b.brand]?.price || 0) * SECTOR_FIXED;
   for (const u of b.units || []) { const U = S.units[u.t]; rev += U.rev * L.mult * occ * unitGrow(m); cost += U.cost * unitGrow(m); }
   if (cat === 'jewel' && s?.mina) cost *= 0.92;
+  if (cat === 'montadora' && b.mec) cost += fabSal(b);   // mecânicos industriais da linha de montagem
   let o = occ, floor = false;
   // piso: clientes fiéis seguram a casa. Sem teto de 100%: com poucas unidades (1 casa numa imobiliária) a sede da marca
   // custava mais que o faturamento cheio e dava prejuízo todo mês (Buu 30/11)
@@ -441,7 +455,17 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
   for (const cat of Object.keys(SECTORS)) for (const b of s.biz[cat]) {
     const S = SECTORS[cat], C = S.brands[b.brand]; if (!C) continue;
     const r = sectorMonth(s, cat, b, m, rng), n = (b.units || []).length;
-    if (n && b.burnt) { out.push({ txt: `${C.name}: parada, ${b.burnt.part} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} no raio. Sem faturamento até comprar a peça nova na aba negócios`, val: 0 }); r.rev = 0; }
+    if (cat === 'montadora' && fabLines(b)) {   // a linha de montagem quebra; mecânico conserta sozinho
+      if (b.burnt?.quebra && b.mec && rng() < FAB.fix) { out.push({ txt: `${C.name}: os mecânicos industriais consertaram ${b.burnt.part}. A linha de montagem voltou a rodar`, val: 0, say: true, ok: true }); delete b.burnt; }
+      else if (!b.burnt && rng() < (b.mec ? FAB.riskMec : FAB.risk)) {
+        const part = FAB_PARTS[Math.floor(rng() * FAB_PARTS.length)], cost = Math.round(fabLines(b) * 9e6 * (0.6 + rng() * 0.8) / 1000) * 1000;
+        b.burnt = { at: m, part, cost, quebra: true };
+        out.push({ txt: `${C.name}: quebrou ${part}! A fábrica parou${b.mec ? ', os mecânicos já estão trabalhando no conserto' : `. Sem mecânico industrial, só volta comprando a peça (R$ ${cost.toLocaleString('pt-BR')}) na aba negócios`}`, val: 0, say: true,
+          news: `teve a fábrica parada: quebrou ${part} da ${C.name}`.slice(0, 90), cost });
+      }
+    }
+    if (n && b.burnt?.quebra) { out.push({ txt: `${C.name}: fábrica parada, ${b.burnt.part} quebrado. Nenhum carro saiu da linha no mês`, val: 0 }); add(`${C.name}: multa das concessionárias pelos carros não entregues`, -Math.round(r.rev * FAB.loss)); r.rev = 0; }
+    else if (n && b.burnt) { out.push({ txt: `${C.name}: parada, ${b.burnt.part} ${/^as /.test(b.burnt.part) && !/ os /.test(b.burnt.part) ? 'queimadas' : 'queimados'} no raio. Sem faturamento até comprar a peça nova na aba negócios`, val: 0 }); r.rev = 0; }
     else if (n && off?.has(b.id)) { out.push({ txt: `${C.name}: ${n === 1 ? 'unidade parada' : `${n} unidades paradas`} no apagão, sem faturamento no mês`, val: 0 }); r.rev = 0; }
     else if (n) add(`${C.name}: faturamento de ${n} ${n === 1 ? 'unidade' : 'unidades'} (${Math.round(r.occ * 100)}% de ocupação)`, r.rev);
     add(`${C.name}: ${n ? 'funcionários, aluguel, manutenção, seguro e ' : ''}sede da marca`, -r.cost);

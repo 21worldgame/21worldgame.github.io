@@ -55,7 +55,7 @@ export function rivals(month, leader = 0, me = 0, t = Date.now(), reals = []) {
     const R = [...reals].sort((a, b) => b - a), hi = R[2] * 0.97, lo = Math.min(hi * 0.95, Math.max((R[3] || 0) * 1.03, R[2] * 0.55)), u = ss((t - TOP3) / (3 * 36e5));
     const set = (r, to) => { r.worth = Math.round(r.worth + (to - r.worth) * u); hunted.set(r.id, r.worth); };
     const lad = rows.filter(r => !r.away && !r.fresh).sort((a, b) => b.worth - a.worth).slice(0, 7);
-    lad.forEach((r, k) => set(r, hi * (lo / hi) ** (k / 6) * (1 + 0.004 * Math.sin(t / 36e5 * 1.3 + k * 2))));
+    lad.forEach((r, k) => set(r, hi * (lo / hi) ** (k / 6) * (1 + 0.02 * Math.sin(t / 4e5 + k * 2))));   // ±2%: nunca passa do 3º jogador (hi = 97% dele)
     rows.filter(r => !lad.includes(r) && !isFora(r.id)).sort((a, b) => b.worth - a.worth).forEach((r, k) => { const cap = lo * 0.97 * 0.995 ** k; if (r.worth > cap) set(r, cap); });   // o resto fica abaixo da escada
   }
   if (t >= RUSH && leader > 0) {   // 5/12/2026: os 3 mais adiantados da fila de mudança tomam o pódio na reta final (embarcam até 6/12 e o pódio volta)
@@ -63,6 +63,10 @@ export function rivals(month, leader = 0, me = 0, t = Date.now(), reals = []) {
     rows.filter(r => { const s = isFora(r.id) && foraStatus({ id: r.id }, t); return s && !s.gone && s.prog > 0.5; }).sort((a, b) => b.worth - a.worth).slice(0, 3)
       .forEach((r, k) => { const to = leader * [1.06, 1.035, 1.015][k] * (1 + 0.004 * Math.sin(t / 36e5 * 1.1 + k)); if (to > r.worth) { r.worth = Math.round(r.worth + (to - r.worth) * u); hunted.set(r.id, r.worth); } });
   }
+  if (leader > 0) [...rows].sort((a, b) => b.worth - a.worth).forEach((r, k) => {   // 9/12/2026: bot nenhum passa o 1º jogador de verdade (nem os de lá fora): chega perto, com onda, e para
+    const cap = leader * (0.975 - 0.004 * k) * (1 + 0.012 * Math.sin(t / 4e5 + k * 1.9));   // no máximo ~98,7% do líder
+    if (r.worth > cap) { r.worth = Math.round(cap); hunted.set(r.id, r.worth); }
+  });
   return rows.map(({ id, away, fresh, ...r }) => ({ ...r, level: npcLevel(r.worth), rank: rank(r.worth) }));
 }
 export const TOP3 = Date.UTC(2026, 10, 30, 2, 45);

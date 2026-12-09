@@ -227,18 +227,23 @@ export const NPC_RAMP_START = 440;   // força final e dias da rampa: painel adm
 // resultado das escolhas de cada um na economia do mundo (econ.js liga isto): quem apostou no produto que caiu perde, quem pegou a alta ganha
 export const PERF = { fn: null };
 // fortuna no mês do mundo (pode ser fracionário: anda devagar entre um mês e outro)
+// 9/12/2026: os bots ganham mais, no Brasil e lá fora (até +80%, entra aos poucos em 1 dia real). Nunca passam os jogadores: rivals.js segura abaixo do 1º
+export const RICHER = { at: Date.UTC(2026, 11, 9, 4, 0), days: 1, max: 1.8 };
+const richer = t => 1 + (RICHER.max - 1) * Math.min(1, Math.max(0, (t - RICHER.at) / (RICHER.days * 864e5)));
 export function worthAt(n, month, t = Date.now(), raw = false) {
   if (!raw && SHOWN.has(n.id) && Math.abs(t - Date.now()) < 120000) return SHOWN.get(n.id);
-  return isFora(n.id) ? worthFora(n, t, worthBase(n, month, t, raw)) : worthBase(n, month, t, raw);
+  return Math.round((isFora(n.id) ? worthFora(n, t, worthBase(n, month, t, raw)) : worthBase(n, month, t, raw)) * richer(t));
 }
+// sobe e desce ao vivo (tempo real): uma onda de ~42 min e outra de ~2,6 h, cada bot na sua fase. O ranking se mexe a cada minuto
+const liveWave = (n, t) => 1 + 0.05 * Math.sin(t / 4e5 + n.i * 1.7) + 0.05 * Math.sin(t / 1.5e6 + n.i * 0.9);
 function worthBase(n, month, t, raw) {
-  if (n.arriveAt) { const d = Math.max(0, (t - n.arriveAt) / 864e5); return Math.round(grow2(n, t) * (10000 + (n.base - 10000) * (1 - Math.exp(-d / n.ramp)) * Math.min(1, Math.max(0, (month - 1) / EARLY))) * (1 + 0.05 * Math.sin(month * 0.7 + n.i)) * form(n, t)); }   // novo: R$ 10 mil e sobe devagar
+  if (n.arriveAt) { const d = Math.max(0, (t - n.arriveAt) / 864e5); return Math.round(grow2(n, t) * (10000 + (n.base - 10000) * (1 - Math.exp(-d / n.ramp)) * Math.min(1, Math.max(0, (month - 1) / EARLY))) * (1 + 0.05 * Math.sin(month * 0.7 + n.i)) * liveWave(n, t) * form(n, t)); }   // novo: R$ 10 mil e sobe devagar
   if (!raw && SHOWN.has(n.id) && Math.abs(t - Date.now()) < 120000) return SHOWN.get(n.id);   // agora: o mesmo número do ranking
   const fell = FALLEN.has(n.id) && t >= FALL;
   const wm = month; month = Math.min(month, current(CLOCK.world, GROW_STOP));   // GROW_STOP: a fortuna de base para de crescer (as ondas seguem)
   const m = Math.min(48, Math.max(0, month - 1) * 48 / EARLY);   // arrancada esticada pela largada inteira (2 dias reais)
   const late = Math.min(NPC_LATE_CAP, NPC_LATE ** Math.max(0, month - 49)), NPC_RAMP = T.npcRampDays * 144;   // depois seguem crescendo devagar, até 6x
-  const wave = 1 + 0.07 * Math.sin(wm * 0.7 + n.i * 2.1) + 0.03 * Math.sin(wm * 2.3 + n.i);
+  const wave = (1 + 0.07 * Math.sin(wm * 0.7 + n.i * 2.1) + 0.03 * Math.sin(wm * 2.3 + n.i)) * liveWave(n, t);
   const boost = 1 + (T.npcBoost - 1) * Math.min(1, m / 48);   // mundo novo continua alcançável
   const r = Math.min(1, Math.max(0, (month - NPC_RAMP_START) / NPC_RAMP));   // 0 em 19/11/2026, 1 daqui a um mês
   const start = 10000 * (Math.max(10000, n.base) / 10000) ** (m / 48);   // todo bot começa o mundo com R$ 10 mil e chega à fortuna dele no mês 49

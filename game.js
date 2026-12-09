@@ -1330,6 +1330,8 @@ const ACTS = {
   'of-use'(id) { offerUse = offerUse === id ? '' : id || ''; renderTerras(); },
   'rk-page'(id) { RKUI.setPage(id); },
   'rk-online'() { RKUI.toggleOnline(); },
+  'rk-pais'(id) { RKUI.setPais(id); },
+  'rk-paisbox'() { RKUI.togglePais(); },
   'shop-sell'(id) { SHUI.sellNow(id); },
   'shop-list'(id) { SHUI.listItem(id); },
   'shop-unlist'(id) { SHUI.unlist(id); },
@@ -1582,7 +1584,7 @@ document.addEventListener('click', e => {
   if (!b || b.disabled) return;
   const act = b.dataset.act;
   try { const r = ACTS[act]?.(b.dataset.id, b); if (r?.catch) r.catch(e => { uiError(e, act); save(); render(); }); } catch (e) { uiError(e, act); save(); render(); return; }
-  if (['rl-double', 'pass-claim', 'st-train', 'trade-invite', 'trade-yes', 'trade-no', 'trade-add', 'trade-chips', 'trade-money', 'trade-remove', 'trade-bot', 'trade-botadd', 'trade-botdrop', 'trade-lock', 'trade-confirm', 'trade-cancel', 'ft-play', 'ft-close', 'ft-quick', 'rk-cat', 'rk-page', 'rk-online', 'shop-cat', 'shop-sell', 'shop-list', 'shop-unlist', 'shop-buy', 'ft-slot', 'ft-pick', 'ft-auto', 'fe-buy', 'fe-sell', 'fe-goto', 'card-close', 'ft-haggle', 'ft-poach', 'ft-train', 'job-start', 'job-accept', 'job-confirm', 'job-repair', 'double', 'split', 'logout', 'wipe', 'st-enter', 'stable-close', 'sit', 'leave-table', 'invite', 'bet', 'hit', 'stand', 'bet-clear', 'race-go', 'race-pick', 'race-next', 'mute', 'rl-spin', 'rl-clear', 'av-press', 'tr-buy', 'tr-sell', 'tr-dur', 'tr-tf', 'tr-asset', 'spin-daily', 'map-lot', 'show-card'].includes(act)) return;
+  if (['rk-pais', 'rk-paisbox', 'rl-double', 'pass-claim', 'st-train', 'trade-invite', 'trade-yes', 'trade-no', 'trade-add', 'trade-chips', 'trade-money', 'trade-remove', 'trade-bot', 'trade-botadd', 'trade-botdrop', 'trade-lock', 'trade-confirm', 'trade-cancel', 'ft-play', 'ft-close', 'ft-quick', 'rk-cat', 'rk-page', 'rk-online', 'shop-cat', 'shop-sell', 'shop-list', 'shop-unlist', 'shop-buy', 'ft-slot', 'ft-pick', 'ft-auto', 'fe-buy', 'fe-sell', 'fe-goto', 'card-close', 'ft-haggle', 'ft-poach', 'ft-train', 'job-start', 'job-accept', 'job-confirm', 'job-repair', 'double', 'split', 'logout', 'wipe', 'st-enter', 'stable-close', 'sit', 'leave-table', 'invite', 'bet', 'hit', 'stand', 'bet-clear', 'race-go', 'race-pick', 'race-next', 'mute', 'rl-spin', 'rl-clear', 'av-press', 'tr-buy', 'tr-sell', 'tr-dur', 'tr-tf', 'tr-asset', 'spin-daily', 'map-lot', 'show-card'].includes(act)) return;
   checkAch(); save(); render();
 });
 $('#map-back').addEventListener('click', () => { lmap?.flyTo([-14, -51], 4, { duration: 1.4 }); $('#map-title').textContent = 'satélite'; if (focusOwner) { focusOwner = ''; drawLots(); } });
@@ -1896,7 +1898,7 @@ function worldMonths0() {
     if (tp) for (const l of tp.lines) { N(l); say(`${l.bolt ? '🔥' : '⚡'} ${l.txt}.`, true); if (l.news) G.stormNews?.(l.news, l.cost); }
     const cb = CB.month(s, Live.world());   // ataque hacker (ciber.js): bancos, provedores e supermercados sem equipe pronta
     if (cb) for (const l of cb.lines) { N(l); say(`${l.safe ? '🛡️' : '💻'} ${l.txt}.`, !l.safe); if (l.news) G.stormNews?.(l.news, 0); }
-    for (const l of NG.monthly(s, Math.random, tp?.off)) N(l);
+    for (const l of NG.monthly(s, Math.random, tp?.off)) { N(l); if (l.say) { say(`${l.ok ? '🔧' : '🏭💥'} ${l.txt}.`, !l.ok); if (l.news) G.stormNews?.(l.news, l.cost); } }   // fábrica de carros: quebra e conserto
     for (const l of INV.monthly(s, Live.now())) N(l);   // investimentos do banco: rende e paga o que venceu
     for (const l of CTR.monthly(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '.', !l.ok); }   // contrato de exportação vencido
     for (const l of MI.monthly(s)) { N(l); if (l.big) { confetti(220); say(l.txt); } }
@@ -1987,7 +1989,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 469;
+const APP_VERSION = 470;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
