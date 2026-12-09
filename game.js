@@ -60,6 +60,7 @@ import * as CN from './cana.js';
 import * as MK from './market.js';
 import * as AB from './abate.js';
 import * as FN from './frig-net.js';
+import * as FAL from './falencia.js';
 import * as ACS from './acc-stock.js';
 import * as HOME from './home-ui.js';
 import * as CD from './cards.js';
@@ -1232,6 +1233,7 @@ function uiError(e, where) {
 function render() {
   try { EMU.syncCur(); } catch (e) { console.error('morar fora', e); }
   try { checkCollections(); } catch (e) { console.error('coleções', e); }
+  try { FAL.check(); } catch (e) { console.error('falência', e); }   // conta nova no negativo: decretar falência e Bolsa Família 21
   { const n = SF.active(S()).length, b = document.getElementById('team-badge'); if (b) { b.hidden = !n; b.textContent = n; } }
   { const s = S(); CTR.ensure(s); const n = s.contracts.length >= CTR.MAX_ACTIVE ? 0 : CTR.offers(s.month || 1, s.prices).filter(o => !s.contracts.some(c => c.id === o.id)).length, b = document.getElementById('ctx-badge'); if (b) { b.hidden = !n; b.textContent = n; }
     const t = document.getElementById('ctx-teaser'); if (t) t.innerHTML = `<button type="button" class="ctx-teaser glass" data-tab-go="exporta"><span class="ctx-teaser__ico" aria-hidden="true">🚢</span><span><b>${n ? `${n} ${n === 1 ? 'proposta' : 'propostas'} de exportação neste mês` : 'contratos de exportação'}</b><small>As tradings pagam de 3% a 8% acima do preço do dia pela sua colheita.${s.contracts.length ? ` Você tem ${s.contracts.length} ${s.contracts.length === 1 ? 'contrato aberto' : 'contratos abertos'}.` : ''}</small></span><span class="ctx-teaser__go">ver propostas →</span></button>`; }   // propostas das tradings: aba própria (exportação) com o número no menu
@@ -1915,6 +1917,7 @@ function worldMonths0() {
     for (const l of EMU.monthly(s)) { N(l); if (l.marco === 'primeiro') { confetti(220); say(`🎉 ${l.txt}`); } else if (l.marco || l.promo) say(`📈 ${l.txt}.`); }   // morar fora: albergue e comida, salário da carreira e a empresa própria
     for (const l of NG.enforce(s)) { N(l); say(l.txt[0].toUpperCase() + l.txt.slice(1) + '. Compre galpões na loja.', true); }
     for (const l of AB.monthly(s)) N(l);
+    for (const l of FAL.monthly(s)) { N(l); say(`🤝 ${l.txt}: ${brl(l.val)}.`); }
     for (const l of AM.monthly(s, lines)) N(l);
     for (const l of MEC.monthly(s, L.netWorth(s))) { N(l); if (l.say) say(`🔧 ${l.txt[0].toUpperCase()}${l.txt.slice(1)}.`, !l.sum); }
     for (const l of CT.monthly(s, L.netWorth(s))) N(l);
@@ -1941,7 +1944,7 @@ G.ctForecast = () => {
     const s = structuredClone(s0), rng = () => 0.5;
     rec.push(...L.tick(s, rng));
     for (const m of [ST, GR, PM, CN, SU, NG, INV, CTR]) rec.push(...m.monthly(s, rng));
-    rec.push(...MI.monthly(s, rng), ...LB.monthly(s, LBU.fachadas(s), rng), ...NG.enforce(s), ...AB.monthly(s), ...AM.monthly(s, rec, rng), ...CT.monthly(s, L.netWorth(s)), ...AD.monthly(s));
+    rec.push(...MI.monthly(s, rng), ...LB.monthly(s, LBU.fachadas(s), rng), ...NG.enforce(s), ...AB.monthly(s), ...FAL.monthly(s), ...AM.monthly(s, rec, rng), ...CT.monthly(s, L.netWorth(s)), ...AD.monthly(s));
     const spent = -rec.filter(l => l.val < 0).reduce((t, l) => t + l.val, 0), earned = rec.filter(l => l.val > 0 && !INV.NOT_PROFIT.test(l.txt)).reduce((t, l) => t + l.val, 0);
     rec.push(...L.monthTax(s, spent, earned));
   } catch (e) { console.error('previsão do contador', e); }
@@ -1998,7 +2001,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 478;
+const APP_VERSION = 479;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

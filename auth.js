@@ -14,7 +14,7 @@ let recovering = false, sb = null, user = null, mode = 'in', busy = false, lastP
 
 export const sbClient = () => sb;
 export const sbReady = () => client().catch(() => null);   // rede das mesas (net.js) usa o mesmo cliente
-export const account = () => (user ? { id: user.id, email: user.email } : null);
+export const account = () => (user ? { id: user.id, email: user.email, created: user.created_at || null } : null);
 
 // um cliente só: duas chamadas ao mesmo tempo na abertura criavam dois, e os dois renovavam o login juntos
 // (no celular, ao voltar do segundo plano, um derrubava a sessão do outro e telas como profissionais ficavam sem carregar)
