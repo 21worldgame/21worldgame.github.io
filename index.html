@@ -158,6 +158,7 @@
         <button role="tab" id="t-cana" data-tab="cana" aria-controls="p-cana" aria-selected="false" tabindex="-1"><svg><use href="#i-cane"/></svg>cana</button>
         <button role="tab" id="t-haras" data-tab="haras" aria-controls="p-haras" aria-selected="false" tabindex="-1"><svg><use href="#i-horse"/></svg>canil e haras</button>
         <button role="tab" id="t-mercado" data-tab="mercado" aria-controls="p-mercado" aria-selected="false" tabindex="-1"><svg><use href="#i-chart"/></svg>mercado</button>
+        <button role="tab" id="t-exporta" data-tab="exporta" aria-controls="p-exporta" aria-selected="false" tabindex="-1"><svg><use href="#i-chart"/></svg>exportação<span class="pill" id="ctx-badge" hidden>0</span></button>
         <button role="tab" id="t-banco" data-tab="banco" aria-controls="p-banco" aria-selected="false" tabindex="-1"><svg><use href="#i-bank"/></svg>banco</button>
         <button role="tab" id="t-livro" data-tab="livro" aria-controls="p-livro" aria-selected="false" tabindex="-1"><svg><use href="#i-book"/></svg>livro-caixa</button>
         <button role="tab" id="t-equipe" data-tab="equipe" aria-controls="p-equipe" aria-selected="false" tabindex="-1"><svg><use href="#i-book"/></svg>equipe<span class="pill pill--team" id="team-badge" hidden>0</span></button>
@@ -697,7 +698,12 @@
       <div class="listhead"><h2>bolsa do negociante</h2><span class="muted small">Os preços mudam todo mês. A bolsa cobra 1% na venda. Sua colheita entra no armazém.</span></div>
       <div class="mk-live glass" id="mk-live"></div>
       <div class="cards cards--3" id="goods"></div>
-      <div class="listhead"><h3>contratos de exportação</h3><span class="muted small">As tradings compram a sua colheita com prêmio sobre o preço do dia. Preço travado no aceite; não entregou no prazo, paga 10% de multa. Só vale soja, milho e café que você colheu.</span></div>
+      <div id="ctx-teaser"></div>
+    </section>
+
+    <!-- EXPORTAÇÃO: propostas das tradings (antes ficavam no fim do mercado e ninguém via) -->
+    <section id="p-exporta" role="tabpanel" aria-labelledby="t-exporta" class="panel" hidden>
+      <div class="listhead"><h2>🚢 exportação</h2><span class="muted small">As tradings compram a sua colheita com prêmio sobre o preço do dia. Preço travado no aceite; não entregou no prazo, paga 10% de multa. Só vale soja, milho e café que você colheu.</span></div>
       <div id="ctx"></div>
     </section>
 

@@ -769,7 +769,6 @@ function renderContratos(s) {
 function renderMercado() {
   const s = S();
   mkLive();
-  renderContratos(s);
   GR.ensure(s); PM.ensure(s); CN.ensure(s); SU.ensure(s); MI.ensure(s);
   $('#goods').innerHTML = Object.entries(GOODS).filter(([k]) => s.prices[k] ?? GR.PRICES[k]).map(([k, label]) => {
     const p = s.prices[k] ?? GR.PRICES[k], pv = s.prev?.[k] ?? p, ch = (p / pv - 1) * 100, trade = k in s.stock && k !== 'cana';
@@ -1221,7 +1220,7 @@ G.onPeers = () => { if (currentTab === 'inventario') renderInv(); SHUI.onPeers()
 document.addEventListener('submit', e => { if (e.target.id === 'tr-chat-form') { e.preventDefault(); TUI.chat(); } });
 
 // desempenho: cada aba só é desenhada quando está aberta (ou quando o usuário entra nela)
-const PANELS = { exterior: () => EMU.render(), trabalho: () => EMU.renderWork(), estudo: () => CRU.render(), inicio: () => HOME.render(), personagem: () => renderChar(), terras: () => renderTerras(), gado: () => renderGado(), mercado: () => renderMercado(),
+const PANELS = { exterior: () => EMU.render(), trabalho: () => EMU.renderWork(), estudo: () => CRU.render(), inicio: () => HOME.render(), personagem: () => renderChar(), terras: () => renderTerras(), gado: () => renderGado(), mercado: () => renderMercado(), exporta: () => renderContratos(S()),
   carros: () => renderLoja('carros'), suinos: () => SUU.render(), pesca: () => PEU.render(), artilharia: () => ARU.render(), negocios: () => { NGU.render(); renderAbate(); }, banco: () => renderBanco(), livro: () => renderLivro(), equipe: () => SFU.render(), haras: () => { SUI.render(); LEU.render(); }, futebol: () => FUI.render(), inventario: () => renderInv(), ranking: () => RKUI.render(), vip: () => VIP.render(), laranja: () => renderPomar(), cana: () => renderCana(), cartas: () => renderCartas(), granja: () => renderGranja(), loja: () => renderLoja(), mesa: () => C.renderLobby() };
 let currentTab = 'mesa';
 // cada parte da tela desenha separada: se uma der erro, as outras continuam (a tela nunca fica travada)
@@ -1234,6 +1233,8 @@ function render() {
   try { EMU.syncCur(); } catch (e) { console.error('morar fora', e); }
   try { checkCollections(); } catch (e) { console.error('coleções', e); }
   { const n = SF.active(S()).length, b = document.getElementById('team-badge'); if (b) { b.hidden = !n; b.textContent = n; } }
+  { const s = S(); CTR.ensure(s); const n = s.contracts.length >= CTR.MAX_ACTIVE ? 0 : CTR.offers(s.month || 1, s.prices).filter(o => !s.contracts.some(c => c.id === o.id)).length, b = document.getElementById('ctx-badge'); if (b) { b.hidden = !n; b.textContent = n; }
+    const t = document.getElementById('ctx-teaser'); if (t) t.innerHTML = `<button type="button" class="ctx-teaser glass" data-tab-go="exporta"><span class="ctx-teaser__ico" aria-hidden="true">🚢</span><span><b>${n ? `${n} ${n === 1 ? 'proposta' : 'propostas'} de exportação neste mês` : 'contratos de exportação'}</b><small>As tradings pagam de 3% a 8% acima do preço do dia pela sua colheita.${s.contracts.length ? ` Você tem ${s.contracts.length} ${s.contracts.length === 1 ? 'contrato aberto' : 'contratos abertos'}.` : ''}</small></span><span class="ctx-teaser__go">ver propostas →</span></button>`; }   // propostas das tradings: aba própria (exportação) com o número no menu
   for (const [f, w] of [[renderHud, 'hud'], [renderMissions, 'missões'], [PANELS[currentTab], currentTab], [() => CTU.inject(currentTab), 'contador']]) { try { f?.(); } catch (e) { uiError(e, w); } }
   try { C.announce(); } catch (e) { console.error(e); }
 }
@@ -1684,10 +1685,10 @@ for (const ev of ['mouseover', 'mouseout', 'focusin', 'focusout']) {
 // abas, com a aba atual na URL
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 // menu por categoria: a linha de cima escolhe a categoria, a de baixo mostra só as páginas dela
-const CATS = { inicio: ['inicio'], jogos: ['mesa', 'corridas', 'artilharia', 'pesca', 'futebol'], fazenda: ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras'],
+const CATS = { inicio: ['inicio'], jogos: ['mesa', 'corridas', 'artilharia', 'pesca', 'futebol'], fazenda: ['terras', 'exporta', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras'],
   negocios: ['negocios', 'trader', 'mercado', 'banco', 'livro', 'equipe', 'pro'], voce: ['personagem', 'inventario', 'cartas', 'loja', 'ranking'], mundo: ['exterior', 'trabalho', 'estudo'], vip: ['vip'] };
 // quem mora fora (emigra.js) não tem fazenda nem banco no Brasil: essas abas levam para "morar fora". A aba negócios mostra as empresas do país (empresas-pais.js)
-const BR_ONLY = ['terras', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras', 'trader', 'mercado', 'banco', 'equipe', 'pro', 'loja', 'pesca', 'futebol'];
+const BR_ONLY = ['terras', 'exporta', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras', 'trader', 'mercado', 'banco', 'equipe', 'pro', 'loja', 'pesca', 'futebol'];
 const CAT_NAME = { inicio: 'início', jogos: 'jogos', fazenda: 'fazenda', negocios: 'negócios', voce: 'você', mundo: 'morar fora', vip: 'VIP' };
 const catOf = n => Object.keys(CATS).find(c => CATS[c].includes(n)) || 'jogos';
 const lastIn = {};
@@ -1997,7 +1998,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 475;
+const APP_VERSION = 476;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
