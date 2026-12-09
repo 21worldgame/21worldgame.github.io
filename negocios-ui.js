@@ -192,7 +192,7 @@ export function render() {
   for (const [cat, S] of Object.entries(NG.SECTORS)) for (const b of s.biz[cat]) {
     const C = S.brands[b.brand]; if (!C) continue;
     const types = NG.unitTypes(cat, b.brand), sl = NG.slotsOf(cat, b), n = (b.units || []).length;
-    const mm = s.month || 1, fixed = C.price * NG.SECTOR_FIXED + (b.units || []).reduce((t, u) => t + NG.unitNow(cat, u.t, mm).cost, 0) * (cat === 'jewel' && s.mina ? 0.92 : 1) + (cat === 'montadora' && b.mec ? NG.fabSal(b) : 0);   // custo de hoje (com a inflação do mundo)
+    const mm = s.month || 1, fixed = (C.price * NG.SECTOR_FIXED + (b.units || []).reduce((t, u) => t + NG.unitNow(cat, u.t, mm).cost, 0)) * (cat === 'jewel' && s.mina ? 0.92 : 1) + (cat === 'montadora' && b.mec ? NG.fabSal(b) : 0);   // custo de hoje (com a inflação do mundo), igual ao fechamento: o ouro do garimpo barateia o custo todo
     cards.push(`<article class="glass biz-own"><span class="biz-own__ph" style="--img:${bimg(b.brand)}">${logo(C, C.name)}</span><div class="biz-own__b"><h4>${esc(C.name)} <small class="muted">${S.one}</small></h4>
       ${payBar(b.last)}${laborHTML(cat, b)}${shieldHTML(cat, b)}${burnHTML(cat, b)}${cat === 'montadora' ? fabHTML(b) : ''}
       <div class="biz-kpis"><span><small>unidades</small><b>${n} / ${S.max}</b></span>${sl.need ? `<span><small>vagas livres</small><b class="${sl.free ? '' : 'bad'}">${sl.free}</b></span>` : ''}<span><small>ocupação no último mês</small><b>${b.occ == null ? '—' : `${Math.round(b.occ * 100)}%`}</b></span><span><small>reputação</small><b>${Math.round((b.rep ?? 0.75) * 100)}%</b></span><span><small>custo fixo do mês</small><b class="bad">${brl(fixed)}</b></span><span><small>valor de venda</small><b>${brl(NG.saleValue(s, cat, b))}</b></span></div>
