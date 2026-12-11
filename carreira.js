@@ -194,17 +194,28 @@ export const CLIMA = [
   ['🥶', 'As pessoas não gostam de você', 'Trilionário: ninguém te trata como antes. Os sócios desconfiam, o governo cobra o que pode, os funcionários pedem o mundo e todo contrato vira briga. O lucro já não é tão bom.'],
 ];
 export const climaDe = (k, money = 0) => Math.max(k >= 6 ? 4 : k >= 4 ? 3 : k >= 3 ? 2 : k >= 1 ? 1 : 0, money >= 1e12 ? 4 : 0);
+// ---------- freios lá fora (entram com o tempo; notícias 56 e 57 em news.js) ----------
+// fase 1 (12/12): mercado da cidade. Cada cidade tem gente limitada para cada nicho: faturamento máximo de ~US$ 5 mi por mês
+// num país rico (salário do país pesa: país pobre, mercado menor). Perto do teto o anúncio quase não traz ninguém; acima dele os
+// clientes vão embora para a concorrência (a academia de 30 milhões de alunos em Zurique volta ao tamanho da cidade aos poucos).
+const brlish = v => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
+export const FASE2 = Date.UTC(2026, 11, 16, 22, 0);   // fase 2: crise econômica por país e antitruste
+export const mercado = (s, k) => Math.round(5e6 / NICHOS[k].ticket * Math.max(0.3, pais(s).pay || 1));
+// crise: cada país tem uma semana ruim de vez em quando (igual para todos daquele país, decidido pela semana do ano)
+const semana = t => Math.floor(t / (7 * 864e5));
+export const crise = (pk, t = Date.now()) => { if (t < FASE2 || !pk) return false; let h = semana(t) * 31; for (const ch of pk) h = (h * 33 + ch.charCodeAt(0)) % 1000003; return h % 100 < 14; };
 // mês da empresa: anúncio traz clientes (marca forte = anúncio mais barato), indicação vem da reputação, cancelamento cai com a reputação
-export function mesEmpresa(e, rng = Math.random, mc = 1) {
+export function mesEmpresa(e, rng = Math.random, mc = 1, cap = Infinity, ruim = false) {
   const N = NICHOS[e.k], V = e.verba;
   e.marca = Math.min(1, e.marca * 0.95 + V.propaganda / (N.cac * 25));
   e.rep = Math.max(0.3, Math.min(1, e.rep - 0.01 + V.marketing / (N.cac * 30)));
   const k0 = escala(e.cli * N.ticket), novos = Math.floor((V.anuncio / (N.cac * (1 + 0.25 * k0))) * (1 + e.marca) * mc * (0.7 + rng() * 0.6)) + Math.floor(e.cli * 0.03 * e.rep * (0.5 + rng())) + (e.marca > 0.15 && rng() < e.marca ? 1 : 0);
-  const saem = Math.min(e.cli, Math.round(e.cli * N.churn * (1.5 - e.rep) * (0.7 + rng() * 0.6)));
-  const antes = e.cli; e.cli = Math.max(0, e.cli + novos - saem);
-  const fat = e.cli * N.ticket, k = escala(fat), equipe = Math.ceil(e.cli / N.por), enc = 1 + 0.35 * k;   // equipe e custo fixo sobem com o porte
+  const ocup = e.cli / cap, sat = Math.max(0, 1 - ocup) ** 2;   // mercado da cidade: perto do teto ninguém novo aparece
+  const fora = Math.max(0, e.cli - cap), saem = Math.min(e.cli, Math.round(e.cli * N.churn * (1.5 - e.rep) * (0.7 + rng() * 0.6) * (ruim ? 1.5 : 1)) + Math.round(fora * 0.2));
+  const antes = e.cli; e.cli = Math.max(0, e.cli + Math.floor(novos * sat * (ruim ? 0.5 : 1)) - saem);
+  const fat = e.cli * N.ticket * (ruim ? 0.7 : 1), k = escala(fat), equipe = Math.ceil(e.cli / N.por), enc = 1 + 0.35 * k;   // equipe e custo fixo sobem com o porte
   let custo = (N.fixo + equipe * N.sal) * enc + V.anuncio + V.propaganda + V.marketing; const imp = imposto(fat - custo, k); custo += imp;
-  e.last = { novos, saem, fat, custo, lucro: fat - custo, equipe, imposto: imp, k }; e.total += fat; e.best = Math.max(e.best, e.cli);
+  e.last = { novos: Math.floor(novos * sat * (ruim ? 0.5 : 1)), saem, fat, custo, lucro: fat - custo, equipe, imposto: imp, k, cap: Number.isFinite(cap) ? cap : null, ruim }; e.total += fat; e.best = Math.max(e.best, e.cli);
   return { antes, primeiro: antes === 0 && e.cli > 0 && !e.teve, ...e.last };
 }
 // fechamento do mês: salário do cargo, experiência e a conta da empresa (o que não dá para pagar corta a verba de propaganda)
@@ -219,10 +230,15 @@ export function monthly(s, fx, rng = Math.random) {
   }
   if (c.curso && (s.month || 0) + 1 === c.curso.fim) out.push({ txt: `curso de ${CURSOS[c.curso.k].name}: a prova final está liberada (aba estudar)`, val: 0 });
   if (c.emp) {
-    const e = c.emp, r = mesEmpresa(e, rng, mult(s, 'cliente')), val = reais(r.lucro, fx);
+    const e = c.emp, cap = mercado(s, e.k), ruim = crise(s.exterior.pais), r = mesEmpresa(e, rng, mult(s, 'cliente'), cap, ruim);
+    // fase 2, antitruste: dono de mais de 80% do mercado da cidade tem 4% de chance por mês de ser multado em 3 meses de lucro
+    let multa = 0; if (Date.now() >= FASE2 && e.cli > cap * 0.8 && r.lucro > 0 && rng() < 0.04) { multa = r.lucro * 3; r.lucro -= multa; e.last.lucro = r.lucro; }
+    const val = reais(r.lucro, fx);
     if (val < 0 && s.money + val < 0) { e.verba = { anuncio: 0, propaganda: 0, marketing: 0 }; out.push({ txt: `${e.nome}: sem caixa para a verba de marketing, campanhas paradas`, val: 0 }); }
     s.money += Math.max(val, -Math.max(0, s.money));
-    out.push({ txt: `${e.nome}: ${e.cli} ${NICHOS[e.k].cli} (+${r.novos} / −${r.saem}), faturamento menos custos e marketing`, val });
+    out.push({ txt: `${e.nome}: ${e.cli} ${NICHOS[e.k].cli} (+${r.novos} / −${r.saem}), faturamento menos custos e marketing${ruim ? ` · ${city} em crise: consumo 30% menor` : ''}`, val });
+    if (r.antes > cap && !e.avisoCap) { e.avisoCap = 1; out.push({ txt: `${e.nome}: ${city} não tem mais gente para ${NICHOS[e.k].cli}. O mercado da cidade comporta uns ${cap.toLocaleString('pt-BR')}; acima disso os clientes vão para a concorrência`, val: 0, marco: 'cap' }); }
+    if (multa) out.push({ txt: `${e.nome}: autoridade antitruste de ${city} multou a empresa por dominar o mercado: ${brlish(reais(multa, fx))} (3 meses de lucro), já descontados acima`, val: 0, marco: 'antitruste' });
     if (r.primeiro) { e.teve = 1; out.push({ txt: `${e.nome}: o PRIMEIRO CLIENTE chegou!`, val: 0, marco: 'primeiro' }); }
     const cl = climaDe(r.k || 0, s.money), vistos = (e.clima ?? 0);
     if (cl > vistos) { e.clima = cl; out.push({ txt: `${CLIMA[cl][0]} ${CLIMA[cl][1]}: ${CLIMA[cl][2]}`, val: 0, marco: 'clima' }); }
