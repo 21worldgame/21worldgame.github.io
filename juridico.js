@@ -75,7 +75,7 @@ document.addEventListener('click', e => {
 const LAW = [
   ['👥', 'Uma pessoa, uma conta', 'Nada de conta laranja nem "fazenda de contas". Na Operação Espelho, quem fez isso foi preso.', 'prisão da conta e confisco de tudo'],
   ['🤖', 'Nada de robô', 'Auto-clicker, macro ou script jogando no seu lugar.', 'bloqueio e investigação'],
-  ['🐞', 'Achou bug? Avise, não use', 'Quem registra o B.O. não é punido.', 'a Receita estorna tudo que veio do bug'],
+  ['🐞', 'Achou bug? Avise, não use', 'Registre um B.O. na Delegacia (tipo "fraude no jogo") contando como acontece: quem avisa primeiro ganha recompensa em dinheiro e fichas, conforme a gravidade, e não é punido.', 'a Receita estorna tudo que veio do bug'],
   ['📒', 'Todo dinheiro tem origem', 'O que entra no caixa precisa estar no livro-caixa.', 'estorno e análise da conta'],
   ['📈', 'Mesa de operações limpa', 'Não opere os dois lados ao mesmo tempo.', 'bloqueio da mesa'],
   ['🤝', 'Palavra e respeito', 'Golpe, calote e ofensa no chat dão B.O.', 'suspensão da conta'],
