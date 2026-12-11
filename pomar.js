@@ -63,7 +63,7 @@ export function monthly(s, rng = Math.random) {
     if (o.age >= ORANGE.grow && (o.age - ORANGE.grow) % ORANGE.cycle === 0) {
       const hail = rng() < 0.04;                                          // chuva de granizo derruba parte da fruta
       const ev = CROP_YIELD.laranja ?? 1, cx = Math.round(expected(l, l.orchard, -bonus(s, 'perda')) * (0.85 + rng() * 0.3) * (hail ? 0.6 : 1) * harvestMult(s) * ev);   // ev: bactéria do noticiário
-      s.stock.laranja = (s.stock.laranja || 0) + cx; o.harvests++;
+      s.stock.laranja = (s.stock.laranja || 0) + cx; (s.colhido ??= {}).laranja = (s.colhido.laranja || 0) + cx; o.harvests++;   // colheita própria: só ela tem a vantagem de venda
       add(cx ? `colheita de laranja: ${cx} caixas, ${l.region}${hail ? ' (granizo derrubou parte da fruta)' : ''}${ev < 0.995 ? ` (a bactéria do noticiário levou ${Math.round((1 - ev) * 100)}%)` : ''}` : `colheita perdida em ${l.region}: a praga derrubou toda a laranja`);
     }
   }
