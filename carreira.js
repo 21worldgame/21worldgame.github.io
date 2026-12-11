@@ -200,7 +200,17 @@ export const climaDe = (k, money = 0) => Math.max(k >= 6 ? 4 : k >= 4 ? 3 : k >=
 // clientes vão embora para a concorrência (a academia de 30 milhões de alunos em Zurique volta ao tamanho da cidade aos poucos).
 const brlish = v => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
 export const FASE2 = Date.UTC(2026, 11, 16, 22, 0);   // fase 2: crise econômica por país e antitruste
-export const mercado = (s, k) => Math.round(5e6 / NICHOS[k].ticket * Math.max(0.3, pais(s).pay || 1));
+// concorrência: a partir de 12/12 outros empresários abrem redes no mesmo ramo da sua cidade, uma a cada ~3 dias (até 4 por cidade e ramo,
+// decidido pela cidade e pelo ramo); cada rede abocanha 12% do mercado
+const RIVAL_FROM = Date.UTC(2026, 11, 12, 2, 0);
+const RIVAL_NOMES = { delivery: ['Rapidão', 'VaiJá', 'MotoBoy Club', 'Entrega Já'], lojaonline: ['ShopMax', 'Clique e Leve', 'MegaCart', 'Vitrine Global'],
+  salao: ['Studio Glam', 'Bella Vista', 'Corte Fino', 'Espelho Meu'], restaurante: ['Cantina Nonna', 'Grill House', 'Sabor da Terra', 'Bistrô 21'],
+  academia: ['Iron Gym', 'FitZone', 'Smart Body', 'Titan Fitness'], agencia: ['Pixel & Co', 'Viral Lab', 'Brava Mídia', 'Impacto Digital'],
+  software: ['CloudNine', 'ByteWorks', 'Nexo Sistemas', 'Kode Labs'], consultoria: ['Strata Partners', 'Alpha Advisory', 'Norte Consult', 'Prisma Group'] };
+const h01 = str => { let h = 11; for (const ch of String(str)) h = (h * 37 + ch.charCodeAt(0)) % 1000003; return h / 1000003; };
+export const rivais = (pk, k, t = Date.now()) => { if (!pk || t < RIVAL_FROM) return 0; const d = (t - RIVAL_FROM) / 864e5; return Math.min(4, Math.floor(d / 3 + h01(`${pk}:${k}`) * 2)); };
+export const rivalNome = (k, i, city) => `${(RIVAL_NOMES[k] || ['Concorrente'])[i % 4]} ${city}`;
+export const mercado = (s, k) => Math.round(5e6 / NICHOS[k].ticket * Math.max(0.3, pais(s).pay || 1) * (1 - 0.12 * rivais(s.exterior?.pais, k)));
 // crise: cada país tem uma semana ruim de vez em quando (igual para todos daquele país, decidido pela semana do ano)
 const semana = t => Math.floor(t / (7 * 864e5));
 export const crise = (pk, t = Date.now()) => { if (t < FASE2 || !pk) return false; let h = semana(t) * 31; for (const ch of pk) h = (h * 33 + ch.charCodeAt(0)) % 1000003; return h % 100 < 14; };
@@ -237,6 +247,7 @@ export function monthly(s, fx, rng = Math.random) {
     if (val < 0 && s.money + val < 0) { e.verba = { anuncio: 0, propaganda: 0, marketing: 0 }; out.push({ txt: `${e.nome}: sem caixa para a verba de marketing, campanhas paradas`, val: 0 }); }
     s.money += Math.max(val, -Math.max(0, s.money));
     out.push({ txt: `${e.nome}: ${e.cli} ${NICHOS[e.k].cli} (+${r.novos} / −${r.saem}), faturamento menos custos e marketing${ruim ? ` · ${city} em crise: consumo 30% menor` : ''}`, val });
+    const nr = rivais(s.exterior.pais, e.k); if (nr > (e.rivais || 0)) { for (let i = e.rivais || 0; i < nr; i++) out.push({ txt: `${city}: a rede ${rivalNome(e.k, i, city)} abriu no seu ramo e disputa os mesmos ${NICHOS[e.k].cli} (o mercado para você encolheu 12%)`, val: 0, marco: 'rival' }); e.rivais = nr; }
     if (r.antes > cap && !e.avisoCap) { e.avisoCap = 1; out.push({ txt: `${e.nome}: ${city} não tem mais gente para ${NICHOS[e.k].cli}. O mercado da cidade comporta uns ${cap.toLocaleString('pt-BR')}; acima disso os clientes vão para a concorrência`, val: 0, marco: 'cap' }); }
     if (multa) out.push({ txt: `${e.nome}: autoridade antitruste de ${city} multou a empresa por dominar o mercado: ${brlish(reais(multa, fx))} (3 meses de lucro), já descontados acima`, val: 0, marco: 'antitruste' });
     if (r.primeiro) { e.teve = 1; out.push({ txt: `${e.nome}: o PRIMEIRO CLIENTE chegou!`, val: 0, marco: 'primeiro' }); }

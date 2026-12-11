@@ -6,6 +6,7 @@ import { SECS, GEAR, STOCK, on, has, silos, priceOf, priceTxt, install, rescind,
 import * as L from './logic.js';
 import * as Auth from './auth.js';
 import { COUNTRIES } from './emigra.js';
+import { NPCS } from './npcs.js';
 import { G, $, esc, brl, int, say, save, note, confetti, profileOf, every } from './store.js';
 
 const CATS = { banks: { label: 'bancos', list: NG.BANKS, icon: '🏦' }, isps: { label: 'provedores de internet', list: NG.ISPS, icon: '📡' }, markets: { label: 'supermercados', list: NG.MARKETS, icon: '🛒' }, usinas: { label: 'usinas', list: NG.USINAS, icon: '🏭' },
@@ -44,7 +45,14 @@ export async function refreshOwners() {
   if (changed || document.querySelector('#loja-biz:not(:empty), #neg-shop:not(:empty)')) G.render();
 }
 every(300000, refreshOwners); setTimeout(refreshOwners, 4000);
-const takenBy = brand => { const r = owners.ok && owners.map[brand]; return r && r.owner !== Auth.account()?.id ? (r.owner_name || 'outro jogador') : null; };
+// marcas lá fora: os empresários do mundo (npcs.js) também compram. A fatia cresce devagar a partir de 12/12 até ~45% das marcas de cada país
+// (decidido pela marca, igual para todos); dono jogador de verdade sempre vale primeiro.
+const BOT_FROM = Date.UTC(2026, 11, 12, 2, 0), BOT_DAYS = 12, BOT_MAX = 0.45;
+const hashOf = str => { let h = 7; for (const ch of String(str)) h = (h * 31 + ch.charCodeAt(0)) % 1000003; return h / 1000003; };
+const botOwner = brand => { const c = NG.CAT_KEYS.map(k => NG.LISTS[k][brand]).find(Boolean); if (!c?.pais || c.pais === 'br') return null;
+  const share = BOT_MAX * Math.min(1, Math.max(0, (Date.now() - BOT_FROM) / (BOT_DAYS * 864e5))); if (hashOf(brand) >= share) return null;
+  return NPCS[Math.floor(hashOf(`${brand}#dono`) * NPCS.length)]?.nick || null; };
+const takenBy = brand => { const r = owners.ok && owners.map[brand]; if (r) return r.owner !== Auth.account()?.id ? (r.owner_name || 'outro jogador') : null; return botOwner(brand); };
 
 // ---------- loja: marcas à venda ----------
 // preço com oportunidade (empresa em dificuldades) e análise do investimento, para decidir antes de comprar
