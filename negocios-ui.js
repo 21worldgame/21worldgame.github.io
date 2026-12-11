@@ -205,6 +205,7 @@ export function render() {
   }
   el.innerHTML = (CB.targets(s).length && cyberHead(s) ? `<article class="glass biz-own"><div class="biz-own__b">${cyberHead(s)}</div></article>` : '') + stormHTML(s) + (G.mineOwnCard?.() || '') + cards.join('') || '<p class="empty glass">Você ainda não tem negócios. Compre a marca de um banco, provedor ou supermercado na loja (categoria empresas). <button class="btn btn--gold btn--sm" data-loja-go="empresas">ir para a loja</button></p>';
   $('#neg-wh').innerHTML = whHTML();
+  const wmBox = $('#neg-wm'); if (wmBox) { wmBox.hidden = NG.here(s) === 'br'; if (!wmBox.hidden && !wmBox.contains(document.activeElement)) wmBox.innerHTML = escudoHTML(); }   // lá fora não tem a aba loja: o Wallmarte da cidade fica aqui
 }
 
 // ---------- 📣 reivindicação dos funcionários (tune.js LABOR): o dono decide dar o aumento ou recusar ----------
@@ -273,6 +274,10 @@ export const cyberHead = s => { const w = CB.soon(); if (!w) return ''; const T 
 const stormWhen = t => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
 export const stormHead = s => { const w = TP.soon(); if (!w) return ''; const bad = TP.unprotected(s, 'gen').length + TP.unprotected(s, 'rod').length;
   return `<p class="wm-alert${w.live ? ' is-live' : ''}"><b>⛈️ ${esc(w.st.name)} ${w.live ? `acontecendo agora, até ${stormWhen(w.end)}` : `chega às ${stormWhen(w.st.start)}`}.</b> ${!TP.darkBiz(s).length ? 'Você não tem empresa que dependa de energia: imóveis, usinas e bancos atravessam a tempestade de pé.' : bad ? 'Há empresa sua sem gerador ou sem para-raios: veja os selos ⚠️ em cada uma.' : 'Todas as suas empresas estão com gerador e para-raios. 🛡️'}</p>`; };
+// lá fora: a rede local do Wallmarte (nome da cidade) cobra pelo custo de vida do país (emigra.js TIERS/TUNED: life), na moeda local (brl converte)
+const wmFx = s => (NG.here(s) === 'br' ? 1 : COUNTRIES[NG.here(s)]?.life || 1);
+const wmName = s => (NG.here(s) === 'br' ? 'Wallmarte' : `Wallmarte ${COUNTRIES[NG.here(s)]?.city || ''}`.trim());
+const wmPrice = (s, v) => Math.round(v * wmFx(s) / 1000) * 1000;
 // onde cada item pode ser instalado: [chave, rótulo, objeto, preço]
 function targets(s, k) {
   const G = GEAR[k], out = [];
@@ -281,7 +286,7 @@ function targets(s, k) {
   if (G.per === 'banco') for (const x of s.biz.banks) out.push([`banks:${x.id}`, NG.BANKS[x.brand]?.name || 'banco', x, priceOf(k, x, NG.BANKS[x.brand]?.price)]);
   if (G.per === 'terra') for (const l of s.lands || []) if (l.own) out.push([`land:${l.id}`, `${l.ha} ha, ${l.region}${l.cane ? ' (cana)' : l.orchard ? ' (pomar)' : l.crop ? ` (${L.CROPS[l.crop.type]?.label || 'lavoura'})` : ''}`, l, priceOf(k, l)]);
   if (G.per === 'maquina') for (const c of s.cars || []) if (L.breaks(c.model)) out.push([`car:${c.id}`, L.CARS[c.model].name, c, priceOf(k, c, L.CARS[c.model].price)]);
-  return out;
+  return out.map(t => [t[0], t[1], t[2], wmPrice(s, t[3])]);
 }
 // estoque do dia (lido no máximo a cada 30 s; sem login ou sem a tabela: sem limite)
 const wm = { left: {}, at: 0, busy: false };
@@ -292,8 +297,9 @@ async function wmStock() {
   const left = Object.fromEntries(Object.keys(GEAR).map(k => [k, STOCK])); for (const r of data || []) left[r.id] = Math.max(0, STOCK - r.sold);
   const changed = JSON.stringify(left) !== JSON.stringify(wm.left); wm.left = left;
   if (changed && document.querySelector('#loja-escudo .wm')) $('#loja-escudo').innerHTML = escudoHTML(false);
+  if (changed && document.querySelector('#neg-wm .wm')) $('#neg-wm').innerHTML = escudoHTML(false);
 }
-setInterval(() => { if (document.querySelector('#loja-escudo .wm') && !document.hidden) wmStock(); }, 30000);
+setInterval(() => { if (document.querySelector('#loja-escudo .wm, #neg-wm .wm') && !document.hidden) wmStock(); }, 30000);
 // selos nos cartões das empresas: o que está instalado e o que falta
 export function shieldHTML(cat, b) {
   const want = TP.DARK.includes(cat) ? ['gen', 'rod'] : [];
@@ -317,6 +323,8 @@ function stormHTML(s) {
 }
 export function escudoHTML(refresh = true) {
   const s = G.S; NG.ensure(s); if (refresh) wmStock();
+  const fora = NG.here(s) !== 'br', P = COUNTRIES[NG.here(s)], fx = wmFx(s);
+  const pTxt = k => { const g = GEAR[k]; return fx !== 1 && g.price ? priceTxt(k).replace(/R\$ [\d.]+/, brl(wmPrice(s, g.price))) : priceTxt(k); };
   const card = ([k, g]) => {
     const left = wm.left[k], out = left === 0, list = ['conta', 'pilha'].includes(g.per) ? null : targets(s, k), free = list?.filter(t => !on(t[2], k)) || [];
     const owned = g.per === 'conta' ? has(s, k) : g.per === 'pilha' ? silos(s) : list.length - free.length;
@@ -329,17 +337,17 @@ export function escudoHTML(refresh = true) {
     else buy = `<label class="field wm-where"><span>instalar em</span><select class="input" id="wm-t-${k}">${free.map(([v, lab, , p]) => `<option value="${esc(v)}">${esc(lab)} · ${brl(p)}</option>`).join('')}</select></label>
       <button class="btn btn--gold wm-buy" data-biz="wm" data-id="${k}" ${out ? 'disabled' : ''}>🛒 comprar e instalar</button>`;
     return `<article class="wm-card${owned ? ' is-own' : ''}"><div class="wm-card__ph" style="--img:${g.bg}"><span class="wm-card__ic" aria-hidden="true">${g.icon}</span>${owned ? `<span class="wm-card__badge">${g.per === 'pilha' ? `você tem ${owned}` : g.per === 'conta' ? 'instalado' : `em ${owned}`}</span>` : ''}</div>
-      <div class="wm-card__b"><h4>${esc(g.name[0].toUpperCase() + g.name.slice(1))}</h4><p class="wm-price">${priceTxt(k)}</p>${stock}<p class="small muted">${g.does}</p><div class="wm-card__buy">${buy}</div></div></article>`;
+      <div class="wm-card__b"><h4>${esc(g.name[0].toUpperCase() + g.name.slice(1))}</h4><p class="wm-price">${pTxt(k)}</p>${stock}<p class="small muted">${g.does}</p><div class="wm-card__buy">${buy}</div></div></article>`;
   };
-  return `<div class="wm"><div><h3>🛒 Wallmarte</h3><p class="muted small">Equipamentos para a sua empresa e a sua fazenda. ${STOCK} de cada item por dia para a cidade inteira (volta à meia-noite). Instalado conta 70% do preço no patrimônio. Equipamento instalado numa empresa, terra ou máquina não tem revenda; serviço contratado para a conta pode ser rescindido (multa de 30%).</p></div>
+  return `<div class="wm"><div><h3>🛒 ${esc(wmName(s))}</h3>${fora ? `<p class="small">🌎 A filial de ${esc(P.city)} importa, homologa na agência de energia de ${esc(P.name)} e instala em cada empresa sua daqui, com técnico local. Os preços seguem o custo de vida do país (${fx > 1 ? `${Math.round((fx - 1) * 100)}% acima` : fx < 1 ? `${Math.round((1 - fx) * 100)}% abaixo` : 'iguais'} do Brasil) e saem em ${esc(P.cur)}. Fazenda e criação ficam no Brasil: aqui só os equipamentos das empresas.</p>` : ''}<p class="muted small">Equipamentos para a sua empresa${fora ? '' : ' e a sua fazenda'}. ${STOCK} de cada item por dia para a cidade inteira (volta à meia-noite). Instalado conta 70% do preço no patrimônio. Equipamento instalado numa empresa, terra ou máquina não tem revenda; serviço contratado para a conta pode ser rescindido (multa de 30%).</p></div>
     ${stormHead(s)}
-    ${Object.entries(SECS).map(([sec, label]) => `<h3 class="wm-sec">${label}</h3><div class="wm-grid">${Object.entries(GEAR).filter(([, g]) => g.sec === sec).map(card).join('')}</div>`).join('')}
+    ${Object.entries(SECS).filter(([sec]) => !fora || sec === 'empresas').map(([sec, label]) => `<h3 class="wm-sec">${label}</h3><div class="wm-grid">${Object.entries(GEAR).filter(([, g]) => g.sec === sec).map(card).join('')}</div>`).join('')}
     <p class="small muted">Sem gerador, o apagão para a empresa (os custos continuam). Sem para-raios, o raio queima o equipamento principal (placa OLT do provedor, freezers da lanchonete, câmaras frias do supermercado, quadro de energia do hotel) e ela fica parada até você comprar a peça nova, cerca de 20% do valor dela. Imobiliárias, usinas e bancos não param.</p></div>`;
 }
 // compra: confere tudo, tira 1 do estoque do dia no servidor e instala
 async function wmBuy(k, b) {
   const s = G.S, g = GEAR[k]; if (!g || wm.busy) return;
-  let obj = null, price = g.price, where = 'na sua conta';
+  let obj = null, price = wmPrice(s, g.price || 0), where = 'na sua conta';
   if (!['conta', 'pilha'].includes(g.per)) {
     const v = $(`#wm-t-${k}`)?.value, t = targets(s, k).find(x => x[0] === v);
     if (!t) return say('Escolha onde instalar.', true);
@@ -359,7 +367,7 @@ async function wmBuy(k, b) {
     }
     if (s.money < price) return say('Dinheiro insuficiente.', true);   // mudou enquanto falava com o servidor
     const err = install(s, k, obj, price); if (err) return say(err[0].toUpperCase() + err.slice(1), true);
-    note(`Wallmarte: ${g.name} ${where}`, -price); save(); Auth.push?.().catch?.(() => {});
+    note(`${wmName(s)}: ${g.name} ${where}`, -price); save(); Auth.push?.().catch?.(() => {});
     say(`${g.icon} ${g.name[0].toUpperCase() + g.name.slice(1)} instalado ${where}. Já está valendo.`); confetti(40);
   } finally { wm.busy = false; G.render(); }
 }
@@ -378,7 +386,8 @@ ${riskTxt(b.dataset.cat)}` : ''}`)) return;
       if (!Auth.account()) return say('Entre com uma conta para comprar uma empresa: cada marca tem um dono só no jogo inteiro.', true);
       b.disabled = true;
       await Auth.push();   // o servidor confere o dinheiro do save da nuvem (compras-servidor.sql)
-      const { data } = await Auth.sbClient().rpc('claim_company', { p_brand: id, p_name: profileOf().name });
+      let { data } = await Auth.sbClient().rpc('claim_company', { p_brand: id, p_name: profileOf().name });
+      if (!['ok', 'taken', 'money'].includes(data)) { await new Promise(r => setTimeout(r, 1500)); await Auth.push(); ({ data } = await Auth.sbClient().rpc('claim_company', { p_brand: id, p_name: profileOf().name })); }   // falha de rede ou save ainda subindo: tenta mais uma vez sozinho
       if (data !== 'ok') { b.disabled = false; await refreshOwners(); G.render(); return say(data === 'taken' ? `Alguém comprou a ${C.name} antes de você!` : data === 'money' ? 'O Banco Central não encontrou esse dinheiro na sua conta. Espere o jogo salvar e tente de novo.' : 'Não deu para registrar a compra agora. Tente de novo.', true); }
       owners.map[id] = { brand: id, owner: Auth.account().id, owner_name: profileOf().name };
     }

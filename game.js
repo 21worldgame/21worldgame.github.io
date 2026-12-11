@@ -887,6 +887,7 @@ function renderLoja(c) {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-loja], [data-loja-go]'); if (!t) return;
   const c = t.dataset.loja || t.dataset.lojaGo;
+  if (c === 'escudo' && S().exterior?.pais && S().exterior.pais !== 'br') { G.goto('negocios'); setTimeout(() => $('#neg-wm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }   // lá fora não tem loja: o Wallmarte da cidade fica na aba negócios
   if (t.dataset.lojaGo) G.goto('loja');
   renderLoja(c);
 });
@@ -2001,7 +2002,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 481;
+const APP_VERSION = 482;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;
