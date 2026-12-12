@@ -5146,3 +5146,14 @@ body.is-abroad::before { display: none; }
 .brand__emblem { display: block; height: 76px; width: auto; margin: -10px 0; filter: drop-shadow(0 0 12px rgba(245,184,51,.4)); transition: transform .3s ease; }
 .brand__emblem:hover { transform: scale(1.06) rotate(-2deg); }
 @media (max-width: 600px) { .brand__emblem { height: 56px; margin: -6px 0; } }
+/* abertura: mais efeito (clarão de entrada, ondas de luz, faíscas douradas subindo, saída com zoom) */
+.splash__flash { position: absolute; inset: -40%; z-index: 3; pointer-events: none; background: radial-gradient(circle, rgba(255,240,190,.95) 0, rgba(245,184,51,.5) 18%, transparent 55%); opacity: 0; animation: splash-flash .9s ease-out .35s both; }
+.splash__ring { position: absolute; left: 50%; top: 50%; z-index: 0; width: 60%; aspect-ratio: 1; margin: -30% 0 0 -30%; border-radius: 50%; border: 2px solid rgba(245,184,51,.7); box-shadow: 0 0 24px rgba(245,184,51,.5), inset 0 0 24px rgba(56,189,248,.35); opacity: 0; animation: splash-ring 2.4s ease-out .5s infinite; }
+.splash__ring--2 { border-color: rgba(56,189,248,.65); animation-delay: 1.7s; }
+.splash__sparks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.splash__sparks i { position: absolute; left: calc(50% + var(--x)); bottom: 8%; width: calc(var(--s) * 1.6); height: calc(var(--s) * 1.6); border-radius: 50%; background: radial-gradient(#fff, #fde68a 40%, rgba(245,158,11,0) 70%); box-shadow: 0 0 10px rgba(253,230,138,.8); opacity: 0; animation: splash-spark var(--d) ease-in var(--dl) infinite; }
+.splash.is-gone .splash__stage { transform: scale(1.35); filter: blur(6px) brightness(1.6); transition: transform .6s cubic-bezier(.5,0,.75,0), filter .6s ease; }
+@keyframes splash-flash { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes splash-ring { 0% { opacity: .9; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes splash-spark { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--x) * -.3), -260%) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .splash__flash, .splash__ring, .splash__sparks { display: none; } .splash.is-gone .splash__stage { transform: none; filter: none; } }
