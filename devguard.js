@@ -12,21 +12,23 @@ import * as Live from './live.js';
 import * as Auth from './auth.js';
 
 const LOCAL = typeof location === 'undefined' || /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) || location.protocol === 'file:';
-const off = () => LOCAL || Live.admin();
+export const off = () => LOCAL || Live.admin();
 
-function caught(why) {
+// why: o que pegou; kind/titulo/texto: guarda.js reaproveita a mesma trava para script injetado (Tampermonkey e afins)
+export function caught(why, kind = 'devtools', titulo = 'Modo desenvolvedor detectado', texto = 'O 21 World não funciona com as ferramentas do desenvolvedor abertas.') {
   if (G.devtools || off()) return;
   try { Object.defineProperty(G, 'devtools', { value: why, writable: false, configurable: false, enumerable: false }); } catch { G.devtools = why; }
   try {
     const sb = Auth.sbClient();
-    if (sb && Auth.account()) sb.from('diario').insert({ user_id: Auth.account().id, kind: 'devtools', txt: `abriu o modo desenvolvedor (${why})`, money: Math.round(G.S?.money || 0), chips: Math.round(G.S?.chips || 0), tab: location.hash.slice(1) || null, at: new Date().toISOString() }).then(() => {}, () => {});
+    if (sb && Auth.account()) sb.from('diario').insert({ user_id: Auth.account().id, kind, txt: kind === 'devtools' ? `abriu o modo desenvolvedor (${why})` : `programa de trapaça no navegador (${why})`, money: Math.round(G.S?.money || 0), chips: Math.round(G.S?.chips || 0), tab: location.hash.slice(1) || null, at: new Date().toISOString() }).then(() => {}, () => {});
   } catch {}
   const show = () => {
     if (document.getElementById('devguard')) return;
     const d = document.createElement('div');
     d.id = 'devguard'; d.setAttribute('role', 'alertdialog');
     d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(8,6,14,.96);color:#fff;font:600 17px/1.5 system-ui,sans-serif;text-align:center;padding:24px';
-    d.innerHTML = '<div style="max-width:440px"><div style="font-size:42px">🚔</div><p style="font-size:20px;margin:8px 0">Modo desenvolvedor detectado</p><p style="opacity:.8;font-weight:400">O 21 World não funciona com as ferramentas do desenvolvedor abertas. O jogo parou de salvar e o acesso foi registrado. Feche as ferramentas e recarregue a página.</p><button type="button" style="margin-top:14px;padding:10px 22px;border:0;border-radius:10px;background:#f5c542;color:#1a1300;font:700 16px system-ui">recarregar</button></div>';
+    d.innerHTML = '<div style="max-width:440px"><div style="font-size:42px">🚔</div><p style="font-size:20px;margin:8px 0"></p><p style="opacity:.8;font-weight:400"></p><button type="button" style="margin-top:14px;padding:10px 22px;border:0;border-radius:10px;background:#f5c542;color:#1a1300;font:700 16px system-ui">recarregar</button></div>';
+    const [h, p] = d.querySelectorAll('p'); h.textContent = titulo; p.textContent = `${texto} O jogo parou de salvar e o acesso foi registrado. Feche o que estiver aberto e recarregue a página.`;
     d.querySelector('button').onclick = () => location.reload();
     document.body.append(d);
   };
