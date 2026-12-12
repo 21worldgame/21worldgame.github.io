@@ -281,6 +281,10 @@ export const limitMsg = (name, cat) => `📜 Junta Comercial 21: o seu CPF já �
 // imposto do grupo econômico: a partir da 3ª empresa, a Receita cobra IRPJ adicional sobre o lucro somado das empresas (5% por empresa a mais, até 35%)
 export const GROUP_FREE = 2, GROUP_STEP = 0.05, GROUP_MAX = 0.35;
 export const groupRate = n => Math.min(GROUP_MAX, Math.max(0, n - GROUP_FREE) * GROUP_STEP);
+// lá fora: estrangeiro com várias empresas paga a "taxa de controle do capital estrangeiro" (auditoria, compliance e representante legal
+// em cada empresa): 1ª empresa livre, +8% por empresa a mais sobre o lucro somado, até 50%. Soma ao IRPJ do grupo. Notícia 62 em news.js.
+export const FOREIGN_STEP = 0.08, FOREIGN_MAX = 0.5;
+export const foreignRate = (s, n = companies(s)) => (here(s) === 'br' ? 0 : Math.min(FOREIGN_MAX, Math.max(0, n - 1) * FOREIGN_STEP));
 export function buy(s, cat, brand) {
   ensure(s);
   const C = LISTS[cat]?.[brand]; if (!C) return 'marca inválida.';
@@ -474,6 +478,7 @@ export function monthly(s, rng = Math.random, off = null) {   // off: ids das em
   }
   const nG = companies(s), rG = groupRate(nG), lucro = CAT_KEYS.reduce((t, k) => t + (s.biz[k] || []).reduce((a, b) => a + (Number(b.last) || 0), 0), 0);
   if (rG && lucro > 0) add(`Receita Federal: IRPJ adicional do grupo econômico (${nG} empresas: ${Math.round(rG * 100)}% sobre o lucro somado de ${Math.round(lucro).toLocaleString('pt-BR')})`, -lucro * rG);
+  const rF = foreignRate(s, nG); if (rF && lucro > 0) add(`Controle do capital estrangeiro: auditoria, compliance e representante legal das suas ${nG} empresas no país (${Math.round(rF * 100)}% sobre o lucro somado)`, -lucro * rF);
   // galpões: manutenção
   for (const w of s.biz.wh) add(`${WAREHOUSES[w.type].label}: manutenção e seguro`, -w.value * WH_UPKEEP);
   return out;
