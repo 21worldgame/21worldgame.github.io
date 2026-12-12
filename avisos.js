@@ -12,7 +12,7 @@ function badge() {
 function list() {
   const el = $('#nc-list'); if (!el) return;
   el.innerHTML = FEED.length ? FEED.map(f => `<li class="${f.bad ? 'is-bad' : f.imp ? 'is-imp' : ''}"><span>${esc(f.txt)}</span><small>${ago(f.at)}</small></li>`).join('')
-    : '<li class="muted small">Nada por aqui ainda.</li>';
+    : '<li class="muted small">Mar calmo: nenhum despacho ainda.</li>';
   $('#nc-sub').textContent = FEED.length ? `${FEED.length} recentes` : '';
 }
 G.onFeed = () => { badge(); if (!$('#nc-panel')?.hidden) list(); };

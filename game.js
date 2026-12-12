@@ -1697,7 +1697,7 @@ const CATS = { inicio: ['inicio'], jogos: ['mesa', 'corridas', 'artilharia', 'pe
   negocios: ['negocios', 'trader', 'mercado', 'banco', 'livro', 'equipe', 'pro'], voce: ['personagem', 'inventario', 'cartas', 'loja', 'ranking'], mundo: ['exterior', 'trabalho', 'estudo'], vip: ['vip'] };
 // quem mora fora (emigra.js) não tem fazenda nem banco no Brasil: essas abas levam para "morar fora". A aba negócios mostra as empresas do país (empresas-pais.js)
 const BR_ONLY = ['terras', 'exporta', 'gado', 'suinos', 'granja', 'laranja', 'cana', 'haras', 'trader', 'mercado', 'banco', 'equipe', 'pro', 'loja', 'pesca', 'futebol'];
-const CAT_NAME = { inicio: 'início', jogos: 'jogos', fazenda: 'fazenda', negocios: 'negócios', voce: 'você', mundo: 'morar fora', vip: 'VIP' };
+const CAT_NAME = { inicio: 'o cais', jogos: 'taverna', fazenda: 'colônias', negocios: 'a Companhia', voce: 'capitão', mundo: 'além-mar', vip: 'corte do Dravão' };
 const catOf = n => Object.keys(CATS).find(c => CATS[c].includes(n)) || 'jogos';
 const lastIn = {};
 document.getElementById('cats')?.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) G.goto(lastIn[b.dataset.cat] || CATS[b.dataset.cat][0]); });
