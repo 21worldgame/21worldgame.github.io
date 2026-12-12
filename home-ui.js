@@ -1,5 +1,6 @@
 // Portal de notícias: a primeira tela do jogo. Manchetes do que vem aí,
 // tendências do campo calculadas com os preços do mundo (os mesmos de todos) e o que está acontecendo agora.
+import * as EVU from './eventos-ui.js';
 import { G, esc } from './store.js';
 import { ANCHOR } from './logic.js';
 import * as W from './world.js';
@@ -87,6 +88,7 @@ function slides(s) {
   if (ct) { const left = ct.due - m, r = CTR.ready(s, ct.good); out.unshift({ img: `assets/${CROP_IMG[ct.good] || 'farm-soja'}.webp`, tag: '📦 contrato de exportação', title: `${ct.qty.toLocaleString('pt-BR')} sacas de ${CTR.GOODS[ct.good].label} para a ${ct.trader}`,
     lead: `${left <= 0 ? 'Vence agora' : `Vence em ${left} ${left === 1 ? 'mês' : 'meses'}`}. Você já tem ${r.toLocaleString('pt-BR')} da sua colheita no armazém. Entregue e receba ${short(ct.qty * ct.price)}; se atrasar, paga ${Math.round(CTR.FINE * 100)}% de multa.`, act: ['ir ao mercado', 'data-tab-go="mercado"'] }); }
   out.unshift(...[...editorial(), ...NEWS.jornalNews()].sort((a, b) => a.at - b.at).slice(-4).reverse().map(e => ({ img: e.img, tag: '📰 TV 21 · edição especial', title: e.title, lead: e.lead })));   // reportagens da semana primeiro
+  { const ev = EVU.slide(s); if (ev) out.unshift({ ...ev, act: null }); }   // evento ao vivo / chegando: primeiro de tudo
   { const t = [...TP.news(Live.world(), Live.now()), ...CB.news(Live.world(), Live.now())].sort((a, b) => a.at - b.at).at(-1); if (t) out.unshift({ img: t.img, tag: /ciber/.test(t.img) ? '💻 plantão policial' : '⛈️ plantão do tempo', title: t.title, lead: t.lead }); }   // tempestade: o boletim mais novo abre o portal
   return out;
 }
@@ -109,7 +111,7 @@ function panelHTML(s) {
   const tips = [...EC.tips(s.month || 1)];
   const kpi = (k, v, sub, cls = '', count) => `<div class="hk glass ${cls}"><span class="hk__k">${k}</span><b class="hk__v"${count != null ? ` data-count="${Math.round(count)}"` : ''}>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
   return `<section class="hero" aria-roledescription="carrossel" aria-label="destaques">
-      ${sl.map((x, i) => `<article class="hero__s${i === 0 ? ' is-on' : ''}" style="--img:url(${x.img})" aria-hidden="${i ? 'true' : 'false'}"><div class="hero__in"><span class="hero__tag">${esc(x.tag)}</span><h2>${esc(x.title)}</h2><p>${esc(x.lead)}</p>
+      ${sl.map((x, i) => `<article class="hero__s${i === 0 ? ' is-on' : ''}${/AO VIVO|hoje às|edição especial/.test(x.tag) ? ' is-hot' : ''}" style="--img:url(${x.img})" aria-hidden="${i ? 'true' : 'false'}"><div class="hero__in"><span class="hero__tag">${esc(x.tag)}</span><h2>${esc(x.title)}</h2><p>${esc(x.lead)}</p>
         ${x.bar != null ? `<span class="hero__bar"><i style="width:${Math.round(x.bar * 100)}%"></i></span>` : ''}${x.act ? `<button class="btn btn--gold" type="button" ${x.act[1]}>${esc(x.act[0])}</button>` : ''}</div></article>`).join('')}
       <button class="hero__nav hero__nav--p" type="button" data-hero="-1" aria-label="anterior">‹</button><button class="hero__nav hero__nav--n" type="button" data-hero="1" aria-label="próximo">›</button>
       <div class="hero__dots">${sl.map((_, i) => `<button type="button" class="${i === 0 ? 'is-on' : ''}" data-hero-go="${i}" aria-label="destaque ${i + 1}"></button>`).join('')}</div></section>
