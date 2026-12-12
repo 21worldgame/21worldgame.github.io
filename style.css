@@ -5142,3 +5142,7 @@ body.is-abroad::before { display: none; }
   .dlg--landing .lp__in { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
   .dlg--landing .au__panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 }
+/* brasão no topo depois de entrar */
+.brand__emblem { display: block; height: 76px; width: auto; margin: -10px 0; filter: drop-shadow(0 0 12px rgba(245,184,51,.4)); transition: transform .3s ease; }
+.brand__emblem:hover { transform: scale(1.06) rotate(-2deg); }
+@media (max-width: 600px) { .brand__emblem { height: 56px; margin: -6px 0; } }
