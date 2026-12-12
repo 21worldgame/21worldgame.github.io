@@ -5093,3 +5093,15 @@ body.is-abroad::before { display: none; }
 .hero__s.is-hot .hero__tag { background: linear-gradient(90deg, #dc2626, #f59e0b); color: #fff; font-weight: 800; animation: ev-pulse 1.6s ease-in-out infinite; }
 .hero__s.is-hot h2 { text-shadow: 0 2px 14px rgba(245,158,11,.45); }
 @media (prefers-reduced-motion: reduce) { .hero__s.is-hot .hero__tag { animation: none; } }
+
+/* marca nova (12/12): logo horizontal no topo e na entrada, capa na tela inicial, ícone no carregamento */
+.brand__logo { display: block; height: 46px; width: auto; filter: drop-shadow(0 4px 14px rgba(245,184,51,.35)); }
+.au__brand .brand__logo { height: 84px; margin-inline: auto; }
+.au__brand { justify-content: center; }
+@media (max-width: 600px) { .brand__logo { height: 34px; } .au__brand .brand__logo { height: 64px; } }
+.lp__cover { display: block; width: 100%; max-width: 720px; height: auto; border-radius: 18px; border: 2px solid rgba(245,184,51,.55);
+  box-shadow: 0 0 0 4px rgba(245,184,51,.12), 0 18px 50px rgba(0,0,0,.55); animation: lpCoverIn .8s var(--ease-out, ease-out) both; }
+@keyframes lpCoverIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.splash img { animation: splash-pulse 1.6s ease-in-out infinite !important; border-radius: 28px; }
+@keyframes splash-pulse { 50% { transform: scale(1.06); filter: drop-shadow(0 0 30px rgba(245,184,51,.55)); } }
+@media (prefers-reduced-motion: reduce) { .lp__cover, .splash img { animation: none !important; } }
