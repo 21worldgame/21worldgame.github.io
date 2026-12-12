@@ -111,7 +111,7 @@ export function shopHTML() {
   const nG = NG.companies(s), rG = NG.groupRate(nG + 1);
   const P = COUNTRIES[NG.here(s)], lock = locked();
   return (P ? `<p class="biz-risk">🌎 <b>Empresas locais · ${esc(P.name)}</b>: as marcas da praça de ${esc(P.city)}, com as mesmas regras do Brasil (marca única no jogo, unidades, folha e impostos). Os valores aparecem na moeda local.${lock ? ` <b class="bad">Imigrante sem histórico não compra empresa: as marcas abrem para você quando juntar US$ ${int(NG.LOCK_USD)} trabalhando (já juntou US$ ${int(s.exterior.total || 0)}).</b>` : ''}</p>` : '') + `<p class="biz-risk small">📜 <b>Junta Comercial 21:</b> até ${NG.MAX_COMPANIES} empresas por ramo; de ramos diferentes você pode ter quantas quiser. <b>Receita Federal:</b> a partir da ${NG.GROUP_FREE + 1}ª empresa, o grupo econômico paga IRPJ adicional de ${Math.round(NG.GROUP_STEP * 100)}% por empresa a mais sobre o lucro somado de todas (até ${Math.round(NG.GROUP_MAX * 100)}%). Você tem <b>${nG}</b> ${nG === 1 ? 'empresa' : 'empresas'}${NG.groupRate(nG) ? ` e paga <b>${Math.round(NG.groupRate(nG) * 100)}%</b>` : ''}; com mais uma, ${rG ? `pagaria <b>${Math.round(rG * 100)}%</b>` : 'ainda não paga o adicional'}.</p>`
-    + (P ? `<p class="biz-risk small">🛂 <b>Controle do capital estrangeiro (${esc(P.name)}):</b> estrangeiro paga auditoria, compliance e representante legal em cada empresa. A 1ª é livre; cada empresa a mais soma ${Math.round(NG.FOREIGN_STEP * 100)}% sobre o lucro somado de todas (até ${Math.round(NG.FOREIGN_MAX * 100)}%), além do IRPJ do grupo. Você paga <b>${Math.round(NG.foreignRate(s, nG) * 100)}%</b>; com mais uma, pagaria <b>${Math.round(NG.foreignRate(s, nG + 1) * 100)}%</b>. Poucas empresas bem cuidadas rendem mais que muitas.</p>` : '')
+    + (P ? `<p class="biz-risk small">🛂 <b>Visto de investidor (${esc(P.name)}):</b> estrangeiro tem no máximo ${NG.FOREIGN_CAP} empresas no país, e cada compra nova passa pela análise do órgão de investimento (${NG.FOREIGN_WAIT / 36e5} h desde a última). ${NG.foreignBlock(s) ? `<b class="bad">${esc(NG.foreignBlock(s))}</b>` : `Você pode comprar mais <b>${NG.FOREIGN_CAP - nG}</b>.`}</p>` : '')
     + block('usinas', 'As maiores do jogo: faturam milhões por mês na safra, mas a folha, a indústria e a matéria-prima custam muito, e na entressafra só tem despesa. Cada uma tem um dono só. Usina de cana sua compra a sua cana pagando 12% a mais com frete pela metade; fábrica de suco sua usa primeiro a laranja do seu armazém, sem frete.')
     + block('banks', 'Você compra só a marca: o caixa para emprestar sai do seu bolso, e a folha e as despesas também. Os clientes pedem empréstimos pequenos, que crescem devagar com o tempo.')
     + block('isps', 'Construa a rede de fibra (caro), escolha a mensalidade (barata) e veja os assinantes entrando. Lucro mensal pequeno, valorização no longo prazo.')
@@ -384,6 +384,7 @@ async function wmBuy(k, b) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-biz]'); if (!b) return;
   const s = G.S, a = b.dataset.biz, id = b.dataset.id; let err = null, msg = '';
+  if (a === 'buy' && NG.foreignBlock(s) && !Auth.HIDDEN.on) return say(`Visto de investidor: ${NG.foreignBlock(s)}`, true);
   if (a === 'buy' && locked()) return say(`Imigrante sem histórico não compra empresa: junte US$ ${int(NG.LOCK_USD)} trabalhando para abrir as marcas daqui.`, true);
   if (a === 'buy') { const C = CATS[b.dataset.cat].list[id], P = NG.SECTORS[b.dataset.cat] ? NG.priceOf(b.dataset.cat, id, s.month || 1) : C.price; if (NG.full(s, b.dataset.cat)) return say(NG.limitMsg(C.name, b.dataset.cat), true); if (!confirm(`Comprar a marca ${C.name} por ${brl(P)}? Ela é única no jogo: depois de sua, ninguém mais compra.${riskLines(b.dataset.cat).length ? `
 
@@ -400,7 +401,7 @@ ${riskTxt(b.dataset.cat)}` : ''}`)) return;
       if (data !== 'ok') { b.disabled = false; await refreshOwners(); G.render(); return say(data === 'taken' ? `Alguém comprou a ${C.name} antes de você!` : data === 'money' ? 'O Banco Central não encontrou esse dinheiro na sua conta. Espere o jogo salvar e tente de novo.' : 'Não deu para registrar a compra agora. Tente de novo.', true); }
       owners.map[id] = { brand: id, owner: Auth.account().id, owner_name: profileOf().name };
     }
-    err = NG.buy(s, b.dataset.cat, id); if (err && owners.ok) Auth.sbClient().rpc('release_company', { p_brand: id }); if (!err) { note(`compra da marca ${C.name}`, -P); msg = `${C.name} agora é sua! Administre na aba negócios.`; confetti(60); } }
+    err = NG.buy(s, b.dataset.cat, id); if (err && owners.ok) Auth.sbClient().rpc('release_company', { p_brand: id }); if (!err) { if (NG.here(s) !== 'br') s.fbuyAt = Date.now(); note(`compra da marca ${C.name}`, -P); msg = `${C.name} agora é sua! Administre na aba negócios.`; confetti(60); } }
   if (a === 'labor') { const x = NG.find(s, b.dataset.cat, id), e = NG.laborPending(x, b.dataset.cat).find(v => v.id === b.dataset.ev); if (!x || !e) return render();
     const v = b.dataset.v, t = laborText(b.dataset.cat, x, e);
     if (v === 'nao' && !confirm(`Recusar o aumento?
