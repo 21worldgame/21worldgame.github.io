@@ -1744,7 +1744,7 @@ safe('aba inicial', () => { let first = false; try { first = !sessionStorage.get
 // registra só depois que a página abriu: na primeira visita a cópia do jogo para o aparelho (4 MB) não disputa a internet com a abertura
 if ('serviceWorker' in navigator && location.protocol === 'https:') { const reg = () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000); if (document.readyState === 'complete') reg(); else addEventListener('load', reg, { once: true }); }
 window.__booted = true;   // a página sabe que o jogo abriu (ver o socorro da abertura no index.html)
-requestAnimationFrame(() => setTimeout(() => { $('#splash')?.classList.add('is-gone'); setTimeout(() => $('#splash')?.remove(), 600); }, 250));
+requestAnimationFrame(() => setTimeout(() => { $('#splash')?.classList.add('is-gone'); setTimeout(() => $('#splash')?.remove(), 700); }, Math.max(250, 1600 - performance.now())));   // a abertura animada fica no mínimo ~1,6 s desde o início
 safe('corridas', () => RC.initRacing());
 safe('roleta', () => RL.initRoulette());
 safe('investimentos', () => TR.initTrader());
@@ -2006,7 +2006,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 // ---------- aviso de atualização: quando uma versão nova é publicada, todos veem o pedido para recarregar ----------
 // O GitHub Pages marca todos os arquivos com a hora da publicação (Last-Modified); se ela muda, saiu versão nova.
 // Versão do código. Para avisar todo mundo, suba o número aqui E no version.json (só em atualização importante).
-const APP_VERSION = 488;
+const APP_VERSION = 489;
 G.appV = APP_VERSION;   // vai junto no save (auth.js): versão antiga do jogo não grava por cima de save mais novo
 let updateMsg = '';
 let checking = false;

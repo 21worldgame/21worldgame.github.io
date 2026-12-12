@@ -5105,3 +5105,40 @@ body.is-abroad::before { display: none; }
 .splash img { animation: splash-pulse 1.6s ease-in-out infinite !important; border-radius: 28px; }
 @keyframes splash-pulse { 50% { transform: scale(1.06); filter: drop-shadow(0 0 30px rgba(245,184,51,.55)); } }
 @media (prefers-reduced-motion: reduce) { .lp__cover, .splash img { animation: none !important; } }
+
+/* ===== abertura animada (brasão 21 World): raios girando, brilho passando, barra de carga ===== */
+.splash { background: radial-gradient(ellipse at 50% 42%, #0f2a5c 0%, #071226 55%, #03060f 100%); gap: 18px; }
+.splash__stage { position: relative; width: min(360px, 78vw); aspect-ratio: 360 / 293; display: grid; place-items: center; }
+.splash__logo { position: relative; z-index: 1; width: 100%; height: auto; animation: splash-in .9s cubic-bezier(.2,.9,.3,1.3) both, splash-float 3s ease-in-out .9s infinite !important; filter: drop-shadow(0 0 24px rgba(245,184,51,.45)); border-radius: 0 !important; }
+.splash__rays { position: absolute; inset: -30%; z-index: 0; background: repeating-conic-gradient(from 0deg, rgba(245,184,51,.16) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 62%); mask: radial-gradient(circle, #000 20%, transparent 62%); animation: splash-spin 14s linear infinite; }
+.splash__shine { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat;
+  -webkit-mask: url(assets/brand/emblema-21world-360.webp) center / contain no-repeat; mask: url(assets/brand/emblema-21world-360.webp) center / contain no-repeat; animation: splash-shine 2.2s ease-in-out .8s infinite; }
+.splash__bar { width: min(240px, 60vw); height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.splash__bar i { display: block; height: 100%; width: 40%; border-radius: inherit; background: linear-gradient(90deg, #f59e0b, #fde68a, #38bdf8); animation: splash-load 1.3s ease-in-out infinite; }
+.splash__txt { letter-spacing: .28em; text-transform: uppercase; font-size: .72rem; color: #fde68a; opacity: .85; animation: splash-blink 2s ease-in-out infinite; }
+.splash.is-gone { opacity: 0; transform: scale(1.04); transition: opacity .6s ease, transform .6s ease; }
+@keyframes splash-in { from { opacity: 0; transform: scale(.6) rotate(-6deg); } }
+@keyframes splash-float { 50% { transform: translateY(-6px) scale(1.015); } }
+@keyframes splash-spin { to { transform: rotate(360deg); } }
+@keyframes splash-shine { 0% { background-position: -150% 0; } 60%, 100% { background-position: 150% 0; } }
+@keyframes splash-load { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@keyframes splash-blink { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .splash__logo, .splash__rays, .splash__shine, .splash__bar i, .splash__txt { animation: none !important; } }
+
+/* brasão no painel de entrada */
+.au__emblem { display: block; width: min(200px, 56vw); height: auto; margin: -6px auto 4px; filter: drop-shadow(0 0 18px rgba(245,184,51,.35)); animation: splash-float 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .au__emblem { animation: none; } }
+
+/* troca de aba com transição suave */
+.panel:not([hidden]) { animation: panel-in .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .panel:not([hidden]) { animation: none; } }
+
+/* tela de entrada no computador: a coluna da apresentação e a do cadastro rolam cada uma (antes o conteúdo passava da tela e não descia) */
+@media (min-width: 52.0625rem) {
+  .dlg--landing[open] { height: calc(100dvh - 24px); grid-template-rows: minmax(0, 1fr); }
+  .dlg--landing .lp { height: 100%; min-height: 0; }
+  .dlg--landing .lp__in { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .dlg--landing .au__panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}

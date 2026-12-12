@@ -55,8 +55,9 @@ function showGate() {
   const qEmail = new URLSearchParams(location.search).get('entrar') || '', app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   setMode(had || app || qEmail ? 'in' : 'up');   // quem nunca entrou neste aparelho vê primeiro o cadastro
   if (qEmail) $('#au-form [name="email"]').value = qEmail.slice(0, 254);
-  dlg().showModal();
-  $(qEmail ? '#au-form [name="password"]' : '#au-form [name="email"]').focus();
+  const open = () => { if (dlg().open) return; dlg().showModal(); $(qEmail ? '#au-form [name="password"]' : '#au-form [name="email"]').focus(); };
+  // a abertura animada (#splash) aparece primeiro; a tela de entrada abre quando ela termina (senão o diálogo cobre a animação)
+  const sp = document.getElementById('splash'); if (sp && !sp.classList.contains('is-gone')) setTimeout(open, Math.max(0, 1650 - performance.now())); else open();
 }
 
 async function submit(e) {
