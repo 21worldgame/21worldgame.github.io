@@ -11,7 +11,7 @@ import { G } from './store.js';
 import * as Live from './live.js';
 import * as Auth from './auth.js';
 
-const LOCAL = typeof location === 'undefined' || /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) || location.protocol === 'file:';
+export const LOCAL = typeof location === 'undefined' || /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) || location.protocol === 'file:';
 export const off = () => LOCAL || Live.admin();
 
 // why: o que pegou; kind/titulo/texto: guarda.js reaproveita a mesma trava para script injetado (Tampermonkey e afins)

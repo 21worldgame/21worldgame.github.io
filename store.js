@@ -85,6 +85,8 @@ function load() {
   return normalize(s);
 }
 export const G = { S: load(), render: () => {}, afterSave: null };
+// trava de trapaça (devguard.js/guarda.js): ligada uma vez, não desliga mais, nem por script de fora com defineProperty
+{ let dv = null; Object.defineProperty(G, 'devtools', { enumerable: false, configurable: false, get: () => dv, set: v => { if (!dv && v) dv = v; } }); }
 export function save() {
   if (G.frozen) return;   // aba.js: o jogo foi aberto em outra aba, esta não grava mais
   const now = Date.now(); G.S.savedAt = now;

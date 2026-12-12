@@ -13,6 +13,8 @@ export const configured = () => !!(SRV.url && SRV.anonKey);
 let recovering = false, sb = null, user = null, mode = 'in', busy = false, lastPush = 0, timer = 0, rankCache = null;
 
 export const sbClient = () => sb;
+let protect = c => c;
+export const onClient = f => { protect = f; };   // guarda.js: só o código do jogo usa esta conexão
 export const sbReady = () => client().catch(() => null);   // rede das mesas (net.js) usa o mesmo cliente
 export const account = () => (user ? { id: user.id, email: user.email, created: user.created_at || null } : null);
 
@@ -22,7 +24,7 @@ let making = null;
 function client() {
   if (!configured()) return Promise.resolve(null);
   if (sb) return Promise.resolve(sb);
-  return (making ||= import(LIB).then(lib => (sb ||= lib.createClient(SRV.url, SRV.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })))
+  return (making ||= import(LIB).then(lib => (sb ||= protect(lib.createClient(SRV.url, SRV.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }))))
     .catch(e => { making = null; throw e; }));
 }
 
