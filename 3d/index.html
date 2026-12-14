@@ -15,7 +15,7 @@
 <div id="palco"></div>
 
 <!-- carregamento -->
-<div id="carga"><div class="carga__caixa"><div class="logo">21 <span>WORLD</span> <small>3D</small></div><div class="carga__trilho"><div id="carga-barra"></div></div><p id="carga-txt">Abrindo os portões da 21 World City…</p></div></div>
+<div id="carga"><div class="carga__caixa"><div class="marca3d" aria-hidden="true"><div class="marca3d__giro"><img src="../assets/brand/logo-anim.svg" alt=""><img class="marca3d__reflexo" src="../assets/brand/logo-anim.svg" alt=""></div></div><div class="logo">21 <span>WORLD</span> <small>3D</small></div><div class="carga__trilho"><div id="carga-barra"></div></div><p id="carga-txt">Abrindo os portões da 21 World City…</p></div></div>
 
 <!-- topo esquerdo: você -->
 <header class="hud hud--eu glass"><button class="logo logo--mini" data-jogo="inicio" title="abrir o 21 World">21 <span>WORLD</span></button><div id="hud-eu"></div></header>
@@ -32,14 +32,13 @@
   <button data-jogo="negocios" title="Negócios">💼<span>Negócios</span></button>
   <button data-jogo="personagem" title="Personagem">🧍<span>Personagem</span></button>
   <button data-jogo="ranking" title="Ranking">🏆<span>Ranking</span></button>
-  <button data-hud="cam" data-id="cidade" title="Câmera da cidade (5)">🏙️<span>Câmera</span></button>
   <button data-hud="menu" title="Menu (Esc)">⚙️<span>Menu</span></button>
 </nav>
 
 <!-- embaixo -->
 <div id="interagir" class="hud glass" hidden></div>
 <div id="aviso" class="hud glass" hidden></div>
-<div id="dicas" class="hud glass"><kbd>W A S D</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Espaço</kbd> pular · <kbd>E</kbd> entrar · <kbd>M</kbd> mapa · <kbd>C</kbd> câmera · arraste para olhar · <kbd>roda</kbd> troca a câmera · <kbd>5</kbd> câmera da cidade · <kbd>1-4</kbd> drone, órbita, satélite, tour · <kbd>Espaço</kbd> volta ao jogador</div>
+<div id="dicas" class="hud glass"><b>Câmera livre:</b> arraste move · <kbd>botão direito</kbd> gira e inclina · <kbd>roda</kbd> aproxima · <kbd>E</kbd>/<kbd>Q</kbd> sobe e desce · <kbd>duplo clique</kbd> voa até o lugar · clique abre o lugar · <kbd>Espaço</kbd> vai para o seu personagem (<kbd>W A S D</kbd> anda) · <kbd>5</kbd> volta à câmera livre · <kbd>M</kbd> mapa</div>
 <section id="lugar" class="hud glass" hidden></section>
 
 <!-- atlas -->
