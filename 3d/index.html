@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><script>if(typeof document<"u"&&!/^(21worldgame\.github\.io|localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname)&&location.protocol!=="file:")location.replace("https://21worldgame.github.io/"+location.hash);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>21 World 3D · 21 World City</title>
+<meta name="description" content="Caminhe pela 21 World City em 3D: bairros, empresas, fazendas e o porto do 21 World.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230a0d12%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2215%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23f5c451%22%3E21%3C/text%3E%3C/svg%3E">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="palco"></div>
+
+<!-- carregamento -->
+<div id="carga"><div class="carga__caixa"><div class="logo">21 <span>WORLD</span> <small>3D</small></div><div class="carga__trilho"><div id="carga-barra"></div></div><p id="carga-txt">Abrindo os portões da 21 World City…</p></div></div>
+
+<!-- topo esquerdo: você -->
+<header class="hud hud--eu glass"><button class="logo logo--mini" data-jogo="inicio" title="abrir o 21 World">21 <span>WORLD</span></button><div id="hud-eu"></div></header>
+
+<!-- topo direito: hora, lugar, minimapa -->
+<aside class="hud hud--mapa"><div class="glass hud__onde"><b id="hud-hora">--:--</b><span id="hud-lugar"></span></div><button class="mini-wrap" data-hud="atlas" title="abrir o atlas (M)"><canvas id="minimapa" width="170" height="170"></canvas></button></aside>
+
+<!-- lateral: atalhos -->
+<nav class="hud hud--trilho glass" aria-label="atalhos">
+  <button data-hud="atlas" title="Mapa (M)">🗺️<span>Mapa</span></button>
+  <button data-jogo="inventario" title="Inventário">🎒<span>Inventário</span></button>
+  <button data-jogo="propriedades" title="Propriedades">🏠<span>Propriedades</span></button>
+  <button data-jogo="veiculos" title="Veículos">🚗<span>Veículos</span></button>
+  <button data-jogo="negocios" title="Negócios">💼<span>Negócios</span></button>
+  <button data-jogo="personagem" title="Personagem">🧍<span>Personagem</span></button>
+  <button data-jogo="ranking" title="Ranking">🏆<span>Ranking</span></button>
+  <button data-hud="cam" data-id="cidade" title="Câmera da cidade (5)">🏙️<span>Câmera</span></button>
+  <button data-hud="menu" title="Menu (Esc)">⚙️<span>Menu</span></button>
+</nav>
+
+<!-- embaixo -->
+<div id="interagir" class="hud glass" hidden></div>
+<div id="aviso" class="hud glass" hidden></div>
+<div id="dicas" class="hud glass"><kbd>W A S D</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Espaço</kbd> pular · <kbd>E</kbd> entrar · <kbd>M</kbd> mapa · <kbd>C</kbd> câmera · arraste para olhar · <kbd>roda</kbd> troca a câmera · <kbd>5</kbd> câmera da cidade · <kbd>1-4</kbd> drone, órbita, satélite, tour · <kbd>Espaço</kbd> volta ao jogador</div>
+<section id="lugar" class="hud glass" hidden></section>
+
+<!-- atlas -->
+<section id="atlas" hidden aria-label="Atlas do 21 World">
+  <div class="atlas__barra glass"><b>🗺️ Atlas</b><div class="abas"><button class="chip is-on" data-aba="cidade">🏙️ Cidade</button><button class="chip" data-aba="brasil">🇧🇷 Brasil</button><button class="chip" data-aba="mundo">🌍 Mundo</button></div><input id="atlas-busca" placeholder="buscar lugar, bairro ou serviço" autocomplete="off"><button class="x" data-hud="fechar" aria-label="fechar">✕</button></div>
+  <div class="atlas__corpo"><canvas id="atlas-cv"></canvas><div id="atlas-geo" hidden></div><div class="atlas__lado glass"><div id="atlas-filtros" class="chips"></div><ul id="atlas-lista"></ul></div></div>
+</section>
+
+<!-- o 21 World dentro do 3D -->
+<section id="jogo" hidden aria-label="21 World"><div class="jogo__barra glass"><b id="jogo-titulo">21 World</b><span class="muted small">tudo aqui vale no seu jogo</span><button class="btn" data-hud="fechar">↩ voltar à cidade</button></div><div id="jogo-corpo" class="glass"><div id="jogo-nativo" hidden></div></div></section>
+
+<!-- menu -->
+<section id="menu" class="glass" hidden><div class="lugar__topo"><b>⚙️ 21 World 3D</b><button class="x" data-hud="fechar" aria-label="fechar">✕</button></div><div id="menu-corpo"></div></section>
+
+<!-- controles de toque -->
+<div id="toque" hidden><div id="joy" hidden><div id="joy-pino"></div></div>
+  <div class="toque__bts"><button data-toque="usar">E</button><button data-toque="pular">⤒</button><button data-toque="correr">🏃</button><button data-toque="cam">🎥</button></div></div>
+
+<script type="module" src="scripts/main.js"></script>
+</body>
+</html>

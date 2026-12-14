@@ -1,0 +1,2 @@
+/*! (c) 21 World. Todos os direitos reservados. Proibido copiar, redistribuir ou hospedar este código em outro endereço. */if(typeof document<"u"&&!/^(21worldgame\.github\.io|localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname)&&location.protocol!=="file:")location.replace("https://21worldgame.github.io/"+location.hash);
+const V=e=>atob(e.split("").reverse().join(""));export const SRV={url:V("==wbj5SZzFmYhBXdz5SatVHewR3bjdWd5Jmdm52d0Vnev9yL6MHc0RHa"),anonKey:V("==QQ5olRJVmVy8VQGxEUtsWOCFVcMNWL3smVmB3TShESfVGbiFGazlGbiVHcfJ2c"),turnstile:"",providers:[]};

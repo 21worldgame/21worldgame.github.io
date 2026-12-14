@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><script>if(typeof document<"u"&&!/^(21worldgame\.github\.io|localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname)&&location.protocol!=="file:")location.replace("https://21worldgame.github.io/"+location.hash);</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>21 World: central</title>
+  <link rel="icon" href="assets/brand/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="central.css">
+  <script type="module" src="central.js"></script>
+</head>
+<body>
+  <noscript><p>O painel precisa de JavaScript ligado.</p></noscript>
+
+  <!-- entrada -->
+  <main class="ad-login" id="ad-login" hidden>
+    <form class="ad-card" id="ad-form" novalidate>
+      <div class="ad-brand"><img src="assets/brand/logo-mark.svg" alt="" width="44" height="44"><span>21 world <b>admin</b></span></div>
+      <h1>painel administrativo</h1>
+      <label class="field"><span>e-mail</span><input class="input" name="email" type="email" autocomplete="username" required></label>
+      <label class="field"><span>senha</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
+      <p class="ad-err" id="ad-err" role="alert" hidden></p>
+      <div id="ad-cap" hidden></div>
+      <button class="btn btn--gold btn--lg" type="submit" id="ad-submit">entrar</button>
+      <p class="muted small">Só contas cadastradas como administradoras no banco do jogo conseguem entrar aqui.</p>
+    </form>
+  </main>
+
+  <!-- painel -->
+  <div class="ad-app" id="ad-app" hidden>
+    <aside class="ad-side">
+      <div class="ad-brand"><img src="assets/brand/logo-mark.svg" alt="" width="28" height="28"><span>21 world <b>admin</b></span></div>
+      <div class="ad-qs" role="search">
+        <label class="visually-hidden" for="ad-qs">buscar jogador</label>
+        <input class="input" id="ad-qs" placeholder="buscar jogador  ( / )" autocomplete="off" spellcheck="false">
+        <div class="ad-qs__res" id="ad-qs-res" hidden></div>
+      </div>
+      <nav class="ad-nav" aria-label="seções do painel">
+        <p class="ad-nav__grp">vigilância</p>
+        <button class="is-on" data-tab="radar">🎯 radar <small>tudo numa tela: Pix, furos, livro-caixa, tela aberta</small></button>
+        <button data-tab="dossie">🕵️ dossiê <small>quem disparou no ranking e o que está fazendo</small></button>
+        <button data-tab="alertas">🚨 alertas de trapaça <span class="ad-badge" id="ad-vg-badge" hidden></span><small>fazenda de contas e sinais fortes</small></button>
+        <button data-tab="pix">💸 Pix e pagamentos <span class="ad-badge" id="ad-pix-badge" hidden></span><small>quem manda, quem recebe, contas novas</small></button>
+        <button data-tab="atividade">📊 atividade<small>quem joga, ritmo, grandes movimentos</small></button>
+        <button data-tab="pano">🧽 pano passado <span class="ad-badge" id="ad-pano-badge" hidden></span><small>quem você tirou dos alertas</small></button>
+        <button data-tab="mesa">📈 mesa de operações <span class="ad-badge" id="ad-mesa-badge" hidden></span><small>robô, proteção e quem ganha no trader</small></button>
+        <p class="ad-nav__grp">jogadores</p>
+        <button data-tab="jogadores">👤 jogadores e saves<small>ficha, dar ou tirar, suspender, voltar o save</small></button>
+        <button data-tab="consulado">🛂 consulado <span class="ad-badge" id="ad-em-badge" hidden></span><small>morar fora: passaporte, carta, visto · conta invisível</small></button>
+        <button data-tab="investigar">🔎 investigar o dinheiro<small>diário, livro-caixa, terras sumidas</small></button>
+        <p class="ad-nav__grp">comunidade</p>
+        <button data-tab="delegacia">🚔 delegacia (B.O.) <span class="ad-badge" id="ad-bo-badge" hidden></span><small>denúncias de jogadores</small></button>
+        <button data-tab="pedidos">📬 pedidos <span class="ad-badge" id="ad-pw-badge" hidden></span><span class="ad-badge" id="ad-pro-badge" hidden></span><small>senhas e Central de Profissionais</small></button>
+        <button data-tab="bolao">🎟️ bolão<small>abrir, ver quem entrou e girar a roleta ao vivo</small></button>
+        <button data-tab="enviados">📨 avisos enviados <span class="ad-badge" id="ad-sent-badge" hidden></span><small>descontos e mensagens enviadas</small></button>
+        <p class="ad-nav__grp">mundo</p>
+        <button data-tab="mundo">🌎 economia e regras<small>economia, eventos, regras, donos únicos, avisos</small></button>
+        <p class="ad-nav__grp">receita</p>
+        <button data-tab="vip">⚜️ VIP da cidade <span class="ad-badge" id="ad-vip-badge" hidden></span><small>Pix de apoio, liberar, usina, Discord</small></button>
+        <button data-tab="recuperar">♻️ contas apagadas<small>recuperar conta excluída ou apagada pelo jogador</small></button>
+        <button data-tab="registro">🗂️ registro do admin<small>tudo o que foi feito no painel</small></button>
+      </nav>
+      <div class="ad-on">
+        <p class="ad-nav__grp">online agora <span class="tag tag--green" id="ad-side-on-n">0</span></p>
+        <div class="ad-on__list" id="ad-side-on"></div>
+      </div>
+      <div class="ad-foot">
+        <p class="muted small" id="ad-who"></p>
+        <button class="btn btn--glass btn--xs" id="ad-logout">sair</button>
+        <a class="btn btn--glass btn--xs" href="./" target="_blank" rel="noopener">abrir o jogo</a>
+      </div>
+    </aside>
+
+    <main class="ad-main">
+      <p class="ad-toast" id="ad-toast" role="status" aria-live="polite"></p>
+
+      <section data-panel="radar">
+        <div class="ad-head"><h2>🎯 radar</h2><span class="muted small" id="ad-rd-st"></span><button class="btn btn--glass btn--xs" id="ad-rd-reload" type="button">atualizar</button></div>
+        <div class="ad-tiles" id="ad-rd-tiles"></div>
+        <div class="ad-head"><h3>quem olhar primeiro</h3><label class="small"><input type="checkbox" id="ad-rd-all"> mostrar todos</label></div>
+        <div class="ad-tablewrap"><table class="ad-xl ad-rd"><thead><tr><th>jogador</th><th>agora</th><th>IP</th><th>local e internet</th><th class="num">entrou · saiu · voltou<br><small>24 h</small></th><th>mesma internet de</th><th>trabalhando em (7 d)</th><th class="num">Pix recebeu</th><th class="num">Pix enviou</th><th>furo / bug</th><th class="num">ganho/h</th><th>nível</th><th></th></tr></thead><tbody id="ad-rd-list"></tbody></table></div>
+        <div id="ad-rd-book"></div>
+      </section>
+      <section data-panel="dossie" hidden>
+        <div class="ad-head"><h2>🕵️ dossiê</h2><span class="muted small" id="ad-ds-st"></span><button class="btn btn--glass btn--xs" id="ad-ds-reload" type="button">atualizar</button></div>
+        <p class="ad-help">Quem mais subiu no ranking e, ao clicar em <b>analisar</b>, o relatório do jogador: onde está a fortuna, como cresceu dia a dia, de onde vem o dinheiro, onde passa o tempo, Pix e furos (dinheiro sem lançamento). No topo, o veredito: 🟢 limpo, 🟡 vale observar ou 🔴 suspeito.</p>
+        <div class="ad-ds__bar-top"><label class="small">quem subiu nas últimas <select class="input input--s" id="ad-ds-h"><option value="6">6 h</option><option value="24" selected>24 h</option><option value="72">3 dias</option><option value="168">7 dias</option></select></label>
+          <span class="ad-ds__search"><input class="input input--s" id="ad-ds-q" placeholder="analisar qualquer jogador pelo nome"><button class="btn btn--gold btn--xs" id="ad-ds-go" type="button">analisar</button></span>
+          <label class="small">análise de <select class="input input--s" id="ad-ds-days"><option value="1">1 dia</option><option value="3" selected>3 dias</option><option value="7">7 dias</option></select></label></div>
+        <div class="ad-tablewrap"><table class="ad-xl ad-rd"><thead><tr><th>#</th><th>jogador</th><th class="num">patrimônio</th><th class="num">subiu</th><th class="num">Pix recebido</th><th>furo</th><th class="num">ajuste do admin</th><th></th></tr></thead><tbody id="ad-ds-top"></tbody></table></div>
+        <div id="ad-ds-out"></div>
+        <details class="ad-eco-box" open><summary><b>⚖️ economia: quem está rendendo demais</b> <span class="muted small">e a reivindicação dos funcionários para corrigir, em 1 clique</span> <button class="btn btn--glass btn--xs" id="ad-eco-reload" type="button">atualizar</button></summary>
+          <p class="ad-help">Retorno de cada tipo de empresa somando todos os jogadores. O que passa da meta fica em vermelho com a sugestão: os funcionários pedem aumento no jogo. Cada dono decide <b>dar o aumento</b> (a empresa passa a render menos) ou <b>recusar</b> (parte da equipe pede as contas e ela rende ainda menos). Sem resposta no prazo, eles pedem as contas.</p>
+          <div id="ad-eco"></div></details>
+      </section>
+      <section data-panel="vigia" hidden>
+        <div class="ad-head"><h2>🚨 alertas de trapaça</h2><span class="muted small" id="ad-cheat-st"></span></div>
+        <p class="ad-help">Aqui aparecem, em vermelho e do mais grave para o menos grave, os jogadores com <b>sinais fortes de que estão burlando o jogo</b>: várias contas novas mandando Pix para a mesma pessoa, dinheiro que apareceu sem nenhuma compra ou venda que explique, enriquecer muito mais rápido que os outros para o tempo jogado. Cada cartão diz em palavras simples o que foi visto e traz os botões para agir.</p>
+        <div id="ad-farm"></div>
+        <div id="ad-cheat"></div>
+        <div id="ad-adv"></div>
+        <div id="ad-rec"></div>
+      </section>
+
+      <section data-panel="atividade" hidden>
+        <div class="ad-head"><h2>📊 atividade: o que está acontecendo agora</h2><button class="btn btn--gold btn--sm" id="ad-vg-reload" type="button">atualizar</button> <span class="muted small" id="ad-vg-st"></span></div>
+        <p class="ad-help">O jogo mede o tempo jogado de verdade (aba aberta e alguém mexendo; parado mais de 3 min não conta). O <b>ritmo justo</b> é quanto o jogador típico ganha por hora jogada.
+          Quem enriquece muito mais rápido que isso, recebe muito Pix, ganha demais no cassino ou foi pego pela Receita aparece no topo, com o motivo escrito. Clique no nome para abrir a ficha completa.</p>
+        <div class="ad-tiles" id="ad-vg-tiles"></div>
+        <h3>jogadores por suspeita</h3>
+        <div class="row"><label class="check"><input type="checkbox" id="ad-vg-only" checked> <span>só quem chamou atenção</span></label>
+          <label class="visually-hidden" for="ad-vg-q">buscar</label><input class="input" id="ad-vg-q" placeholder="buscar jogador" autocomplete="off"></div>
+        <p class="ad-help"><b>tirar excesso</b> tira do dinheiro em caixa o que passa de 2x o ritmo justo pelo tempo que ele jogou (presente do admin não conta). O caixa pode ficar negativo. Tudo fica no registro.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>suspeita</th><th>jogador</th><th class="num">patrimônio</th><th class="num">horas jogadas<br><small>total · hoje · 7 dias</small></th><th class="num">R$ por hora</th><th class="num">caixa em 24 h</th><th class="num">Pix recebido / enviado<br><small>7 dias</small></th><th class="num">lucro no cassino</th><th>o que chamou atenção</th><th></th></tr></thead><tbody id="ad-vg"></tbody></table></div>
+        <h3>quem mais joga (horas por dia, últimos 7 dias)</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th class="num">7 dias</th><th class="num">hoje</th><th>dia a dia (mais antigo → hoje)</th><th class="num">total</th></tr></thead><tbody id="ad-vg-play"></tbody></table></div>
+        <h3>maiores movimentos de dinheiro (mês atual e anterior do mundo)</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th>mês</th><th>lançamento</th><th class="num">valor</th></tr></thead><tbody id="ad-vg-moves"></tbody></table></div>
+      </section>
+
+      <section data-panel="pix" hidden>
+        <div class="ad-head"><h2>💸 Pix e pagamentos entre jogadores</h2><button class="btn btn--gold btn--sm" id="ad-pix-reload" type="button">atualizar</button> <span class="muted small" id="ad-pix-st"></span></div>
+        <div class="ad-tiles" id="ad-pix-tiles"></div>
+        <div class="ad-legend small">
+          <span><span class="tag tag--red">🔴 trapaça provável</span> mesma internet de quem recebeu, conta criada minutos antes que não jogou, repasse do dinheiro inicial, VPN ou conta já excluída</span>
+          <span><span class="tag tag--gold">🟠 conta inicial</span> conta com menos de 3 dias mandando Pix</span>
+          <span><span class="tag tag--dark">🟡 observar</span> mesma dupla 3x ou valor grande para quem recebe</span>
+          <span><span class="tag tag--green">🟢 normal</span></span></div>
+        <h3>📋 planilha do Pix <small class="muted">(7 dias, mais recente primeiro)</small></h3>
+        <div class="row ad-dsb-f"><select class="input input--s" id="ad-pix-only"><option value="">todos</option><option value="bad">só 🔴 e 🟠</option><option value="r">só 🔴 trapaça provável</option><option value="o">só 🟠 conta inicial</option><option value="y">só 🟡 observar</option></select>
+          <label class="visually-hidden" for="ad-pix-q">buscar</label><input class="input input--s" id="ad-pix-q" placeholder="buscar quem enviou ou recebeu" autocomplete="off"><span class="small muted" id="ad-pix-n"></span></div>
+        <div class="ad-tablewrap ad-ds__ledger"><table class="ad-xl"><thead><tr><th>veredito</th><th>quando</th><th>quem ENVIOU</th><th>idade da conta<br><small>na hora do Pix</small></th><th class="num">jogou antes<br><small>ações em 7 d</small></th><th>de onde (IP)</th><th></th><th>quem RECEBEU</th><th>de onde (IP)</th><th class="num">valor</th><th>como</th><th>por quê</th><th>mensagem</th><th></th></tr></thead><tbody id="ad-vg-pix"></tbody></table></div>
+        <div class="ad-cols">
+          <div><h3>🎯 quem mais recebe <small class="muted">(30 dias)</small></h3>
+            <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>recebeu</th><th class="num">total</th><th class="num">vezes</th><th>de quem</th></tr></thead><tbody id="ad-pix-in"></tbody></table></div></div>
+          <div><h3>📤 quem mais envia <small class="muted">(30 dias)</small></h3>
+            <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>enviou</th><th>conta</th><th class="num">total</th><th>para quem</th></tr></thead><tbody id="ad-pix-out"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section data-panel="mesa" hidden>
+        <div class="ad-head"><h2>📈 mesa de operações</h2><button class="btn btn--gold btn--sm" id="ad-mesa-reload" type="button">atualizar</button> <span class="muted small" id="ad-mesa-st"></span></div>
+        <p class="ad-help">Moedas reais da Coinbase decididas no servidor. Chutando, acerta uns 22% a 25%; <b>em vermelho</b> quem acerta 40% ou mais com 10+ operações (sorte rara ou algo errado). <b>Bloqueios</b>: a corretora barrou proteção (abrir o sentido contrário com outra aberta), ritmo de robô (intervalos regulares demais) ou mais de 30 operações por hora. Clique no nome para abrir a ficha.</p>
+        <div class="ad-tiles ad-tiles--sm" id="ad-mesa-tiles"></div>
+        <div class="ad-cols">
+          <div><h3>🤖 bloqueios <small class="muted">(7 dias)</small></h3>
+            <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th class="num">robô</th><th class="num">proteção</th><th class="num">30/h</th><th>última vez</th></tr></thead><tbody id="ad-mesa-flags"></tbody></table></div></div>
+          <div><h3>💰 quem mais ganha <small class="muted">(7 dias, sem copy)</small></h3>
+            <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th class="num">operações</th><th class="num">acertos</th><th class="num">lucro</th><th class="num">maior aposta</th><th>moedas</th></tr></thead><tbody id="ad-mesa-top"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section data-panel="diario" hidden>
+        <div class="ad-head"><h2>diário: tudo o que cada jogador fez</h2></div>
+        <p class="ad-help">Cada compra, venda, colheita, aposta, Pix, troca de fichas... com a hora, a tela e os botões que ele clicou antes. Duas coisas apontam o <b>furo do jogo</b>:
+          <b>dinheiro sem lançamento</b> (o caixa mudou e nenhum lançamento explica) e <b>mudou entre sessões</b> (abriu o jogo com dinheiro diferente de quando saiu).
+</p>
+        <div class="row">
+          <label class="field"><span>período</span><select class="input" id="ad-dj-per"><option value="1">1 hora</option><option value="6">6 horas</option><option value="24" selected>24 horas</option><option value="72">3 dias</option><option value="168">7 dias</option><option value="720">30 dias</option></select></label>
+          <label class="field ad-grow"><span>jogador (vazio = todos)</span><input class="input" id="ad-dj-who" list="ad-dj-names" placeholder="nome do jogador" autocomplete="off"><datalist id="ad-dj-names"></datalist></label>
+          <button class="btn btn--gold" type="button" id="ad-dj-load">carregar</button> <span class="muted small" id="ad-dj-st"></span>
+        </div>
+        <div class="ad-tiles" id="ad-dj-tiles"></div>
+        <h3>onde está o furo: o que o jogador clicou antes do dinheiro aparecer sem lançamento</h3>
+        <p class="ad-help">Cada linha é um botão (ou tela). Se um botão aparece muito aqui com valor alto, o defeito está nessa tela. Sinal +: dinheiro surgiu do nada; −: sumiu.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>botão / tela</th><th class="num">dinheiro sem lançamento</th><th class="num">vezes</th><th>jogadores</th></tr></thead><tbody id="ad-dj-gap"></tbody></table></div>
+        <h3>dinheiro que mudou entre uma sessão e outra</h3>
+        <p class="ad-help">Saiu do jogo com um valor e voltou com outro (outro aparelho, save restaurado, junção de aparelhos ou edição do save).</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th>quando saiu → voltou</th><th>como voltou</th><th class="num">dinheiro antes → depois</th><th class="num">diferença</th></tr></thead><tbody id="ad-dj-jump"></tbody></table></div>
+        <h3>de onde vem o dinheiro (todas as fontes do período)</h3>
+        <p class="ad-help">Lançamentos iguais juntos (números viram #). O que está no topo é o que mais gera dinheiro no jogo; compare com o que é normal na vida real.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>lançamento</th><th class="num">entrou</th><th class="num">saiu</th><th class="num">líquido</th><th class="num">vezes</th><th class="num">jogadores</th><th>quem mais ganhou</th></tr></thead><tbody id="ad-dj-src"></tbody></table></div>
+        <h3>fichas: o que fez as fichas subirem ou descerem</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>botão</th><th class="num">fichas (em R$)</th><th class="num">vezes</th><th>jogadores</th></tr></thead><tbody id="ad-dj-chip"></tbody></table></div>
+        <h3>jogadores no período (mais rápido primeiro)</h3>
+        <p class="ad-help">Ritmo = patrimônio ganho entre o primeiro e o último registro do período, por hora. Clique no nome para ver só ele.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th class="num">horas</th><th class="num">patrimônio ganho</th><th class="num">por hora</th><th class="num">entrou / saiu</th><th class="num">sem lançamento</th><th class="num">fichas</th><th class="num">sessões</th><th>o que mais deu dinheiro</th></tr></thead><tbody id="ad-dj-pl"></tbody></table></div>
+        <h3>linha do tempo</h3>
+        <div class="row">
+          <label class="field"><span>tipo</span><select class="input" id="ad-dj-kind"><option value="">tudo</option><option value="gap">só dinheiro sem lançamento</option><option value="fichas">só fichas</option><option value="inicio">só abriu/trocou save</option><option value="log">só lançamentos</option><option value="script">só programa de trapaça</option><option value="devtools">só modo desenvolvedor</option></select></label>
+          <label class="field"><span>valor mínimo (R$)</span><input class="input" id="ad-dj-min" type="number" min="0" step="1000" value="0"></label>
+          <label class="field ad-grow"><span>texto ou botão</span><input class="input" id="ad-dj-q" placeholder="ex.: venda, fichas, roleta"></label>
+        </div>
+        <div class="ad-tablewrap ad-ledger"><table class="ad-xl"><thead><tr><th>hora</th><th>jogador</th><th>tela</th><th>mês</th><th>o que aconteceu</th><th class="num">valor</th><th class="num">caixa depois</th><th class="num">fichas</th><th class="num">patrimônio</th><th>botões clicados antes</th></tr></thead><tbody id="ad-dj-tl"></tbody></table></div>
+      </section>
+
+      <section data-panel="bo" hidden>
+        <div class="ad-head"><h2>🚔 Delegacia: boletins de ocorrência</h2><button class="btn btn--glass btn--sm" id="ad-bo-reload" type="button">atualizar</button> <span class="muted small" id="ad-bo-st"></span></div>
+        <p class="ad-help">Jogadores registram B.O. contra outros pelo perfil, com relato e provas. O denunciado não fica sabendo. <b>Abrir inquérito</b> avisa o denunciante que a investigação começou; <b>procedente</b> ou <b>arquivar</b> encerram o caso, com a sua resposta. Para punir, abra a ficha do investigado (clique no nome) e suspenda ou tire o dinheiro por lá.</p>
+        <div class="row"><select class="input input--s" id="ad-bo-f"><option value="abertos">em aberto</option><option value="">todos</option></select></div>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>B.O.</th><th>noticiante → investigado</th><th>natureza</th><th>histórico</th><th>provas</th><th>situação</th><th></th></tr></thead><tbody id="ad-bo"></tbody></table></div>
+      </section>
+
+      <section data-panel="bolao" hidden>
+        <div class="ad-head"><h2>🎟️ Bolão 21</h2><button class="btn btn--glass btn--sm" id="ad-bo-reload" type="button">atualizar</button> <span class="muted small" id="ad-bo-st"></span></div>
+        <div id="ad-bo-cur"></div>
+        <h3>bolões encerrados</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>aberto em</th><th>bolão</th><th class="num">cota</th><th class="num">jogadores</th><th class="num">pote</th><th>resultado</th></tr></thead><tbody id="ad-bo-hist"></tbody></table></div>
+      </section>
+
+      <section data-panel="emigra" hidden>
+        <div class="ad-head"><h2>🛂 Consulado e gabinete do prefeito</h2><button class="btn btn--glass btn--sm" id="ad-em-reload" type="button">atualizar</button> <span class="muted small" id="ad-em-st"></span></div>
+        <p class="ad-help">Quem quer morar fora pede o passaporte (3 dias de emissão), a <b>carta do prefeito</b> e o <b>visto</b> do país. Você assina ou nega com motivo; o jogador vê a resposta na aba ✈️ morar fora. Pix enviado nos últimos 30 dias nega o visto sozinho (quarentena fiscal); presentes, trocas e empréstimos a outros aparecem na ficha. Na saída, o jogador perde todos os bens e fica com 30% bloqueado no Brasil.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th class="num">patrimônio</th><th>passaporte</th><th>carta do prefeito</th><th>visto</th><th>ficha (30 dias)</th><th>motivo</th><th>atualizado</th></tr></thead><tbody id="ad-em"></tbody></table></div>
+        <h3>👻 conta invisível</h3>
+        <p class="ad-help">A conta invisível joga normalmente, mas não aparece no ranking, nos perfis, no mapa nem na lista de online (nem no seu painel). Serve para você testar o jogo sem ninguém ver. Não use uma conta de administrador: ela é zerada ao abrir o jogo.</p>
+        <div class="row"><input class="input input--s" id="ad-hid-name" placeholder="nome exato do personagem"> <button class="btn btn--gold btn--sm" id="ad-hid-go" type="button">deixar invisível</button></div>
+        <ul id="ad-hid" class="small"></ul>
+      </section>
+
+      <section data-panel="pro" hidden>
+        <div class="ad-head"><h2>Central de Profissionais</h2><button class="btn btn--glass btn--sm" id="ad-pro-reload" type="button">atualizar</button> <span class="muted small" id="ad-pro-st"></span></div>
+        <p class="ad-help">Jogadores oferecem serviços e outros contratam. O dinheiro fica em custódia e vai para o profissional a cada período entregue; período sem entrega volta ao contratante e gera penalidade (meia estrela). 3 penalidades em 30 dias suspendem por 7 dias, sozinho. Aqui você decide as denúncias e pode suspender, liberar ou dar o selo de verificado.</p>
+        <div class="ad-tiles" id="ad-pro-tiles"></div>
+        <h3>denúncias</h3>
+        <p class="ad-help"><b>Procedente</b>: tudo o que ainda está em custódia volta ao contratante, o contrato é encerrado e o profissional leva 1 penalidade (1 estrela). <b>Improcedente</b>: o contrato volta ao normal e os períodos já vencidos são pagos ao profissional.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>contrato</th><th>motivo</th><th>relato</th><th class="num">em custódia</th><th>situação</th><th></th></tr></thead><tbody id="ad-pro-rep"></tbody></table></div>
+        <h3>profissionais</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>profissional</th><th class="num">estrelas</th><th class="num">concluídos</th><th class="num">entregues / sem entrega</th><th class="num">penalidades 60 d</th><th class="num">faturado</th><th>situação</th><th></th></tr></thead><tbody id="ad-pro-list"></tbody></table></div>
+        <h3>contratos recentes</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>#</th><th>serviço</th><th>contratante → profissional</th><th class="num">pago</th><th class="num">liberado</th><th class="num">devolvido</th><th class="num">em custódia</th><th>situação</th></tr></thead><tbody id="ad-pro-ct"></tbody></table></div>
+      </section>
+
+      <section data-panel="overview" hidden>
+        <h2>visão geral</h2>
+        <p class="ad-help">Números da cidade, quem está com o jogo aberto agora, os mais ricos e quem a Receita Federal pegou enriquecendo rápido demais.</p>
+        <div class="ad-tiles" id="ad-stats"></div>
+        <h3>online agora <span class="tag tag--green" id="ad-on-n">0</span></h3>
+        <p class="ad-help">Jogadores com o jogo aberto neste momento (atualiza sozinho). Os jogadores do mundo que o jogo simula não entram aqui: só pessoas de verdade.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th>conta</th><th class="num">nível</th><th class="num">patrimônio</th><th>vendo</th><th>aparelho</th><th>sessão (hora do servidor)</th></tr></thead><tbody id="ad-online"></tbody></table></div>
+        <h3>mais ricos</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>#</th><th>jogador</th><th class="num">nível</th><th class="num">patrimônio</th></tr></thead><tbody id="ad-top"></tbody></table></div>
+        <h3>Receita Federal</h3>
+        <p class="ad-help">Quem teve o patrimônio subindo rápido demais. No 1º caso o jogador só recebe um aviso; nos seguintes a conta fica pausada (10 min, depois 15, 20...). Clique no nome para ver o jogador; "soltar" libera na hora.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>jogador</th><th class="num">subiu em 10 min</th><th class="num">patrimônio</th><th class="num">pausa</th><th>situação</th></tr></thead><tbody id="ad-receita"></tbody></table></div>
+      </section>
+
+      <section data-panel="passwords" hidden>
+        <div class="ad-head"><h2>pedidos de senha nova</h2><button class="btn btn--glass btn--sm" id="ad-pw-reload" type="button">atualizar</button></div>
+        <p class="ad-help">Quem esqueceu a senha preenche e-mail, nome do personagem, o que lembra da conta e a senha nova. Compare com os dados reais ao lado. Aprovar troca a senha na hora (a senha nunca aparece aqui, só fica guardada cifrada).</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>e-mail</th><th>disse ser</th><th>o que lembra</th><th>dados reais da conta</th><th></th></tr></thead><tbody id="ad-pw"></tbody></table></div>
+      </section>
+
+      <section data-panel="players" hidden>
+        <div class="ad-head"><h2>jogadores</h2>
+          <form id="ad-search" class="row"><label class="visually-hidden" for="ad-q">buscar</label><input class="input" id="ad-q" placeholder="filtrar por nome ou e-mail (na hora)" autocomplete="off" spellcheck="false"><span class="muted small" id="ad-q-n"></span></form></div>
+        <div class="ad-tablewrap"><table class="ad-xl">
+          <thead><tr><th>jogador</th><th>e-mail</th><th class="num">nível</th><th class="num">patrimônio</th><th>último acesso</th><th>situação</th></tr></thead>
+          <tbody id="ad-users"></tbody></table></div>
+        <p class="ad-help">Clique em qualquer jogador para abrir a <b>ficha</b>: o que ele tem, de onde veio o dinheiro, o que a vigilância viu sobre ele, dar ou tirar dinheiro e fichas, suspender, e <b>voltar a conta para uma cópia anterior</b> (tudo o que ele comprou depois volta para a loja).</p>
+      </section>
+
+      <section data-panel="economy" hidden>
+        <div class="ad-head"><h2>saúde da economia</h2><button class="btn btn--glass btn--sm" id="ad-econ-reload" type="button">atualizar</button></div>
+        <p class="ad-help">Todos os jogadores somados nos últimos 36 meses do jogo: quanto cada atividade faturou, gastou e lucrou. Margem bem acima da vida real aparece em vermelho (sinal de preço/custo errado ou falha no jogo). Clique num jogador na aba jogadores para ver o detalhe dele.</p>
+        <div id="ad-econ"></div>
+        <h2>economia e eventos</h2>
+        <form id="ad-config" class="ad-card ad-grid">
+          <label class="field"><span>multiplicador de XP</span><select class="input" name="xp_mult"><option>1</option><option>1.5</option><option>2</option><option>3</option></select></label>
+          <label class="field"><span>roleta de prêmios do dia</span><select class="input" name="daily_mult"><option>1</option><option>1.5</option><option>2</option><option>3</option></select></label>
+          <label class="field"><span>bônus extra (reservado)</span><select class="input" name="job_mult"><option>1</option><option>1.5</option><option>2</option><option>3</option></select></label>
+          <label class="field"><span>prêmios das provas e do futebol</span><select class="input" name="prize_mult"><option>1</option><option>1.5</option><option>2</option><option>3</option></select></label>
+          <label class="field ad-span"><span>nome do evento (aparece no topo do jogo)</span><input class="input" name="event" maxlength="120" placeholder="ex.: Fim de semana de XP em dobro"></label>
+          <label class="check ad-span"><input type="checkbox" name="maintenance"><span>colocar o jogo em manutenção (jogadores veem um aviso e não conseguem jogar; você continua entrando)</span></label>
+          <label class="field ad-span"><span>mensagem da manutenção</span><input class="input" name="maintenance_msg" maxlength="280"></label>
+          <div class="row ad-span"><button class="btn btn--gold" type="submit">salvar configuração</button>
+            <button class="btn btn--glass" type="button" data-preset="weekend">evento: fim de semana em dobro</button>
+            <button class="btn btn--glass" type="button" data-preset="normal">voltar ao normal</button></div>
+        </form>
+        <h3>tempo de mundo</h3>
+        <form id="ad-world" class="ad-card ad-grid">
+          <p class="muted ad-span" id="ad-world-now"></p>
+          <label class="field"><span>minutos reais por mês do mundo</span><input class="input" name="min" type="number" step="0.1" min="0.2" max="1440"></label>
+          <div class="row"><button class="btn btn--gold" type="submit">aplicar velocidade</button>
+            <button class="btn btn--glass" type="button" data-world-speed="10">lento (10 min)</button>
+            <button class="btn btn--glass" type="button" data-world-speed="5">normal (5 min)</button>
+            <button class="btn btn--glass" type="button" data-world-speed="1">turbo (1 min)</button></div>
+          <label class="field"><span>avançar o mundo agora (meses, para todos)</span><input class="input" name="adv" type="number" min="1" max="24" value="1"></label>
+          <div class="row"><button class="btn btn--glass" type="button" id="ad-world-adv">avançar agora</button></div>
+          <p class="muted small ad-span">O mês do mundo é o mesmo para todos e passa sozinho. Quem ficou fora recupera no máximo 6 meses de cobranças ao voltar. Trocar a velocidade nunca volta nem pula o mês atual.</p>
+        </form>
+        <h3>presente para todos os jogadores</h3>
+        <form id="ad-gift-all" class="ad-card row">
+          <label class="field"><span>o quê</span><select class="input" name="kind"><option value="chips">fichas</option><option value="money">dinheiro (R$)</option><option value="xp">XP</option></select></label>
+          <label class="field"><span>quantidade</span><input class="input" name="amount" type="number" min="1" step="1" value="1000"></label>
+          <label class="field ad-grow"><span>mensagem</span><input class="input" name="note" maxlength="200" placeholder="ex.: presente de inauguração"></label>
+          <button class="btn btn--gold" type="submit">enviar para todos</button>
+        </form>
+      </section>
+
+      <section data-panel="rules" hidden>
+        <h2>regras do jogo</h2>
+        <p class="ad-help">Mudou aqui, vale para todos os jogadores em até 1 minuto, sem precisar de versão nova. Cada campo tem limite de segurança.</p>
+        <form id="ad-tune" class="ad-card ad-grid">
+          <h3 class="ad-span">concorrentes do mundo (jogadores fictícios)</h3>
+          <label class="field"><span>força final (1 a 10x)</span><input class="input" name="npcBoost" type="number" step="0.1" min="1" max="10"></label>
+          <label class="field"><span>dias reais para chegar na força final</span><input class="input" name="npcRampDays" type="number" step="1" min="1" max="365"></label>
+          <label class="check"><input type="checkbox" name="hunt"><span>os maiores perseguem o 1º do ranking</span></label>
+          <label class="field"><span>vantagem do 1º perseguidor sobre o líder (%)</span><input class="input" name="huntLeadPct" type="number" step="1" min="-20" max="50"></label>
+          <label class="check ad-span"><input type="checkbox" name="near"><span>sempre 3 concorrentes logo acima de quem está subindo</span></label>
+          <h3 class="ad-span">imposto (igual para todos)</h3>
+          <label class="field"><span>imposto de renda (% dos ganhos do mês)</span><input class="input" name="incomeTaxPct" type="number" step="0.5" min="0" max="50"></label>
+          <label class="field"><span>paga imposto de renda a partir de (R$)</span><input class="input" name="incomeMin" type="number" step="10000" min="0"></label>
+          <h3 class="ad-span">terras e empresas</h3>
+          <label class="field"><span>ágio das terras à venda (% acima da tabela)</span><input class="input" name="landPremiumPct" type="number" step="5" min="-50" max="300"></label>
+          <label class="field"><span>lotes de terra à venda por mês</span><input class="input" name="landOffers" type="number" step="1" min="5" max="60"></label>
+          <label class="field"><span>receita das empresas e usinas (1 normal, 2 dobro)</span><input class="input" name="bizMult" type="number" step="0.1" min="0.2" max="3"></label>
+          <div class="row ad-span"><button class="btn btn--gold" type="submit">salvar regras</button>
+            <button class="btn btn--glass" type="button" id="ad-tune-reset">voltar ao padrão</button>
+            <button class="btn btn--glass" type="button" data-tune-preset="facil">jogo mais fácil</button>
+            <button class="btn btn--glass" type="button" data-tune-preset="dificil">jogo mais difícil</button></div>
+        </form>
+      </section>
+
+      <section data-panel="owners" hidden>
+        <div class="ad-head"><h2>donos únicos</h2><button class="btn btn--glass btn--sm" id="ad-own-reload" type="button">atualizar</button></div>
+        <p class="ad-help">Mina de ouro, bancos, provedores, supermercados e usinas têm um dono só no jogo inteiro. "Liberar" devolve a marca para a loja (o jogador recebe o valor de volta automaticamente quando o jogo dele sincronizar).</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>marca</th><th>dono</th><th>desde</th><th></th></tr></thead><tbody id="ad-owners"></tbody></table></div>
+      </section>
+
+      <section data-panel="news" hidden>
+        <h2>avisos</h2>
+        <p class="ad-help">Mensagem que aparece no topo do jogo para todos os jogadores, pelo tempo que você escolher.</p>
+        <form id="ad-ann" class="ad-card row">
+          <label class="field ad-grow"><span>texto (até 280 caracteres)</span><input class="input" name="text" maxlength="280" required></label>
+          <label class="field"><span>tipo</span><select class="input" name="kind"><option value="info">aviso</option><option value="evento">evento</option><option value="alerta">alerta</option><option value="jornal">só nas notícias (TV 21)</option></select></label>
+          <label class="field"><span>duração</span><select class="input" name="hours"><option value="24">1 dia</option><option value="72">3 dias</option><option value="168">7 dias</option><option value="0">sem prazo</option></select></label>
+          <button class="btn btn--gold" type="submit">publicar</button>
+        </form>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>aviso</th><th>tipo</th><th>até</th><th></th></tr></thead><tbody id="ad-anns"></tbody></table></div>
+      </section>
+
+      <section data-panel="terras" hidden>
+        <h2>terras que sumiram dos saves</h2>
+        <p class="ad-help">O servidor anota toda terra própria que sai de um save e procura o motivo no livro-caixa do jogador. "Sem explicação" é suspeita de perda: confira e devolva com um clique (o jogador recebe na próxima vez que abrir o jogo).</p>
+        <div class="ad-card">
+          <h3>analisar todas as contas</h3>
+          <p class="ad-help">Lê o save de todos os jogadores e confere: toda terra que o livro-caixa diz que a pessoa comprou (ou recebeu) e não vendeu precisa estar no save. As que não estão aparecem aqui com o valor pago, para devolver.</p>
+          <div class="row"><button class="btn btn--gold" type="button" id="ad-scan">analisar agora</button> <button class="btn btn--glass" type="button" id="ad-scan-all" hidden>devolver todas</button> <span class="muted small" id="ad-scan-st"></span></div>
+          <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th>terra que sumiu</th><th>mês da compra</th><th class="num">valor pago</th><th></th></tr></thead><tbody id="ad-scan-out"></tbody></table></div>
+        </div>
+        <h3>registro do servidor</h3>
+        <label class="check"><input type="checkbox" id="ad-lands-only" checked> <span>mostrar só as sem explicação</span></label>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>jogador</th><th>terra</th><th>motivo</th><th class="num">dinheiro antes → depois</th><th>mês</th><th></th></tr></thead><tbody id="ad-lands"></tbody></table></div>
+      </section>
+
+      <section data-panel="livros" hidden>
+        <h2>livro-caixa de todos os jogadores</h2>
+        <p class="ad-help">Os últimos lançamentos de cada save (até 200 por jogador), juntos e do mais novo para o mais velho dentro de cada mês do jogo. Filtre por categoria, jogador ou texto.</p>
+        <div class="row">
+          <label class="field"><span>categoria</span><select class="input" id="ad-bk-cat"><option value="">todas</option></select></label>
+          <label class="field ad-grow"><span>jogador ou texto</span><input class="input" id="ad-bk-q" placeholder="nome do jogador ou parte do lançamento"></label>
+          <button class="btn btn--gold" type="button" id="ad-bk-load">carregar</button> <span class="muted small" id="ad-bk-st"></span>
+        </div>
+        <div class="ad-tablewrap ad-ledger"><table class="ad-xl"><thead><tr><th>jogador</th><th>mês</th><th>categoria</th><th>lançamento</th><th class="num">valor</th></tr></thead><tbody id="ad-bk"></tbody></table></div>
+      </section>
+
+      <section data-panel="pano" hidden>
+        <div class="ad-head"><h2>🧽 pano passado</h2><button class="btn btn--glass btn--sm" id="ad-pano-reload" type="button">atualizar</button> <span class="muted small" id="ad-pano-st"></span></div>
+        <p class="ad-help">Todos que você tirou dos alertas ("passar o pano") ou que já foram descontados. Eles só voltam para os alertas sozinhos se aparecer <b>coisa nova</b> depois do pano; aqui você vê quem está quieto e quem voltou a aprontar, e pode pôr de volta nos alertas quando quiser.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th>situação</th><th>pano passado em</th><th>nota</th><th class="num">patrimônio</th><th>o que a vigilância vê hoje</th><th>agir</th></tr></thead><tbody id="ad-pano"></tbody></table></div>
+      </section>
+
+      <section data-panel="sent" hidden>
+        <div class="ad-head"><h2>📨 central de avisos enviados</h2><button class="btn btn--glass btn--sm" id="ad-sent-reload" type="button">atualizar</button> <span class="muted small" id="ad-sent-st"></span></div>
+        <p class="ad-help">Tudo o que foi mandado para os jogadores (descontos da Receita/Banco Central/Polícia Federal, dinheiro, fichas, mensagens), do mais novo para o mais velho. <b>Pendente</b>: o jogo dele ainda não abriu desde o envio; o desconto sai da conta assim que ele entrar (mesmo offline, fica guardado). <b>Descontado</b>: já saiu do caixa, com data e hora. Pendente pode ser cancelado.</p>
+        <div class="row"><input class="input input--s" id="ad-sent-q" placeholder="buscar jogador ou texto"><select class="input input--s" id="ad-sent-f"><option value="">todos</option><option value="pend">só pendentes</option><option value="money">só dinheiro</option><option value="org">só Receita / BC / PF</option></select></div>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>enviado em</th><th>jogador</th><th>situação da conta</th><th>tipo</th><th class="num">valor</th><th>mensagem que ele vê</th><th>entrega</th><th>recurso</th><th></th></tr></thead><tbody id="ad-sent"></tbody></table></div>
+      </section>
+
+      <section data-panel="vip" hidden>
+        <div class="ad-head"><h2>⚜️ VIP da cidade</h2><button class="btn btn--glass btn--sm" id="ad-vip-reload" type="button">atualizar</button> <span class="muted small" id="ad-vip-st"></span></div>
+        <p class="ad-help">O jogador manda o Pix para a sua chave e toca em "já mandei o Pix": o pedido aparece aqui. <b>Confira o Pix no seu banco</b> e toque em liberar. VIP é só selo, cor, título, mural e voto: não mexe em dinheiro do jogo. Valores por mês: Apoiador R$ 9,90 · Patrono R$ 24,90 · Magnata R$ 49,90 · Conselho R$ 89,90 (21 cadeiras) · Linha Black: Barão R$ 199 · Imperador R$ 499 (3 tronos) · Mecenas valor livre (mín. R$ 600). Trimestral −10%, anual 12 pelo preço de 10.</p>
+        <div class="ad-sheet ad-sheet--gold"><div class="ad-sheet__top"><b>vendas do VIP</b> <span id="ad-vip-open-st"></span>
+          <label class="check"><input type="checkbox" id="ad-vip-open"> <span>vendas abertas (desligado = "em breve" + pré-venda)</span></label></div></div>
+        <h3>🎟️ pré-venda <span class="ad-badge" id="ad-pre-n" hidden></span></h3>
+        <p class="ad-help">Quem preencheu "quero fazer parte da pré-venda" na aba VIP, na ordem de entrada. Prometido na tela: selo Pioneiro VIP exclusivo, +1 mês grátis no primeiro plano, preço congelado por 12 meses, prioridade nas cadeiras e tronos e nome no Mural dos Pioneiros.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>#</th><th>quando</th><th>jogador</th><th>plano</th><th class="num">valor</th><th>contato</th><th>recado</th><th>situação</th><th></th></tr></thead><tbody id="ad-pre"></tbody></table></div>
+        <h3>pedidos esperando conferência</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>jogador</th><th>plano</th><th>recado</th><th></th></tr></thead><tbody id="ad-vip-req"></tbody></table></div>
+        <h3>liberar na mão</h3>
+        <div class="row"><input class="input input--s" id="ad-vip-nick" placeholder="nick exato"><select class="input input--s" id="ad-vip-plan"><option value="apoiador">Apoiador</option><option value="patrono">Patrono</option><option value="magnata">Magnata</option><option value="conselho">Conselho</option><option value="barao">Barão (Black)</option><option value="imperador">Imperador (Black)</option><option value="mecenas">Mecenas (Black)</option></select>
+          <input class="input input--s" id="ad-vip-m" type="number" min="1" max="24" value="1" title="meses"><input class="input input--s" id="ad-vip-amt" type="number" min="0" value="15" title="valor pago R$"><input class="input input--s" id="ad-vip-street" placeholder="rua (Fundador)"><button class="btn btn--gold btn--sm" id="ad-vip-go" type="button">liberar</button></div>
+        <h3>usina e votação</h3>
+        <div class="row"><label>chave Pix <input class="input" id="ad-vip-pix"></label><label>meta do mês R$ <input class="input input--s" id="ad-vip-goal" type="number" min="1"></label></div>
+        <div class="row"><label>convite do Discord (https://discord.gg/...) <input class="input" id="ad-vip-discord" placeholder="https://discord.gg/seuconvite"></label></div>
+        <div class="row"><label>pergunta da votação <input class="input" id="ad-vip-q" placeholder="vazio = sem votação"></label><label>opções (uma por linha)<textarea class="input" id="ad-vip-opts" rows="3"></textarea></label></div>
+        <button class="btn btn--gold btn--sm" id="ad-vip-save" type="button">salvar usina e votação</button> <span class="muted small" id="ad-vip-res"></span>
+        <h3>apoiadores</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>jogador</th><th>plano</th><th>vale até</th><th class="num">meses</th><th>Fundador</th><th>título</th><th></th></tr></thead><tbody id="ad-vip-list"></tbody></table></div>
+      </section>
+
+      <section data-panel="lost" hidden>
+        <div class="ad-head"><h2>contas apagadas</h2><button class="btn btn--glass btn--sm" id="ad-lost-reload" type="button">atualizar</button></div>
+        <p class="ad-help">Recuperar devolve a conta como estava no momento em que sumiu: login com o mesmo e-mail e a mesma senha, save, perfil e as empresas que ainda estiverem livres. Excluídas pelo painel ficam guardadas para sempre; quem usou "apagar meus dados" fica 90 dias. Contas excluídas antes de 28/11 não têm cópia.</p>
+        <h3>excluídas pelo administrador</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>jogador</th><th>e-mail</th><th class="num">nível</th><th class="num">dinheiro</th><th class="num">patrimônio</th><th></th></tr></thead><tbody id="ad-lost-del"></tbody></table></div>
+        <h3>apagaram os próprios dados</h3>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>jogador</th><th>e-mail</th><th class="num">nível</th><th class="num">dinheiro</th><th class="num">patrimônio</th><th></th></tr></thead><tbody id="ad-lost-wipe"></tbody></table></div>
+      </section>
+
+      <section data-panel="log" hidden>
+        <h2>registro das ações</h2>
+        <p class="ad-help">Tudo o que o administrador fez no painel (dar dinheiro, suspender, voltar save...), do mais novo para o mais velho.</p>
+        <div class="ad-tablewrap"><table class="ad-xl"><thead><tr><th>quando</th><th>admin</th><th>ação</th><th>jogador</th><th>detalhes</th></tr></thead><tbody id="ad-log"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ficha do jogador -->
+  <dialog class="ad-dlg" id="ad-player" aria-labelledby="ap-name">
+    <button class="btn btn--glass btn--sm ad-x" data-close>fechar</button>
+    <div id="ap-body"></div>
+  </dialog>
+
+  <!-- falta instalar -->
+  <main class="ad-login" id="ad-setup" hidden>
+    <div class="ad-card">
+      <h1>falta um passo</h1>
+      <p>As tabelas do painel ainda não existem no banco. Peça o código de instalação do painel e rode no servidor; depois cadastre o seu e-mail como administrador.</p>
+      <button class="btn btn--glass" id="ad-logout2">sair</button>
+    </div>
+  </main>
+</body>
+</html>

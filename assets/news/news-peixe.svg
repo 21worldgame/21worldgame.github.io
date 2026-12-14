@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c4a6e"/><stop offset="1" stop-color="#082032"/></linearGradient><linearGradient id="f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#w)"/>
+<g fill="none" stroke="#38bdf8" stroke-opacity=".25" stroke-width="3"><path d="M0 250q40-14 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0"/><path d="M0 290q40-14 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0"/></g>
+<g transform="translate(170 120)"><path d="M0 60C60-10 200-10 250 60c-50 70-190 70-250 0z" fill="url(#f)"/><path d="M240 60l70-45v90z" fill="#f59e0b"/><circle cx="55" cy="50" r="9" fill="#082032"/><path d="M110 20c20 25 20 55 0 80" stroke="#b45309" stroke-width="5" fill="none"/></g>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="700"><rect x="24" y="22" width="232" height="44" rx="8" fill="#16a34a"/><text x="40" y="52" font-size="24" fill="#fff">PEIXARIA ▲ +40%</text></g>
+</svg>

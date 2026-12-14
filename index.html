@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><script>if(typeof document<"u"&&!/^(21worldgame\.github\.io|localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname)&&location.protocol!=="file:")location.replace("https://21worldgame.github.io/"+location.hash);</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="21 World">
+  <title>21 World</title>
+  <meta name="description" content="Comece do zero e construa seu império: fazenda, empresas, mercado ao vivo, mineração, clube de futebol e corridas, com os amigos e em tempo real.">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f1220">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="21 World: comece do zero e construa seu império com os amigos">
+  <meta property="og:description" content="Plante, crie gado, abra empresas, opere no mercado ao vivo, explore a mina de ouro, comande um clube e negocie com outros jogadores. Moeda virtual, grátis no navegador.">
+  <meta property="og:image" content="https://21worldgame.github.io/assets/brand/og-image.jpg">
+  <meta property="og:url" content="https://21worldgame.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="game.js">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="vip.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script>
+  // socorro da abertura: arquivo velho guardado no navegador misturado com arquivo novo trava o jogo na tela "carregando".
+  // Se em 20 s o jogo não abriu E deu erro, baixa tudo de novo (sem cache) e recarrega uma vez; senão (ou se travar de novo), mostra um botão.
+  (function () {
+    var errs = [];
+    addEventListener('error', function (e) { var t = e.target; errs.push(t && t !== window && (t.src || t.href) ? 'não carregou ' + (t.src || t.href).split('/').pop() : String(e.message || (e.error && e.error.message) || 'erro')); }, true);   // true: pega também arquivo do jogo que não veio (script e css não avisam a janela)
+    addEventListener('unhandledrejection', function (e) { errs.push(String((e.reason && e.reason.message) || e.reason || 'erro')); });
+    function fix() {
+      var urls = performance.getEntriesByType('resource').map(function (e) { return e.name; }).filter(function (u) { return u.indexOf(location.origin) === 0 && /\.(js|css)(\?|$)/.test(u); });
+      urls.push(location.origin + location.pathname.replace(/[^/]*$/, '') + 'game.js');
+      var jobs = urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); });
+      if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }).catch(function () {}));
+      if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).catch(function () {}));
+      Promise.all(jobs).then(function () { location.reload(); });
+    }
+    window.__fix21 = fix;
+    setTimeout(function () { if (!window.__booted && errs.length) rescue(); }, 8000);   // com erro: não espera 20 s de tela escura
+    setTimeout(rescue, 20000);
+    function rescue() {
+      if (window.__booted || document.getElementById('splash-fix')) return;
+      var tried = false; try { tried = sessionStorage.getItem('21world.bootFix') === '1'; sessionStorage.setItem('21world.bootFix', '1'); } catch (e) {}
+      if (!tried && errs.length) return fix();   // só com erro: lento (celular fraco) não recarrega sozinho, mostra o botão
+      var s = document.getElementById('splash');
+      if (s && !document.getElementById('splash-fix')) s.removeAttribute('aria-hidden'), s.insertAdjacentHTML('beforeend', '<button id="splash-fix" type="button" onclick="window.__fix21()" style="margin-top:18px;padding:12px 20px;border-radius:12px;border:0;background:#facc15;color:#1a1300;font:800 1rem system-ui;cursor:pointer">o jogo não abriu? toque para recarregar</button>' + (errs.length ? '<small id="splash-err" style="max-width:90vw;margin-top:10px;color:#fca5a5;font:600 12px system-ui;text-align:center;word-break:break-word">erro: ' + errs.slice(0, 2).join(' | ').replace(/[<>&]/g, '').slice(0, 300) + '</small>' : ''));
+    }
+  })();
+  </script>
+  <script type="module" src="game.js"></script>
+  <script type="module" src="pix.js"></script>
+  <script type="module" src="pro-ui.js"></script>
+  <script type="module" src="mesa.js"></script>
+<script>
+// F5 com a versão nova já baixada no aparelho: troca na hora (antes o F5 abria a velha guardada e só o Ctrl+F5 pegava a nova)
+(function () { var sw = navigator.serviceWorker; if (!sw || !sw.controller) return;
+  sw.getRegistration().then(function (r) { if (!r || !r.waiting) return;
+    try { if (Date.now() - (+sessionStorage.getItem('21w.bootSwap') || 0) < 20000) return; sessionStorage.setItem('21w.bootSwap', Date.now()); } catch (e) {}
+    sw.addEventListener('controllerchange', function () { location.reload(); }, { once: true }); r.waiting.postMessage('skip'); }).catch(function () {}); })();
+</script>
+</head>
+<body>
+  <div class="splash" id="splash" aria-hidden="true"><div class="splash__stage"><i class="splash__flash"></i><i class="splash__ring"></i><i class="splash__ring splash__ring--2"></i><i class="splash__rays"></i><span class="splash__sparks"><i style="--x:-27%;--d:2.27s;--dl:0.84s;--s:5px"></i><i style="--x:13%;--d:2.95s;--dl:1.98s;--s:6px"></i><i style="--x:17%;--d:1.89s;--dl:1.06s;--s:3px"></i><i style="--x:-47%;--d:2.19s;--dl:1.17s;--s:3px"></i><i style="--x:-30%;--d:2.87s;--dl:0.46s;--s:4px"></i><i style="--x:40%;--d:1.67s;--dl:2.00s;--s:6px"></i><i style="--x:30%;--d:2.31s;--dl:1.91s;--s:7px"></i><i style="--x:15%;--d:2.71s;--dl:1.30s;--s:5px"></i><i style="--x:-46%;--d:1.85s;--dl:1.64s;--s:3px"></i><i style="--x:-46%;--d:2.33s;--dl:1.10s;--s:5px"></i><i style="--x:3%;--d:2.38s;--dl:0.37s;--s:3px"></i><i style="--x:12%;--d:2.99s;--dl:0.47s;--s:4px"></i><i style="--x:-22%;--d:2.68s;--dl:1.61s;--s:7px"></i><i style="--x:45%;--d:1.71s;--dl:1.12s;--s:7px"></i><i style="--x:1%;--d:1.92s;--dl:1.85s;--s:7px"></i><i style="--x:4%;--d:2.07s;--dl:1.91s;--s:7px"></i><i style="--x:1%;--d:2.11s;--dl:0.97s;--s:5px"></i><i style="--x:-45%;--d:2.93s;--dl:0.32s;--s:6px"></i></span><img class="splash__logo" src="assets/brand/emblema-21world-360.webp" width="360" height="293" alt=""><i class="splash__shine"></i></div><div class="splash__bar"><i></i></div><span class="splash__txt">construa · evolua · invista · domine</span></div>
+  <svg width="0" height="0" class="visually-hidden" aria-hidden="true">
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M10 4.5l7.6-1.4a2 2 0 0 1 2.3 1.6l2 11.3a2 2 0 0 1-1.6 2.3L16 19"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3z"/><circle cx="8" cy="11" r=".8"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></symbol>
+    <symbol id="i-herd" viewBox="0 0 24 24"><path d="M5 9c-2 0-3-2-3-3 2 0 3 .5 4 1.5M19 9c2 0 3-2 3-3-2 0-3 .5-4 1.5"/><rect x="6" y="6" width="12" height="11" rx="5"/><circle cx="9.5" cy="14" r=".8"/><circle cx="14.5" cy="14" r=".8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M3 16v-3l2-5h14l2 5v3zM3 16h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 10v7M10 10v7M14 10v7M19 10v7M3 20h18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
+    <symbol id="i-candle" viewBox="0 0 24 24"><path d="M6 3v18M12 6v12M18 4v14"/><rect x="4" y="7" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="5" rx="1"/><rect x="16" y="8" width="4" height="6" rx="1"/></symbol>
+    <symbol id="i-horse" viewBox="0 0 24 24"><path d="M4 20v-6c0-3 2-5 5-5h3l3-4 2 2-1 3 3 2v8M9 14v6M15 14v6"/></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17l4-7h5l4 7M9.5 10l-1.5-3H5M14.5 10l1-3h2"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z M12 3v4 M16 10l4.5-1.5 M14.5 14.5l2.5 4 M9.5 14.5l-2.5 4 M8 10L3.5 8.5"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z M2 9h20 M9 3l3 18 3-18"/></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v7h14v-7M10 20v-5h4v5"/></symbol>
+    <symbol id="i-chick" viewBox="0 0 24 24"><path d="M7 14a5 5 0 0 0 10 0c0-3-2-5-5-5S7 11 7 14zM12 9V7a2 2 0 1 1 3 1.7M15 8.5l2 .5M9 19l-1 2M15 19l1 2"/><circle cx="13.3" cy="6.6" r=".4"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/></symbol>
+    <symbol id="i-orange" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 7c0-2 1-3.5 3-4M12 7c-2-2.5-5-2-6-1 2 .5 4 1.5 6 1"/></symbol>
+    <symbol id="i-cane" viewBox="0 0 24 24"><path d="M8 21V3M8 8h-3M8 14h3M14 21V5M14 10h3M14 16h-3M19 21V9"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4" width="15" height="16" rx="2"/><path d="M18 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></symbol>
+  </svg>
+
+  <header class="hud">
+    <div class="container hud__in">
+      <div class="brand"><img class="brand__emblem" src="assets/brand/emblema-21world-360.webp" srcset="assets/brand/emblema-21world-360.webp 360w, assets/brand/emblema-21world.webp 720w" sizes="90px" width="360" height="293" alt="21 World"></div>
+      <button class="me" data-profile="me" aria-label="ver meu perfil">
+        <span class="me__ring" id="hud-ring"><i class="me__crown" id="hud-crown" aria-hidden="true" hidden>👑</i><span class="me__avatar" id="hud-avatar"></span><span class="me__lvl" id="hud-level">1</span><b class="me__vip" id="hud-vip" hidden>VIP</b></span>
+        <span class="me__txt"><span class="me__nm"><strong id="hud-name">você</strong><b class="me__vip me__vip--txt" id="hud-vip2" hidden>VIP</b></span><span id="hud-rank">iniciante</span><span class="me__loc" id="hud-loc"></span></span>
+      </button>
+      <dl class="stats-hud">
+        <div class="is-money"><dt>dinheiro</dt><dd id="r-money">R$ 100.000</dd></div>
+        <div class="is-chips"><dt>fichas</dt><dd><span class="chip-ico" aria-hidden="true"></span><span id="r-chips">0</span><button type="button" class="chipx-btn" data-act="open-chipx" title="Trocar fichas por dinheiro (ou comprar fichas)" aria-label="trocar fichas">⇄</button></dd></div>
+        <div><dt>patrimônio</dt><dd id="r-worth">R$ 100.000</dd></div>
+      </dl>
+      <button class="btn btn--gold btn--sm sorte-btn" id="sortebtn" type="button" data-act="sorte-open" hidden><span aria-hidden="true">🎰</span> giro da sorte!</button>
+      <button class="rkpill" id="rkpill" type="button" data-tab-go="ranking" aria-label="sua posição no ranking" hidden><span class="rkpill__ico" aria-hidden="true">🏆</span><span class="rkpill__txt"><b id="rkpill-pos">—</b><small id="rkpill-of"></small></span><span class="rkpill__mv" id="rkpill-mv" aria-hidden="true"></span></button>
+      <button class="btn btn--glass btn--pass" data-act="open-pass"><span class="pass-ico" aria-hidden="true"></span>passe <b id="pass-tier">0</b>/30<span class="pill" id="pass-badge" hidden>!</span></button>
+      <div class="tkmenu"><button class="btn btn--glass btn--sm tk-btn" id="tk-btn" type="button" aria-expanded="false" aria-controls="ticker"><span class="tk-btn__dot" aria-hidden="true"></span>cotações</button>
+        <div class="tkpanel glass" id="ticker" hidden aria-label="valores do dia"></div></div>
+      <div class="ncmenu"><button class="btn btn--glass btn--sm law-btn" type="button" data-regras aria-label="regras e informações do jogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7Zm14 0-3 7a3 3 0 0 0 6 0l-3-7ZM12 3l-1 1h2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>regras e info</button><button class="btn btn--glass btn--sm nc-btn" id="nc-btn" type="button" aria-expanded="false" aria-controls="nc-panel" aria-label="avisos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z" fill="currentColor"/></svg>avisos<span class="pill" id="nc-badge" hidden>0</span></button>
+        <div class="tkpanel ncpanel glass" id="nc-panel" hidden aria-label="central de avisos"><h4>avisos <small id="nc-sub"></small></h4><div data-econ-chip></div><div id="nc-offer"></div><ul class="nc-list" id="nc-list"></ul></div></div>
+      <span class="hud__br" aria-hidden="true"></span>
+      <button class="btn btn--glass btn--missions" data-act="open-missions"><svg><use href="#i-target"/></svg>missões<span class="pill" id="missions-badge" hidden>0</span></button>
+      <button class="btn btn--gold btn--sm" type="button" id="btn-install" hidden>instalar app</button>
+      <button class="btn btn--glass btn--sm hdr-chat" type="button" data-chat-open><svg><use href="#i-chat"/></svg>resenha<span class="rz-badge" hidden></span></button><a class="btn btn--glass btn--sm hdr-discord" href="#" data-discord title="Discord da comunidade" aria-label="Discord da comunidade"><svg class="ico-discord" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg></a>
+      <button class="btn btn--glass btn--sm hdr-fs" type="button" data-fs="app" aria-pressed="false">tela cheia</button>
+      <button class="btn btn--glass btn--sm hdr-side" type="button" id="btn-side" aria-pressed="false" title="Mostrar o menu na lateral ou no topo">menu na lateral</button>
+      <span class="em-hud glass" id="em-hud" hidden></span><button type="button" class="bolao-chip glass" id="bolao-chip" hidden></button><button type="button" class="shieldchip" id="shieldchip" data-loja-go="escudo" hidden></button><div class="worldclock glass" id="worldclock" role="button" tabindex="0" title="Tempo de mundo: o mês passa sozinho, igual para todos. Clique para ver os impostos dos mais ricos"><span class="worldclock__t">mundo</span><b id="wc-m">1</b><span class="worldclock__bar" aria-hidden="true"><i id="wc-bar"></i></span><small id="wc-left">--:--</small></div>
+    </div>
+    <nav class="container" aria-label="áreas do jogo">
+      <div class="cats" id="cats">
+        <button type="button" data-cat="inicio"><svg><use href="#i-news"/></svg>início</button>
+        <button type="button" data-cat="jogos"><svg><use href="#i-cards"/></svg>jogos</button>
+        <button type="button" data-cat="fazenda"><svg><use href="#i-herd"/></svg>fazenda</button>
+        <button type="button" data-cat="negocios"><svg><use href="#i-chart"/></svg>negócios</button>
+        <button type="button" data-cat="voce"><svg><use href="#i-user"/></svg>você</button>
+        <button type="button" data-cat="mundo"><span aria-hidden="true">✈️</span>morar fora</button>
+        <button type="button" data-cat="vip" class="cat--vip"><span aria-hidden="true">⚜️</span>VIP</button>
+        <button type="button" class="cat--sair" data-act="logout" title="sair da conta"><span aria-hidden="true">⎋</span>sair</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-inicio" data-tab="inicio" aria-controls="p-inicio" aria-selected="false" tabindex="-1"><svg><use href="#i-news"/></svg>notícias</button>
+        <button role="tab" id="t-mesa" data-tab="mesa" aria-controls="p-mesa" aria-selected="true"><svg><use href="#i-cards"/></svg>salão de jogos</button>
+        <button role="tab" id="t-ranking" data-tab="ranking" aria-controls="p-ranking" aria-selected="false" tabindex="-1"><svg><use href="#i-trophy"/></svg>ranking</button>
+        <button role="tab" id="t-corridas" data-tab="corridas" aria-controls="p-corridas" aria-selected="false" tabindex="-1"><svg><use href="#i-flag"/></svg>corridas</button>
+        <button role="tab" id="t-trader" data-tab="trader" aria-controls="p-trader" aria-selected="false" tabindex="-1"><svg><use href="#i-candle"/></svg>investimentos</button>
+        <button role="tab" id="t-artilharia" data-tab="artilharia" aria-controls="p-artilharia" aria-selected="false" tabindex="-1"><svg><use href="#i-target"/></svg>artilharia</button>
+        <button role="tab" id="t-pesca" data-tab="pesca" aria-controls="p-pesca" aria-selected="false" tabindex="-1"><svg><use href="#i-fish"/></svg>pesqueiro</button>
+        <button role="tab" id="t-futebol" data-tab="futebol" aria-controls="p-futebol" aria-selected="false" tabindex="-1"><svg><use href="#i-ball"/></svg>futebol</button>
+        <button role="tab" id="t-inventario" data-tab="inventario" aria-controls="p-inventario" aria-selected="false" tabindex="-1"><svg><use href="#i-bag"/></svg>inventário</button>
+        <button role="tab" id="t-loja" data-tab="loja" aria-controls="p-loja" aria-selected="false" tabindex="-1"><svg><use href="#i-shop"/></svg>loja</button>
+        <button role="tab" id="t-negocios" data-tab="negocios" aria-controls="p-negocios" aria-selected="false" tabindex="-1"><svg><use href="#i-bank"/></svg>negócios</button>
+        <button role="tab" id="t-cartas" data-tab="cartas" aria-controls="p-cartas" aria-selected="false" tabindex="-1"><svg><use href="#i-gem"/></svg>coleções de cartas</button>
+        <button role="tab" id="t-personagem" data-tab="personagem" aria-controls="p-personagem" aria-selected="false" tabindex="-1"><svg><use href="#i-user"/></svg>personagem</button>
+        <button role="tab" id="t-terras" data-tab="terras" aria-controls="p-terras" aria-selected="false" tabindex="-1" title="terras e lavoura: soja, milho e café"><svg><use href="#i-map"/></svg>terras e soja</button>
+        <button role="tab" id="t-gado" data-tab="gado" aria-controls="p-gado" aria-selected="false" tabindex="-1"><svg><use href="#i-herd"/></svg>gado</button>
+        <button role="tab" id="t-granja" data-tab="granja" aria-controls="p-granja" aria-selected="false" tabindex="-1"><svg><use href="#i-chick"/></svg>granja</button>
+        <button role="tab" id="t-suinos" data-tab="suinos" aria-controls="p-suinos" aria-selected="false" tabindex="-1"><svg><use href="#i-herd"/></svg>suínos</button>
+        <button role="tab" id="t-laranja" data-tab="laranja" aria-controls="p-laranja" aria-selected="false" tabindex="-1"><svg><use href="#i-orange"/></svg>laranja</button>
+        <button role="tab" id="t-cana" data-tab="cana" aria-controls="p-cana" aria-selected="false" tabindex="-1"><svg><use href="#i-cane"/></svg>cana</button>
+        <button role="tab" id="t-haras" data-tab="haras" aria-controls="p-haras" aria-selected="false" tabindex="-1"><svg><use href="#i-horse"/></svg>canil e haras</button>
+        <button role="tab" id="t-mercado" data-tab="mercado" aria-controls="p-mercado" aria-selected="false" tabindex="-1"><svg><use href="#i-chart"/></svg>mercado</button>
+        <button role="tab" id="t-exporta" data-tab="exporta" aria-controls="p-exporta" aria-selected="false" tabindex="-1"><svg><use href="#i-chart"/></svg>exportação<span class="pill" id="ctx-badge" hidden>0</span></button>
+        <button role="tab" id="t-banco" data-tab="banco" aria-controls="p-banco" aria-selected="false" tabindex="-1"><svg><use href="#i-bank"/></svg>banco</button>
+        <button role="tab" id="t-livro" data-tab="livro" aria-controls="p-livro" aria-selected="false" tabindex="-1"><svg><use href="#i-book"/></svg>livro-caixa</button>
+        <button role="tab" id="t-equipe" data-tab="equipe" aria-controls="p-equipe" aria-selected="false" tabindex="-1"><svg><use href="#i-book"/></svg>equipe<span class="pill pill--team" id="team-badge" hidden>0</span></button>
+        <button role="tab" id="t-pro" data-tab="pro" aria-controls="p-pro" aria-selected="false" tabindex="-1"><svg><use href="#i-user"/></svg>profissionais<span class="pill" id="pro-badge" hidden>0</span></button>
+        <button role="tab" id="t-exterior" data-tab="exterior" aria-controls="p-exterior" aria-selected="false" tabindex="-1"><svg><use href="#i-flag"/></svg>morar fora</button>
+        <button role="tab" id="t-trabalho" data-tab="trabalho" aria-controls="p-trabalho" aria-selected="false" tabindex="-1"><svg><use href="#i-user"/></svg>trabalho</button>
+        <button role="tab" id="t-estudo" data-tab="estudo" aria-controls="p-estudo" aria-selected="false" tabindex="-1"><svg><use href="#i-book"/></svg>estudar e carreira</button>
+        <button role="tab" id="t-vip" data-tab="vip" aria-controls="p-vip" aria-selected="false" tabindex="-1"><span aria-hidden="true">⚜️</span>VIP da cidade</button>
+      </div>
+    </nav>
+    <div class="ann-bar" id="ann-bar" role="status" hidden></div>
+  </header>
+
+  <main class="container">
+    <noscript><p class="empty">O 21 World roda no navegador e precisa de JavaScript ligado.</p></noscript>
+
+    <!-- CASSINO: salão de mesas e a mesa -->
+    <section id="p-inicio" role="tabpanel" aria-labelledby="t-inicio" class="panel portal" hidden></section>
+    <section id="p-mesa" role="tabpanel" aria-labelledby="t-mesa" class="panel">
+      <div class="subtabs" role="group" aria-label="jogos do cassino">
+        <button class="subtab is-on" data-sub="21">vinte e um</button><button class="subtab" data-sub="roleta">roleta</button><button class="subtab" data-sub="aviator">aviator</button><button class="subtab subtab--hot" data-sub="truco">truco</button><button class="subtab subtab--hot" data-sub="sinuca">sinuca</button><button class="subtab subtab--hot" data-sub="poker">pôquer</button>
+      </div>
+      <div id="sub-21" class="sub">
+      <div id="lobby" class="lobby">
+        <div class="lobby__main">
+          <div class="listhead listhead--salao"><span class="online" id="online"><i></i>conectando ao salão</span></div>
+          <div class="lhero" id="lobby-hero"></div>
+          <div class="cards cards--tables" id="tables"></div>
+          <details class="lobby__friends"><summary>jogar com amigos: criar mesa online ou entrar com código</summary>
+          <div class="glass lobby__bar">
+            <form id="create-form" class="row">
+              <label class="field"><span>nome da mesa</span><input class="input" name="tname" maxlength="24" placeholder="mesa dos amigos"></label>
+              <label class="field"><span>aposta mínima</span><select class="input" name="tmin"><option>50</option><option selected>100</option><option>500</option><option>1000</option></select></label>
+              <label class="field"><span>senha (opcional)</span><input class="input" name="tpass" maxlength="20" autocomplete="off" placeholder="deixe vazio = sem senha"></label>
+              <button class="btn btn--gold" type="submit">criar mesa online</button>
+            </form>
+            <form id="code-form" class="row">
+              <label class="field"><span>código de convite</span><input class="input" name="code" maxlength="12" autocomplete="off" placeholder="ex.: k3f9q2"></label>
+              <button class="btn btn--glass" type="submit">entrar</button>
+            </form>
+          </div>
+          </details>
+        </div>
+        <aside class="lobby__side">
+          <div class="glass sidebox"><h3>missões de hoje</h3><ul class="mlist" id="missions-mini"></ul></div>
+          <div class="glass sidebox"><h3 id="ranking-title">ranking do salão</h3><ol class="ranking" id="ranking"></ol></div>
+        </aside>
+      </div>
+
+      <div id="room" class="room" hidden>
+        <div class="roombar">
+          <button class="btn btn--glass" data-act="leave-table">sair da mesa</button>
+          <h2 id="room-name">mesa</h2>
+          <span class="tag tag--dark" id="room-tag"></span>
+          <button class="btn btn--glass" data-act="invite" id="invite-btn" hidden>convidar amigos</button>
+        </div>
+        <div class="panel--mesa">
+          <div class="casino">
+            <div class="scene3d" id="tablewrap">
+              <div class="scene3d__bg" aria-hidden="true"></div>
+              <div class="hudchips"><span class="chip-ico" aria-hidden="true"></span><b id="table-chips">0</b></div>
+              <div class="felt3d" id="felt">
+                <div class="felt3d__wood" aria-hidden="true"></div>
+                <div class="felt3d__cloth">
+                  <svg class="felt3d__print" viewBox="0 0 1000 600" aria-hidden="true">
+                    <path id="arc1" d="M140 150 Q500 440 860 150" fill="none"/>
+                    <path id="arc2" d="M195 122 Q500 372 805 122" fill="none"/>
+                    <path d="M165 136 Q500 412 835 136" class="p-line"/><path d="M165 129 Q500 405 835 129" class="p-line p-line--thin"/>
+                    <text class="p-gold"><textPath href="#arc1" startOffset="50%" text-anchor="middle">blackjack paga 3 para 2</textPath></text>
+                    <text class="p-small"><textPath href="#arc2" startOffset="50%" text-anchor="middle">o dealer compra até 16 e para em todos os 17</textPath></text>
+                    <text class="p-logo" x="500" y="470" text-anchor="middle">vinte e um</text>
+                    <text class="p-sub" x="500" y="496" text-anchor="middle">21 world casino</text>
+                  </svg>
+                  <div class="felt3d__light" aria-hidden="true"></div>
+                </div>
+                <div class="rack" id="rack" aria-hidden="true"></div>
+                <div class="discard" aria-hidden="true"><span></span></div>
+                <div class="dealer-hand" id="dealer-cards" aria-label="cartas do dealer"></div>
+                <span class="seat__val dealer-val upright" id="dealer-val" hidden></span>
+                <div class="shoe" id="shoe" aria-hidden="true"><span></span></div>
+                <ol class="seats" id="seats"></ol>
+              </div>
+              <div class="banner" id="banner" hidden></div>
+              <div class="keys" aria-hidden="true">
+                <span><kbd>1</kbd>–<kbd>5</kbd> fichas</span><span><kbd>espaço</kbd> apostar</span><span><kbd>H</kbd> pedir</span><span><kbd>S</kbd> parar</span><span><kbd>D</kbd> dobrar</span><span><kbd>P</kbd> dividir</span><span><kbd>R</kbd> regras</span>
+              </div>
+              <button class="mute" data-act="mute" aria-label="ligar ou desligar o som" id="mute-btn">som</button>
+            </div>
+            <p class="tstatus" id="tstatus" aria-live="polite"></p>
+            <div class="controls">
+              <div class="betpick" role="group" aria-label="montar aposta">
+                <button class="chipbtn chipbtn--5" data-add="5">5</button>
+                <button class="chipbtn chipbtn--25" data-add="25">25</button>
+                <button class="chipbtn chipbtn--100" data-add="100">100</button>
+                <button class="chipbtn chipbtn--500" data-add="500">500</button>
+                <button class="chipbtn chipbtn--1000" data-add="1000">1k</button>
+                <span class="betshow"><span class="muted small">aposta</span><strong id="betshow">0</strong></span>
+                <button class="btn btn--glass btn--sm" data-act="bet-clear">limpar</button>
+              </div>
+              <div class="playbtns">
+                <button class="btn btn--gold btn--lg" data-act="bet">apostar</button>
+                <button class="btn btn--glass btn--lg" data-act="hit" disabled>pedir carta</button>
+                <button class="btn btn--glass btn--lg" data-act="stand" disabled>parar</button>
+                <button class="btn btn--glass btn--lg" data-act="double" disabled>dobrar</button>
+                <button class="btn btn--glass btn--lg" data-act="split" disabled>dividir</button>
+              </div>
+            </div>
+          </div>
+          <aside class="glass cashier">
+            <h2>caixa do cassino</h2>
+            <div class="cashier__chips"><span class="chip-ico chip-ico--lg" aria-hidden="true"></span><div><strong id="chips-now">0</strong><span class="muted" id="chips-val">R$ 0</span></div></div>
+            <label class="field"><span>quantidade de fichas</span>
+              <input class="input" name="chips-buy" type="number" min="1" step="50" value="500" inputmode="numeric"></label>
+            <div class="row">
+              <button class="btn btn--glass" data-act="buy-chips">comprar</button>
+              <button class="btn btn--glass" data-act="cash-chips">resgatar</button>
+            </div>
+            <p class="muted small">1 ficha = R$ 2. Você joga contra o dealer: quem chegar mais perto de 21 sem passar vence. Blackjack paga 3 para 2.</p>
+            <h3>na mesa</h3>
+            <ul class="who-list" id="who-list"></ul>
+          </aside>
+        </div>
+      </div>
+      </div>
+
+      <!-- ROLETA -->
+      <div id="sub-roleta" class="sub" hidden>
+        <div class="rl-top">
+          <div class="rl-wheel" id="rl-wheel"></div>
+          <div class="rl-side glass">
+            <p class="rl-call" id="rl-call" aria-live="polite">Façam suas apostas.</p>
+            <span class="muted small">último número</span>
+            <div class="rl-result" id="rl-result">?</div>
+            <span class="muted small">histórico</span>
+            <div class="rl-hist" id="rl-hist"></div>
+            <p class="muted small">Roleta europeia, um zero. Número cheio paga 35 para 1, dúzias e colunas 2 para 1, cor, par e metades 1 para 1.</p>
+            <div class="hcard__top"><h3>na mesa</h3><span class="muted small" id="rl-who-n"></span></div>
+            <ul class="rl-who" id="rl-who"></ul>
+          </div>
+        </div>
+        <div class="rl-board" id="rl-board"></div>
+        <div class="controls">
+          <div class="betpick" role="group" aria-label="ficha">
+            <button class="chipbtn chipbtn--5" data-rchip="5">5</button><button class="chipbtn chipbtn--25 is-on" data-rchip="25">25</button><button class="chipbtn chipbtn--100" data-rchip="100">100</button><button class="chipbtn chipbtn--500" data-rchip="500">500</button><button class="chipbtn chipbtn--1000" data-rchip="1000">1k</button>
+            <span class="betshow"><span class="muted small">na mesa</span><strong id="rl-total">0</strong></span>
+            <button class="btn btn--glass btn--sm" data-act="rl-clear">limpar</button>
+            <button class="btn btn--glass btn--sm" data-act="rl-double">dobrar apostas</button>
+          </div>
+          <button class="btn btn--gold btn--lg" data-act="rl-spin" disabled>girar a roleta</button>
+        </div>
+      </div>
+
+      <!-- AVIATOR -->
+      <div id="sub-aviator" class="sub" hidden>
+        <div class="av-hist" id="av-hist"></div>
+        <div class="av-grid">
+          <div class="av-main">
+            <div class="av-stage"><canvas id="av-canvas"></canvas><div class="av-mult" id="av-mult"></div><div class="av-msg" id="av-msg" hidden></div></div>
+            <div class="glass av-controls">
+              <label class="field"><span>aposta em fichas</span><input class="input" name="av-bet" type="number" min="10" step="10" value="100" inputmode="numeric"></label>
+              <div class="row"><button class="btn btn--glass btn--sm" data-av-quick="10">+10</button><button class="btn btn--glass btn--sm" data-av-quick="50">+50</button><button class="btn btn--glass btn--sm" data-av-quick="100">+100</button></div>
+              <label class="field"><span>saque automático em (opcional)</span><input class="input" name="av-auto" type="number" min="1.01" step="0.1" placeholder="ex.: 2.00" inputmode="decimal"></label>
+              <button class="btn btn--gold btn--lg av-btn" id="av-btn" data-act="av-press">apostar</button>
+            </div>
+          </div>
+          <aside class="glass av-players"><div class="hcard__top"><h3>apostas da rodada</h3><span class="muted small" id="av-count"></span></div>
+            <ul id="av-players"></ul></aside>
+        </div>
+      </div>
+      <!-- APOSTAS NO FUTEBOL -->
+      <!-- TRUCO -->
+      <div id="sub-truco" class="sub" hidden>
+        <div id="tr-lobby">
+          <div class="lhero lhero--truco"><div class="lhero__txt"><span class="lhero__kicker"><i></i>truco paulista</span><h2>truco</h2><p>Monte a dupla, chame o truco e leve a mesa. Entre numa mesa ou crie a sua e chame os amigos: o primeiro que entrar é o seu parceiro.</p></div>
+            <div class="lhero__pot"><span>dupla vencedora</span><strong>1,9x</strong><small>a entrada de cada jogador</small></div></div>
+          <div class="cards cards--tables" id="tr-tables"></div>
+          <details class="lobby__friends"><summary>jogar com amigos: criar mesa de truco ou entrar com código</summary>
+            <div class="glass lobby__bar">
+              <form id="tr-create" class="row" onsubmit="return false"><label class="field"><span>nome da mesa</span><input class="input" name="tname" maxlength="24" placeholder="truco dos amigos"></label>
+                <label class="field"><span>entrada (fichas)</span><select class="input" name="tstake"><option>50</option><option selected>200</option><option>1000</option><option>5000</option></select></label>
+                <label class="field"><span>senha (opcional)</span><input class="input" name="tpass" maxlength="20" autocomplete="off" placeholder="deixe vazio = sem senha"></label>
+                <button class="btn btn--gold" type="button" data-tr="create">criar mesa de truco</button></form>
+              <div class="row"><label class="field"><span>código de convite</span><input class="input" id="tr-code" maxlength="12" autocomplete="off" placeholder="ex.: k3f9q2"></label><button class="btn btn--glass" type="button" data-tr="code">entrar</button></div>
+            </div></details>
+        </div>
+        <div id="tr-room" class="tr-room" hidden>
+          <div class="roombar"><button class="btn btn--glass" data-tr="leave">sair da mesa</button><h2 id="tr-name">truco</h2><div class="tr-score" id="tr-score"></div><button class="btn btn--glass" data-tr="invite" id="tr-invite" hidden>convidar</button></div>
+          <div class="tr-felt"><div id="tr-seats"></div><div class="tr-center" id="tr-center"></div><div class="tr-shout" id="tr-shout" aria-live="assertive"></div></div>
+          <p class="tstatus" id="tr-msg" aria-live="polite"></p>
+          <div class="tr-hand" id="tr-hand"></div>
+          <div class="tr-actions" id="tr-actions"></div>
+        </div>
+      </div>
+
+      <!-- SINUCA -->
+      <div id="sub-sinuca" class="sub" hidden>
+        <div id="sn-lobby">
+          <div class="lhero lhero--sinuca"><div class="lhero__txt"><span class="lhero__kicker"><i></i>bola 8</span><h2>sinuca</h2><p>Lisas ou listradas, encaçapa as suas e termina na 8. Desafie a casa ou crie uma mesa e jogue ao vivo com um amigo.</p></div>
+            <div class="lhero__pot"><span>quem vence leva</span><strong>1,9x</strong><small>a entrada</small></div></div>
+          <div class="cards cards--tables" id="sn-tables"></div>
+          <details class="lobby__friends"><summary>jogar com amigos: criar mesa de sinuca ou entrar com código</summary>
+            <div class="glass lobby__bar">
+              <form id="sn-create" class="row" onsubmit="return false"><label class="field"><span>nome da mesa</span><input class="input" name="sname" maxlength="24" placeholder="sinuca dos amigos"></label>
+                <label class="field"><span>entrada (fichas)</span><select class="input" name="sstake"><option>50</option><option selected>300</option><option>1500</option><option>6000</option></select></label>
+                <label class="field"><span>senha (opcional)</span><input class="input" name="spass" maxlength="20" autocomplete="off" placeholder="deixe vazio = sem senha"></label>
+                <button class="btn btn--gold" type="button" data-sn="create">criar mesa de sinuca</button></form>
+              <div class="row"><label class="field"><span>código de convite</span><input class="input" id="sn-code" maxlength="12" autocomplete="off" placeholder="ex.: k3f9q2"></label><button class="btn btn--glass" type="button" data-sn="code">entrar</button></div>
+            </div></details>
+        </div>
+        <div id="sn-room" class="sn-room" hidden>
+          <div class="roombar"><button class="btn btn--glass" data-sn="leave">sair da mesa</button><h2 id="sn-name">sinuca</h2><button class="btn btn--glass" data-sn="invite" id="sn-invite" hidden>convidar</button></div>
+          <div class="sn-players" id="sn-players"></div>
+          <canvas id="sn-cv" class="sn-cv" aria-label="mesa de sinuca: mire tocando na mesa"></canvas>
+          <p class="tstatus" id="sn-msg" aria-live="polite"></p>
+          <div class="sn-ctrl"><label class="field sn-power"><span>força <b id="sn-pw">55%</b></span><input type="range" id="sn-power" min="5" max="100" value="55"></label>
+            <button class="btn btn--gold btn--lg" id="sn-shoot" data-sn="shoot">tacar</button><button class="btn btn--glass" id="sn-again" data-sn="again" hidden>jogar de novo</button></div>
+          <p class="muted small">Mire movendo o dedo ou o mouse na mesa. Força: puxe a partir da bola branca para trás e solte para tacar (volte até a branca para cancelar), ou use a barra. No PC: ← → ajustam a mira, ↑ ↓ a força, espaço taca.</p>
+        </div>
+      </div>
+
+      <!-- POKER -->
+      <div id="sub-poker" class="sub" hidden>
+        <div id="pk-lobby">
+          <div class="lhero lhero--poker"><div class="lhero__txt"><span class="lhero__kicker"><i></i>texas hold'em</span><h2>pôquer</h2><p>Duas cartas na mão, cinco na mesa: monte o melhor jogo, aposte, blefe e leve o pote. Sente numa mesa ou crie a sua e chame os amigos.</p></div>
+            <div class="lhero__pot"><span>você senta com</span><strong>100</strong><small>big blinds e leva o que ganhar</small></div></div>
+          <div class="cards cards--tables" id="pk-tables"></div>
+          <details class="lobby__friends"><summary>jogar com amigos: criar mesa de pôquer ou entrar com código</summary>
+            <div class="glass lobby__bar">
+              <form id="pk-create" class="row" onsubmit="return false"><label class="field"><span>nome da mesa</span><input class="input" name="pname" maxlength="24" placeholder="pôquer dos amigos"></label>
+                <label class="field"><span>big blind (compra = 100x)</span><select class="input" name="pbb"><option>10</option><option selected>50</option><option>200</option><option>1000</option></select></label>
+                <label class="field"><span>senha (opcional)</span><input class="input" name="ppass" maxlength="20" autocomplete="off" placeholder="deixe vazio = sem senha"></label>
+                <button class="btn btn--gold" type="button" data-pk="create">criar mesa de pôquer</button></form>
+              <div class="row"><label class="field"><span>código de convite</span><input class="input" id="pk-code" maxlength="12" autocomplete="off" placeholder="ex.: k3f9q2"></label><button class="btn btn--glass" type="button" data-pk="code">entrar</button></div>
+            </div></details>
+          <details class="lobby__friends pk-ranks"><summary>ordem das mãos (da mais forte para a mais fraca)</summary>
+            <ol class="glass pk-ranklist"><li><b>royal flush</b> A K Q J 10 do mesmo naipe</li><li><b>straight flush</b> sequência do mesmo naipe</li><li><b>quadra</b> quatro cartas iguais</li><li><b>full house</b> trinca + par</li><li><b>flush</b> cinco do mesmo naipe</li><li><b>sequência</b> cinco em ordem (o ás vale alto ou baixo)</li><li><b>trinca</b> três iguais</li><li><b>dois pares</b></li><li><b>um par</b></li><li><b>carta alta</b></li></ol></details>
+        </div>
+        <div id="pk-room" class="pk-room" hidden>
+          <div class="roombar"><button class="btn btn--glass" data-pk="leave">levantar da mesa</button><h2 id="pk-name">pôquer</h2><span class="pk-blinds" id="pk-blinds"></span><button class="btn btn--glass" data-pk="invite" id="pk-invite" hidden>convidar</button></div>
+          <div class="pk-felt"><div class="pk-center" id="pk-center"></div><div id="pk-seats"></div></div>
+          <p class="tstatus" id="pk-msg" aria-live="polite"></p>
+          <div class="pk-hand" id="pk-hand"></div>
+          <div class="pk-actions" id="pk-actions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRADER -->
+    <section id="p-trader" role="tabpanel" aria-labelledby="t-trader" class="panel" hidden>
+      <div class="listhead"><h2>mesa de operações</h2><span class="muted small">Escolha sobe ou desce e o tempo: o valor entra em jogo na hora e só volta se você acertar. As moedas usam o preço <b>real</b> da Coinbase (BTC, ETH, SOL, XRP, DOGE e LTC), entram no ranking de traders e podem ser copiadas.</span></div>
+      <div class="tr-assets" id="tr-assets"></div>
+      <div class="tr-grid">
+        <div class="glass tr-chart">
+          <div class="tr-head"><div><span class="muted small" id="tr-name"></span><div class="tr-price" id="tr-price"></div></div><span id="tr-ch"></span><span class="muted small" id="tr-hl"></span></div>
+          <div class="seg tr-tf" role="group" aria-label="tempo de cada vela"><button class="segbtn is-on" data-act="tr-tf" data-id="1">velas 1m</button><button class="segbtn" data-act="tr-tf" data-id="5">5m</button><button class="segbtn" data-act="tr-tf" data-id="10">10m</button></div>
+          <canvas id="tr-canvas"></canvas>
+        </div>
+        <aside class="glass tr-ticket">
+          <h3>boleta</h3>
+          <div class="mesa-acct" id="mesa-acct" hidden></div>
+          <label class="field"><span>valor da aposta em R$</span><input class="input" name="tr-amt" type="number" min="100" step="100" value="1000" inputmode="numeric"></label>
+          <label class="field"><span>entradas no clique</span><select class="input" name="tr-n"><option value="1">1 entrada</option><option value="2">2 entradas</option><option value="3">3 entradas</option><option value="5">5 entradas</option></select></label>
+          <span class="muted small">tempo da operação</span>
+          <div class="seg" role="group" aria-label="tempo da operação"><button class="segbtn is-on" data-act="tr-dur" data-id="1">1 min</button><button class="segbtn" data-act="tr-dur" data-id="5">5 min</button><button class="segbtn" data-act="tr-dur" data-id="10">10 min</button></div>
+          <div class="tr-actions"><button class="btn btn--buy btn--lg" data-act="tr-buy">▲ sobe</button><button class="btn btn--sell btn--lg" data-act="tr-sell">▼ desce</button></div>
+          <div class="small" id="tr-size"></div>
+          <h3>em andamento</h3><ul class="tr-list" id="tr-pos"></ul>
+          <h3>histórico</h3><ul class="tr-list tr-list--h" id="tr-hist"></ul>
+        </aside>
+        <aside class="glass mesa-side" id="mesa-side" aria-label="ranking de traders e copy trade"></aside>
+      </div>
+    </section>
+
+    <!-- TRABALHO -->
+
+    <!-- FUTEBOL -->
+    <section id="p-futebol" role="tabpanel" aria-labelledby="t-futebol" class="panel" hidden>
+      <div class="subtabs" role="group" aria-label="futebol"><button class="subtab subtab--hot is-on" data-fsub="live">ao vivo e apostas</button><button class="subtab" data-fsub="clube">meu clube</button></div>
+      <div id="fsub-live">
+        <div class="fb-headrow" id="fb-head"></div>
+        <div id="fb-myclub"></div>
+        <div class="fb-games" id="fb-games"></div>
+        <div class="fb-grid">
+          <div class="glass fb-board" id="fb-board"></div>
+          <aside class="fb-side">
+            <div class="glass fb-slip"><h3>bilhete</h3><div id="fb-slip"></div></div>
+            <div class="glass fb-mine" id="fb-mine"></div>
+          </aside>
+        </div>
+        <div class="glass fb-tablebox" id="fb-table"></div>
+      </div>
+      <div id="fsub-clube" hidden>
+      <div id="ft-found" class="ft-found">
+        <div class="ft-hero glass"><h2>assuma um clube do futebol brasileiro</h2>
+          <p>Escolha um clube real da Série A, B ou C, monte o elenco, negocie contratações, amplie o estádio e jogue o Brasileirão de 38 rodadas. Os 4 primeiros sobem e os 4 últimos caem. Bilheteria, patrocínio, prêmios e vendas de jogadores viram dinheiro para você.</p></div>
+        <div class="subtabs" role="group" aria-label="divisão"><button class="subtab" data-act="ft-div" data-id="0" data-ftdiv="0">Série A</button><button class="subtab" data-act="ft-div" data-id="1" data-ftdiv="1">Série B</button><button class="subtab is-on" data-act="ft-div" data-id="2" data-ftdiv="2">Série C</button></div>
+        <div class="clubgrid" id="ft-clubs"></div>
+        <p class="muted small">Nomes e cores dos clubes reais; escudos e jogadores não são oficiais (nomes de jogadores fictícios).</p>
+      </div>
+      <div id="ft-club" hidden>
+        <div class="listhead"><div><h2 id="ft-name"></h2><p class="muted small" id="ft-sub"></p></div></div>
+        <div class="tiles tiles--ft" id="ft-kpis"></div>
+        <div class="subtabs" role="group" aria-label="clube"><button class="subtab is-on" data-act="ft-view" data-id="jogo" data-ftv="jogo">próximo jogo</button><button class="subtab" data-act="ft-view" data-id="elenco" data-ftv="elenco">elenco</button><button class="subtab" data-act="ft-view" data-id="tabela" data-ftv="tabela">tabela</button><button class="subtab" data-act="ft-view" data-id="mercado" data-ftv="mercado">mercado</button><button class="subtab" data-act="ft-view" data-id="propostas" data-ftv="propostas">propostas</button></div>
+        <div data-ftpanel="jogo"><div class="ft-grid"><div class="glass ft-next" id="ft-next"></div><div id="ft-pitch"></div></div><div id="ft-last"></div></div>
+        <div data-ftpanel="elenco" hidden><div class="glass scroll"><table><thead><tr><th>pos</th><th>jogador</th><th class="num">idade</th><th class="num">nota</th><th class="num">potencial</th><th class="num">salário</th><th class="num">valor</th><th></th></tr></thead><tbody id="ft-squad"></tbody></table></div></div>
+        <div data-ftpanel="tabela" hidden><div class="glass scroll"><table><thead><tr><th class="num">#</th><th>clube</th><th class="num">J</th><th class="num">V</th><th class="num">E</th><th class="num">D</th><th class="num">gols</th><th class="num">pts</th></tr></thead><tbody id="ft-table"></tbody></table></div><h3>histórico</h3><ul class="ft-hist" id="ft-hist"></ul></div>
+        <div data-ftpanel="mercado" hidden><div id="ft-mkhead"></div><div class="glass scroll"><table><thead><tr><th>pos</th><th>jogador</th><th class="num">idade</th><th class="num">nota</th><th class="num">potencial</th><th class="num">salário</th><th></th></tr></thead><tbody id="ft-market"></tbody></table></div></div>
+        <div data-ftpanel="propostas" hidden><div class="offers" id="ft-offers"></div></div>
+      </div>
+      </div>
+      <section class="fw glass" id="ft-world" aria-label="futebol do mundo"></section>
+    </section>
+
+    <!-- INVENTÁRIO E TROCAS -->
+    <section id="p-inventario" role="tabpanel" aria-labelledby="t-inventario" class="panel" hidden>
+      <div class="listhead"><h2>inventário</h2><span class="muted small" id="inv-sum"></span></div>
+      <div class="inv-grid">
+        <div class="inv-sell"><div class="shop-cats" id="inv-cats" role="group" aria-label="categorias do inventário"></div><div class="shop-grid" id="inv-items"></div></div>
+        <section class="feira"><div class="listhead"><h3>feira de negócios</h3><span class="muted small" id="fe-idx"></span></div>
+          <p class="muted small">Negociantes vendem seminovos, sacas e acessórios e às vezes querem comprar o que é seu. O preço acompanha a economia dos jogadores: quanto mais rico o ranking, mais caro. Negocie: oferta baixa demais faz o negociante desistir. As bancas mudam todo mês do jogo.</p>
+          <div id="fe-list"></div><div id="fe-want"></div></section>
+        <div class="inv-side"><section class="pix glass" id="pix" aria-label="Pix 21"></section>
+        <aside class="glass inv-online"><h3>jogadores online</h3><details class="howto howto--mini"><summary class="howto__t">como funciona a troca</summary><p class="muted small">Negocie carros, animais, terras, jogadores de futebol, sacas, fichas e dinheiro. Os dois montam a oferta, ficam "prontos" e confirmam. Se alguém mexer na oferta, os dois precisam confirmar de novo.</p><p class="muted small">Marque <b>parceiro</b> num jogador do mundo e, em "negociar", aparece o que ele tem para você (terra, espaço de galpão, trator, caminhão, dinheiro) e o que você pode passar a ele. Parceiros ficam na lista mesmo fora do ar.</p></details><input class="input inv-q" id="inv-q" type="search" placeholder="buscar jogador pelo nome" aria-label="buscar jogador online" autocomplete="off"><ul class="inv-peers" id="inv-peers"></ul></aside></div>
+      </div>
+    </section>
+
+    <!-- RANKING -->
+    <section id="p-ranking" role="tabpanel" aria-labelledby="t-ranking" class="panel" hidden>
+      <div class="rk-hero glass">
+        <div><p class="rk-live"><span class="lp__live">atualiza a cada 1 min</span></p><h2 id="rk-title">ranking Brasil</h2><p class="muted">Os mais ricos e os melhores do 21 World, atualizado a cada 1 minuto. Toque em alguém para ver o perfil.</p></div>
+        <div class="podium" id="rk-podium"></div>
+      </div>
+      <div class="hall glass" id="rk-hall"></div>
+      <div class="rk-pais" id="rk-pais"></div>
+      <div class="rk-me glass" id="rk-me"></div>
+      <div class="subtabs" role="group" aria-label="categoria"><button class="subtab is-on" data-act="rk-cat" data-id="worth" data-rkcat="worth">patrimônio</button><button class="subtab" data-act="rk-cat" data-id="level" data-rkcat="level">nível</button><button class="subtab" data-act="rk-cat" data-id="horas" data-rkcat="horas">⏱️ horas</button><button class="subtab" data-act="rk-cat" data-id="farm" data-rkcat="farm">fazendeiros</button><button class="subtab" data-act="rk-cat" data-id="casino" data-rkcat="casino">cassino</button><button class="subtab" data-act="rk-cat" data-id="clube" data-rkcat="clube">💎 clube dos 100 mi</button><button class="subtab" data-act="rk-cat" data-id="fora" data-rkcat="fora">🌍 lá fora</button><button class="subtab" data-act="rk-cat" data-id="colls" data-rkcat="colls">colecionadores</button></div>
+      <label class="rk-search"><input class="input" id="rk-search" aria-label="buscar jogador pelo nome" type="search" placeholder="🔎 buscar jogador pelo nome" autocomplete="off" maxlength="30"></label>
+      <p class="rk-count" id="rk-count"></p>
+      <div class="rk-grid">
+        <div><ol class="rk-list glass" id="rk-list"></ol><div class="rk-pages" id="rk-pages"></div></div>
+        <aside class="rk-facts" id="rk-facts"></aside>
+      </div>
+    </section>
+
+    <!-- LOJA -->
+    <section id="p-loja" role="tabpanel" aria-labelledby="t-loja" class="panel" hidden>
+      <div class="loja-hero"><div><h2>loja 21</h2><p class="muted">Carros, caminhões, máquinas, galpões, empresas, o Feirão 21, onde os jogadores anunciam de tudo, e o Wallmarte, que vende de tudo para as suas empresas.</p></div></div>
+      <nav class="loja-nav" aria-label="seções da loja">
+        <button class="loja-tab is-on" data-loja="carros">🚗 carros</button><button class="loja-tab" data-loja="pesados">🚚 caminhões e tratores</button><button class="loja-tab" data-loja="agro">🌾 máquinas agrícolas</button><button class="loja-tab" data-loja="mina">⛏️ mineração</button>
+        <button class="loja-tab" data-loja="galpoes">🏭 galpões</button><button class="loja-tab" data-loja="empresas">🏦 empresas</button><button class="loja-tab loja-tab--hot" data-loja="feirao">🛒 Feirão 21</button><button class="loja-tab" data-loja="escudo">🏬 Wallmarte</button></nav>
+      <div data-lojap="carros"><div class="cards cards--cars" id="showroom"></div><h3>sua garagem</h3><div class="cards cards--cars" id="garage"></div></div>
+      <div data-lojap="pesados" hidden><p class="muted small">Trator barateia o plantio e permite plantar em terra arrendada; caminhão vende gado sem frete e barateia o frete da cana.</p><div class="cards cards--cars" id="heavy"></div></div>
+      <div data-lojap="agro" hidden><div id="maq"></div></div>
+      <div data-lojap="mina" hidden><div id="loja-mina"></div></div>
+      <div data-lojap="galpoes" hidden><div id="loja-wh"></div></div>
+      <div data-lojap="empresas" hidden><div id="loja-biz"></div></div>
+      <div data-lojap="escudo" hidden><div id="loja-escudo"></div></div>
+      <div data-lojap="feirao" hidden>
+        <div class="feirao-head"><h3>Feirão 21</h3><span class="muted small">Anúncios de jogadores online aparecem na hora para todo mundo (no celular também). Os jogadores do mundo anunciam mais caro e fazem propostas pelos seus anúncios.</span></div>
+        <div id="shop-offers"></div>
+        <section class="pedidos glass" id="pedidos" aria-label="Mural de Pedidos"></section>
+        <div class="shop-cats" id="shop-cats" role="group" aria-label="categorias"></div>
+        <h3>à venda agora</h3>
+        <div class="shop-grid" id="shop-others"></div>
+        <h3>seus anúncios <small class="muted">(para anunciar algo seu, vá ao inventário)</small></h3>
+        <div class="shop-grid" id="shop-mine"></div>
+      </div>
+    </section>
+
+    <!-- CARTAS RARAS -->
+    <section id="p-cartas" role="tabpanel" aria-labelledby="t-cartas" class="panel" hidden>
+      <div class="cd-hero glass">
+        <div><h2>coleções de cartas</h2><p class="muted">Complete coleções para ganhar emblemas no perfil, subir no ranking de colecionadores e liberar vantagens para sempre. Cada carta conta uma vez na coleção (as repetidas ficam para vender ou trocar). A carta valoriza aos poucos enquanto fica com você; a loja do jogo paga só 40% do valor, o valor de verdade é o que os jogadores pagam por ela. Coleções sazonais só saem na temporada delas: depois, só comprando de quem tem.</p>
+          <div class="cd-packs" id="cd-packs"></div><p class="muted small" id="cd-sum"></p></div>
+        <div class="cd-odds" id="cd-odds"></div>
+      </div>
+      <h3>coleções</h3>
+      <div class="cd-colls" id="cd-colls"></div>
+    </section>
+
+    <!-- CANIL E HARAS -->
+    <section id="p-haras" role="tabpanel" aria-labelledby="t-haras" class="panel" hidden>
+      <div class="listhead"><h2>canil e haras</h2><span class="muted small" id="st-sum"></span></div>
+      <div class="subtabs" role="group" aria-label="espécie">
+        <button class="subtab is-on" data-act="st-kind" data-id="dog">galgos</button><button class="subtab" data-act="st-kind" data-id="horse">cavalos</button>
+      </div>
+      <h3 class="lei-title">🐎 leilão de cavalos de raça <small class="muted">um atrás do outro, o dia inteiro</small></h3>
+      <div id="lei-box"></div>
+      <p class="muted small">Compre um animal, treine as semanas livres de cada mês e inscreva nas provas. Cada prova é limitada pela nota do animal, e o treino cansa: animal cansado treina e corre pior e pode se lesionar. Os atributos crescem até o potencial.</p>
+      <h3 id="st-mine-title">seus animais</h3>
+      <div class="cards cards--animals" id="st-mine"></div>
+      <h3>provas</h3>
+      <div class="cards cards--events" id="st-events"></div>
+      <h3>leilão do mês</h3>
+      <div class="cards cards--animals" id="st-offers"></div>
+    </section>
+
+    <!-- CORRIDAS -->
+    <section id="p-corridas" role="tabpanel" aria-labelledby="t-corridas" class="panel">
+      <div class="listhead"><h2>canódromo</h2><span class="muted small" id="race-no"></span></div>
+      <div class="rc" id="track">
+        <div class="rc__sky" aria-hidden="true"><i class="rc__tower rc__tower--1"></i><i class="rc__tower rc__tower--2"></i><i class="rc__tower rc__tower--3"></i></div>
+        <div class="rc__stand" id="rc-stand" aria-hidden="true"></div>
+        <div class="rc__infield" aria-hidden="true"></div>
+        <div class="rc__farrail" id="rc-farrail" aria-hidden="true"></div>
+        <div class="rc__track" id="rc-track" aria-hidden="true"></div>
+        <div class="rc__world" id="rc-world"></div>
+        <div class="rc__near" id="rc-near" aria-hidden="true"></div>
+        <div class="rc__hud">
+          <div class="rc__clock"><b id="rc-clock">0:00.0</b><span id="rc-left">480 m</span></div>
+          <div class="rc__order" id="rc-order"></div>
+        </div>
+        <div class="rc__map" aria-hidden="true"><div id="rc-map"></div></div>
+        <p class="track__call" id="race-call" aria-live="polite"></p>
+        <div class="track__count" id="race-count" hidden></div>
+        <div class="track__result" id="race-result" hidden></div>
+      </div>
+      <div class="raceboard">
+        <div class="cards cards--dogs" id="dogs"></div>
+        <aside class="glass betslip">
+          <h3>bilhete</h3>
+          <p class="muted small" id="slip-dog">Escolha um galgo.</p>
+          <div class="seg" role="radiogroup" aria-label="tipo de aposta">
+            <label><input type="radio" name="rtype" value="win" checked><span>vencedor</span></label>
+            <label><input type="radio" name="rtype" value="place"><span>placê (1º ou 2º)</span></label>
+          </div>
+          <label class="field"><span>fichas</span><input class="input" name="rbet" type="number" min="10" step="10" value="100" inputmode="numeric"></label>
+          <p class="slip-pay">retorno possível <strong id="slip-pay">0</strong></p>
+          <button class="btn btn--gold btn--lg" data-act="race-go">apostar e largar</button>
+          <h3>últimos resultados</h3>
+          <ol class="rhist" id="race-history"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PERSONAGEM -->
+    <section id="p-personagem" role="tabpanel" aria-labelledby="t-personagem" class="panel panel--char">
+      <div class="stage">
+        <div class="stage__light" aria-hidden="true"></div>
+        <div class="stage__avatar" id="char-preview"></div>
+        <div class="stage__floor" aria-hidden="true"></div>
+        <p class="stage__name"><span id="char-name-show">você</span><span class="tag tag--gold" id="char-rank">iniciante</span></p>
+      </div>
+      <div class="glass wardrobe">
+        <h2>meu personagem</h2>
+        <div class="char-nav" role="group" aria-label="categorias do personagem">
+          <button type="button" class="is-on" data-act="char-tab" data-id="identidade" data-char="identidade" aria-pressed="true"><span aria-hidden="true">🪪</span> identidade</button>
+          <button type="button" data-act="char-tab" data-id="aparencia" data-char="aparencia" aria-pressed="false"><span aria-hidden="true">🎨</span> aparência</button>
+          <button type="button" data-act="char-tab" data-id="acessorios" data-char="acessorios" aria-pressed="false"><span aria-hidden="true">💎</span> acessórios</button>
+          <button type="button" data-act="char-tab" data-id="vantagens" data-char="vantagens" aria-pressed="false"><span aria-hidden="true">⚡</span> vantagens</button>
+        </div>
+        <section class="char-sec" id="cs-identidade">
+          <label class="field"><span>nome do personagem</span>
+            <input class="input" id="char-name" name="char-name" maxlength="18" autocomplete="off"></label>
+          <p class="small muted" id="char-name-hint"></p>
+          <div class="char-tiles" id="char-tiles"></div>
+          <div class="row"><button type="button" class="btn btn--glass btn--sm" data-profile="me">ver como os outros veem meu perfil</button></div>
+        </section>
+        <section class="char-sec" id="cs-aparencia" hidden><div id="wardrobe"></div></section>
+        <section class="char-sec" id="cs-acessorios" hidden><div id="wardrobe-acc"></div></section>
+        <section class="char-sec" id="cs-vantagens" hidden><div class="perks" id="char-perks"></div></section>
+        <p class="muted small">Cada carro e acessório comprado dá uma vantagem permanente (valem todos os que você possui, até o teto de cada vantagem). Nada muda a sorte das cartas ou da roleta.</p>
+      </div>
+    </section>
+
+    <!-- TERRAS -->
+    <section id="p-terras" role="tabpanel" aria-labelledby="t-terras" class="panel">
+      <div class="glass mapbox">
+        <div class="mapbox__head"><h3 id="map-title">satélite</h3><span class="muted small">💰 à venda · ⭐ sua · 📜 arrendada · cada produtor tem o seu emblema e a sua cor. Passe o mouse para ver o dono; clique para ver as terras dele.</span><select id="map-find" class="map-find" aria-label="encontrar produtor no mapa"><option value="">🔎 encontrar produtor</option></select><button class="btn btn--glass btn--sm" id="map-back">ver o brasil</button></div>
+        <div class="map" id="map"></div>
+      </div>
+      <div class="listhead"><h2>suas terras</h2><span class="muted small" id="lands-sum"></span></div>
+      <div class="cards" id="lands"></div>
+      <div class="listhead"><h2>ofertas deste mês</h2><span class="muted small">Da mais barata para a mais cara. Imagem de satélite do próprio lote, com o contorno em amarelo.</span></div>
+      <div class="subtabs offer-use" role="group" aria-label="tipo de terra" id="offer-use"></div>
+      <div class="cards" id="offers"></div>
+    </section>
+
+    <!-- GADO -->
+    <section id="p-gado" role="tabpanel" aria-labelledby="t-gado" class="panel">
+      <div class="tiles" id="herd-stats"></div>
+      <p class="warn" id="herd-warn" hidden></p>
+      <div class="glass buybar">
+        <div><h3>leilão de bezerros</h3><p class="muted small" id="calf-price"></p></div>
+        <label class="field"><span>cabeças</span>
+          <input class="input input--s" name="calves" type="number" min="1" value="10" inputmode="numeric"></label>
+        <button class="btn btn--gold" data-act="buy-calves">dar o lance</button>
+      </div>
+      <p class="small herd-guide__now" id="herd-now"></p>
+      <details class="glass herd-guide howto">
+        <summary class="howto__t">como funciona o gado, passo a passo</summary>
+        <ol class="small">
+          <li><b>Tenha pasto.</b> Na aba de terras, compre ou arrende uma terra de <b>pasto</b>. Cada hectare comporta mais ou menos 1 boi.</li>
+          <li><b>Compre bezerros</b> aqui em cima, em "dar o lance". Eles entram no pasto sozinhos, você não precisa colocar.</li>
+          <li><b>Espere engordar.</b> No seu pasto cada boi ganha 18 kg por mês, de graça. Com uns 450 kg ele está gordo.</li>
+          <li><b>Venda.</b> Quando o lote estiver "pronto para abate", clique em abater, ou em revender vivo.</li>
+        </ol>
+        <p class="muted small">Sem terra, também dá: o boi vai para um "hotel de gado" (confinamento) e você paga uma diária por cabeça. Dá menos lucro. Arroba é a unidade de peso do preço do boi (15 kg de carne).</p>
+      </details>
+      <div class="cards" id="herd"></div>
+    </section>
+
+    <!-- GRANJA -->
+    <section id="p-granja" role="tabpanel" aria-labelledby="t-granja" class="panel" hidden>
+      <div class="gr-hero glass"><div><h2>granja de frangos</h2><p class="muted">Construa galpões, aloje pintinhos, engorde e venda para o frigorífico. O ponto certo de venda é no 2º mês, com cerca de 2,8 kg por ave.</p></div>
+        <div class="tiles tiles--gr" id="gr-stats"></div></div>
+      <div class="gr-prices" id="gr-prices"></div>
+      <h3>seus galpões</h3>
+      <div class="gr-grid" id="gr-houses"></div>
+      <h3>construir galpão</h3>
+      <div class="gr-grid" id="gr-shop"></div>
+    </section>
+
+    <!-- POMAR DE LARANJA -->
+    <section id="p-laranja" role="tabpanel" aria-labelledby="t-laranja" class="panel" hidden>
+      <div class="pm-hero glass"><div><h2>pomar de laranja</h2><p class="muted">Plante na sua terra, cuide com defensivo todo mês e colha a cada 4 meses depois da formação. Sem cuidado a praga derruba a safra e o greening pode matar o pomar.</p></div>
+        <div class="tiles tiles--gr" id="pm-stats"></div></div>
+      <div class="pm-sell glass" id="pm-sell"></div>
+      <h3>seus pomares</h3>
+      <div class="pm-list" id="pm-list"></div>
+      <h3>terras livres para plantar</h3>
+      <div class="pm-free" id="pm-free"></div>
+    </section>
+
+    <!-- CANAVIAL -->
+    <section id="p-cana" role="tabpanel" aria-labelledby="t-cana" class="panel" hidden>
+      <div class="pm-hero cn-hero glass"><div><h2>canavial</h2><p class="muted">Plante uma vez e corte várias safras. No corte a cana vai direto para a usina, que paga por tonelada; corte, carregamento e frete saem do preço. Cada corte rende menos: depois de uns 5, reforme.</p></div>
+        <div class="tiles tiles--gr" id="cn-stats"></div></div>
+      <div class="cn-logi glass" id="cn-logi"></div>
+      <h3>seus canaviais</h3>
+      <div class="pm-list" id="cn-list"></div>
+      <h3>terras livres para plantar cana</h3>
+      <div class="pm-free" id="cn-free"></div>
+    </section>
+
+    <!-- MERCADO -->
+    <section id="p-mercado" role="tabpanel" aria-labelledby="t-mercado" class="panel">
+      <div class="listhead"><h2>bolsa do negociante</h2><span class="muted small">Os preços mudam todo mês. A bolsa cobra 1% na venda. Sua colheita entra no armazém.</span></div>
+      <div class="mk-live glass" id="mk-live"></div>
+      <div class="cards cards--3" id="goods"></div>
+      <div id="ctx-teaser"></div>
+    </section>
+
+    <!-- EXPORTAÇÃO: propostas das tradings (antes ficavam no fim do mercado e ninguém via) -->
+    <section id="p-exporta" role="tabpanel" aria-labelledby="t-exporta" class="panel" hidden>
+      <div class="listhead"><h2>🚢 exportação</h2><span class="muted small">As tradings compram a sua colheita com prêmio sobre o preço do dia. Preço travado no aceite; não entregou no prazo, paga 10% de multa. Só vale soja, milho e café que você colheu.</span></div>
+      <div id="ctx"></div>
+    </section>
+
+    <!-- CONCESSIONÁRIA -->
+
+    <!-- SUÍNOS -->
+    <section id="p-artilharia" role="tabpanel" aria-labelledby="t-artilharia" class="panel" hidden>
+      <div class="listhead"><h2>artilharia 21</h2><span class="muted small">Duelo por turnos: acerte o ângulo e a força, leia o vento e destrua o chão debaixo do inimigo. Vitória nas arenas paga 1,8x a entrada.</span></div>
+      <div id="ar-lobby"></div>
+      <div class="ar-stage" id="ar-stage" hidden>
+        <div class="ar-top"><button class="btn btn--glass btn--sm" data-ar="leave">sair</button><div class="ar-emos" aria-label="mensagens rápidas"><button class="btn btn--glass btn--sm" data-ar="emo" data-e="👍">👍</button><button class="btn btn--glass btn--sm" data-ar="emo" data-e="😂">😂</button><button class="btn btn--glass btn--sm" data-ar="emo" data-e="😮">😮</button><button class="btn btn--glass btn--sm" data-ar="emo" data-e="😡">😡</button><button class="btn btn--glass btn--sm" data-ar="emo" data-e="boa!">boa!</button><button class="btn btn--glass btn--sm" data-ar="emo" data-e="gg">gg</button></div><span class="ar-top__r"><button class="btn btn--glass btn--sm" data-ar="help" title="teclas (H)">❔ teclas</button><button class="btn btn--glass btn--sm" data-ar="snd" title="ligar e desligar o som">🔊 som</button><button class="btn btn--glass btn--sm" data-ar="zoom" title="distância da câmera (Z)">🔭 distância</button><button class="btn btn--glass btn--sm" data-ar="fs" title="tela cheia (F)">⛶ tela cheia</button></span></div>
+        <div class="ar-view"><canvas id="ar-cv" aria-label="campo de batalha"></canvas><div class="ar-log" id="ar-log" aria-live="polite"></div><form class="ar-say" id="ar-say" autocomplete="off"><input id="ar-say-in" maxlength="60" enterkeyhint="send" placeholder="mensagem (Enter)" aria-label="mensagem para o adversário"><button class="btn btn--gold btn--sm" aria-label="enviar">➤</button></form><div class="ar-end" id="ar-end" hidden></div><div class="ar-help" id="ar-help" hidden></div></div>
+        <div class="ar-pad">
+          <div class="ar-pad__g"><button class="btn btn--glass" data-arh="mv-l" aria-label="andar para a esquerda">◀</button><button class="btn btn--glass" data-arh="mv-r" aria-label="andar para a direita">▶</button></div>
+          <div class="ar-pad__g"><button class="btn btn--glass" data-ar="shot" data-id="0">1</button><button class="btn btn--glass" data-ar="shot" data-id="1">2</button><button class="btn btn--glass ar-ss" data-ar="shot" data-id="2">★</button></div>
+          <div class="ar-pad__g" aria-label="itens"><button class="btn btn--glass" data-ar="item" data-id="0">·</button><button class="btn btn--glass" data-ar="item" data-id="1">·</button><button class="btn btn--glass" data-ar="item" data-id="2">·</button></div>
+          <button class="btn btn--gold ar-fire" data-arh="fire">segure: FOGO</button>
+          <div class="ar-pad__g"><button class="btn btn--glass" data-arh="an-d" aria-label="baixar o ângulo">▼</button><button class="btn btn--glass" data-arh="an-u" aria-label="subir o ângulo">▲</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="p-pesca" role="tabpanel" aria-labelledby="t-pesca" class="panel" hidden>
+      <div class="listhead"><h2>pesqueiro</h2><span class="muted small">Arremesse no cardume, fisgue na hora certa, canse o peixe sem arrebentar a linha e tire com o puçá. Venda na peixaria ou entregue encomendas. Só pesca com a tela aberta.</span></div>
+      <div class="pe-cond glass" id="pe-cond"></div>
+      <div class="pe-spots" id="pe-spots"></div>
+      <div class="pe">
+        <div class="pe__stage glass">
+          <div class="pe__view"><canvas id="pe-cv" class="pe__cv" aria-label="lago: a vara, a linha, a boia e o peixe"></canvas><div class="pe-photo" id="pe-photo" hidden></div></div>
+          <p class="pe-tip small muted" id="pe-tip">🎣 Seu Tião: segure o botão para arremessar. Bolha na água é cardume comendo.</p>
+          <div class="pe-pow" id="pe-pow" hidden></div>
+          <div class="pe__hud" id="pe-hud" hidden>
+            <b class="pe-act" id="pe-act" data-hot="false" aria-live="assertive"></b>
+            <div class="pe-meter"><span>linha</span><span class="bar pe-bar pe-bar--ten"><i id="pe-ten" data-lvl="ok"></i><b class="pe-slip" id="pe-slip" title="a partir daqui a fricção solta linha"></b></span></div>
+            <div class="pe-meter"><span>fôlego do peixe</span><span class="bar pe-bar"><i id="pe-stam" class="pe-stam"></i></span></div>
+            <div class="pe-meter"><span>linha fora <small id="pe-dist-t" class="muted"></small></span><span class="bar pe-bar pe-bar--dist"><i id="pe-dist"></i></span></div>
+            <div class="pe-net" id="pe-net" hidden></div>
+          </div>
+          <p class="pe__msg" id="pe-msg" aria-live="polite"></p>
+          <div class="row pe__acts"><div class="row" id="pe-acts"></div>
+            <div class="pe-dragbox" id="pe-dragbox"><span class="small muted">fricção</span><button class="btn btn--glass btn--sm" data-pe="drag-" aria-label="afrouxar a fricção">−</button><b id="pe-drag">6</b><button class="btn btn--glass btn--sm" data-pe="drag+" aria-label="apertar a fricção">+</button></div></div>
+          <p class="muted small">Barra de espaço: segure para arremessar e para recolher, toque para fisgar e para o puçá. Setas ↑ ↓: fricção. Fricção baixa deixa o peixe correr (cuidado com o fim da linha); alta segura mais, mas perto do máximo a linha estoura. Na hora do salto, solte.</p>
+        </div>
+        <aside class="pe__side" id="pe-side"></aside>
+      </div>
+    </section>
+
+    <section id="p-suinos" role="tabpanel" aria-labelledby="t-suinos" class="panel" hidden>
+      <div class="listhead"><h2>suinocultura</h2><span class="muted small">Barracão, leitões, ração e o ponto certo de venda (por volta do 4º mês, ~120 kg).</span></div>
+      <div class="tiles" id="sn2-prices"></div>
+      <h3>seus barracões</h3><div class="gr-list" id="sn2-barns"></div>
+      <h3>comprar barracão</h3><div class="biz-grid" id="sn2-shop"></div>
+    </section>
+
+    <!-- NEGÓCIOS -->
+    <section id="p-negocios" role="tabpanel" aria-labelledby="t-negocios" class="panel" hidden>
+      <div class="listhead"><h2>seus negócios</h2><span class="muted small">Bancos, provedores de internet, supermercados e galpões. As empresas à venda estão logo abaixo (e também na loja, categoria empresas).</span></div>
+      <div class="tiles" id="neg-stats"></div>
+      <div class="biz-owns" id="neg-list"></div>
+      <h3>frigorífico</h3><div class="glass abate-box" id="abate-box"></div>
+      <h3>armazém e galpões</h3><div id="neg-wh"></div>
+      <div class="glass" id="neg-wm" hidden></div>
+      <h2 class="neg-shop-h">empresas à venda</h2><div id="neg-shop"></div>
+    </section>
+
+    <!-- BANCO -->
+    <section id="p-banco" role="tabpanel" aria-labelledby="t-banco" class="panel">
+      <div class="glass credit">
+        <div><span class="muted small">crédito disponível</span><p class="big" id="credit"></p></div>
+        <label class="field"><span>valor do empréstimo</span>
+          <input class="input" name="loan" type="number" min="1000" step="1000" value="10000" inputmode="numeric"></label>
+        <button class="btn btn--gold" data-act="borrow">tomar empréstimo</button>
+        <p class="muted small credit__note">1,8% ao mês em 12 parcelas, com terra e gado como garantia. Duas parcelas atrasadas e o banco toma sua terra mais cara.</p>
+      </div>
+      <h3>suas dívidas</h3>
+      <div class="glass scroll"><table>
+        <thead><tr><th class="num">saldo devedor</th><th class="num">juros/mês</th><th class="num">parcelas</th><th>situação</th><th><span class="visually-hidden">ações</span></th></tr></thead>
+        <tbody id="loans"></tbody>
+      </table></div>
+      <h3>investimentos <small class="muted">Banco 21 · novo</small></h3>
+      <div id="invest" class="inv"></div>
+      <h3>a receber</h3>
+      <div class="glass scroll"><table>
+        <thead><tr><th>quem</th><th class="num">saldo</th><th class="num">juros/mês</th><th class="num">parcelas</th></tr></thead>
+        <tbody id="lent"></tbody>
+      </table></div>
+    </section>
+
+    <!-- LIVRO -->
+    <section id="p-equipe" role="tabpanel" aria-labelledby="t-equipe" class="panel" hidden>
+      <div class="eq-hero"><div><span class="eq-hero__k">escritório 21</span><h2>sua equipe</h2><p>Contrate profissionais para cuidar do seu império. Cada um trabalha numa área e cobra pelo tamanho do seu patrimônio.</p></div></div>
+      <div class="eq-sec" id="eq-active"></div>
+      <div class="eq-sec" id="eq-hire"></div>
+      <dialog class="dlg dlg--eq" id="dlg-adv" aria-label="advogada Dra. Helena Prado"><button class="btn btn--glass btn--sm dlg__x" data-eq-x aria-label="fechar">✕</button><div class="eq-sec" id="eq-adv"></div></dialog>
+      <dialog class="dlg dlg--eq" id="dlg-ct" aria-label="contador Dr. Valdir Cifrão"><button class="btn btn--glass btn--sm dlg__x" data-eq-x aria-label="fechar">✕</button><div class="eq-sec" id="ct-body"></div></dialog>
+    </section>
+
+    <section id="p-pro" role="tabpanel" aria-labelledby="t-pro" class="panel" hidden></section>
+    <section id="p-exterior" role="tabpanel" aria-labelledby="t-exterior" class="panel em" hidden></section>
+    <section id="p-trabalho" role="tabpanel" aria-labelledby="t-trabalho" class="panel em" hidden></section>
+    <section id="p-estudo" role="tabpanel" aria-labelledby="t-estudo" class="panel em" hidden></section>
+    <section id="p-vip" role="tabpanel" aria-labelledby="t-vip" class="panel vip" hidden></section>
+
+    <section id="p-livro" role="tabpanel" aria-labelledby="t-livro" class="panel">
+      <h2>livro-caixa</h2>
+      <div class="glass scroll"><table>
+        <thead><tr><th>quando</th><th>lançamento</th><th class="num">valor</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table></div>
+      <button class="btn btn--danger" data-act="reset">começar jogo novo</button>
+    </section>
+  </main>
+
+  <!-- login e cadastro (só aparece quando o servidor está configurado) -->
+  <dialog class="dlg dlg--auth dlg--landing" id="dlg-auth" aria-labelledby="au-title">
+    <section class="lp" aria-label="apresentação do jogo">
+      <div class="lp__bg" aria-hidden="true"></div>
+      <div class="lp__in">
+        <img class="lp__cover" src="assets/brand/capa-21world-960.webp" srcset="assets/brand/capa-21world-960.webp 960w, assets/brand/capa-21world.webp 1672w" sizes="(min-width: 900px) 720px, 92vw" width="1672" height="941" alt="21 World: fazenda, cidade, cavalos, futebol, banco e carros">
+        <p class="lp__kicker"><span class="lp__live" id="lp-live">jogadores online agora</span></p>
+        <h1 class="lp__h">Comece do zero.<br><span>Construa seu império.</span></h1>
+        <p class="lp__sub">Plante e colha, crie gado, abra empresas, opere no mercado ao vivo, explore a única mina de ouro da cidade, comande um clube do Brasileirão e feche negócios com outros jogadores em tempo real. Todo mundo começa com R$ 10 mil: o topo do ranking é de quem constrói melhor.</p>
+        <ul class="lp__bonus"><li><b>R$ 10.000</b><span>para começar</span></li><li><b>mundo novo</b><span>todo mundo parte do zero</span></li><li><b>prêmio diário</b><span>volte todo dia</span></li></ul>
+        <div class="lp__cards">
+          <figure style="--img:url(assets/farm-colheita.webp)"><figcaption>fazenda e colheita</figcaption></figure>
+          <figure style="--img:url(assets/biz/emporiotannat.webp)"><figcaption>suas empresas</figcaption></figure>
+          <figure style="--img:url(assets/mn-escav.webp)"><figcaption>mina de ouro</figcaption></figure>
+          <figure style="--img:url(assets/photo-stadium.webp)"><figcaption>seu clube</figcaption></figure>
+          <figure style="--img:url(assets/photo-horses.webp)"><figcaption>cavalos e galgos</figcaption></figure>
+          <figure style="--img:url(assets/car-huracan.webp)"><figcaption>garagem de luxo</figcaption></figure>
+        </div>
+        <p class="lp__fine">Dinheiro 100% virtual: sem depósito, sem saque, sem aposta real. Só para maiores de 18.</p>
+      </div>
+    </section>
+    <div class="au__panel">
+    <div class="brand au__brand"><img class="au__emblem" src="assets/brand/emblema-21world-360.webp" srcset="assets/brand/emblema-21world-360.webp 360w, assets/brand/emblema-21world.webp 720w" sizes="200px" width="360" height="293" alt="21 World"></div>
+    <h2 id="au-title">entre para jogar</h2>
+    <p class="au__sync">📱💻 <b>Já joga em outro aparelho?</b> Toque em <b>entrar</b> e use o mesmo e-mail (ou o mesmo botão do Google). Todo o seu progresso aparece aqui.</p>
+    <div class="seg au__tabs" role="group" aria-label="entrar ou criar conta">
+      <button type="button" class="segbtn is-on" data-au-tab="in" aria-pressed="true">entrar</button>
+      <button type="button" class="segbtn" data-au-tab="up" aria-pressed="false">criar conta</button>
+    </div>
+    <form id="au-form" class="au__form" novalidate>
+      <label class="field" data-up hidden><span>nome do jogador (3 a 18 caracteres)</span><input class="input" name="name" maxlength="18" autocomplete="nickname"></label>
+      <label class="field"><span>e-mail</span><input class="input" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254"></label>
+      <label class="field"><span>senha (mínimo 8 caracteres)</span><input class="input" name="password" type="password" autocomplete="current-password" maxlength="72"></label>
+      <label class="check" data-up hidden><input type="checkbox" name="adult"><span>Tenho 18 anos ou mais e sei que o jogo usa só moeda virtual, sem valor real e sem saque.</span></label>
+      <p class="au__err" id="au-err" role="alert" hidden></p>
+      <p class="au__info" id="au-info" role="status" hidden></p>
+      <div id="au-cap" class="au__cap" hidden></div>
+      <button class="btn btn--gold btn--lg" type="submit" id="au-submit">entrar</button>
+      <button type="button" class="linkbtn" id="au-forgot">esqueci a senha</button>
+    </form>
+    <div class="au__oauth" id="au-oauth" hidden><span class="muted small">ou</span><div id="au-oauth-btns"></div></div>
+    <p class="muted small">Seu progresso fica salvo na conta: entre no celular ou no computador e continue de onde parou.</p>
+    </div>
+  </dialog>
+
+  <dialog class="dlg dlg--auth" id="dlg-forgot" aria-labelledby="fg-title">
+    <h2 id="fg-title">recuperar acesso</h2>
+    <form id="fg-form" class="au__form" novalidate>
+      <p class="muted small">Preencha os dados da sua conta e a senha nova que você quer. Nossa equipe confere e libera.</p>
+      <label class="field"><span>e-mail da conta</span><input class="input" name="email" type="email" autocomplete="email" maxlength="254"></label>
+      <label class="field"><span>nome do seu personagem no jogo</span><input class="input" name="nick" maxlength="18" autocomplete="nickname"></label>
+      <label class="field"><span>o que você lembra da conta (nível, dinheiro, carros...)</span><input class="input" name="details" maxlength="300"></label>
+      <label class="field"><span>senha nova (mínimo 8 caracteres)</span><input class="input" name="password" type="password" autocomplete="new-password" maxlength="72"></label>
+      <label class="field"><span>repita a senha nova</span><input class="input" name="again" type="password" autocomplete="new-password" maxlength="72"></label>
+      <p class="au__err" id="fg-err" role="alert" hidden></p>
+      <button class="btn btn--gold btn--lg" type="submit">enviar para análise</button>
+    </form>
+    <div id="fg-done" hidden>
+      <p class="big-line">Pedido recebido!</p>
+      <p>Vamos analisar em até 5 minutos. Se as informações estiverem corretas, sua senha nova passa a valer e você já pode entrar com ela.</p>
+    </div>
+    <button class="btn btn--glass btn--sm" data-close>voltar</button>
+  </dialog>
+
+  <dialog class="dlg dlg--auth" id="dlg-recovery" aria-labelledby="rc-title">
+    <h2 id="rc-title">crie uma senha nova</h2>
+    <form id="rc-form" class="au__form" novalidate>
+      <label class="field"><span>senha nova (mínimo 8 caracteres)</span><input class="input" name="password" type="password" autocomplete="new-password" maxlength="72"></label>
+      <label class="field"><span>repita a senha</span><input class="input" name="again" type="password" autocomplete="new-password" maxlength="72"></label>
+      <p class="au__err" id="rc-err" role="alert" hidden></p>
+      <button class="btn btn--gold btn--lg" type="submit">salvar senha</button>
+    </form>
+  </dialog>
+
+  <!-- perfil -->
+  <dialog class="dlg dlg--pro" id="dlg-pro" aria-labelledby="pro-dlg-t">
+    <button class="dlg__x btn btn--glass btn--sm" data-close>fechar</button>
+    <div id="pro-dlg"></div>
+  </dialog>
+
+  <dialog class="dlg" id="dlg-profile" aria-labelledby="pf-name">
+    <button class="dlg__x btn btn--glass btn--sm" data-close>fechar</button>
+    <div class="pf" id="pf"></div>
+  </dialog>
+
+  <!-- prova dos animais do jogador (a pista do canódromo é emprestada para cá) -->
+  <dialog class="dlg dlg--race" id="dlg-race" aria-label="prova"><div id="race-host"></div></dialog>
+
+  <!-- conta suspensa e manutenção (vindos do painel administrativo) -->
+  <dialog class="dlg dlg--auth" id="dlg-ban" aria-labelledby="ban-title">
+    <h2 id="ban-title">conta suspensa</h2>
+    <p id="ban-msg"></p>
+    <p class="muted small">Se achar que foi um engano, fale com o administrador do jogo.</p>
+    <button class="btn btn--glass" data-act="logout">sair da conta</button>
+  </dialog>
+  <dialog class="dlg dlg--auth" id="dlg-maint" aria-labelledby="mt-title">
+    <h2 id="mt-title">em manutenção</h2>
+    <p id="maint-msg"></p>
+  </dialog>
+
+  <!-- partida ao vivo -->
+  <!-- navegação do celular: atalhos fixos embaixo + menu em grade com todas as áreas -->
+  <nav class="mnav" id="mnav" aria-label="atalhos">
+    <button type="button" data-mnav="inicio"><svg><use href="#i-news"/></svg>início</button>
+    <button type="button" data-mnav="mesa"><svg><use href="#i-cards"/></svg>jogos</button>
+    <button type="button" data-chat-open><svg><use href="#i-chat"/></svg>resenha<span class="rz-badge" hidden></span></button>
+    <button type="button" data-mnav="inventario"><svg><use href="#i-bag"/></svg>inventário</button>
+    <button type="button" data-mnav="menu" aria-expanded="false" aria-controls="mnav-sheet"><span class="mnav__dots" aria-hidden="true"></span>menu</button>
+  </nav>
+  <div class="mnav-sheet" id="mnav-sheet" hidden><div class="mnav-sheet__in"><div class="mnav-sheet__head"><b>todas as áreas</b><span class="mnav-sheet__acts"><button type="button" class="btn btn--glass btn--sm" data-act="logout">⎋ sair</button><button type="button" class="btn btn--glass btn--sm" data-mnav="close">fechar</button></span></div><div class="mnav-grid" id="mnav-grid"></div></div></div>
+  <!-- Resenha: chat de todos, fixo na lateral (computador) ou tela cheia (celular), estilo WhatsApp -->
+  <aside class="rz" id="chat-box" aria-label="Resenha, conversa com os jogadores online">
+    <button class="rz__rail" type="button" data-rz-min aria-label="abrir a resenha" title="abrir a resenha"><svg><use href="#i-chat"/></svg><span class="rz-badge" hidden></span><span class="rz__railt">Resenha</span></button>
+    <section class="rz__home" id="rz-home">
+      <header class="rz__head"><h3>Resenha</h3><a class="rz__discord" href="#" data-discord title="Discord da comunidade" aria-label="Discord da comunidade"><svg class="ico-discord" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg></a><span class="rz__on" id="chat-online"></span><button class="rz__min" type="button" data-rz-min aria-label="minimizar a resenha" title="minimizar">–</button><button class="rz__x" type="button" data-rz-close aria-label="fechar a resenha">✕</button></header>
+      <label class="visually-hidden" for="rz-q">buscar jogador</label><input class="input rz__q" id="rz-q" type="search" placeholder="Buscar jogador online" autocomplete="off">
+      <ul class="rz__people" id="rz-people"></ul>
+    </section>
+    <section class="rz__conv" id="rz-conv" hidden>
+      <header class="rz__chead"><button class="rz__back" id="rz-back" type="button" aria-label="voltar para as conversas">‹</button><span class="rz__av" id="rz-av"></span><span class="rz__who"><b id="rz-title"></b><small id="rz-sub"></small></span><button class="rz__min" type="button" data-rz-min aria-label="minimizar a resenha" title="minimizar">–</button><button class="rz__x" type="button" data-rz-close aria-label="fechar a resenha">✕</button></header>
+      <div class="rz__strip" id="rz-strip" hidden></div>
+      <ul class="chat-list" id="chat-list" aria-live="polite"></ul>
+      <ul class="chat-list tv-list" id="tv-list" hidden></ul>
+      <form class="chat-form" id="chat-form">
+        <label class="visually-hidden" for="chat-in">mensagem</label><input class="input" id="chat-in" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Mensagem">
+        <button class="rz__send" type="submit" aria-label="enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l18-8L3 4l2 8-2 8zM5 12h9"/></svg></button>
+        <label class="check chat-hi" id="chat-hi-wrap"><input type="checkbox" id="chat-hi"><span>destacar por <b id="chat-fee"></b></span></label>
+      </form>
+      <p class="muted small chat-lock" id="chat-lock" hidden></p>
+    </section>
+  </aside>
+  <dialog class="dlg dlg--slot" id="dlg-slot" aria-labelledby="sl-title">
+    <h2 id="sl-title">escolher jogador</h2>
+    <ul class="sl-list" id="sl-list"></ul>
+    <button class="btn btn--glass btn--sm" data-close>cancelar</button>
+  </dialog>
+  <dialog class="dlg dlg--card" id="dlg-card" aria-labelledby="cd-reveal-txt">
+    <div class="cd-reveal" id="cd-reveal"></div>
+    <p class="cd-reveal-txt" id="cd-reveal-txt"></p>
+    <button class="btn btn--gold" data-act="card-close">guardar</button>
+  </dialog>
+  <dialog class="dlg dlg--deal" id="dlg-deal" aria-labelledby="dl2-title">
+    <h2 id="dl2-title">negociação</h2><p class="muted small" id="dl2-sub"></p>
+    <ul class="deal-feed" id="dl2-feed" aria-live="polite"></ul>
+    <form id="dl2-form" class="row"><label class="field"><span>sua oferta (R$)</span><input class="input" id="dl2-amt" type="number" min="1" step="100" inputmode="numeric"></label>
+      <button class="btn btn--gold">oferecer</button><button class="btn btn--glass" type="button" id="dl2-take">aceitar o preço dele</button></form>
+    <button class="btn btn--glass btn--sm" data-close>fechar</button>
+  </dialog>
+  <dialog class="dlg dlg--match" id="dlg-match" aria-labelledby="mt-score">
+    <div class="mt-board"><span id="mt-home"></span><strong id="mt-score">0 x 0</strong><span id="mt-away"></span></div>
+    <div class="mt-clock"><span id="mt-min">0'</span><span class="bar"><i id="mt-bar"></i></span></div>
+    <ul class="mt-feed" id="mt-feed" aria-live="polite"></ul>
+    <div class="mt-end" id="mt-end" hidden></div>
+  </dialog>
+
+  <!-- trocas -->
+  <dialog class="dlg dlg--auth" id="dlg-trade-invite" aria-labelledby="ti-title">
+    <h2 id="ti-title">proposta de troca</h2><p id="ti-text"></p>
+    <div class="row"><button class="btn btn--gold" data-act="trade-yes">negociar</button><button class="btn btn--glass" data-act="trade-no">recusar</button></div>
+  </dialog>
+  <dialog class="dlg dlg--trade" id="dlg-trade" aria-labelledby="tr-who">
+    <div class="tr-top"><h2 id="tr-who">negociação</h2><button class="btn btn--glass btn--sm" type="button" data-act="trade-cancel">fechar</button></div>
+    <div class="tr-duel"><div class="tr-side" id="tr-me"></div><span class="tr-vs" aria-hidden="true">⇄</span><div class="tr-side tr-side--them" id="tr-them"></div></div>
+    <div class="tr-tabs" id="tr-tabs" role="group" aria-label="tipo de negociação">
+      <button type="button" data-trtab="troca"><b>1</b><span>troca<small>comprar, vender, trocar</small></span></button>
+      <button type="button" data-trtab="parceria"><b>2</b><span>parceria<small>alugar terra, galpão, máquina</small></span></button>
+      <button type="button" data-trtab="dinheiro"><b>3</b><span>dinheiro<small>emprestar e pedir</small></span></button>
+    </div>
+    <section class="tr-pane" data-pane="troca">
+      <ol class="tr-steps" id="tr-steps"></ol>
+      <div class="tr-cols">
+        <div class="glass tr-col"><h3>você dá</h3><ul class="tr-list" id="tr-mine"></ul>
+          <label class="tr-lbl" for="tr-pick">um item seu</label>
+          <div class="row"><select class="input" id="tr-pick"></select><button class="btn btn--glass btn--sm" data-act="trade-add">pôr na troca</button></div>
+          <div class="tr-amts"><label class="field"><span>dinheiro (R$)</span><span class="row"><input class="input input--s" id="tr-money" type="number" min="1" step="1000" inputmode="numeric"><button class="btn btn--glass btn--sm" data-act="trade-money">pôr</button></span></label>
+            <label class="field"><span>fichas</span><span class="row"><input class="input input--s" id="tr-chips" type="number" min="1" step="10" inputmode="numeric"><button class="btn btn--glass btn--sm" data-act="trade-chips">pôr</button></span></label></div></div>
+        <div class="glass tr-col tr-col--them"><h3>você recebe</h3><ul class="tr-list" id="tr-theirs"></ul>
+          <div id="tr-bot" hidden><label class="tr-lbl" for="tr-botpick">o que ele está vendendo</label><div class="row"><select class="input" id="tr-botpick"></select><button class="btn btn--glass btn--sm" data-act="trade-botadd">quero este</button></div></div></div>
+      </div>
+      <p class="tr-bal" id="tr-bal" hidden></p>
+      <p class="tr-state" id="tr-state"></p>
+      <div class="tr-chatbox" id="tr-chatbox"><ul class="tr-chat" id="tr-chat" aria-live="polite"></ul>
+        <form class="row" id="tr-chat-form"><label class="visually-hidden" for="tr-msg">mensagem</label><input class="input" id="tr-msg" maxlength="140" placeholder="combine aqui com o outro jogador" autocomplete="off"><button class="btn btn--glass btn--sm" type="submit">enviar</button></form></div>
+      <div class="row tr-acts"><button class="btn btn--glass" data-act="trade-lock">estou pronto</button><button class="btn btn--gold" data-act="trade-confirm" disabled>confirmar troca</button><button class="btn btn--danger" data-act="trade-cancel">cancelar</button></div>
+    </section>
+    <section class="tr-pane" data-pane="parceria" hidden><div id="tr-partner"></div></section>
+    <section class="tr-pane" data-pane="dinheiro" hidden><div id="tr-cash"></div></section>
+  </dialog>
+
+  <!-- mini-jogo de treino -->
+  <dialog class="dlg dlg--auth" id="dlg-train" aria-labelledby="tg-title">
+    <h2 id="tg-title">treino</h2>
+    <div class="tg-bar" id="tg-bar"><span class="tg-zone" id="tg-zone"></span><span class="tg-mark" id="tg-mark"></span></div>
+    <p id="tg-msg" class="muted"></p>
+    <button class="btn btn--gold btn--lg" id="tg-go">agora! (espaço)</button>
+  </dialog>
+
+  <!-- passe da temporada -->
+  <dialog class="dlg dlg--pass" id="dlg-pass" aria-labelledby="ps-title">
+    <button class="dlg__x btn btn--glass btn--sm" data-close>fechar</button>
+    <h2 id="ps-title">passe da temporada</h2>
+    <p class="muted small" id="ps-sub"></p>
+    <div class="ps-xp"><span class="bar"><i id="ps-bar"></i></span><span class="small" id="ps-xp"></span></div>
+    <ol class="ps-track" id="ps-track"></ol>
+  </dialog>
+
+  <!-- regras do 21 -->
+  <dialog class="dlg" id="dlg-taxes" aria-labelledby="tx-title">
+    <button class="dlg__x btn btn--glass btn--sm" data-close>fechar</button>
+    <h2 id="tx-title">imposto: igual para todos</h2>
+    <div id="tx-body"></div>
+  </dialog>
+  <dialog class="dlg" id="dlg-rules" aria-labelledby="rl-title">
+    <button class="dlg__x btn btn--glass btn--sm" data-close>fechar</button>
+    <h2 id="rl-title">regras da mesa</h2>
+    <ul class="rules">
+      <li>Você joga contra o dealer, não contra os outros jogadores. Cada um ganha ou perde a própria aposta.</li>
+      <li>O sapato tem 6 baralhos e é embaralhado de novo quando 3/4 das cartas já saíram.</li>
+      <li>Ás vale 1 ou 11. J, Q e K valem 10. Ás + carta de 10 nas duas primeiras é blackjack e paga 3 para 2.</li>
+      <li>O dealer recebe uma carta aberta e uma escondida. Com Ás ou 10 à mostra, ele confere se tem blackjack antes de todos jogarem.</li>
+      <li>Na sua vez: pedir carta (H), parar (S), dobrar a aposta com só mais uma carta (D) ou dividir um par em duas mãos (P).</li>
+      <li>O dealer compra até 16 e para em todos os 17. Passou de 21, estourou. Empate devolve a aposta.</li>
+      <li>Você tem 20 segundos por jogada. Se o tempo acabar, a mesa para por você.</li>
+    </ul>
+  </dialog>
+
+  <dialog class="dlg dlg--bankrisk" id="dlg-receita" aria-labelledby="rf-title"><div class="br-ico" aria-hidden="true">🦁</div><h2 id="rf-title">A RECEITA FEDERAL ESTÁ DE OLHO EM VOCÊ</h2><p>Seu patrimônio subiu <b id="rf-gain"></b> em menos de 10 minutos. Isso está muito fora do normal.</p><p class="small">Este é o primeiro aviso. Se continuar nesse ritmo, a Receita pausa a sua conta para análise: 10 minutos na primeira vez, 15 na segunda e mais a cada vez, até o administrador liberar.</p><form method="dialog" class="br-acts"><button class="btn btn--gold" value="ok">entendi</button></form></dialog><dialog class="dlg dlg--pf" id="dlg-receita24" aria-labelledby="rf24-title"><div class="pf-top"><span>🚨 POLÍCIA FEDERAL</span><span class="pf-top__live">OPERAÇÃO EM ANDAMENTO</span></div><div class="pf-stage"><div class="pf-cop" id="rf24-cop" aria-hidden="true"></div><div class="pf-say"><h2 id="rf24-title">PARADO AÍ, CIDADÃO!</h2><p>Aqui é o agente <b>Matos</b>, da Polícia Federal. Acabei de ver <b id="rf24-gain"></b> passando pela sua conta em um único dia.</p><p>Dinheiro assim não aparece do nada, e eu <b>não gosto de coincidência</b>.</p></div></div><div class="pf-body"><p>Seu nome já está na minha prancheta. A Receita está cruzando cada movimentação, cada Pix, cada centavo. Quem cresce desse jeito costuma acordar com a conta <b>congelada</b> e viatura na porta.</p><p class="pf-fim">Eu estou de olho em você. 👁️</p><form method="dialog" class="br-acts"><button class="btn btn--gold" value="ok">entendi, agente</button></form></div></dialog>
+  <dialog class="dlg dlg--bankrisk" id="dlg-bankrisk" aria-labelledby="br-title"><div class="br-ico" aria-hidden="true">🏦</div><h2 id="br-title">ALERTA DE RISCO FINANCEIRO</h2><div id="br-body"></div><form method="dialog" class="br-acts"><button class="btn btn--glass" value="ok">entendi</button><button class="btn btn--gold" type="button" data-tab-go="negocios" onclick="this.closest('dialog').close()">ver bancos à venda</button></form></dialog>
+  <dialog class="dlg dlg--chipx" id="dlg-chipx" aria-labelledby="cx-title"><h2 id="cx-title">trocar fichas</h2>
+    <div class="seg cx-dir" role="group" aria-label="direção da troca"><button type="button" class="segbtn is-on" data-cx-dir="out" aria-pressed="true">fichas → dinheiro</button><button type="button" class="segbtn" data-cx-dir="in" aria-pressed="false">dinheiro → fichas</button></div>
+    <div class="cx-bal"><span class="chip-ico chip-ico--lg" aria-hidden="true"></span><div><b id="cx-have">0 fichas</b><small class="muted" id="cx-haveval">valem R$ 0</small></div></div>
+    <label class="field"><span id="cx-lbl">quantas fichas trocar</span><input class="input" id="cx-n" type="number" min="1" step="1" inputmode="numeric"></label>
+    <div class="cx-quick"><button type="button" class="btn btn--glass btn--sm" data-cx-pct="0.25">25%</button><button type="button" class="btn btn--glass btn--sm" data-cx-pct="0.5">50%</button><button type="button" class="btn btn--glass btn--sm" data-cx-pct="1">tudo</button></div>
+    <p class="cx-out" id="cx-out"></p><p class="muted small">1 ficha = R$ 2, nos dois sentidos, sem taxa.</p>
+    <div class="cx-acts"><button class="btn btn--glass" type="button" data-cx-close>cancelar</button><button class="btn btn--gold" type="button" data-act="chipx-go" id="cx-go">trocar</button></div></dialog>
+  <dialog class="dlg dlg--qr" id="dlg-qr" aria-labelledby="qr-title"><h2 id="qr-title">📱 conectar celular</h2><p>Aponte a câmera do celular para o código. O jogo abre já na tela <b>entrar</b> com o seu e-mail: é só digitar a senha (ou usar o mesmo botão do Google).</p><div class="qr-box" id="qr-box"></div><p class="muted small">ou abra no celular: <b id="qr-url"></b></p><p class="muted small">Tudo o que você tem aqui aparece lá, e o que fizer lá aparece aqui em segundos. Não crie uma conta nova no celular: use a mesma.</p><form method="dialog"><button class="btn btn--gold">pronto</button></form></dialog>
+  <dialog class="dlg dlg--econ" id="dlg-econ" aria-labelledby="econ-title"><h2 id="econ-title">relatório do mercado</h2><div id="econ-body"></div><form method="dialog"><button class="btn btn--gold">fechar</button></form></dialog>
+  <dialog class="dlg dlg--flash" id="dlg-econ-flash" aria-label="plantão da TV 21"></dialog>
+  <dialog class="dlg dlg--elite" id="dlg-elite" aria-labelledby="el-title"><div class="elite-crown" aria-hidden="true">👑</div><h2 id="el-title"></h2><div id="el-body"></div><form method="dialog"><button class="btn btn--gold btn--lg">vamos crescer!</button></form></dialog>
+
+  <!-- missões -->
+  <dialog class="dlg" id="dlg-missions" aria-labelledby="ms-title">
+    <button class="dlg__x btn btn--glass btn--sm" data-close>fechar</button>
+    <h2 id="ms-title">missões de hoje</h2>
+    <p class="muted small">Novas missões todo dia. Cumpra e resgate as fichas.</p>
+    <ul class="mlist mlist--big" id="missions-full"></ul>
+    <h3>sequência de dias</h3>
+    <div class="streak" id="streak-mini"></div>
+  </dialog>
+
+  <!-- giro da sorte: 1 por ano do mundo, 20% de carta -->
+  <dialog class="dlg dlg--daily dlg--sorte" id="dlg-sorte" aria-labelledby="so-title">
+    <h2 id="so-title">giro da sorte</h2>
+    <p class="muted" id="so-sub"></p>
+    <div class="so"><div class="so__wheel" id="so-wheel"></div><span class="so__pin" id="so-pin" aria-hidden="true"></span><div class="so__fx" id="so-fx" aria-hidden="true"></div></div>
+    <div class="so__info glass" id="so-info"></div>
+    <div class="row so__acts"><button class="btn btn--gold btn--lg" data-act="sorte-spin" id="so-btn">girar a roleta</button><button class="btn btn--glass" data-act="sorte-close">fechar</button></div>
+  </dialog>
+
+  <!-- bônus diário -->
+  <dialog class="dlg dlg--daily" id="dlg-daily" aria-labelledby="dl-title">
+    <h2 id="dl-title">roleta de prêmios do dia</h2>
+    <p class="muted" id="dl-sub">Um giro por dia, todo prêmio é bom. Dias seguidos aumentam o prêmio.</p>
+    <div class="dw"><div class="dw__wheel" id="dw-wheel"></div><span class="dw__pin" aria-hidden="true"></span></div>
+    <div class="streak" id="streak"></div>
+    <button class="btn btn--gold btn--lg" data-act="spin-daily" id="dw-btn">girar</button>
+  </dialog>
+
+  <div class="levelup" id="levelup" hidden><div class="levelup__rays" aria-hidden="true"></div><div class="levelup__box"><small>subiu de nível</small><strong>nível 2</strong><span></span></div></div>
+  <div class="badges" id="badges" aria-live="polite"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <p id="status" class="toast" role="status" aria-live="polite"></p>
+<script>
+  // menu na lateral (só em tela grande): preferência fica neste aparelho
+  (() => {
+    const b = document.getElementById('btn-side'), hud = document.querySelector('.hud'); if (!b) return;
+    const set = on => { document.body.classList.toggle('side-menu', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'menu no topo' : 'menu na lateral'; };
+    let on = false; try { on = localStorage.getItem('21world.sidemenu') === '1'; } catch {}
+    set(on);
+    b.addEventListener('click', () => { on = !on; set(on); try { localStorage.setItem('21world.sidemenu', on ? '1' : '0'); } catch {} });
+    const hh = () => document.documentElement.style.setProperty('--hud-h', hud.offsetHeight + 'px');
+    hh(); if (window.ResizeObserver) new ResizeObserver(hh).observe(hud);
+  })();
+</script>
+</body>
+</html>
