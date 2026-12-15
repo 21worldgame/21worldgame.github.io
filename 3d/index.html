@@ -20,6 +20,9 @@
 <!-- topo esquerdo: você -->
 <header class="hud hud--eu glass"><button class="logo logo--mini" data-jogo="inicio" title="abrir o 21 World">21 <span>WORLD</span></button><div id="hud-eu"></div></header>
 
+<!-- topo: busca de lugares (ir ou marcar) -->
+<div class="hud hud--busca"><input id="busca3d" class="glass" type="search" placeholder="🔎 Procurar lugar (ex.: aeroporto)" autocomplete="off" aria-label="procurar lugar"><ul id="busca3d-res" class="glass" hidden></ul><div id="busca3d-alvo" class="glass" hidden></div></div>
+
 <!-- topo direito: hora, lugar, minimapa -->
 <aside class="hud hud--mapa"><div class="glass hud__onde"><b id="hud-hora">--:--</b><span id="hud-lugar"></span></div><button class="mini-wrap" data-hud="atlas" title="abrir o atlas (M)"><canvas id="minimapa" width="170" height="170"></canvas></button></aside>
 
