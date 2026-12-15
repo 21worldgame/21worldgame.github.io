@@ -21,13 +21,15 @@
 <header class="hud hud--eu glass"><button class="logo logo--mini" data-jogo="inicio" title="abrir o 21 World">21 <span>WORLD</span></button><div id="hud-eu"></div></header>
 
 <!-- topo: busca de lugares (ir ou marcar) -->
-<div class="hud hud--busca"><input id="busca3d" class="glass" type="search" placeholder="🔎 Procurar lugar (ex.: aeroporto)" autocomplete="off" aria-label="procurar lugar"><ul id="busca3d-res" class="glass" hidden></ul><div id="busca3d-alvo" class="glass" hidden></div></div>
+<div class="hud hud--busca"><input hidden id="busca3d" class="glass" type="search" placeholder="🔎 Procurar lugar (ex.: aeroporto)" autocomplete="off" aria-label="procurar lugar"><ul id="busca3d-res" class="glass" hidden></ul><div id="busca3d-alvo" class="glass" hidden></div></div>
 
 <!-- topo direito: hora, lugar, minimapa -->
 <aside class="hud hud--mapa"><div class="glass hud__onde"><b id="hud-hora">--:--</b><span id="hud-lugar"></span></div><button class="mini-wrap" data-hud="atlas" title="abrir o atlas (M)"><canvas id="minimapa" width="170" height="170"></canvas></button></aside>
 
 <!-- lateral: atalhos -->
 <nav class="hud hud--trilho glass" aria-label="atalhos">
+  <button id="volta-eu" title="entrar no meu personagem (Espaço)" hidden>🧍<span>Meu boneco</span></button>
+  <button data-hud="busca" title="procurar lugar">🔎<span>Procurar</span></button>
   <button data-hud="atlas" title="Mapa (M)">🗺️<span>Mapa</span></button>
   <button data-jogo="inventario" title="Inventário">🎒<span>Inventário</span></button>
   <button data-jogo="propriedades" title="Propriedades">🏠<span>Propriedades</span></button>
@@ -43,7 +45,6 @@
 <!-- embaixo -->
 <div id="interagir" class="hud glass" hidden></div>
 <div id="aviso" class="hud glass" hidden></div>
-<button id="volta-eu" class="hud glass" hidden>🧍 Entrar no meu personagem</button>
 <div id="dicas" class="hud glass"><b>Câmera livre:</b> arraste move · <kbd>botão direito</kbd> gira e inclina · <kbd>roda</kbd> aproxima · <kbd>E</kbd>/<kbd>Q</kbd> sobe e desce · <kbd>duplo clique</kbd> voa até o lugar · clique abre o lugar · <b>clique no seu boneco</b> ou <kbd>Espaço</kbd> entra nele (<kbd>W A S D</kbd> anda) · <kbd>5</kbd> volta à câmera livre · <kbd>M</kbd> mapa</div>
 <section id="lugar" class="hud glass" hidden></section>
 
