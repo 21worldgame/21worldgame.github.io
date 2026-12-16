@@ -55,6 +55,22 @@
       if (s && !document.getElementById('splash-fix')) s.removeAttribute('aria-hidden'), s.insertAdjacentHTML('beforeend', '<button id="splash-fix" type="button" onclick="window.__fix21()" style="margin-top:18px;padding:12px 20px;border-radius:12px;border:0;background:#facc15;color:#1a1300;font:800 1rem system-ui;cursor:pointer">o jogo não abriu? toque para recarregar</button>' + (errs.length ? '<small id="splash-err" style="max-width:90vw;margin-top:10px;color:#fca5a5;font:600 12px system-ui;text-align:center;word-break:break-word">erro: ' + errs.slice(0, 2).join(' | ').replace(/[<>&]/g, '').slice(0, 300) + '</small>' : ''));
     }
   })();
+  // caixa de confirmação bloqueada (marcou "impedir caixas de diálogo" ou abriu pelo navegador do WhatsApp/Instagram):
+  // o confirm() volta "não" na hora sem mostrar nada e o botão parece morto. Aí o 2º toque no mesmo botão em 15 s confirma.
+  (function () {
+    var orig = window.confirm.bind(window), pend = '', ate = 0;
+    window.confirm = function (msg) {
+      msg = String(msg); var t = Date.now(), r = orig(msg);
+      if (r || Date.now() - t > 60) return r;   // apareceu de verdade: vale a resposta da pessoa
+      if (msg === pend && Date.now() < ate) { pend = ''; var c = document.getElementById('conf21'); if (c) c.remove(); return true; }
+      pend = msg; ate = Date.now() + 15000;
+      var d = document.getElementById('conf21') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'conf21' }));
+      d.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:14px 16px;border-radius:12px;background:#1e293b;color:#f8fafc;border:2px solid #facc15;font:600 14px system-ui;box-shadow:0 8px 30px #0008';
+      d.textContent = msg + '  →  Toque de novo no mesmo botão para confirmar.';
+      clearTimeout(d._t); d._t = setTimeout(function () { d.remove(); }, 15000);
+      return false;
+    };
+  })();
   </script>
   <script type="module" src="game.js"></script>
   <script type="module" src="pix.js"></script>
