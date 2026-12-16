@@ -646,11 +646,12 @@
         <div class="mapbox__head"><h3 id="map-title">satélite</h3><span class="muted small">💰 à venda · ⭐ sua · 📜 arrendada · cada produtor tem o seu emblema e a sua cor. Passe o mouse para ver o dono; clique para ver as terras dele.</span><select id="map-find" class="map-find" aria-label="encontrar produtor no mapa"><option value="">🔎 encontrar produtor</option></select><button class="btn btn--glass btn--sm" id="map-back">ver o brasil</button></div>
         <div class="map" id="map"></div>
       </div>
-      <div class="listhead"><h2>suas terras</h2><span class="muted small" id="lands-sum"></span></div>
-      <div class="cards" id="lands"></div>
-      <div class="listhead"><h2>ofertas deste mês</h2><span class="muted small">Da mais barata para a mais cara. Imagem de satélite do próprio lote, com o contorno em amarelo.</span></div>
+      <div class="subtabs" role="group" aria-label="ver" id="land-view" hidden></div>
+      <div id="lv-own"><div class="listhead"><h2>suas terras</h2><span class="muted small" id="lands-sum"></span></div>
+      <div class="cards" id="lands"></div></div>
+      <div id="lv-offer"><div class="listhead"><h2>terras à venda neste mês</h2><span class="muted small">Da mais barata para a mais cara. Imagem de satélite do próprio lote, com o contorno em amarelo.</span></div>
       <div class="subtabs offer-use" role="group" aria-label="tipo de terra" id="offer-use"></div>
-      <div class="cards" id="offers"></div>
+      <div class="cards" id="offers"></div></div>
     </section>
 
     <!-- GADO -->
