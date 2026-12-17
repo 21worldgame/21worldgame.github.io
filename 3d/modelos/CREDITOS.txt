@@ -1,0 +1,2 @@
+Personagens: Quaternius (quaternius.com), licença CC0 1.0 — via poly.pizza
+homem.glb = Casual Character · mulher.glb = Animated Woman · executivo.glb = Business Man
