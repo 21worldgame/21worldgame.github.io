@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><script>if(typeof document<"u"&&!/^(21worldgame\.github\.io|worldcity\.github\.io|localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname)&&location.protocol!=="file:")location.replace("https://21worldgame.github.io/"+location.hash);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>World City · Central</title>
+<link rel="icon" href="img/icone.png">
+<style>
+:root { --bg: #0a0e16; --pn: #111827; --pn2: #172033; --ln: #243049; --tx: #e6ebf3; --mu: #8a96ab; --ok: #3ddc97; --ru: #ff6b6b; --ou: #f5c451; --az: #4aa3ff; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); font: 14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; } a { color: var(--az); }
+.tela { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+.cartao { width: min(380px, 100%); background: var(--pn); border: 1px solid var(--ln); border-radius: 18px; padding: 26px; display: grid; gap: 12px; text-align: center; }
+.cartao img { width: 140px; margin: 0 auto; } .cartao h1 { margin: 0; font-size: 18px; } .cartao p { margin: 0; color: var(--mu); }
+input, select, textarea { background: #0b111c; border: 1px solid var(--ln); border-radius: 10px; padding: 9px 11px; width: 100%; } input:focus, select:focus, textarea:focus { outline: 2px solid #4aa3ff55; border-color: var(--az); }
+.bt { border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; background: var(--pn2); border: 1px solid var(--ln); font-weight: 600; white-space: nowrap; } .bt:hover { border-color: #3b4c70; }
+.bt--ou { background: var(--ou); color: #1b1404; border-color: var(--ou); } .bt--ok { background: #12392b; border-color: #1f6b4f; color: #9ff0c9; } .bt--ru { background: #3a1418; border-color: #7a2a33; color: #ffb3b3; }
+.bt--mini { padding: 5px 9px; font-size: 12px; border-radius: 8px; } .bt:disabled { opacity: .5; cursor: default; }
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: 100%; }
+.lado { background: #0d1320; border-right: 1px solid var(--ln); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+.lado img { width: 120px; margin: 4px 8px 14px; } .lado button { text-align: left; background: none; border: 0; padding: 10px 12px; border-radius: 10px; cursor: pointer; color: var(--mu); font-weight: 600; }
+.lado button.is-on, .lado button:hover { background: var(--pn2); color: var(--tx); } .lado .fim { margin-top: auto; font-size: 12px; color: var(--mu); padding: 8px 12px; }
+.vivo { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; box-shadow: 0 0 0 0 #3ddc9788; animation: pulsa 2s infinite; } @keyframes pulsa { 70% { box-shadow: 0 0 0 8px #3ddc9700; } }
+main { padding: 20px 24px 40px; min-width: 0; } h2 { margin: 0 0 14px; font-size: 20px; } h3 { margin: 18px 0 8px; font-size: 14px; color: var(--mu); text-transform: uppercase; letter-spacing: .08em; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.kpi { background: var(--pn); border: 1px solid var(--ln); border-radius: 14px; padding: 14px; } .kpi small { color: var(--mu); font-size: 12px; } .kpi b { display: block; font-size: 22px; margin-top: 4px; }
+.grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 1100px) { .grade2 { grid-template-columns: 1fr; } .app { grid-template-columns: 1fr; } .lado { position: static; height: auto; flex-direction: row; flex-wrap: wrap; } .lado img, .lado .fim { display: none; } }
+.caixa { background: var(--pn); border: 1px solid var(--ln); border-radius: 14px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { padding: 8px 10px; border-bottom: 1px solid #1c263a; text-align: left; vertical-align: middle; } th { color: var(--mu); font-weight: 600; font-size: 12px; background: #0f1625; position: sticky; top: 0; }
+tr.cl { cursor: pointer; } tr.cl:hover td { background: #152035; } .rol { max-height: 420px; overflow: auto; }
+.pos { color: var(--ok); } .neg { color: var(--ru); } .mu { color: var(--mu); } .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: #1d2840; color: #b9c4d8; } .tag--ok { background: #123326; color: #8ce8bd; } .tag--ru { background: #3a1418; color: #ffb3b3; } .tag--ou { background: #3a2e0c; color: #f5d27a; }
+.barra { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; } .barra input { max-width: 340px; }
+#mapa { width: 100%; height: calc(100vh - 150px); min-height: 420px; border-radius: 14px; border: 1px solid var(--ln); background: #0b2238; display: block; cursor: grab; touch-action: none; }
+.gaveta { position: fixed; right: 0; top: 0; bottom: 0; width: min(560px, 100vw); background: #0d1320; border-left: 1px solid var(--ln); z-index: 20; overflow: auto; padding: 18px 20px 40px; box-shadow: -20px 0 60px #0008; }
+.gaveta header { display: flex; justify-content: space-between; align-items: start; gap: 10px; } .gaveta h2 { margin: 0; }
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .acoes .linha { grid-column: 1 / -1; display: flex; gap: 8px; }
+.cat input { width: 110px; padding: 5px 8px; } .cat td { padding: 5px 8px; }
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #1b2436; border: 1px solid var(--ln); padding: 10px 16px; border-radius: 12px; z-index: 50; display: none; max-width: 90vw; }
+.dica { font-size: 12px; color: var(--mu); }
+</style>
+</head>
+<body>
+<div id="raiz"><div class="tela"><div class="cartao"><p>Conferindo acesso…</p></div></div></div>
+<div id="toast"></div>
+<script type="module">
+import { cliente, ehAdmin } from './scripts/conta.js';
+import { gerar, MARCOS, SEA_Z, BLOCK, CIDADES } from './scripts/mundo.js';
+
+const $ = s => document.querySelector(s), raiz = $('#raiz');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = v => `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const qd = v => Number(v || 0).toLocaleString('pt-BR');
+const hora = t => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
+const toast = t => { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 4200); };
+let TOK = sessionStorage.getItem('wc.central') || '', sb = null;
+async function rpc(fn, args = {}) {
+  const { data, error } = await sb.rpc(fn, { p_tok: TOK, ...args });
+  if (error) { if (/sessão do painel expirou|acesso negado/.test(error.message)) { TOK = ''; sessionStorage.removeItem('wc.central'); porta(); } throw new Error(error.message); }
+  return data;
+}
+
+// ---------------- porta ----------------
+async function porta(msg = '') {
+  pararVivo();
+  sb = await cliente().catch(() => null);
+  const s = sb && (await sb.auth.getSession()).data.session;
+  if (!s) { raiz.innerHTML = `<div class="tela"><div class="cartao"><img src="img/logo.webp" alt=""><h1>Central</h1><p>Entre no World City com a conta de administrador e volte a esta página.</p><a class="bt bt--ou" href="./">abrir o World City</a></div></div>`; return; }
+  if (!(await ehAdmin())) { raiz.innerHTML = `<div class="tela"><div class="cartao"><h1>Acesso negado</h1><p>Esta conta não tem permissão.</p></div></div>`; return; }
+  if (TOK) return painel();
+  const r = await sb.rpc('wc_adm_entrar', { p_pin: '' }).then(x => x.data).catch(() => null);
+  const cadastrar = r?.cadastrar;
+  raiz.innerHTML = `<div class="tela"><form class="cartao" id="fpin"><img src="img/logo.webp" alt=""><h1>Central do Administrador</h1>
+    <p>${cadastrar ? 'Primeiro acesso: crie o seu PIN de administrador (6 a 12 números). Ele será pedido sempre que abrir a central.' : 'Digite o PIN de administrador.'}</p>
+    <input name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" autofocus>
+    ${cadastrar ? '<input name="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="repita o PIN">' : ''}
+    <button class="bt bt--ou">${cadastrar ? 'criar PIN e entrar' : 'entrar'}</button><p class="neg">${esc(msg || r?.erro || '')}</p>
+    <p class="dica">5 PINs errados travam a central por 15 minutos. Tudo que é feito aqui fica na auditoria.</p></form></div>`;
+  $('#fpin').onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), pin = String(f.get('pin') || '');
+    if (cadastrar) { if (pin !== f.get('pin2')) return porta('Os PINs não são iguais.'); const { error } = await sb.rpc('wc_adm_pin_novo', { p_atual: null, p_novo: pin }); if (error) return porta(error.message); }
+    const { data, error } = await sb.rpc('wc_adm_entrar', { p_pin: pin }); if (error) return porta(error.message);
+    if (!data?.token) return porta(data?.erro || 'Não deu para entrar.');
+    TOK = data.token; sessionStorage.setItem('wc.central', TOK); painel();
+  };
+}
+
+// ---------------- painel ----------------
+let aba = 'geral', timer = null, P = null, sel = null;
+const pararVivo = () => { clearInterval(timer); timer = null; };
+const ABAS = [['geral', '📊 Visão geral'], ['mapa', '🗺️ Mapa ao vivo'], ['jogadores', '👥 Jogadores'], ['dinheiro', '💰 Dinheiro'], ['catalogo', '🧾 Catálogo e preços'], ['avisos', '📢 Avisos'], ['auditoria', '🛡️ Auditoria'], ['seguranca', '🔐 Segurança']];
+function painel() {
+  raiz.innerHTML = `<div class="app"><nav class="lado"><img src="img/logo.webp" alt="World City">${ABAS.map(([k, n]) => `<button data-aba="${k}">${n}</button>`).join('')}
+    <div class="fim"><span class="vivo"></span>ao vivo · <span id="relog">—</span></div></nav><main id="m"></main></div><div id="gav"></div>`;
+  raiz.querySelector('.lado').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) abre(b.dataset.aba); };
+  abre(aba);
+}
+function abre(k) {
+  aba = k; pararVivo(); document.querySelectorAll('[data-aba]').forEach(b => b.classList.toggle('is-on', b.dataset.aba === k));
+  const m = $('#m'); m.innerHTML = '<p class="mu">Carregando…</p>';
+  ({ geral, mapa, jogadores, dinheiro, catalogo, avisos, auditoria, seguranca })[k](m);
+}
+const vivo = (fn, ms = 5000) => { const t = async () => { try { await fn(); $('#relog').textContent = new Date().toLocaleTimeString('pt-BR'); } catch (e) { toast(e.message); } }; t(); timer = setInterval(t, ms); };
+
+// visão geral
+function geral(m) {
+  vivo(async () => {
+    P = await rpc('wc_adm_painel'); if (aba !== 'geral') return;
+    const f = Object.entries(P.fluxo_24h || {}).sort((a, b) => (b[1].entrou + b[1].saiu) - (a[1].entrou + a[1].saiu));
+    const ent = f.reduce((t, [, v]) => t + v.entrou, 0), sai = f.reduce((t, [, v]) => t + v.saiu, 0);
+    m.innerHTML = `<h2>Visão geral</h2><div class="kpis">
+      <div class="kpi"><small>Online agora</small><b class="pos">${P.online}</b></div><div class="kpi"><small>Jogadores</small><b>${qd(P.jogadores)}</b></div>
+      <div class="kpi"><small>Novos (24 h)</small><b>${qd(P.novos_24h)}</b></div><div class="kpi"><small>Ativos (24 h)</small><b>${qd(P.ativos_24h)}</b></div>
+      <div class="kpi"><small>Dinheiro em circulação</small><b>${brl(P.dinheiro)}</b></div><div class="kpi"><small>Entrou / saiu (24 h)</small><b><span class="pos">${brl(ent)}</span></b><small class="neg">−${brl(sai)}</small></div>
+      <div class="kpi"><small>Pix (24 h)</small><b>${qd(P.pix_24h.n)} · ${brl(P.pix_24h.valor)}</b></div><div class="kpi"><small>Contas suspensas</small><b>${P.banidos}</b></div></div>
+      <div class="grade2"><div><h3>Fluxo por tipo (24 h)</h3><div class="caixa rol"><table><tr><th>Tipo</th><th class="num">Entrou</th><th class="num">Saiu</th><th class="num">Mov.</th></tr>
+        ${f.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num pos">${brl(v.entrou)}</td><td class="num neg">${brl(v.saiu)}</td><td class="num">${v.n}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Sem movimento.</td></tr>'}</table></div></div>
+      <div><h3>⚠️ Movimentações grandes (≥ R$ 20 mil, 24 h)</h3><div class="caixa rol"><table><tr><th>Quando</th><th>Jogador</th><th>Tipo</th><th class="num">Valor</th></tr>
+        ${P.grandes.map(l => `<tr class="cl" data-j="${l.uid}"><td>${hora(l.at)}</td><td>${esc(l.nome)}</td><td>${esc(l.tipo)}</td><td class="num ${l.valor < 0 ? 'neg' : 'pos'}">${brl(l.valor)}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Nada fora do normal.</td></tr>'}</table></div>
+        <h3>Mais ricos</h3><div class="caixa"><table>${P.ricos.map((r, i) => `<tr class="cl" data-j="${r.id}"><td>${i + 1}º</td><td>${esc(r.nome)}</td><td class="num">${brl(r.saldo)}</td></tr>`).join('')}</table></div></div></div>
+      <h3>Últimos lançamentos (todo o servidor)</h3><div class="caixa rol"><table><tr><th>Quando</th><th>Jogador</th><th>Tipo</th><th>Descrição</th><th class="num">Valor</th><th class="num">Saldo</th></tr>
+        ${P.lanc.map(l => `<tr class="cl" data-j="${l.uid}"><td>${hora(l.at)}</td><td>${esc(l.nome)}</td><td><span class="tag">${esc(l.tipo)}</span></td><td>${esc(l.descr)}</td><td class="num ${l.valor < 0 ? 'neg' : 'pos'}">${brl(l.valor)}</td><td class="num mu">${brl(l.saldo)}</td></tr>`).join('')}</table></div>`;
+  });
+}
+
+// mapa ao vivo: arraste a tela para mover, roda para zoom; arraste um jogador e solte para levá-lo até lá
+let W = null; const vista = { x: 0, z: 0, k: 0.55 };
+function mapa(m) {
+  m.innerHTML = `<div class="barra"><h2 style="margin:0">Mapa ao vivo</h2><span class="dica">Arraste um jogador (bolinha) e solte onde quiser para teletransportá-lo · arraste o fundo para mover · roda do mouse aproxima</span>
+    <select id="ir" style="max-width:220px"><option value="">ir para um lugar…</option>${CIDADES.map(c => `<option value="c:${c.id}">🏙️ ${esc(c.nome)}</option>`).join('')}</select></div><canvas id="mapa"></canvas>`;
+  W ||= gerar([]);
+  const cv = $('#mapa'), g = cv.getContext('2d'); let jog = [], arr = null, pan = null;
+  const tam = () => { const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; };
+  const tela = (x, z) => [(x - vista.x) * vista.k * devicePixelRatio + cv.width / 2, (z - vista.z) * vista.k * devicePixelRatio + cv.height / 2];
+  const mundo = (px, py) => { const r = cv.getBoundingClientRect(); return [(px - r.left - r.width / 2) / vista.k + vista.x, (py - r.top - r.height / 2) / vista.k + vista.z]; };
+  const COR = { nobre: '#3b4a6b', financeiro: '#33415e', comercial: '#3a3f52', residencial: '#2f4a3c', industrial: '#4a4436', lazer: '#2d5a3a', empresarial: '#36405a' };
+  function desenha() {
+    if (!cv.isConnected) return; const d = devicePixelRatio, k = vista.k * d;
+    g.fillStyle = '#16351f'; g.fillRect(0, 0, cv.width, cv.height);
+    const [, ym] = tela(0, SEA_Z); g.fillStyle = '#0d3b66'; g.fillRect(0, ym, cv.width, cv.height);
+    g.strokeStyle = '#555c66'; g.lineWidth = Math.max(1, 10 * k);
+    for (const v of W.vias) { g.beginPath(); if (v.vert) { const [a, b] = tela(v.linha, v.a), [c, e] = tela(v.linha, v.b); g.moveTo(a, b); g.lineTo(c, e); } else { const [a, b] = tela(v.a, v.linha), [c, e] = tela(v.b, v.linha); g.moveTo(a, b); g.lineTo(c, e); } g.stroke(); }
+    for (const q of W.quadras) { const [a, b] = tela(q.x - BLOCK / 2, q.z - BLOCK / 2); g.fillStyle = COR[q.zona] || '#333a48'; g.fillRect(a, b, BLOCK * k, BLOCK * k); }
+    g.fillStyle = '#7d8aa3'; for (const p of W.predios) { const [a, b] = tela(p.x - p.w / 2, p.z - p.d / 2); g.fillRect(a, b, p.w * k, p.d * k); }
+    g.font = `${11 * d}px system-ui`; g.textAlign = 'center';
+    for (const mc of MARCOS) { if (!mc.door) continue; const [a, b] = tela(mc.door.x, mc.door.z); g.fillStyle = '#f5c451'; g.fillRect(a - 2 * d, b - 2 * d, 4 * d, 4 * d); if (vista.k > 0.9) { g.fillStyle = '#fff'; g.fillText(`${mc.ico || ''} ${mc.nome}`, a, b - 6 * d); } }
+    for (const c of CIDADES) { const [a, b] = tela(c.ox, c.oz - c.half - 20); g.fillStyle = '#fff'; g.font = `700 ${14 * d}px system-ui`; g.fillText(c.nome, a, b); }
+    for (const p of jog) { const x = arr?.p === p ? arr.x : p.x, z = arr?.p === p ? arr.z : p.z, [a, b] = tela(x, z), on = p.seg < 30;
+      g.beginPath(); g.arc(a, b, 7 * d, 0, 7); g.fillStyle = arr?.p === p ? '#f5c451' : on ? '#3ddc97' : '#8a96ab'; g.fill(); g.lineWidth = 2 * d; g.strokeStyle = '#0a0e16'; g.stroke();
+      g.font = `700 ${12 * d}px system-ui`; g.fillStyle = '#fff'; g.fillText(`${p.nome}${p.veiculo ? ' 🚗' : ''}`, a, b - 11 * d); }
+    requestAnimationFrame(desenha);
+  }
+  const acha = (px, py) => { const r = cv.getBoundingClientRect(); return jog.find(p => { const [a, b] = tela(p.x, p.z); return Math.hypot(a / devicePixelRatio - (px - r.left), b / devicePixelRatio - (py - r.top)) < 12; }); };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const p = acha(e.clientX, e.clientY); if (p) { const [x, z] = mundo(e.clientX, e.clientY); arr = { p, x, z, x0: e.clientX, y0: e.clientY }; } else pan = { x: e.clientX, y: e.clientY, vx: vista.x, vz: vista.z }; };
+  cv.onpointermove = e => { if (arr) { [arr.x, arr.z] = mundo(e.clientX, e.clientY); } else if (pan) { vista.x = pan.vx - (e.clientX - pan.x) / vista.k; vista.z = pan.vz - (e.clientY - pan.y) / vista.k; } };
+  cv.onpointerup = async e => {
+    if (arr) { const a = arr; arr = null;
+      if (Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 6) return gaveta(a.p.id);
+      if (!confirm(`Levar ${a.p.nome} para ${Math.round(a.x)}, ${Math.round(a.z)}?`)) return;
+      try { await rpc('wc_adm_teleporte', { p_id: a.p.id, p_x: a.x, p_z: a.z }); a.p.x = a.x; a.p.z = a.z; toast(`🛸 ${a.p.nome} será levado em até 8 segundos.`); } catch (x) { toast(x.message); } }
+    pan = null; };
+  cv.onwheel = e => { e.preventDefault(); const [x, z] = mundo(e.clientX, e.clientY); vista.k = Math.max(0.12, Math.min(6, vista.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); const [x2, z2] = mundo(e.clientX, e.clientY); vista.x += x - x2; vista.z += z - z2; };
+  $('#ir').onchange = e => { const c = CIDADES.find(q => 'c:' + q.id === e.target.value); if (c) { vista.x = c.ox; vista.z = c.oz; vista.k = 1; } };
+  tam(); addEventListener('resize', tam); requestAnimationFrame(desenha);
+  vivo(async () => { const r = await rpc('wc_adm_painel'); if (!arr) jog = r.mapa; }, 4000);
+}
+
+// jogadores
+function jogadores(m, busca = '') {
+  m.innerHTML = `<h2>Jogadores</h2><div class="barra"><input id="bq" placeholder="buscar por nome, e-mail ou id" value="${esc(busca)}"><button class="bt" id="bb">buscar</button></div><div id="lj" class="caixa"><p class="mu" style="padding:12px">Carregando…</p></div>`;
+  const carrega = async () => { const q = $('#bq').value; const L = await rpc('wc_adm_jogadores', { p_busca: q });
+    $('#lj').innerHTML = `<table><tr><th></th><th>Nome</th><th>E-mail</th><th class="num">Nível</th><th class="num">Saldo</th><th>Visto</th><th>Conta criada</th></tr>${L.map(j => `<tr class="cl" data-j="${j.id}">
+      <td>${j.online ? '<span class="vivo"></span>' : ''}</td><td><b>${esc(j.nome || '(sem nome)')}</b> ${j.admin ? '<span class="tag tag--ou">admin</span>' : ''}${j.banido ? ' <span class="tag tag--ru">suspenso</span>' : ''}${j.oculto ? ' <span class="tag">fora do ranking</span>' : ''}</td>
+      <td class="mu">${esc(j.email)}</td><td class="num">${j.nivel}</td><td class="num">${brl(j.saldo)}</td><td class="mu">${hora(j.visto)}</td><td class="mu">${hora(j.criado)}</td></tr>`).join('')}</table>`; };
+  $('#bb').onclick = () => carrega().catch(e => toast(e.message)); $('#bq').onkeydown = e => { if (e.key === 'Enter') $('#bb').click(); };
+  carrega().catch(e => toast(e.message));
+}
+async function gaveta(id) {
+  sel = id; const g = $('#gav'); g.innerHTML = `<aside class="gaveta"><p class="mu">Abrindo…</p></aside>`;
+  let J; try { J = await rpc('wc_adm_jogador', { p_id: id }); } catch (e) { g.innerHTML = ''; return toast(e.message); }
+  const lugares = MARCOS.filter(m => m.door || m.x != null);
+  g.innerHTML = `<aside class="gaveta"><header><div><h2>${esc(J.nome || '(sem nome)')} ${J.banido ? '<span class="tag tag--ru">suspenso</span>' : ''}</h2><p class="mu" style="margin:4px 0">${esc(J.email)} · nível ${J.nivel} · ${qd(J.xp)} XP</p>
+      <p class="mu" style="margin:0;font-size:12px">conta criada ${hora(J.criado)} · último login ${hora(J.ultimo_login)}</p></div><button class="bt" data-g="x">✕</button></header>
+    <div class="kpis" style="margin:14px 0"><div class="kpi"><small>Saldo</small><b>${brl(J.saldo)}</b></div><div class="kpi"><small>Posição</small><b style="font-size:15px">${J.presenca ? `${Math.round(J.presenca.x)}, ${Math.round(J.presenca.z)}` : '—'}</b><small>${J.presenca ? `${esc(J.presenca.lugar || 'na rua')} · ${hora(J.presenca.at)}` : 'nunca entrou'}</small></div></div>
+    ${J.banido ? `<p class="neg">Suspenso em ${hora(J.banido.at)}: ${esc(J.banido.motivo)}</p>` : ''}
+    <h3>Dinheiro</h3><div class="acoes"><input id="gv" placeholder="valor (ex.: 5000 ou -1200)" inputmode="decimal"><input id="gm" placeholder="motivo (fica no extrato e na auditoria)"><div class="linha"><button class="bt bt--ok" data-g="din">aplicar ajuste</button></div></div>
+    <h3>Nível</h3><div class="acoes"><input id="gx" placeholder="XP total" value="${J.xp ?? 0}" inputmode="numeric"><button class="bt" data-g="xp">definir XP</button></div>
+    <h3>Teletransporte</h3><div class="acoes"><select id="gl"><option value="">escolher lugar…</option>${lugares.map(m => `<option value="${esc(m.id)}">${esc(m.ico || '')} ${esc(m.nome)}</option>`).join('')}</select><button class="bt" data-g="tpl">levar até o lugar</button>
+      <input id="gtx" placeholder="x" inputmode="decimal"><input id="gtz" placeholder="z" inputmode="decimal"><div class="linha"><button class="bt" data-g="tpc">levar até as coordenadas</button><button class="bt" data-g="mapa">🗺️ arrastar no mapa</button></div></div>
+    <h3>Comunicação</h3><div class="acoes"><input id="ga" placeholder="mensagem só para este jogador" class="linha" style="grid-column:1/-1"><button class="bt" data-g="avi">enviar aviso</button><button class="bt" data-g="rec">forçar recarregar</button></div>
+    <h3>Conta</h3><div class="acoes"><button class="bt" data-g="rank">${J.oculto ? 'mostrar no ranking' : 'tirar do ranking'}</button><button class="bt" data-g="exp">desconectar agora</button>
+      ${J.banido ? '<button class="bt bt--ok linha" data-g="lib">liberar conta</button>' : '<input id="gb" placeholder="motivo da suspensão" style="grid-column:1/-1"><button class="bt bt--ru" data-g="ban">suspender conta</button>'}</div>
+    <h3>Extrato</h3><div class="caixa rol"><table>${J.extrato.map(l => `<tr><td class="mu">${hora(l.at)}</td><td>${esc(l.descr)}</td><td class="num ${l.valor < 0 ? 'neg' : 'pos'}">${brl(l.valor)}</td><td class="num mu">${brl(l.saldo)}</td></tr>`).join('') || '<tr><td class="mu">Sem lançamentos.</td></tr>'}</table></div>
+    <h3>Pix</h3><div class="caixa rol"><table>${J.pix.map(x => `<tr><td class="mu">${hora(x.at)}</td><td>${x.valor < 0 ? 'para' : 'de'} ${esc(x.outro)}${x.msg ? ` · ${esc(x.msg)}` : ''}</td><td class="num ${x.valor < 0 ? 'neg' : 'pos'}">${brl(x.valor)}</td></tr>`).join('') || '<tr><td class="mu">Nenhum Pix.</td></tr>'}</table></div>
+    <h3>Patrimônio</h3><p>${J.negocios.map(n => `<span class="tag">🏢 ${esc(n.nome)} (${esc(n.tipo)})</span>`).join(' ') || ''} ${J.imoveis.map(i => `<span class="tag">🏠 ${esc(i.imovel)} · ${brl(i.pago)}</span>`).join(' ')} ${J.garagem.map(v => `<span class="tag">🚗 ${esc(v.modelo)}</span>`).join(' ')}${!J.negocios.length && !J.imoveis.length && !J.garagem.length ? '<span class="mu">Nada ainda.</span>' : ''}</p></aside>`;
+  g.querySelector('.gaveta').onclick = async e => {
+    const a = e.target.closest('[data-g]')?.dataset.g; if (!a) return; const v = s => g.querySelector(s)?.value.trim();
+    const faz = async (fn, args, ok) => { try { await rpc(fn, { p_id: id, ...args }); toast(ok); gaveta(id); } catch (x) { toast(x.message); } };
+    if (a === 'x') { g.innerHTML = ''; sel = null; }
+    else if (a === 'din') { const n = Number(String(v('#gv')).replace(/\./g, '').replace(',', '.')); if (!n) return toast('Digite o valor.'); if (!confirm(`${n > 0 ? 'Dar' : 'Tirar'} ${brl(Math.abs(n))} ${n > 0 ? 'para' : 'de'} ${J.nome}?`)) return; faz('wc_adm_dinheiro', { p_valor: n, p_motivo: v('#gm') }, '💰 Ajuste aplicado.'); }
+    else if (a === 'xp') faz('wc_adm_xp', { p_xp: Number(v('#gx')) }, '⭐ XP definido.');
+    else if (a === 'tpl') { const mc = MARCOS.find(m => m.id === v('#gl')); W ||= gerar([]); const d = mc?.door || (mc && { x: mc.x, z: mc.z }); if (!d) return toast('Escolha o lugar.'); faz('wc_adm_teleporte', { p_x: d.x, p_z: d.z }, `🛸 Levando para ${mc.nome}.`); }
+    else if (a === 'tpc') faz('wc_adm_teleporte', { p_x: Number(v('#gtx')), p_z: Number(v('#gtz')) }, '🛸 Teletransporte enviado.');
+    else if (a === 'mapa') { g.innerHTML = ''; if (J.presenca) { vista.x = J.presenca.x; vista.z = J.presenca.z; vista.k = 1.2; } abre('mapa'); }
+    else if (a === 'avi') faz('wc_adm_comando', { p_tipo: 'aviso', p_texto: v('#ga') }, '📢 Aviso enviado.');
+    else if (a === 'rec') faz('wc_adm_comando', { p_tipo: 'recarregar', p_texto: '' }, '🔄 O jogo dele vai recarregar.');
+    else if (a === 'exp') { if (confirm(`Desconectar ${J.nome}?`)) faz('wc_adm_comando', { p_tipo: 'expulsar', p_texto: 'Você foi desconectado pela administração.' }, '⏏️ Desconexão enviada.'); }
+    else if (a === 'rank') faz('wc_adm_ranking', { p_oculto: !J.oculto }, '🏆 Ranking atualizado.');
+    else if (a === 'ban') { if (confirm(`Suspender ${J.nome}? Ele será desconectado e não movimenta dinheiro.`)) faz('wc_adm_banir', { p_banir: true, p_motivo: v('#gb') }, '⛔ Conta suspensa.'); }
+    else if (a === 'lib') faz('wc_adm_banir', { p_banir: false, p_motivo: 'liberado' }, '✅ Conta liberada.');
+  };
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-j]'); if (t && !e.target.closest('.gaveta')) gaveta(t.dataset.j); });
+W = null;
+MARCOS.length && (W = gerar([]));   // portas dos lugares (teleporte e mapa)
+
+// dinheiro: lançamentos ao vivo
+function dinheiro(m) {
+  vivo(async () => { const r = await rpc('wc_adm_painel'); if (aba !== 'dinheiro') return;
+    m.innerHTML = `<h2>Dinheiro</h2><p class="dica">Ajustes de saldo são feitos na ficha do jogador (clique em qualquer linha). Todo ajuste entra no extrato dele como "Ajuste da administração" e na auditoria.</p>
+      <div class="kpis"><div class="kpi"><small>Em circulação</small><b>${brl(r.dinheiro)}</b></div><div class="kpi"><small>Pix (24 h)</small><b>${brl(r.pix_24h.valor)}</b></div></div>
+      <h3>Lançamentos em tempo real</h3><div class="caixa"><table><tr><th>Quando</th><th>Jogador</th><th>Tipo</th><th>Descrição</th><th class="num">Valor</th></tr>
+      ${r.lanc.map(l => `<tr class="cl" data-j="${l.uid}"><td>${hora(l.at)}</td><td>${esc(l.nome)}</td><td><span class="tag">${esc(l.tipo)}</span></td><td>${esc(l.descr)}</td><td class="num ${l.valor < 0 ? 'neg' : 'pos'}">${brl(l.valor)}</td></tr>`).join('')}</table></div>`; }, 4000);
+}
+
+// catálogo
+async function catalogo(m) {
+  const C = await rpc('wc_adm_catalogo').catch(e => (toast(e.message), null)); if (!C) return;
+  const CAMPOS = { veiculos: ['preco', 'nivel_min', 'top', 'hp'], negocios: ['preco', 'nivel_min', 'receita_h', 'fixo_h', 'salario_h'], imoveis: ['preco', 'nivel_min', 'aluguel_h', 'custo_h'], empregos: ['base', 'por_m', 'nivel_min', 'xp_base', 'ativo'] };
+  const NOMES = { veiculos: '🚗 Veículos', negocios: '🏢 Negócios', imoveis: '🏠 Imóveis', empregos: '📋 Empregos' };
+  m.innerHTML = `<h2>Catálogo e preços</h2><p class="dica">Mude o número e saia do campo: salva na hora e vale para todo mundo. Cada mudança fica na auditoria.</p>
+    ${Object.keys(CAMPOS).map(t => `<h3>${NOMES[t]}</h3><div class="caixa rol cat"><table><tr><th>Item</th>${CAMPOS[t].map(c => `<th>${c}</th>`).join('')}</tr>
+      ${C[t].map(r => `<tr><td>${esc(r.ico || '')} ${esc(r.nome)}</td>${CAMPOS[t].map(c => `<td>${c === 'ativo' ? `<select data-cat="${t}" data-id="${esc(r.id)}" data-c="${c}"><option${r[c] ? ' selected' : ''}>true</option><option${r[c] ? '' : ' selected'}>false</option></select>` : `<input data-cat="${t}" data-id="${esc(r.id)}" data-c="${c}" value="${r[c]}">`}</td>`).join('')}</tr>`).join('')}</table></div>`).join('')}`;
+  m.onchange = async e => { const i = e.target.closest('[data-cat]'); if (!i) return;
+    try { await rpc('wc_adm_catalogo_set', { p_tab: i.dataset.cat, p_id: i.dataset.id, p_campo: i.dataset.c, p_valor: String(i.value).replace(',', '.') }); i.style.borderColor = '#3ddc97'; toast('✅ Salvo.'); }
+    catch (x) { i.style.borderColor = '#ff6b6b'; toast(x.message); } };
+}
+
+// avisos para todos
+function avisos(m) {
+  m.innerHTML = `<h2>Avisos</h2><div class="caixa" style="padding:16px;display:grid;gap:10px;max-width:640px"><b>📢 Aviso para todos os jogadores</b><span class="dica">Aparece como faixa no topo do jogo de quem estiver online (e de quem entrar nos próximos 10 minutos).</span>
+    <textarea id="at" rows="3" maxlength="200" placeholder="Ex.: Manutenção às 22h. Guarde seus veículos!"></textarea><div><button class="bt bt--ou" id="ab">enviar para todos</button></div></div>`;
+  $('#ab').onclick = async () => { const t = $('#at').value.trim(); if (!t || !confirm('Enviar este aviso para todos?')) return;
+    try { await rpc('wc_adm_comando', { p_id: null, p_tipo: 'aviso', p_texto: t }); toast('📢 Aviso no ar.'); $('#at').value = ''; } catch (x) { toast(x.message); } };
+}
+async function auditoria(m) {
+  const L = await rpc('wc_adm_auditoria').catch(e => (toast(e.message), []));
+  m.innerHTML = `<h2>Auditoria</h2><p class="dica">Registro imutável de tudo que foi feito pela central (nem o banco apaga).</p><div class="caixa"><table><tr><th>Quando</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr>
+    ${L.map(l => `<tr><td class="mu">${hora(l.at)}</td><td><span class="tag ${/pin_errado|suspender/.test(l.acao) ? 'tag--ru' : ''}">${esc(l.acao)}</span></td><td>${esc(l.alvo || '—')}</td><td class="mu">${esc(JSON.stringify(l.dados))}</td></tr>`).join('')}</table></div>`;
+}
+function seguranca(m) {
+  m.innerHTML = `<h2>Segurança</h2><div class="caixa" style="padding:16px;display:grid;gap:10px;max-width:420px"><b>Trocar o PIN</b><input id="p1" type="password" inputmode="numeric" placeholder="PIN atual"><input id="p2" type="password" inputmode="numeric" placeholder="novo PIN (6 a 12 números)">
+    <div><button class="bt" id="pb">trocar PIN</button></div></div><div style="margin-top:14px"><button class="bt bt--ru" id="sair">sair da central</button></div>
+    <p class="dica" style="max-width:640px;margin-top:16px">Proteção: só a conta administradora passa (conferido no servidor em cada ação), o PIN é guardado só como hash, 5 erros travam por 15 minutos, a sessão da central dura 2 horas e toda ação fica na auditoria.</p>`;
+  $('#pb').onclick = async () => { const { error } = await sb.rpc('wc_adm_pin_novo', { p_atual: $('#p1').value, p_novo: $('#p2').value }); toast(error ? error.message : '🔐 PIN trocado.'); };
+  $('#sair').onclick = async () => { await sb.rpc('wc_adm_sair', { p_tok: TOK }); TOK = ''; sessionStorage.removeItem('wc.central'); porta(); };
+}
+porta();
+</script>
+</body>
+</html>
