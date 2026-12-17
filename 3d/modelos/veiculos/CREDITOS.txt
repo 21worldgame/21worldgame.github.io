@@ -1,0 +1,22 @@
+Veículos do World City — modelos 3D baixados da Poly Pizza (poly.pizza)
+
+CC0 1.0 (domínio público) — Quaternius (quaternius.com):
+  sedan, sedan2, esportivo, muscle, coupe, suv, policia, taxi, picape, caminhao
+
+CC-BY 3.0 (uso livre com crédito ao autor):
+  onibus .......... "Bus" — Poly by Google
+  escolar ......... "Schoolbus" — Poly by Google
+  van ............. "Van" — Poly by Google
+  trator .......... "Tractor" — Poly by Google
+  moto ............ "Motorcycle" — Poly by Google
+  moto-esporte .... "Motorcycle" — Poly by Google
+  jipe ............ "Convertible" — Poly by Google
+  ambulancia ...... "Ambulance" — Jarlan Perez
+  bombeiro ........ "Fire Engine" — J-Toastie
+  minivan ......... "Van" — jeremy
+  furgao .......... "Generic Van" — PuKkBuMXDD
+  monster ......... "Jeep" — Gilang Romadhan
+  super ........... "Sports Hatchback" — ReppenThe303
+  antigo .......... "Old Car" — Attila Dobák
+  anos80 .......... "80s Car" — Nick Ladd
+Licença CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/
