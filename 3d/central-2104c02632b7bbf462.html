@@ -83,7 +83,7 @@ async function porta(msg = '') {
     if (cadastrar) { if (pin !== f.get('pin2')) return porta('Os PINs não são iguais.'); const { error } = await sb.rpc('wc_adm_pin_novo', { p_atual: null, p_novo: pin }); if (error) return porta(error.message); }
     const { data, error } = await sb.rpc('wc_adm_entrar', { p_pin: pin }); if (error) return porta(error.message);
     if (!data?.token) return porta(data?.erro || 'Não deu para entrar.');
-    TOK = data.token; sessionStorage.setItem('wc.central', TOK); painel();
+    TOK = data.token; sessionStorage.setItem('wc.central', TOK); sessionStorage.setItem('wc.central.dono', data.dono ? '1' : ''); painel();
   };
 }
 
@@ -190,7 +190,7 @@ async function gaveta(id) {
     <h3>Teletransporte</h3><div class="acoes"><select id="gl"><option value="">escolher lugar…</option>${lugares.map(m => `<option value="${esc(m.id)}">${esc(m.ico || '')} ${esc(m.nome)}</option>`).join('')}</select><button class="bt" data-g="tpl">levar até o lugar</button>
       <input id="gtx" placeholder="x" inputmode="decimal"><input id="gtz" placeholder="z" inputmode="decimal"><div class="linha"><button class="bt" data-g="tpc">levar até as coordenadas</button><button class="bt" data-g="mapa">🗺️ arrastar no mapa</button></div></div>
     <h3>Comunicação</h3><div class="acoes"><input id="ga" placeholder="mensagem só para este jogador" class="linha" style="grid-column:1/-1"><button class="bt" data-g="avi">enviar aviso</button><button class="bt" data-g="rec">forçar recarregar</button></div>
-    <h3>Conta</h3><div class="acoes"><button class="bt" data-g="rank">${J.oculto ? 'mostrar no ranking' : 'tirar do ranking'}</button><button class="bt" data-g="exp">desconectar agora</button>
+    <h3>Conta</h3>${sessionStorage.getItem('wc.central.dono') ? `<div class="acoes" style="margin-bottom:8px"><button class="bt linha" data-g="adm">🛡️ tornar administrador</button></div>` : ''}<div class="acoes"><button class="bt" data-g="rank">${J.oculto ? 'mostrar no ranking' : 'tirar do ranking'}</button><button class="bt" data-g="exp">desconectar agora</button>
       ${J.banido ? '<button class="bt bt--ok linha" data-g="lib">liberar conta</button>' : '<input id="gb" placeholder="motivo da suspensão" style="grid-column:1/-1"><button class="bt bt--ru" data-g="ban">suspender conta</button>'}</div>
     <h3>Extrato</h3><div class="caixa rol"><table>${J.extrato.map(l => `<tr><td class="mu">${hora(l.at)}</td><td>${esc(l.descr)}</td><td class="num ${l.valor < 0 ? 'neg' : 'pos'}">${brl(l.valor)}</td><td class="num mu">${brl(l.saldo)}</td></tr>`).join('') || '<tr><td class="mu">Sem lançamentos.</td></tr>'}</table></div>
     <h3>Pix</h3><div class="caixa rol"><table>${J.pix.map(x => `<tr><td class="mu">${hora(x.at)}</td><td>${x.valor < 0 ? 'para' : 'de'} ${esc(x.outro)}${x.msg ? ` · ${esc(x.msg)}` : ''}</td><td class="num ${x.valor < 0 ? 'neg' : 'pos'}">${brl(x.valor)}</td></tr>`).join('') || '<tr><td class="mu">Nenhum Pix.</td></tr>'}</table></div>
@@ -210,6 +210,7 @@ async function gaveta(id) {
     else if (a === 'rank') faz('wc_adm_ranking', { p_oculto: !J.oculto }, '🏆 Ranking atualizado.');
     else if (a === 'ban') { if (confirm(`Suspender ${J.nome}? Ele será desconectado e não movimenta dinheiro.`)) faz('wc_adm_banir', { p_banir: true, p_motivo: v('#gb') }, '⛔ Conta suspensa.'); }
     else if (a === 'lib') faz('wc_adm_banir', { p_banir: false, p_motivo: 'liberado' }, '✅ Conta liberada.');
+    else if (a === 'adm') { if (confirm(`Tornar ${J.nome} administrador? Ele terá acesso à central (com PIN próprio).`)) faz('wc_adm_admin', { p_ligar: true }, '🛡️ Novo administrador.'); }
   };
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-j]'); if (t && !e.target.closest('.gaveta')) gaveta(t.dataset.j); });
@@ -250,10 +251,13 @@ async function auditoria(m) {
   m.innerHTML = `<h2>Auditoria</h2><p class="dica">Registro imutável de tudo que foi feito pela central (nem o banco apaga).</p><div class="caixa"><table><tr><th>Quando</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr>
     ${L.map(l => `<tr><td class="mu">${hora(l.at)}</td><td><span class="tag ${/pin_errado|suspender/.test(l.acao) ? 'tag--ru' : ''}">${esc(l.acao)}</span></td><td>${esc(l.alvo || '—')}</td><td class="mu">${esc(JSON.stringify(l.dados))}</td></tr>`).join('')}</table></div>`;
 }
-function seguranca(m) {
-  m.innerHTML = `<h2>Segurança</h2><div class="caixa" style="padding:16px;display:grid;gap:10px;max-width:420px"><b>Trocar o PIN</b><input id="p1" type="password" inputmode="numeric" placeholder="PIN atual"><input id="p2" type="password" inputmode="numeric" placeholder="novo PIN (6 a 12 números)">
+async function seguranca(m) {
+  const A = await rpc('wc_adm_admins').catch(() => null);
+  m.innerHTML = `<h2>Segurança</h2>${A ? `<h3>Administradores</h3><div class="caixa" style="max-width:640px"><table>${A.lista.map(x => `<tr><td><b>${esc(x.nome || '?')}</b> ${x.dono ? '<span class="tag tag--ou">dono</span>' : ''}</td><td class="mu">${esc(x.email)}</td><td>${A.eu_dono && !x.dono ? `<button class="bt bt--mini bt--ru" data-tira="${x.id}">tirar</button>` : ''}</td></tr>`).join('')}</table></div>
+    <p class="dica">${A.eu_dono ? 'Para adicionar: abra a ficha do jogador (aba Jogadores) e toque em “tornar administrador”. Cada administrador cria o próprio PIN.' : 'Só o dono adiciona ou tira administradores.'}</p>` : ''}<div class="caixa" style="padding:16px;display:grid;gap:10px;max-width:420px"><b>Trocar o PIN</b><input id="p1" type="password" inputmode="numeric" placeholder="PIN atual"><input id="p2" type="password" inputmode="numeric" placeholder="novo PIN (6 a 12 números)">
     <div><button class="bt" id="pb">trocar PIN</button></div></div><div style="margin-top:14px"><button class="bt bt--ru" id="sair">sair da central</button></div>
-    <p class="dica" style="max-width:640px;margin-top:16px">Proteção: só a conta administradora passa (conferido no servidor em cada ação), o PIN é guardado só como hash, 5 erros travam por 15 minutos, a sessão da central dura 2 horas e toda ação fica na auditoria.</p>`;
+    <p class="dica" style="max-width:640px;margin-top:16px">Proteção: só contas administradoras passam (conferido no servidor em cada ação), cada uma com o próprio PIN guardado só como hash, 5 erros travam por 15 minutos, a sessão da central dura 2 horas e toda ação fica na auditoria.</p>`;
+  m.querySelectorAll('[data-tira]').forEach(b => b.onclick = async () => { if (!confirm('Tirar este administrador?')) return; try { await rpc('wc_adm_admin', { p_id: b.dataset.tira, p_ligar: false }); toast('Administrador removido.'); seguranca(m); } catch (x) { toast(x.message); } });
   $('#pb').onclick = async () => { const { error } = await sb.rpc('wc_adm_pin_novo', { p_atual: $('#p1').value, p_novo: $('#p2').value }); toast(error ? error.message : '🔐 PIN trocado.'); };
   $('#sair').onclick = async () => { await sb.rpc('wc_adm_sair', { p_tok: TOK }); TOK = ''; sessionStorage.removeItem('wc.central'); porta(); };
 }
