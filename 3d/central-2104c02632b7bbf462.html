@@ -90,7 +90,7 @@ async function porta(msg = '') {
 // ---------------- painel ----------------
 let aba = 'geral', timer = null, P = null, sel = null;
 const pararVivo = () => { clearInterval(timer); timer = null; };
-const ABAS = [['geral', '📊 Visão geral'], ['mapa', '🗺️ Mapa ao vivo'], ['jogadores', '👥 Jogadores'], ['dinheiro', '💰 Dinheiro'], ['catalogo', '🧾 Catálogo e preços'], ['avisos', '📢 Avisos'], ['auditoria', '🛡️ Auditoria'], ['seguranca', '🔐 Segurança']];
+const ABAS = [['geral', '📊 Visão geral'], ['mapa', '🗺️ Mapa ao vivo'], ['jogadores', '👥 Jogadores'], ['dinheiro', '💰 Dinheiro'], ['catalogo', '🧾 Catálogo e preços'], ['avisos', '📢 Avisos'], ['fraudes', '🚨 Fraudes'], ['auditoria', '🛡️ Auditoria'], ['seguranca', '🔐 Segurança']];
 function painel() {
   raiz.innerHTML = `<div class="app"><nav class="lado"><img src="img/logo.webp" alt="World City">${ABAS.map(([k, n]) => `<button data-aba="${k}">${n}</button>`).join('')}
     <div class="fim"><span class="vivo"></span>ao vivo · <span id="relog">—</span></div></nav><main id="m"></main></div><div id="gav"></div>`;
@@ -100,7 +100,7 @@ function painel() {
 function abre(k) {
   aba = k; pararVivo(); document.querySelectorAll('[data-aba]').forEach(b => b.classList.toggle('is-on', b.dataset.aba === k));
   const m = $('#m'); m.innerHTML = '<p class="mu">Carregando…</p>';
-  ({ geral, mapa, jogadores, dinheiro, catalogo, avisos, auditoria, seguranca })[k](m);
+  ({ geral, mapa, jogadores, dinheiro, catalogo, avisos, fraudes, auditoria, seguranca })[k](m);
 }
 const vivo = (fn, ms = 5000) => { const t = async () => { try { await fn(); $('#relog').textContent = new Date().toLocaleTimeString('pt-BR'); } catch (e) { toast(e.message); } }; t(); timer = setInterval(t, ms); };
 
@@ -245,6 +245,15 @@ function avisos(m) {
     <textarea id="at" rows="3" maxlength="200" placeholder="Ex.: Manutenção às 22h. Guarde seus veículos!"></textarea><div><button class="bt bt--ou" id="ab">enviar para todos</button></div></div>`;
   $('#ab').onclick = async () => { const t = $('#at').value.trim(); if (!t || !confirm('Enviar este aviso para todos?')) return;
     try { await rpc('wc_adm_comando', { p_id: null, p_tipo: 'aviso', p_texto: t }); toast('📢 Aviso no ar.'); $('#at').value = ''; } catch (x) { toast(x.message); } };
+}
+async function fraudes(m) {
+  const F = await rpc('wc_adm_fraudes').catch(e => (toast(e.message), null)); if (!F) return;
+  const tab = (t, cab, linhas) => `<h3>${t}</h3>${linhas.length ? `<div class="caixa"><table><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${linhas.join('')}</table></div>` : '<p class="dica">Nada suspeito.</p>'}`;
+  m.innerHTML = `<h2>Fraudes</h2><p class="dica">Contas que já jogaram da mesma internet (mesmo IP, ou mesma faixa nos últimos 30 dias). O servidor guarda só um código embaralhado do IP, nunca o IP. Ninguém é bloqueado automaticamente: confira o histórico na ficha e decida.</p>
+    ${tab('💸 Pix entre contas da mesma rede (30 dias)', ['De', 'Para', 'Vezes', 'Total', 'Último'], F.pix.map(x => `<tr class="cl" data-j="${x.de_id}"><td>${esc(x.de || '?')}</td><td>${esc(x.para || '?')}</td><td>${x.n}</td><td class="num">${brl(x.total)}</td><td class="mu">${hora(x.ult)}</td></tr>`))}
+    ${tab('🔁 Trocas pagas entre contas da mesma rede', ['De', 'Para', 'Item', 'Preço', 'Quando'], F.trocas.map(x => `<tr><td>${esc(x.de || '?')}</td><td>${esc(x.para || '?')}</td><td>${esc(x.item)} ×${x.qtd}</td><td class="num">${brl(x.preco)}</td><td class="mu">${hora(x.at)}</td></tr>`))}
+    ${tab('👥 Convites barrados (sem bônus)', ['Conta', 'Padrinho', 'Motivo'], F.equipe.map(x => `<tr><td>${esc(x.nome || '?')}</td><td>${esc(x.padrinho || '?')}</td><td><span class="tag tag--ru">${esc(x.motivo)}</span></td></tr>`))}
+    ${tab('🏠 Mesma internet com 3 contas ou mais', ['Contas', 'Nomes'], F.redes.map(x => `<tr><td>${x.contas}</td><td>${esc((x.nomes || []).filter(Boolean).join(', '))}</td></tr>`))}`;
 }
 async function auditoria(m) {
   const L = await rpc('wc_adm_auditoria').catch(e => (toast(e.message), []));
