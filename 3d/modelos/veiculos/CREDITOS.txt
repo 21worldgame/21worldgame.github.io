@@ -28,5 +28,31 @@ CC-BY 3.0 (uso livre com crédito ao autor):
   eletrica ........ "Cybertruck" — Mobolaji
   furia ........... "Ferrari F40" — PuKkBuMXDD
   imperial ........ "Rolls Royce" — David Sirera
+Aeronaves do Hangar (Poly Pizza; CC0 1.0 = domínio público, CC-BY 3.0 = atribuição):
+  heli-leve ....... "Helicopter" — jeremy (CC-BY)
+  heli-util ....... "Helicopter" — Poly by Google (CC-BY)
+  heli-exec ....... "Helicopter" — Poly by Google (CC-BY)
+  heli-black ...... "Helicopter" — kazuma (CC0)
+  av-treino ....... "Small plane" — Eik Røgeberg (CC-BY)
+  av-asa .......... "Small Airplane" — Vojtěch Balák (CC-BY)
+  av-biplano ...... "Airplane" — Poly by Google (CC-BY)
+  av-hidro ........ "Sea Plane" — Neil M (monkeymad2) (CC-BY)
+  av-caca ......... "Aeroplane" — Gilang Romadhan (CC-BY)
+  jato-exec ....... "Jet" — Poly by Google (CC-BY)
+  jato-acro ....... "Jet" — Poly by Google (CC-BY)
+  jato-super ...... "Jet" — jeremy (CC-BY)
+  av-regional ..... "Airplane" — jeremy (CC-BY)
+  av-linha ........ "Airplane" — Poly by Google (CC-BY)
+  av-comercial .... "Airplane" — Poly by Google (CC-BY)
+  jumbo ........... "Boeing 747" — Miha Lunar (CC-BY)
+Barcos da Marina de Vendas (Poly Pizza):
+  b-pesca ......... "Boat" — Quaternius (CC0)
+  b-veleiro ....... "Sail Boat" — Quaternius (CC0)
+  b-rebocador ..... "Tugboat" — Poly by Google (CC-BY)
+  b-iate .......... "Yacht" — Alex Safayan (CC-BY)
+  b-escuna ........ "Small Ship" — Quaternius (CC0)
+  b-galeao ........ "Ship" — Quaternius (CC0)
+  b-cargueiro ..... "Container Ship" — Alex Safayan (CC-BY)
+  b-transatlantico  "Cruise Ship" — Quaternius (CC0)
 (Os nomes no jogo são do World City; as marcas citadas nos títulos originais pertencem aos seus donos e não patrocinam o jogo.)
 Licença CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/
