@@ -393,5 +393,20 @@
   "author": "A.Savin",
   "license": "FAL",
   "page": "https://commons.wikimedia.org/wiki/File:Moscow_Afimall_atrium_08-2016_img1.jpg"
+ },
+ "lp-cidade": {
+  "author": "Thomas Hobbs",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sao_Paulo_at_night.jpg"
+ },
+ "lp-bolsa": {
+  "author": "Rafael Matsunaga",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sao_Paulo_Stock_Exchange.jpg"
+ },
+ "lp-servidores": {
+  "author": "Victor Grigas",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wikimedia_Foundation_Servers-8055_35.jpg"
  }
 }
